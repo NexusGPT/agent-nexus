@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { Command } from "commander";
 import { describe, expect, it } from "vitest";
 
-import { matchesInCode } from "../../../scripts/_lib/strip-comments.mjs";
+import { matchesInCode } from "../../config/lib/strip-comments.mjs";
 import { ROOT_EPILOGUE } from "./root-help-epilogue";
 
 /**

@@ -81,7 +81,7 @@ import path from "node:path";
 import { builtinModules } from "node:module";
 
 import { isEntrypoint } from "./_lib/is-entrypoint.mjs";
-import { blankCommentsAndLiterals, stripComments } from "./_lib/strip-comments.mjs";
+import { blankCommentsAndLiterals, stripComments } from "../packages/config/lib/strip-comments.mjs";
 
 /**
  * File extensions whose contents a consumer resolves through.

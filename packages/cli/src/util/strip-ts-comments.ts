@@ -1,4 +1,4 @@
-import { stripComments } from "../../../../scripts/_lib/strip-comments.mjs";
+import { stripComments } from "../../../config/lib/strip-comments.mjs";
 
 /**
  * Remove `//` and block comments from TypeScript source, leaving string,

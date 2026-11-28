@@ -54,7 +54,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { includesInCode } from "../../../scripts/_lib/strip-comments.mjs";
+import { includesInCode } from "../../config/lib/strip-comments.mjs";
 import { splitLeafOutput } from "./id-graph.streams";
 import {
   atStatement,

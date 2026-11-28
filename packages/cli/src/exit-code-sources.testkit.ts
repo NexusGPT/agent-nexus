@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import type { Command } from "commander";
 
-import { blankCommentsAndLiterals } from "../../../scripts/_lib/strip-comments.mjs";
+import { blankCommentsAndLiterals } from "../../config/lib/strip-comments.mjs";
 import { captureHelp } from "./command-universe";
 import { buildRootProgram } from "./root-program";
 

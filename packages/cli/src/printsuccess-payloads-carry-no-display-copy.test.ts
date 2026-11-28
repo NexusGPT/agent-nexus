@@ -26,7 +26,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { blankComments, blankCommentsAndLiterals } from "../../../scripts/_lib/strip-comments.mjs";
+import { blankComments, blankCommentsAndLiterals } from "../../config/lib/strip-comments.mjs";
 
 const SRC = path.resolve(__dirname);
 

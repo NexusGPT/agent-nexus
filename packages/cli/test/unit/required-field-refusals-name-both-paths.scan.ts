@@ -1,7 +1,4 @@
-import {
-  blankComments,
-  blankCommentsAndLiterals
-} from "../../../../scripts/_lib/strip-comments.mjs";
+import { blankComments, blankCommentsAndLiterals } from "../../../config/lib/strip-comments.mjs";
 
 /**
  * Slicing a command file into the regions the refusal gate reads.

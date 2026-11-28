@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { Command } from "commander";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { blankCommentsAndLiterals } from "../../../scripts/_lib/strip-comments.mjs";
+import { blankCommentsAndLiterals } from "../../config/lib/strip-comments.mjs";
 import {
   classifyCommandUniverse,
   COMMAND_CLASSIFICATION,

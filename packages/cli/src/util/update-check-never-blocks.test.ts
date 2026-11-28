@@ -100,7 +100,7 @@ vi.mock("node:child_process", async (importOriginal) => {
   };
 });
 
-import { includesInCode } from "../../../../scripts/_lib/strip-comments.mjs";
+import { includesInCode } from "../../../config/lib/strip-comments.mjs";
 import {
   acquireRefreshLock,
   buildRefreshScript,

@@ -27,7 +27,7 @@ vi.mock("node:child_process", () => ({
   spawn: (...args: unknown[]) => spawnMock(...(args as [string, string[], Record<string, unknown>]))
 }));
 
-import { includesInCode } from "../../../../scripts/_lib/strip-comments.mjs";
+import { includesInCode } from "../../../config/lib/strip-comments.mjs";
 import { autoUpdate, checkForUpdate, fetchLatestVersion } from "./version-check";
 
 /**

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
-import { blankCommentsAndLiterals } from "../../../scripts/_lib/strip-comments.mjs";
+import { blankCommentsAndLiterals } from "../../config/lib/strip-comments.mjs";
 import { stripTsComments } from "./util/strip-ts-comments";
 
 /**

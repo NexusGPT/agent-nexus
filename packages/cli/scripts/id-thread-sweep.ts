@@ -140,7 +140,7 @@ const EXIT_BELOW_FLOOR = 8;
  * `provisioned` is `executable - SKIPPED_NO_ID`: the leaves whose id-producer
  * came back with at least one row, whatever became of them afterwards. It is
  * the population that SURVIVES every cure, which is the only kind of population
- * a floor may sit on. `packages/types/src/testing/shrink-only-ledger.ts` states
+ * a floor may sit on. `packages/types-testing/src/shrink-only-ledger.ts` states
  * the same rule for the same reason, over its own `floor`.
  *
  *   - Seeding a fixture RAISES it. The repair moves the number the right way.

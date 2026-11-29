@@ -412,7 +412,7 @@ describe("packages/cli/src file sizes are ledgered and can only shrink", () => {
 
   /**
    * PROPERTY 4 — a staleness arm, which the meta-gate in
-   * `@nexus/types/testing/ledger-assertion-scan` reports as an ADVISORY and
+   * `@nexus/types-testing/ledger-assertion-scan` reports as an ADVISORY and
    * never refuses, because it stays quiet under a complete cure: the file goes
    * and its row goes in one change.
    *

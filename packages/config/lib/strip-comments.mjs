@@ -51,7 +51,7 @@
  * Other readers scan SOURCE rather than an artefact through this file —
  * `apps/backend/src/admin-panel/__tests__/admin-catalog-grants-are-served.spec.ts`
  * discovers which admin resource paths a guard or a gate names through
- * `codeMatches` (`@nexus/types/testing/tracked-files`), which counts a match only
+ * `codeMatches` (`@nexus/types-testing/tracked-files`), which counts a match only
  * where `matchesInCode` here finds its head in code, and must not count a path that
  * only appears in a doc comment.
  *

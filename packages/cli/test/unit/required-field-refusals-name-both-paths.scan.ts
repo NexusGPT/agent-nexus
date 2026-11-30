@@ -5,7 +5,7 @@ import { blankComments, blankCommentsAndLiterals } from "../../../config/lib/str
  *
  * Crude on purpose, the alternative being a TypeScript program. What keeps it
  * honest is that it never reads RAW source: it reads two projections from the
- * repository's one JS/TS lexer, `scripts/_lib/strip-comments.mjs`, and both keep
+ * repository's one JS/TS lexer, `packages/config/lib/strip-comments.mjs`, and both keep
  * every offset and every line break, so a position in either is the same
  * position in the file.
  *

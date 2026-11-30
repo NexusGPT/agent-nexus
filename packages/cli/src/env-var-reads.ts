@@ -13,7 +13,7 @@ const ENV_READ =
  * process.env.NEXUS_X`) or a help string quoting the expression keeps the name in
  * the set, and the half of the gate that catches a dropped read passes over the
  * very edit it exists for. So the match runs on two projections of one walk,
- * `scripts/_lib/strip-comments.mjs`, which keep every offset:
+ * `packages/config/lib/strip-comments.mjs`, which keep every offset:
  *
  *  - `blankComments` for the match itself. Comments are spaces, and string
  *    contents are KEPT, because `process.env["NEXUS_X"]` holds its name in a

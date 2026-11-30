@@ -93,7 +93,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
  * call. This projection BLANKS that content instead, and it keeps every
  * character's offset, so a reported line is the line in the file.
  *
- * It is `blankCommentsAndLiterals` from `scripts/_lib/strip-comments.mjs`, the
+ * It is `blankCommentsAndLiterals` from `packages/config/lib/strip-comments.mjs`, the
  * same walk `stripTsComments` delegates to, imported here rather than through
  * `./util/strip-ts-comments` because that module sits under `src/` outside every
  * test pattern, so the release gate treats a change to it as a change to what

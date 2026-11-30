@@ -37,7 +37,7 @@ import { stripTsComments } from "./util/strip-ts-comments";
  * A TS pin read through {@link sourceCode} is satisfied by a string quoting its
  * code: the JS/TS stripper keeps strings, for the same reason. A TS pin that a
  * string must not satisfy reads the file as written and matches through
- * `includesInCode` / `matchesInCode` from `scripts/_lib/strip-comments.mjs`, which
+ * `includesInCode` / `matchesInCode` from `packages/config/lib/strip-comments.mjs`, which
  * keeps a match only where its head is code and still reads the pinned arguments
  * after it.
  */

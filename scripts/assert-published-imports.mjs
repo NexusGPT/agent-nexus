@@ -97,7 +97,7 @@ const isCode = (file) => CODE_EXTENSIONS.some((ext) => file.endsWith(ext));
 /**
  * Re-exported so this file stays the one import site for its own spec, which
  * imports `stripComments` from here. The implementation moved to
- * `scripts/_lib/strip-comments.mjs` when a SECOND gate needed it — the compiled
+ * `packages/config/lib/strip-comments.mjs` when a SECOND gate needed it — the compiled
  * backend's specifier gate — because two copies of one subtle state machine
  * drift, and the header there carries the reasoning for both callers.
  */

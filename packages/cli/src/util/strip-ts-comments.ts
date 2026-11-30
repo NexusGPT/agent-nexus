@@ -11,7 +11,7 @@ import { stripComments } from "../../../config/lib/strip-comments.mjs";
  * explaining it reports a floor it can never reach.
  *
  * It delegates to the repository's one comment stripper,
- * `scripts/_lib/strip-comments.mjs`, so the CLI's specs and the build gates read
+ * `packages/config/lib/strip-comments.mjs`, so the CLI's specs and the build gates read
  * code by the same state machine. A walk that tracks quotes and nothing else
  * reads the inside of a pattern literal as a comment opener — `/"/` opens a
  * string that swallows the following lines, and `/\/*\//` opens a block comment

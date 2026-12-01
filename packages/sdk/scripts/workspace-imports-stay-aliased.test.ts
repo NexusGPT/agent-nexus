@@ -62,7 +62,7 @@
  *
  * Measured on typescript 6.0.3: this package's 156 scanned files leak NOTHING through
  * either scanner — in BOTH directions, so the swap changes no verdict here. The one
- * that did is `apps/frontend`, which holds such a regex in a `vi.mock` matcher and
+ * that did is `nexus-frontend`, which holds such a regex in a `vi.mock` matcher and
  * leaked four specifiers through it. The reader is shared so that the two gates cannot
  * differ in what counts as an import, and so the defect does not wait in this tree for
  * the first regex of that shape to be written.
@@ -309,7 +309,7 @@ describe("workspace imports stay aliased to source", () => {
     // reports `at("in-a-template")` through `preProcessFile` and nothing through this
     // reader.
     //
-    // 🔴 THE REGEX IS COPIED FROM THE SHAPE THAT DOES IT IN `apps/frontend`, AND THAT IS
+    // 🔴 THE REGEX IS COPIED FROM THE SHAPE THAT DOES IT IN `nexus-frontend`, AND THAT IS
     // NOT COSMETIC — WHETHER A GIVEN REGEX DESYNCHRONISES DEPENDS ON THE ARRANGEMENT OF
     // THOSE CHARACTERS, NOT ON THERE BEING A BACKTICK. Measured, same fixture otherwise:
     // this spelling leaks and `/["'`]/g` does NOT, because in the shorter one the
@@ -317,7 +317,7 @@ describe("workspace imports stay aliased to source", () => {
     // passes under BOTH readers and discriminates nothing.
     //
     // This package holds no such regex today, so the arm guards the reader rather than
-    // a live leak: `apps/frontend` does hold one, and leaked four specifiers through it.
+    // a live leak: `nexus-frontend` does hold one, and leaked four specifiers through it.
     const at = (name: string): string => `@nexus${"/"}${name}`;
     const flipped = [
       // The trigger, in the spelling measured to do it.

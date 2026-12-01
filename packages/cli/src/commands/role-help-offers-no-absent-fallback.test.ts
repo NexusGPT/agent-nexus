@@ -92,7 +92,7 @@ const ORGANIZATION_TERMS = ORGANIZATION_WORKING_TIME_TERMS;
  * "use the organization's value"` in another. A `grep -F "(org default)"` sees
  * one of the three.
  *
- * The British spelling is included because `apps/frontend` uses it throughout and
+ * The British spelling is included because `nexus-frontend` uses it throughout and
  * a sentence moved between the two surfaces would otherwise walk through this
  * gate. Verified NOT to match the innocent neighbours in this same namespace —
  * "the organization's AUTOMATION SETTINGS", "job types are org-wide", "the

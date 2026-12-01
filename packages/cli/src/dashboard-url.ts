@@ -24,7 +24,7 @@ import { type DashboardUrlContext, resolveDashboardHost } from "./dashboard-host
  * ── THE GATE, AND WHAT IT CAN AND CANNOT SEE ────────────────────────────────
  *
  * `dashboard-url.test.ts` reads the SPA's own route table —
- * `apps/frontend/src/routes.tsx`, which is an explicit literal list by design —
+ * `nexus-frontend:src/routes.tsx`, which is an explicit literal list by design —
  * and asserts every pattern below matches a route declared there. A renamed
  * route turns this package red rather than turning a link into a 404.
  *

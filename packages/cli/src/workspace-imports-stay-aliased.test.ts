@@ -59,7 +59,7 @@ const unaliasedResolution = (specifier: string): UnaliasedResolution =>
  * The two verdicts that need no alias. `source` is a real file outside the
  * dependency's build output. `published` is a REGISTRY dependency's own build, which
  * belongs to its publisher and which nothing in this repository can make stale —
- * this package imports no such specifier today, and `apps/frontend` imports 1,537
+ * this package imports no such specifier today, and `nexus-frontend` imports 1,537
  * of them, which is why the verdict exists rather than being a guard against nothing.
  */
 const NEEDS_NO_ALIAS: ReadonlySet<UnaliasedResolution["kind"]> = new Set(["source", "published"]);

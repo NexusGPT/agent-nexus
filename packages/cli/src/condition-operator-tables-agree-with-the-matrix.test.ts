@@ -59,7 +59,7 @@ import {
  * ── WHY THIS FILE IS IN `packages/cli/src/` ─────────────────────────────────
  *
  * 🚨 PLACEMENT DECIDES WHETHER A GATE RUNS AT ALL. `scripts/ci-affected.ts` maps
- * `content/` to `@nexus/backend`, `@nexus/frontend` AND `@agent-nexus/cli` — that
+ * `content/` to `@nexus/backend` AND `@agent-nexus/cli` — that
  * last line exists for `cli-docs-are-generated.test.ts` and is what puts
  * `content/**` into the `test_vitest` output. So one vitest file here is woken by
  * all three ways these tables can go wrong:

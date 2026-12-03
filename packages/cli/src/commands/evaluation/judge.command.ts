@@ -9,21 +9,24 @@ import { asRequestBody, resolveBody } from "../../util/body";
 const JUDGE_HELP = `
 Examples:
   $ nexus task-eval judge 11111111-1111-4111-8111-111111111111 22222222-2222-4222-8222-222222222222
-  $ nexus task-eval judge 11111111-1111-4111-8111-111111111111 22222222-2222-4222-8222-222222222222 --body '{"judgeModel":"gpt-4o","judgePrompt":"Rate accuracy"}'
+  $ nexus task-eval judge 11111111-1111-4111-8111-111111111111 22222222-2222-4222-8222-222222222222 --body '{"judgeModel":"gpt-6-luna","judgePrompt":"Rate accuracy"}'
   $ nexus task-eval judge 11111111-1111-4111-8111-111111111111 22222222-2222-4222-8222-222222222222 --json
 
 Notes:
   --body IS OPTIONAL AND A BODILESS JUDGE STILL SCORES. Both of its fields are
-  optional: judgeModel falls back to gpt-4o, or to the first judge registered on
-  this node when gpt-4o is not one of them, and judgePrompt falls back to the
+  optional: judgeModel falls back to gpt-6-luna, or to the first judge registered
+  on this node when gpt-6-luna is not one of them, and judgePrompt falls back to the
   built-in ACCURACY template. Sending judgePrompt switches the whole run to a
   CUSTOM template.
 
   judgeModel TAKES THE ID COLUMN OF "nexus task-eval judges". A displayName is
   accepted too, case-insensitively, and so is a prefix of a model name when it
   matches exactly one registered judge — a prefix matching two is refused rather
-  than disambiguated. Anything else is INVALID_JUDGE_MODEL, and the message
-  lists every model this node can actually run.
+  than disambiguated. A model retiring onto a judge is accepted too, and runs on its
+  own retirement schedule — gpt-4o as itself until its switch, then as gpt-6-luna —
+  and the result records the model that judged.
+  Anything else is INVALID_JUDGE_MODEL, and the message lists every model this node
+  can actually run.
 
   THE MODEL IS RESOLVED BEFORE THE SESSION MOVES, so an unknown judgeModel fails
   the call outright instead of parking the session in JUDGING.`;

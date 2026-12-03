@@ -25,10 +25,11 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
  * has the identical shape, storing a freshly pasted key on a profile nobody
  * named.
  *
- * ⚠️ THE HOME DIRECTORY IS SET BEFORE THE MODULE IS IMPORTED. `config.ts` resolves
- * `~/.nexus-mcp/config.json` ONCE, at load, so a static import would bind this
- * suite to whatever profiles the machine running it happens to have — and would
- * WRITE to them.
+ * ⚠️ THE HOME DIRECTORY IS SET BEFORE THE MODULE IS IMPORTED. `config-store.ts`
+ * resolves `~/.nexus-mcp/config.json` ONCE, at load, so a static import would bind
+ * this suite to whatever profiles the machine running it happens to have — and
+ * would WRITE to them. Importing the `./config` index still loads that leaf at the
+ * same instant, so this hoist keeps working.
  */
 
 type ConfigModule = typeof import("./config");

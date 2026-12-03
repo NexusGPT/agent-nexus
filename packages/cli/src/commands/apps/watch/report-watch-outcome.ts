@@ -6,6 +6,7 @@ import { printDeployTimeout } from "./print-deploy-timeout";
 import { printDisplaced } from "./print-displaced";
 import { printEdgeUnconfirmed } from "./print-edge-unconfirmed";
 import { printFailed } from "./print-failed";
+import { printRetired } from "./print-retired";
 import { printServed } from "./print-served";
 import { printSuperseded } from "./print-superseded";
 import type { WatchOutcome } from "./watch-outcome";
@@ -65,6 +66,11 @@ export function reportWatchOutcome(outcome: WatchOutcome, appId: string): number
     // caller scripting on the exit code must not read a stopped build as shipped.
     case "cancelled":
       printCancelled(outcome);
+      return EXIT_CODES.failed;
+
+    // Not a success either: the app this deployment belonged to is gone.
+    case "retired":
+      printRetired(outcome);
       return EXIT_CODES.failed;
 
     case "approval-refused":

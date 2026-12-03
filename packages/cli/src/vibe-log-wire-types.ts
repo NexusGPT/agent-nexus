@@ -84,15 +84,20 @@ export interface GetVibeAppLogsResponse {
  * published binary must not reject a value a newer platform starts emitting.
  * The CLI trusts exactly one value, `healthy`, and treats anything else as a
  * pipeline it cannot vouch for.
+ *
+ * 🔴 THE THREE NODE FIELDS ARE OPTIONAL BECAUSE ABSENT MEANS "NOT MEASURED".
+ * A check that could not run sends none of them; a present value, `0` and `[]`
+ * included, is a measurement. Nothing here may render a number it did not
+ * receive — a defaulted `0` is a count nobody took.
  */
 export interface VibeLogPipelineHealthDto {
   status: string;
   reason: string;
   /** One sentence, in the platform's voice, naming what was measured. */
   detail: string;
-  expectedNodes: number;
-  reportingNodes: number;
-  silentNodes: string[];
+  expectedNodes?: number;
+  reportingNodes?: number;
+  silentNodes?: string[];
   checkedAt: string;
 }
 

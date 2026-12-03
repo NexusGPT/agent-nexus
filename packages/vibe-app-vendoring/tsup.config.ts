@@ -15,7 +15,7 @@ import { defineConfig } from "tsup";
  * So the validation here is hand-written type guards rather than Zod. That is a
  * deliberate trade and not a lowering of the bar: these are narrow, local JSON
  * shapes read off a file on disk, not an HTTP boundary, and
- * `core/code-quality.md` names a type guard as the correct instrument when the
+ * a hand-written type guard is the correct instrument when the
  * alternative is a cast. Adding ANY runtime dependency to this package puts the
  * weight back into the CLI, so the dependency list staying empty is load-bearing.
  */

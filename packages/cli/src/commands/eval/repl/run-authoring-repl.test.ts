@@ -46,6 +46,29 @@ import { setJsonMode } from "../../../output";
  * silence into a named failure — and `CONTROL: the deadline FIRES` is what makes
  * its green mean anything, since "settled in time" and "the deadline can never
  * reject" are otherwise the same green.
+ *
+ * ── AND THE SETTLE IS ITSELF A SCORED ASSERTION, NEVER A BARE STATEMENT ──────
+ *
+ * 🔴 `await withinDeadline("session", run());` ON ITS OWN LINE REDS THE WHOLE
+ * BLOCK WITH ZERO `expect`s EXECUTED. The deadline helper throws, so the block
+ * aborts before the arm below it runs: the mutant is scored dead by the FIXTURE
+ * declining rather than by any claim this file makes, and that is
+ * indistinguishable from a real kill in colour, in exit code and in a battery's
+ * count. vitest collapses every such block into ONE shared `Error:` whose only
+ * frame is this helper, so N silent arms print LESS than one honest failure.
+ *
+ * So every settle here is wrapped, and the tier is decided by what the subject
+ * RETURNS, never by the call's shape — a blind `.resolves.toBeUndefined()`
+ * sweep reds every site whose subject yields a value:
+ *
+ *   `run()` is `Promise<void>`  → `await expect(...).resolves.toBeUndefined()`
+ *   the run must REFUSE        → `await expect(...).rejects.toBeInstanceOf(...)`
+ *   the arm needs the ERROR    → `await failureOf(...)`, whose header owns why
+ *
+ * ⚠️ One consequence, and it is not a defect to tidy away: a wrapped settle that
+ * reds ABORTS its own block, so the arm below it is unscored by that mutant.
+ * That is the point — the alternative is the arm below being the ONLY thing
+ * scored, over a run that never happened.
  */
 
 interface FakeInterfaceOptions {
@@ -150,6 +173,34 @@ async function withinDeadline<T>(label: string, work: Promise<T>): Promise<T> {
   } finally {
     if (timer !== undefined) clearTimeout(timer);
   }
+}
+
+/**
+ * What the run REJECTED with — or an Error saying it RESOLVED instead, so the
+ * arm's own assertion executes either way.
+ *
+ * 🔴 `.catch((err) => err)` ALONE IS THE SHAPE THAT LIES: a promise that
+ * RESOLVES yields its VALUE, so on a subject that wrongly succeeds the binding
+ * is `undefined`, the next line dereferences it, and the block dies by an
+ * ordinary `TypeError` — BEFORE the arm's own `expect` ever runs. The block is
+ * red, the mutant is scored dead, and nothing was scored. Measured on this file
+ * under one mutant (`run-authoring-repl.ts`'s gate made to `return` where it
+ * must `throw`): of 7 reds, 4 carried matcher language and 3 were
+ * `TypeError: Cannot read properties of undefined` reading `exitCode`,
+ * `message` and `hint` — the three `.catch((err) => err)` sites. `expect.soft`
+ * cannot catch those either; an ordinary throw is not an assertion failure.
+ *
+ * ⚠️ `apps/backend/src/_common/testing/settle-within.ts` ships this same cure
+ * as `failureOf` and is UNREACHABLE from here: `@nexus/backend` is not a
+ * dependency of `@agent-nexus/cli`, and the `src/*` alias its importers use is
+ * declared in that app's tsconfig alone. So this is a SIBLING under the same
+ * name, not a second copy of something this package could have imported.
+ */
+function failureOf(work: Promise<unknown>): Promise<unknown> {
+  return work.then(
+    (value: unknown) => new Error(`expected a rejection, got a resolution: ${String(value)}`),
+    (error: unknown) => error
+  );
 }
 
 const USER_PROMPT = "you › ";
@@ -300,7 +351,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     setStdoutRedirected();
     scriptLines("hello", "d");
 
-    await withinDeadline("session", run());
+    await expect(withinDeadline("session", run())).resolves.toBeUndefined();
 
     expect(stdoutText()).not.toContain(USER_PROMPT);
   });
@@ -315,7 +366,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     setStdoutRedirected();
     scriptLines("hello", "d");
 
-    await withinDeadline("session", run());
+    await expect(withinDeadline("session", run())).resolves.toBeUndefined();
 
     expect(interfaces).toHaveLength(1);
     expect(interfaces[0].options.output).not.toBe(process.stdout);
@@ -331,7 +382,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     setStdoutRedirected();
     scriptLines("hello", "d");
 
-    await withinDeadline("session", run());
+    await expect(withinDeadline("session", run())).resolves.toBeUndefined();
 
     expect(toStderr.join("")).toContain(LEGEND);
   });
@@ -340,7 +391,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     setStdoutRedirected();
     scriptLines("hello", "d");
 
-    await withinDeadline("session", run());
+    await expect(withinDeadline("session", run())).resolves.toBeUndefined();
 
     expect(stdoutText()).not.toContain(LEGEND);
   });
@@ -349,7 +400,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     setStdoutRedirected();
     scriptLines("hello", "d");
 
-    await withinDeadline("session", run());
+    await expect(withinDeadline("session", run())).resolves.toBeUndefined();
 
     expect(toStderr.join("")).toContain(GENERATING);
   });
@@ -358,7 +409,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     setStdoutRedirected();
     scriptLines("hello", "d");
 
-    await withinDeadline("session", run());
+    await expect(withinDeadline("session", run())).resolves.toBeUndefined();
 
     expect(stdoutText()).not.toContain(GENERATING);
   });
@@ -369,7 +420,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     setStdoutRedirected();
     scriptLines("hello", "d");
 
-    await withinDeadline("session", run());
+    await expect(withinDeadline("session", run())).resolves.toBeUndefined();
 
     expect(toStderr.join("")).toContain(CANDIDATE);
     expect(toStderr.join("")).toContain("[a]ccept");
@@ -379,7 +430,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     setStdoutRedirected();
     scriptLines("hello", "d");
 
-    await withinDeadline("session", run());
+    await expect(withinDeadline("session", run())).resolves.toBeUndefined();
 
     expect(stdoutText()).not.toContain(CANDIDATE);
   });
@@ -393,7 +444,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     setStdoutRedirected();
     scriptLines("hello", "d");
 
-    await withinDeadline("session", run());
+    await expect(withinDeadline("session", run())).resolves.toBeUndefined();
 
     expect(stdoutText()).toContain(BANNER_ID);
   });
@@ -402,7 +453,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     setStdoutRedirected();
     scriptLines("hello", "d");
 
-    await withinDeadline("session", run());
+    await expect(withinDeadline("session", run())).resolves.toBeUndefined();
 
     expect(stdoutText()).toContain(CLOSING);
   });
@@ -411,7 +462,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     setStdoutRedirected();
     scriptLines("hello", "a", "d");
 
-    await withinDeadline("session", run());
+    await expect(withinDeadline("session", run())).resolves.toBeUndefined();
 
     expect(goldenConversations.ready).toHaveBeenCalledWith("conv-77");
     expect(stdoutText()).toContain("is READY (conv-77)");
@@ -461,11 +512,31 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
   it("does NOT finish the session silently, which is what a `null` return would do", async () => {
     // `null` is this REPL's end-of-input signal, so a gate that returned it
     // instead of throwing would exit 0 under "No turns accepted — conversation
-    // left in DRAFT." — a cheerful wrong outcome, and one every refusal arm
-    // above would still report as a pass if it only checked for a throw.
+    // left in DRAFT." — a cheerful wrong outcome.
+    //
+    // 🔴 THE REJECTION ARM SCORES; THE `CLOSING` ARM IS A GUARD AND NO
+    // SINGLE-SITE MUTANT REACHES IT. The two gates carry the SAME predicate —
+    // `run-authoring-repl.ts`'s own, above every side effect, and `nextLine`'s
+    // — and this arm's state fires the first, so the second is never reached.
+    // Printing that closing line needs BOTH to stop refusing, which is two
+    // edits: weaken only the first and the function returns before the loop,
+    // printing nothing; weaken only the second and it is unreachable. So the
+    // `null`-return shape the paragraph above describes is one THIS SETUP
+    // forbids, and the arm is kept for the configuration that does reach it —
+    // the gate MOVED back down into `nextLine`, which is the regression the
+    // "WHERE THE GATE SITS" section below records bugbot finding on a
+    // promotion. Same disposition as `REGRESSION GUARD` above: reported as a
+    // guard, not as a kill.
+    //
+    // Measured: wrapped, the `.rejects` arm reds under a single-site mutant
+    // making the first gate `return` where it must `throw` — it PASSED under
+    // that same mutant while this settle was `.catch(() => undefined)`, which
+    // is what the swallow was costing.
     setBothOutputsRedirected();
 
-    await withinDeadline("refused session", run()).catch(() => undefined);
+    await expect(withinDeadline("refused session", run())).rejects.toBeInstanceOf(
+      CategorizedCliError
+    );
 
     expect(stdoutText()).not.toContain(CLOSING);
   });
@@ -473,9 +544,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
   it("refuses with the invalid-input exit code, which is the invocation's category", async () => {
     setBothOutputsRedirected();
 
-    const refusal: unknown = await withinDeadline("refused session", run()).catch(
-      (err: unknown) => err
-    );
+    const refusal: unknown = await failureOf(withinDeadline("refused session", run()));
 
     expect(refusal).toBeInstanceOf(CategorizedCliError);
     expect((refusal as CategorizedCliError).exitCode).toBe(EXIT_CODES["invalid-input"]);
@@ -489,9 +558,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     // true whatever this REPL does.
     setBothOutputsRedirected();
 
-    const refusal: unknown = await withinDeadline("refused session", run()).catch(
-      (err: unknown) => err
-    );
+    const refusal: unknown = await failureOf(withinDeadline("refused session", run()));
 
     expect((refusal as CategorizedCliError).exitCode).not.toBe(0);
     expect((refusal as CategorizedCliError).exitCode).not.toBe(undefined);
@@ -500,9 +567,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
   it("names the prompt it refused, so the operator knows which one stopped the run", async () => {
     setBothOutputsRedirected();
 
-    const refusal: unknown = await withinDeadline("refused session", run()).catch(
-      (err: unknown) => err
-    );
+    const refusal: unknown = await failureOf(withinDeadline("refused session", run()));
 
     expect((refusal as CategorizedCliError).message).toContain("you");
     expect((refusal as CategorizedCliError).message).toContain("nowhere to show the prompt");
@@ -513,9 +578,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     // IS the prompts. Asserting the pipe is asserting the honest remedy.
     setBothOutputsRedirected();
 
-    const refusal: unknown = await withinDeadline("refused session", run()).catch(
-      (err: unknown) => err
-    );
+    const refusal: unknown = await failureOf(withinDeadline("refused session", run()));
 
     const hint = String((refusal as CategorizedCliError).hint ?? "");
     expect(hint).toContain("printf");
@@ -527,7 +590,9 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     // stderr — so this is not a claim an inert REPL satisfies.
     setBothOutputsRedirected();
 
-    await withinDeadline("refused session", run()).catch(() => undefined);
+    await expect(withinDeadline("refused session", run())).rejects.toBeInstanceOf(
+      CategorizedCliError
+    );
 
     expect(stdoutText()).not.toContain(USER_PROMPT);
     expect(toStderr.join("")).not.toContain(USER_PROMPT);
@@ -544,8 +609,8 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
   // ask WHETHER it refuses, and the defect is WHEN.
   //
   // The pair below is over `goldenConversations.create`, PRESENCE first. An
-  // absence arm with no presence twin over the same instrument is the sixth form
-  // in `core/vacuous-assertions.md`, and this file's own header records the
+  // absence arm with no presence twin over the same instrument proves nothing,
+  // and this file's own header records the
   // measured specimen that makes it a rule here rather than a caution: a
   // `process.stdout.write` spy cannot see a `console.log` under vitest, so the
   // absence was green because the haystack could never have held the string.
@@ -555,7 +620,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     setStdoutRedirected();
     scriptLines("hello", "d");
 
-    await withinDeadline("session", run());
+    await expect(withinDeadline("session", run())).resolves.toBeUndefined();
 
     expect(goldenConversations.create).toHaveBeenCalledWith({
       agentId: "a-1",
@@ -584,7 +649,9 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     // over a conversation that was never created is a second wrong outcome.
     setBothOutputsRedirected();
 
-    await withinDeadline("refused session", run()).catch(() => undefined);
+    await expect(withinDeadline("refused session", run())).rejects.toBeInstanceOf(
+      CategorizedCliError
+    );
 
     expect(stdoutText()).not.toContain(BANNER_ID);
   });
@@ -597,7 +664,9 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     // called.
     setBothOutputsRedirected();
 
-    await withinDeadline("refused session", run()).catch(() => undefined);
+    await expect(withinDeadline("refused session", run())).rejects.toBeInstanceOf(
+      CategorizedCliError
+    );
 
     expect(createInterface).not.toHaveBeenCalled();
   });
@@ -612,9 +681,7 @@ describe("an eval repl prompt is never written where nobody can read it", () => 
     setBothOutputsRedirected();
     setJsonMode(true);
 
-    const refusal: unknown = await withinDeadline("refused session", run()).catch(
-      (err: unknown) => err
-    );
+    const refusal: unknown = await failureOf(withinDeadline("refused session", run()));
 
     const said: string[] = [];
     const log = console.log;

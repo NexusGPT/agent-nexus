@@ -1,3 +1,4 @@
+import { settled } from "@nexus/types-testing/settle-outcome";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setJsonMode } from "../output";
@@ -31,6 +32,18 @@ import { setJsonMode } from "../output";
  * other proves this deadline fires on a question that genuinely never settles.
  * Without the second, "resolved in time" and "the deadline is broken" are the
  * same green.
+ *
+ * ── EVERY SETTLE IS AN `expect`, NEVER A BARE `await` ───────────────────────
+ *
+ * A bare `await withinDeadline(…)` on its own line is not an assertion, so a
+ * mutant that makes the call hang reds the block from the HELPER: zero arms
+ * execute, and vitest collapses every such block into one shared `Error:` whose
+ * only frame is the deadline. That is indistinguishable from a scored kill in
+ * colour, in exit code and in a mutation battery's count — N silent arms print
+ * LESS than one real failure. Wrapped as `await expect(…).resolves.toBe(false)`
+ * the settle carries its own verdict: a hang arrives as a matcher failure naming
+ * this arm, and `false` is the refusal this whole file is about, so the wrapper
+ * asserts the requirement rather than merely consuming the promise.
  */
 
 const { question } = vi.hoisted(() => ({ question: vi.fn() }));
@@ -121,9 +134,8 @@ describe("a confirmation refuses when its question cannot be seen", () => {
     setTty(true, false, true);
     question.mockResolvedValue("y");
 
-    const proceed = await withinDeadline(
-      "confirmDestructive",
-      confirmDestructive("Delete it?", {})
+    const proceed = await settled(
+      withinDeadline("confirmDestructive", confirmDestructive("Delete it?", {}))
     );
 
     expect(question).toHaveBeenCalledTimes(1);
@@ -149,9 +161,8 @@ describe("a confirmation refuses when its question cannot be seen", () => {
   it("RETURNS instead of blocking when stdout and stderr are both redirected", async () => {
     setBothOutputsRedirected();
 
-    const proceed = await withinDeadline(
-      "confirmDestructive",
-      confirmDestructive("Delete it?", {})
+    const proceed = await settled(
+      withinDeadline("confirmDestructive", confirmDestructive("Delete it?", {}))
     );
 
     expect(proceed).toBe(false);
@@ -163,7 +174,9 @@ describe("a confirmation refuses when its question cannot be seen", () => {
     // is never reachable.
     setBothOutputsRedirected();
 
-    await withinDeadline("confirmDestructive", confirmDestructive("Delete it?", {}));
+    await expect(
+      withinDeadline("confirmDestructive", confirmDestructive("Delete it?", {}))
+    ).resolves.toBe(false);
 
     expect(question).not.toHaveBeenCalled();
   });
@@ -171,7 +184,9 @@ describe("a confirmation refuses when its question cannot be seen", () => {
   it("sets a non-zero exit code, so a script learns nothing happened", async () => {
     setBothOutputsRedirected();
 
-    await withinDeadline("confirmDestructive", confirmDestructive("Delete it?", {}));
+    await expect(
+      withinDeadline("confirmDestructive", confirmDestructive("Delete it?", {}))
+    ).resolves.toBe(false);
 
     expect(process.exitCode).not.toBe(0);
     expect(process.exitCode).not.toBe(undefined);
@@ -191,11 +206,14 @@ describe("a confirmation refuses when its question cannot be seen", () => {
     const log = console.log;
     console.log = (...args: unknown[]): void => void chunks.push(args.map(String).join(" "));
 
+    // The wrapper goes INSIDE the try: the `finally` is what puts `console.log`
+    // back, and nothing here asserts that restore happened — so a wrapper
+    // hoisted above the try would leak the swap into every later arm of the run
+    // on the first failure, silently and not in this spec.
     try {
-      await withinDeadline(
-        "confirmDestructive",
-        confirmDestructive("Delete it?", { rerun: RERUN })
-      );
+      await expect(
+        withinDeadline("confirmDestructive", confirmDestructive("Delete it?", { rerun: RERUN }))
+      ).resolves.toBe(false);
     } finally {
       console.log = log;
     }
@@ -217,11 +235,21 @@ describe("a confirmation refuses when its question cannot be seen", () => {
     const error = console.error;
     console.error = (...args: unknown[]): void => void said.push(args.map(String).join(" "));
 
+    // Both wrappers INSIDE the try, and in this order. The `finally` restores
+    // `console.error`, and the swap has to be live DURING both calls or `said`
+    // is empty and the count below reds for the wrong reason — so hoisting
+    // either one above the try breaks the arm twice over. The two calls and
+    // their order are untouched: each still emits exactly one refusal line, so
+    // the `toHaveLength(2)` below counts the same two it always did.
     try {
       setTty(false, false, false);
-      await withinDeadline("stdin closed", confirmDestructive("Delete it?", {}));
+      await expect(
+        withinDeadline("stdin closed", confirmDestructive("Delete it?", {}))
+      ).resolves.toBe(false);
       setBothOutputsRedirected();
-      await withinDeadline("outputs redirected", confirmDestructive("Delete it?", {}));
+      await expect(
+        withinDeadline("outputs redirected", confirmDestructive("Delete it?", {}))
+      ).resolves.toBe(false);
     } finally {
       console.error = error;
     }
@@ -240,9 +268,8 @@ describe("a confirmation refuses when its question cannot be seen", () => {
   it("still proceeds on --yes with nothing visible, and asks nothing", async () => {
     setBothOutputsRedirected();
 
-    const proceed = await withinDeadline(
-      "confirmDestructive --yes",
-      confirmDestructive("Delete it?", { yes: true })
+    const proceed = await settled(
+      withinDeadline("confirmDestructive --yes", confirmDestructive("Delete it?", { yes: true }))
     );
 
     expect(question).not.toHaveBeenCalled();

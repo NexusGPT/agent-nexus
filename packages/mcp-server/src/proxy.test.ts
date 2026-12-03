@@ -6,13 +6,13 @@ import { join } from "node:path";
 import type { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { createMcpForwarder } from "./proxy.forwarder";
 import {
-  createMcpForwarder,
   DEFAULT_REQUEST_TIMEOUT_MS,
   LONG_RUNNING_TOOL_TIMEOUT_MS,
   LONG_RUNNING_TOOLS,
   requestTimeoutMs
-} from "./proxy";
+} from "./proxy.timeout";
 
 // Mock the config module so key/url/org resolution is hermetic. Tests that pass
 // an explicit apiKey + baseUrl never reach the first two; `resolveOrganizationId`

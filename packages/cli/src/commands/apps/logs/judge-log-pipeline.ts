@@ -53,6 +53,21 @@ export function judgeLogPipelineBeforeFollow(
   return judge(pipeline, "follow");
 }
 
+/**
+ * The node count, or NOTHING — never a number the gateway did not send.
+ *
+ * 🔴 BOTH HALVES OR NEITHER. The counts are omitted together when the census
+ * could not run, and defaulting either to `0` would print "0/0 nodes reporting"
+ * beside the word "healthy" — a population nobody measured, stated as one.
+ * Saying less is correct here: the sentence's claim is the pipeline's health,
+ * which the verdict does carry.
+ */
+function reportingClause(pipeline: VibeLogPipelineHealthDto): string {
+  const { reportingNodes, expectedNodes } = pipeline;
+  if (reportingNodes === undefined || expectedNodes === undefined) return "";
+  return ` (${reportingNodes}/${expectedNodes} nodes reporting)`;
+}
+
 function judge(
   pipeline: VibeLogPipelineHealthDto | undefined,
   read: "some-lines" | "no-lines" | "follow"
@@ -63,19 +78,17 @@ function judge(
       note:
         read !== "no-lines"
           ? null
-          : `No log lines in this window. The log pipeline is healthy ` +
-            `(${pipeline.reportingNodes}/${pipeline.expectedNodes} nodes reporting), ` +
-            `so the app printed nothing here.`
+          : `No log lines in this window. The log pipeline is healthy` +
+            `${reportingClause(pipeline)}, so the app printed nothing here.`
     };
   }
 
+  const silent = pipeline?.silentNodes ?? [];
   const why =
     pipeline === undefined
       ? "this tenant's log gateway predates pipeline health checks, so it cannot vouch for completeness"
       : `the log pipeline is ${pipeline.status} (${pipeline.reason}): ${pipeline.detail}` +
-        (pipeline.silentNodes.length > 0
-          ? ` Silent nodes: ${pipeline.silentNodes.join(", ")}.`
-          : "");
+        (silent.length > 0 ? ` Silent nodes: ${silent.join(", ")}.` : "");
 
   const message =
     read === "follow"

@@ -139,6 +139,41 @@ async function withinDeadline<T>(label: string, work: Promise<T>): Promise<T> {
   }
 }
 
+/**
+ * What a promise REJECTED with, or an Error saying it resolved instead.
+ *
+ * `.catch((err) => err)` alone is the shape that lies: a promise that RESOLVES
+ * yields its own value, so the binding becomes whatever the subject returned —
+ * `null` from `resolveApiKey`, a key string from `ask` — and every arm below it
+ * then reads a property off the wrong thing. Two ways that is scored as a kill
+ * nothing asserted: `(refusal as CategorizedCliError).exitCode` is `undefined`,
+ * which SATISFIES `not.toBe(0)`; and on a `null` resolution the dereference
+ * throws an ordinary `TypeError` before the block's first `expect` runs. Here
+ * the binding is always an object, so the arm's own assertion executes and the
+ * red names the subject.
+ *
+ * 🔴 A LOCAL COPY ON PURPOSE, NOT A DRY OVERSIGHT. The original is `failureOf`
+ * in `apps/backend/src/_common/testing/settle-within.ts`, and it is unreachable
+ * from here: `@nexus/backend` is in neither the dependencies nor the
+ * devDependencies of `@agent-nexus/cli`, and the `src/*` alias its importers
+ * resolve through is declared in `apps/backend/tsconfig.json` alone — this
+ * package's tsconfig carries no `paths` block at all.
+ *
+ * ⚠️ AND NO ONE HELPER CAN SERVE BOTH LOGIN SPECS, WHICH IS WHY THE TWIN IN
+ * `packages/mcp-server` IS NOT AN IMPORT OF THIS ONE. `@agent-nexus/cli` and
+ * `@agent-nexus/sdk` both already carry `@nexus/types-testing`, so a shared
+ * home has reach over them the moment an export lands there.
+ * `@agent-nexus/mcp-server` declares NO workspace dependency whatsoever — not
+ * `@nexus/types-testing`, not even `@nexus/types` — so it has no shared home to
+ * converge onto, and giving it one is a dependency decision rather than a move.
+ * Measured off the three `package.json` files, 2026-12-03.
+ */
+const failureOf = (work: Promise<unknown>): Promise<unknown> =>
+  work.then(
+    () => new Error("expected a rejection, got a resolution"),
+    (error: unknown) => error
+  );
+
 const KEY_PROMPT = "Paste your API key (nxs_...): ";
 
 describe("an auth login prompt is never written where nobody can read it", () => {
@@ -157,8 +192,8 @@ describe("an auth login prompt is never written where nobody can read it", () =>
    * direct `promptStream()` writes, and an absence arm phrased over `toStdout`
    * is satisfied by a haystack that could never have held the string — measured,
    * against the mutant that puts the organization list back on `console.log`:
-   * the presence arm red and its `toStdout` pair stayed green. The sixth form in
-   * `core/vacuous-assertions.md`. So an "it is NOT on the wrong stream" claim
+   * the presence arm red and its `toStdout` pair stayed green — an absence over a
+   * haystack that could never hold it. So an "it is NOT on the wrong stream" claim
    * goes over THIS array, which the same mutant proves can hold it.
    */
   let logged: string[] = [];
@@ -179,13 +214,36 @@ describe("an auth login prompt is never written where nobody can read it", () =>
     setTty(true, false, false);
   }
 
-  /** Deliver a line as the terminal would, to the interface `ask` opened. */
+  /**
+   * Deliver a line as the terminal would, to the interface `ask` opened.
+   *
+   * ══════════════════════════════════════════════════════════════════════════════
+   * 🔴 THE PRECONDITION IS AN `expect`, NEVER A FIXTURE THROW, AND THAT IS THIS
+   *    HELPER'S WHOLE CONTRACT.
+   * ══════════════════════════════════════════════════════════════════════════════
+   *
+   * A refused `ask` opens no interface, so under a gate widened to a bare
+   * `!canAsk()` the two piped arms below reach this helper with `interfaces`
+   * empty. A throw here reds the BLOCK without executing one assertion, so a
+   * mutant that refuses a SHIPPED piped run is scored dead by the fixture
+   * declining to type into an interface nobody opened — a kill credited to the
+   * harness rather than to any arm — a known shape, not a quirk of this fixture —
+   * and indistinguishable from a scored red in both colour and exit code.
+   *
+   * `createInterface` is the subject's own record, so the red names what the
+   * SUBJECT did. The throw below is retained and is unreachable from any subject
+   * behaviour: the fake pushes onto `interfaces` inside the very call the
+   * assertion above has just counted.
+   */
   function typeLine(line: string): void {
+    expect(createInterface).toHaveBeenCalledTimes(1);
     // Indexed, not `.at(-1)`: this package's `lib` predates `Array.prototype.at`,
     // and vitest transpiles without typechecking — so the green run said nothing
     // and the pre-commit typecheck is what refused it (TS2550).
     const rl: FakeInterface | undefined = interfaces[interfaces.length - 1];
-    if (!rl) throw new Error("no readline interface was opened — nothing to type into");
+    if (!rl) {
+      throw new Error("createInterface ran and recorded no interface — a FIXTURE defect");
+    }
     const onLine = rl.handlers.get("line");
     if (!onLine) throw new Error("the interface registered no `line` handler");
     onLine(line);
@@ -296,13 +354,13 @@ describe("an auth login prompt is never written where nobody can read it", () =>
   // ───────────────────────────────────────────────────────────────────────────
 
   it("a piped run OPENS the interface, asserted BEFORE anything is typed into it", async () => {
-    // 🔴 ITS OWN ASSERTION FIRES; THE ARM BELOW'S DOES NOT. That one has to
-    // `typeLine` before it can assert the answer, and `typeLine` throws outright
-    // when no interface was opened — so under a gate widened to a bare
-    // `!canAsk()` it reds inside the HELPER and `resolves.toBe(...)` never runs.
-    // The unit of a test result is the BLOCK, so that red proves the path was
-    // reached and scores nothing about what the arm claims
-    // (`core/vacuous-assertions.md`, fourth form). This one asserts first.
+    // 🔴 THIS ARM REACHES ITS CLAIM WITH NOTHING BETWEEN THE CALL AND THE
+    // ASSERTION, WHICH IS WHY IT NEEDS NO FIXTURE GUARANTEE AT ALL. The two arms
+    // below can only assert what the subject DID with a line, so each one goes
+    // through `typeLine` first — and that a failure there arrives as an `expect`
+    // rather than as a throw is a contract that helper carries, for the reason its
+    // header gives. This one asks the subject's record directly and depends on
+    // neither.
     setTty(false, false, false);
     const { ask } = createPrompter();
 
@@ -402,9 +460,7 @@ describe("an auth login prompt is never written where nobody can read it", () =>
     setBothOutputsRedirected();
     const { ask } = createPrompter();
 
-    const refusal: unknown = await withinDeadline("refused ask", ask(KEY_PROMPT)).catch(
-      (err: unknown) => err
-    );
+    const refusal: unknown = await failureOf(withinDeadline("refused ask", ask(KEY_PROMPT)));
 
     expect(refusal).toBeInstanceOf(CategorizedCliError);
     expect((refusal as CategorizedCliError).exitCode).toBe(EXIT_CODES["invalid-input"]);
@@ -414,9 +470,7 @@ describe("an auth login prompt is never written where nobody can read it", () =>
     setBothOutputsRedirected();
     const { ask } = createPrompter();
 
-    const refusal: unknown = await withinDeadline("refused ask", ask(KEY_PROMPT)).catch(
-      (err: unknown) => err
-    );
+    const refusal: unknown = await failureOf(withinDeadline("refused ask", ask(KEY_PROMPT)));
 
     expect((refusal as CategorizedCliError).message).toContain("Paste your API key (nxs_...)");
     expect((refusal as CategorizedCliError).message).toContain("nowhere to show the question");
@@ -426,9 +480,7 @@ describe("an auth login prompt is never written where nobody can read it", () =>
     setBothOutputsRedirected();
     const { ask } = createPrompter();
 
-    const refusal: unknown = await withinDeadline("refused ask", ask(KEY_PROMPT)).catch(
-      (err: unknown) => err
-    );
+    const refusal: unknown = await failureOf(withinDeadline("refused ask", ask(KEY_PROMPT)));
 
     const hint = String((refusal as CategorizedCliError).hint ?? "");
     expect(hint).toContain("--api-key");
@@ -446,9 +498,7 @@ describe("an auth login prompt is never written where nobody can read it", () =>
     setJsonMode(true);
     const { ask } = createPrompter();
 
-    const refusal: unknown = await withinDeadline("refused ask", ask(KEY_PROMPT)).catch(
-      (err: unknown) => err
-    );
+    const refusal: unknown = await failureOf(withinDeadline("refused ask", ask(KEY_PROMPT)));
 
     const said: string[] = [];
     const log = console.log;
@@ -481,9 +531,7 @@ describe("an auth login prompt is never written where nobody can read it", () =>
     setBothOutputsRedirected();
     const { ask } = createPrompter();
 
-    const refusal: unknown = await withinDeadline("refused ask", ask(KEY_PROMPT)).catch(
-      (err: unknown) => err
-    );
+    const refusal: unknown = await failureOf(withinDeadline("refused ask", ask(KEY_PROMPT)));
 
     expect((refusal as CategorizedCliError).exitCode).not.toBe(0);
     expect((refusal as CategorizedCliError).exitCode).not.toBe(undefined);
@@ -501,8 +549,8 @@ describe("an auth login prompt is never written where nobody can read it", () =>
   //
   // So the pair below is over `openUrl`, and the PRESENCE arm is what makes the
   // absence one evidence — one `vi.fn`, one call shape, two trees. An absence arm
-  // with no presence twin over the same instrument is the sixth form in
-  // `core/vacuous-assertions.md`, and this file already carries one specimen of
+  // with no presence twin over the same instrument proves nothing, and this file
+  // already carries one specimen of
   // it (`logged` vs `toStdout`, above).
   //
   // The REAL prompter is used rather than a resolving stub, deliberately: with
@@ -544,9 +592,9 @@ describe("an auth login prompt is never written where nobody can read it", () =>
     setBothOutputsRedirected();
     const { ask } = createPrompter();
 
-    await withinDeadline("refused resolveApiKey", resolveApiKey(ask, undefined)).catch(
-      () => undefined
-    );
+    await expect(
+      withinDeadline("refused resolveApiKey", resolveApiKey(ask, undefined))
+    ).rejects.toBeInstanceOf(CategorizedCliError);
 
     expect(toStdout.join("")).not.toContain(SETTINGS_URL);
     expect(toStderr.join("")).not.toContain(SETTINGS_URL);
@@ -560,10 +608,9 @@ describe("an auth login prompt is never written where nobody can read it", () =>
     setBothOutputsRedirected();
     const { ask } = createPrompter();
 
-    const refusal: unknown = await withinDeadline(
-      "refused resolveApiKey",
-      resolveApiKey(ask, undefined)
-    ).catch((err: unknown) => err);
+    const refusal: unknown = await failureOf(
+      withinDeadline("refused resolveApiKey", resolveApiKey(ask, undefined))
+    );
 
     expect(refusal).toBeInstanceOf(CategorizedCliError);
     expect((refusal as CategorizedCliError).exitCode).toBe(EXIT_CODES["invalid-input"]);

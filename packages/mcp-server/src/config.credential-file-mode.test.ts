@@ -15,8 +15,8 @@ import { resetLoosePermissionWarning } from "./secret-file";
  * that merges into an existing profiles document, and the V1 fallback — and both
  * passed `mode: 0o600`, which `open(2)` ignores on a file that already exists.
  *
- * ⚠️ HOME IS SET BEFORE `./config` IS IMPORTED: the module resolves
- * `~/.nexus-mcp/config.json` once, at load.
+ * ⚠️ HOME IS SET BEFORE `./config` IS IMPORTED: `config-store.ts`, which that
+ * index loads, resolves `~/.nexus-mcp/config.json` once, at module load.
  */
 
 type ConfigModule = typeof import("./config");

@@ -5,6 +5,7 @@ import {
   resolveBaseUrlWithSource,
   resolveOrganization
 } from "../config";
+import { resolveApiKeyLine } from "./whoami.api-key-line";
 
 /**
  * Print the current configuration: base URL, masked API key, env.
@@ -29,27 +30,11 @@ export async function whoamiCommand(selection: BaseUrlSelection = {}): Promise<v
   const { baseUrl, source: baseUrlSource } = resolveBaseUrlWithSource(selection);
   const urlSource = labelFor(baseUrlSource);
 
-  // Determine API key source + mask
-  let keyDisplay = "(none)";
-  let keySource = "";
-  if (process.env.NEXUS_API_KEY) {
-    keyDisplay = mask(process.env.NEXUS_API_KEY);
-    keySource = "NEXUS_API_KEY env";
-  } else if (config.apiKey) {
-    keyDisplay = mask(config.apiKey);
-    keySource = "config file";
-  }
-
-  // An org-unbound key (`nxs_p_` personal, `nxs_o_` platform-operator) carries no
-  // organization at all, so with none selected the SERVER decides the tenant.
-  // An org-scoped key answers from its own. Saying "the key's own organization
-  // decides" for both hides the wrong-tenant case this block exists to surface.
-  const apiKey = process.env.NEXUS_API_KEY ?? config.apiKey;
-  const keyIsCrossOrg = apiKey !== undefined && /^nxs_[po]_/.test(apiKey);
-  const orgFallbackLabel = (): string =>
-    keyIsCrossOrg
-      ? "(NONE SELECTED — this key is org-unbound, so the server picks the tenant)"
-      : "(none — the key's own organization decides)";
+  // Both the key's own line and the organization line's fallback come out of ONE
+  // resolution, for the same reason the labels above and below do: the precedence
+  // written twice is two things that agree today, and the one that drifts is the
+  // line whose job is saying where the value came from.
+  const key = resolveApiKeyLine(config);
 
   // The organization is a SECOND resolution and does not follow the key: an
   // org-unbound token acts on whichever one `organization-id` names. Printing
@@ -65,9 +50,9 @@ export async function whoamiCommand(selection: BaseUrlSelection = {}): Promise<v
   const orgSource = source === "env" ? "NEXUS_ORGANIZATION_ID env" : "profile (nexus auth use-org)";
 
   console.log(`  Base URL:  ${baseUrl} (${urlSource})`);
-  console.log(`  API Key:   ${keyDisplay}${keySource ? ` (${keySource})` : ""}`);
+  console.log(`  API Key:   ${key.display}${key.source ? ` (${key.source})` : ""}`);
   console.log(
-    `  Org:       ${organizationId ?? orgFallbackLabel()}` +
+    `  Org:       ${organizationId ?? key.orgFallbackLabel}` +
       (organizationId ? ` (${orgSource})` : "")
   );
   console.log(`  Profile:   ${process.env.NEXUS_PROFILE ?? "(active profile)"}`);
@@ -96,9 +81,4 @@ function labelFor(source: BaseUrlSource): string {
     case "default":
       return "default (production)";
   }
-}
-
-function mask(key: string): string {
-  if (key.length <= 8) return "****";
-  return key.slice(0, 4) + "..." + key.slice(-4);
 }

@@ -76,14 +76,16 @@ const PACKAGES = join(HERE, "..", "..");
 /**
  * The CLI's canon.
  *
- * ⚠️ `cli/src/config.ts` IS A RE-EXPORT INDEX AND HOLDS NO RESOLVER. Pointed at
- * it, every `bodyOf` below returns `null` and every selector-order assertion
- * compares `[]` against `[]` — the empty-region failure the locator arm exists
- * to refuse. The chain lives in `config-resolve.ts`, with `resolveProfile`
- * beside it because the two share the `NEXUS_BASE_URL` read the census tracks.
+ * ⚠️ `config.ts` IS A RE-EXPORT INDEX IN BOTH PACKAGES AND HOLDS NO RESOLVER.
+ * Pointed at either, every `bodyOf` below returns `null` and every
+ * selector-order assertion compares `[]` against `[]` — the empty-region
+ * failure the locator arm exists to refuse. The CLI's chain lives in
+ * `config-resolve.ts`, with `resolveProfile` beside it because the two share the
+ * `NEXUS_BASE_URL` read the census tracks; the bridge's lives in
+ * `config-base-url.ts`.
  */
 const CLI_CONFIG = join(PACKAGES, "cli", "src", "config-resolve.ts");
-const MCP_CONFIG = join(PACKAGES, "mcp-server", "src", "config.ts");
+const MCP_CONFIG = join(PACKAGES, "mcp-server", "src", "config-base-url.ts");
 
 /**
  * The files allowed to read the base-URL env var in a value position.
@@ -95,7 +97,7 @@ const MCP_CONFIG = join(PACKAGES, "mcp-server", "src", "config.ts");
  */
 const SANCTIONED_ENV_READERS = [
   "cli/src/config-resolve.ts",
-  "mcp-server/src/config.ts",
+  "mcp-server/src/config-base-url.ts",
   "sdk/src/client.ts"
 ] as const;
 

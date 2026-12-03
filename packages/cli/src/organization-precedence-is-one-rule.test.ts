@@ -67,19 +67,20 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const PACKAGES = join(HERE, "..", "..");
 
 /**
- * The CLI's selector.
+ * The two selectors, one per published package.
  *
- * ⚠️ `cli/src/config.ts` IS A RE-EXPORT INDEX AND HOLDS NO RESOLVER. Pointed at
- * it, `bodyOf` returns `null` and every selector-order assertion compares `[]`
- * against `[]` — the empty-region failure the locator arm exists to refuse.
+ * ⚠️ `config.ts` IS A RE-EXPORT INDEX IN BOTH PACKAGES AND HOLDS NO RESOLVER.
+ * Pointed at either, `bodyOf` returns `null` and every selector-order assertion
+ * compares `[]` against `[]` — the empty-region failure the locator arm exists
+ * to refuse. Each package's resolver lives in its own `config-organization.ts`.
  */
 const CLI_CONFIG = join(PACKAGES, "cli", "src", "config-organization.ts");
-const MCP_CONFIG = join(PACKAGES, "mcp-server", "src", "config.ts");
+const MCP_CONFIG = join(PACKAGES, "mcp-server", "src", "config-organization.ts");
 
 /** The two files allowed to read the org env var in a value position. */
 const SANCTIONED_SELECTORS = [
   "cli/src/config-organization.ts",
-  "mcp-server/src/config.ts"
+  "mcp-server/src/config-organization.ts"
 ] as const;
 
 const ORG_ENV_TOKEN = ["process", "env", "NEXUS_ORGANIZATION_ID"].join(".");

@@ -105,22 +105,33 @@ export { formatContractReport, MAX_ARRAY_SAMPLE, MAX_ISSUES } from "./response-c
 export { DEFAULT_REQUEST_TIMEOUT_MS, LONG_RUNNING_TIMEOUT_MS } from "./timeouts";
 
 // Types
-export type {
-  AwaitThreadOptions,
-  AwaitThreadResult,
-  ListPromptAssistantThreadsParams,
-  PromptAssistantChatBody,
-  PromptAssistantChatResponse,
-  PromptAssistantTerminalStatus,
-  PromptAssistantThreadMessage,
-  PromptAssistantThreadProgress,
-  PromptAssistantThreadResponse,
-  PromptAssistantThreadSummary,
-  PromptAssistantWaitUntil,
-  PromptResult,
-  WaitForThreadOptions,
-  WaitForThreadResult
-} from "./resources/prompt-assistant";
+/**
+ * DERIVED, never restated.
+ *
+ * This was a hand-maintained list of the 14 types `./resources/prompt-assistant`
+ * declares, and it had already drifted: `AwaitThreadOptions`,
+ * `AwaitThreadResult` and `PromptAssistantThreadProgress` were missing for as
+ * long as anyone had been adding to it by hand. `awaitThread` is public, so what
+ * was impossible was DECLARING a variable to hold what it takes or hands back —
+ * the same shape that cost `packages/cli` 15 `as any` casts when the types
+ * barrel had a hole, and invisible to every runtime test because an import that
+ * does not resolve is a compile error and nothing else.
+ *
+ * `export type *` cannot drift. It is the same fix, and the same reasoning, as
+ * the `export *` over `./resources` above and the `export type * from "./types"`
+ * at the foot of this file.
+ *
+ * What decides membership is now `./resources/prompt-assistant` itself. Measured
+ * before converting: its 14 exported types collide with none of the names the
+ * `types/` barrel declares, so this statement sitting above
+ * `export type * from "./types"` produces no ambiguous re-export.
+ *
+ * The VALUES below stay named by hand, and have to: `export type *` carries
+ * types only, so a type-only export of `PROMPT_ASSISTANT_MAX_WAIT_SECONDS`
+ * would ship a root where reading the server's hold cap to size a caller's own
+ * abort is a runtime `undefined`. Same reason `PAGING_STATES` is named above.
+ */
+export type * from "./resources/prompt-assistant";
 export {
   isPromptAssistantTerminalStatus,
   PROMPT_ASSISTANT_MAX_WAIT_SECONDS,

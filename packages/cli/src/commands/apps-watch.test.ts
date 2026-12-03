@@ -220,6 +220,14 @@ describe("watchDeployment", () => {
     expect(io.clock()).toBe(1_000_000 + OPTIONS.pollIntervalMs);
   });
 
+  it("ends at once on a RETIRED deployment — its app was deleted, so it will never go live", async () => {
+    const io = makeIo(["DEPLOYING", "RETIRED"], [APP()]);
+    const outcome = await watchDeployment(io, OPTIONS, () => {});
+    expect(outcome.kind).toBe("retired");
+    // Decided on the read that saw it, not after the deploy timeout.
+    expect(io.clock()).toBe(1_000_000 + OPTIONS.pollIntervalMs);
+  });
+
   it("reports a REJECTED gate at once instead of waiting out the deploy timeout", async () => {
     // The deployment stays AWAITING_APPROVAL forever on a reject — the backend
     // says so ("REJECTs leave the deployment where it is"). Reading only the
@@ -406,6 +414,16 @@ describe("reportWatchOutcome — cancelled", () => {
     });
     expect(code).not.toBe(0);
     expect(text).toContain("v7 never went live — its build was cancelled");
+    expect(text).not.toMatch(/fail/i);
+  });
+
+  it("a retired deployment exits non-zero, says its app was deleted, and blames nothing", () => {
+    const { code, text } = captureReport({
+      kind: "retired",
+      deployment: DEPLOYMENT("RETIRED")
+    });
+    expect(code).not.toBe(0);
+    expect(text).toContain("v7 will never go live — its app was deleted");
     expect(text).not.toMatch(/fail/i);
   });
 });

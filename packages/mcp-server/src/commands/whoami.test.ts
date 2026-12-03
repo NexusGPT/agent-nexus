@@ -29,9 +29,10 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
  * environment keeps naming a selector that no longer answered. Measured both
  * ways — see the file's own mutation note in the PR.
  *
- * ⚠️ HOME IS SET BEFORE THE MODULES ARE IMPORTED. `config.ts` resolves
- * `~/.nexus-mcp/config.json` once, at load, so a static import would bind this
- * suite to whatever profiles the machine happens to have.
+ * ⚠️ HOME IS SET BEFORE THE MODULES ARE IMPORTED. `config-store.ts` resolves
+ * `~/.nexus-mcp/config.json` once, from `os.homedir()`, at module load — and
+ * importing `./config` loads that leaf at the same instant — so a static import
+ * would bind this suite to whatever profiles the machine happens to have.
  */
 
 type WhoamiModule = typeof import("./whoami");

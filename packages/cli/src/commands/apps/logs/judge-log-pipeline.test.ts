@@ -61,6 +61,26 @@ describe("judgeLogPipeline — the page matrix", () => {
       judgeLogPipeline({ ...HEALTHY, status: "unverified", reason: "check_failed" }, 0).kind
     ).toBe("untrusted");
   });
+
+  it("renders NO count when the gateway sent none — never a defaulted 0/0", () => {
+    // Absent means not measured. Defaulting either half would print
+    // "healthy (0/0 nodes reporting)", a population nobody counted stated as one.
+    const { expectedNodes, reportingNodes, ...unmeasured } = HEALTHY;
+    void expectedNodes;
+    void reportingNodes;
+    const judgement = judgeLogPipeline(unmeasured, 0);
+    expect(judgement.kind).toBe("trusted");
+    const note = judgement.kind === "trusted" ? (judgement.note ?? "") : "";
+    expect(note).toContain("The log pipeline is healthy, so the app printed nothing here.");
+    expect(note).not.toContain("nodes reporting");
+  });
+
+  it("names no silent nodes when the list is absent rather than empty", () => {
+    const { silentNodes, ...unmeasured } = SILENT;
+    void silentNodes;
+    const judgement = judgeLogPipeline(unmeasured, 0);
+    expect(judgement.kind === "untrusted" ? judgement.message : "").not.toContain("Silent nodes:");
+  });
 });
 
 describe("judgeLogPipelineBeforeFollow", () => {

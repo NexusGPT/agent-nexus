@@ -201,7 +201,18 @@ describe("CONTROLS — the picker is reachable, and the deadline can fire", () =
     atATerminal();
     question.mockResolvedValue("9");
 
-    await withinDeadline("maybePickLocation", maybePickLocation(DETECTED, OPTS, CWD, HOME));
+    // 🚨 WRAPPED, NOT BARE — THE SETTLE IS ITSELF A SCORED ASSERTION. A bare
+    // `await withinDeadline(…)` reds this whole block with ZERO assertions
+    // executed when the subject hangs, because the deadline's raw `Error` names
+    // the helper rather than any arm — so the mutant is killed by the timeout
+    // and the arms below go unscored. And when the subject merely resolves
+    // WRONGLY the bare form notices nothing at all: measured on this file,
+    // `default: return null` → `return detected` left this arm GREEN bare and
+    // reds it wrapped. `null` is the whole discriminator here — the first
+    // CONTROL above owns why — so the resolution is the arm, not a preamble.
+    await expect(
+      withinDeadline("maybePickLocation", maybePickLocation(DETECTED, OPTS, CWD, HOME))
+    ).resolves.toBeNull();
 
     // The PRESENT half that every absence below is read against: this harness
     // demonstrably carries output.
@@ -247,7 +258,10 @@ describe("at a terminal with BOTH outputs redirected: keeps detection, never blo
     bothOutputsRedirected();
     question.mockImplementation(NEVER);
 
-    await withinDeadline("maybePickLocation", maybePickLocation(DETECTED, OPTS, CWD, HOME));
+    // Wrapped, not bare — the CONTROL block above owns why.
+    await expect(
+      withinDeadline("maybePickLocation", maybePickLocation(DETECTED, OPTS, CWD, HOME))
+    ).resolves.toBe(DETECTED);
 
     // Its positive twin is the first CONTROL above, over this same spy, which
     // REQUIRES a call — so "not called" here cannot be satisfied by a mock that
@@ -259,7 +273,10 @@ describe("at a terminal with BOTH outputs redirected: keeps detection, never blo
     bothOutputsRedirected();
     question.mockImplementation(NEVER);
 
-    await withinDeadline("maybePickLocation", maybePickLocation(DETECTED, OPTS, CWD, HOME));
+    // Wrapped, not bare — the CONTROL block above owns why.
+    await expect(
+      withinDeadline("maybePickLocation", maybePickLocation(DETECTED, OPTS, CWD, HOME))
+    ).resolves.toBe(DETECTED);
 
     // Printing the options and then not asking would leave three paths and a
     // dangling prompt in the operator's log file with nothing waiting on them.

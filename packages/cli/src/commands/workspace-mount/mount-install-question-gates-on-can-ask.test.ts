@@ -1,3 +1,4 @@
+import { settled } from "@nexus/types-testing/settle-outcome";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The install itself is faked: this spec pins the QUESTION and what happens
@@ -49,6 +50,21 @@ import { rcloneReadiness } from "./rclone-readiness";
  * reached through `askAndInstall`, and the same `installDecision` guards it for
  * every caller of `rcloneReadiness`. Fixing the seam fixes them together, which
  * a per-call-site patch would not.
+ *
+ * ── EVERY SETTLE IS AN `expect`, NEVER A BARE `await` ───────────────────────
+ *
+ * A bare `await withinDeadline(…)` on its own line is not an assertion, so a
+ * mutant that makes the call hang reds the block from the HELPER: zero arms
+ * execute, and vitest collapses every such block into one shared `Error:` whose
+ * only frame is the deadline. That is indistinguishable from a scored kill in
+ * colour, in exit code and in a mutation battery's count. Wrapped as
+ * `await expect(…).resolves.toMatchObject({ ok: false })` the settle carries its
+ * own verdict, and that value is the fixture's STATED invariant rather than a
+ * transcription of the code: `machine()` builds a Mac with no FUSE library, so
+ * the preflight always has a problem and `rcloneReadiness` always returns one of
+ * the refusals its own docblock enumerates. Each arm's specific property is
+ * still asserted below its own settle, so a mutant that moves only that property
+ * leaves `ok: false` alone and reds the arm that owns it.
  */
 
 const OFFICIAL = "rclone v1.74.4\n- go/tags: cmount\n";
@@ -144,7 +160,9 @@ describe("CONTROLS — the question is reachable, and the deadline can fire", ()
   it("CONTROL: with a conversation available the question IS put", async () => {
     const { io, asked } = machine({ canAsk: true, answer: false });
 
-    await withinDeadline("rcloneReadiness", rcloneReadiness("auto", "ask", { io }));
+    await expect(
+      withinDeadline("rcloneReadiness", rcloneReadiness("auto", "ask", { io }))
+    ).resolves.toMatchObject({ ok: false });
 
     expect(asked).toEqual(["Install it now?"]);
   });
@@ -173,9 +191,8 @@ describe("a terminal on stdin with no readable output: refuses, never blocks", (
   it("REFUSES instead of blocking on a keystroke nobody was asked for", async () => {
     const { io } = machine({ stdinIsTTY: true, canAsk: false, answer: "never" });
 
-    const readiness = await withinDeadline(
-      "rcloneReadiness",
-      rcloneReadiness("auto", "ask", { io })
+    const readiness = await settled(
+      withinDeadline("rcloneReadiness", rcloneReadiness("auto", "ask", { io }))
     );
 
     expect(readiness.ok).toBe(false);
@@ -184,7 +201,9 @@ describe("a terminal on stdin with no readable output: refuses, never blocks", (
   it("never puts the question at all, because nobody could have read it", async () => {
     const { io, asked } = machine({ stdinIsTTY: true, canAsk: false, answer: "never" });
 
-    await withinDeadline("rcloneReadiness", rcloneReadiness("auto", "ask", { io }));
+    await expect(
+      withinDeadline("rcloneReadiness", rcloneReadiness("auto", "ask", { io }))
+    ).resolves.toMatchObject({ ok: false });
 
     // Its positive twin is the first CONTROL above, over this same recorder,
     // which REQUIRES the question — so an empty list here cannot be satisfied
@@ -195,9 +214,11 @@ describe("a terminal on stdin with no readable output: refuses, never blocks", (
   it("names the manual remedy, so the refusal is actionable from the log file", async () => {
     const { io, printed } = machine({ stdinIsTTY: true, canAsk: false, answer: "never" });
 
-    const readiness = await withinDeadline(
-      "rcloneReadiness",
-      rcloneReadiness("auto", "ask", { io })
+    // The dereference below — `readiness.refusal.message` — is the shape that
+    // dies by `TypeError` before its own arm when the subject fails to resolve.
+    // `settled` is what makes that a named assertion failure instead.
+    const readiness = await settled(
+      withinDeadline("rcloneReadiness", rcloneReadiness("auto", "ask", { io }))
     );
 
     // The PRESENT half that the absence above is read against: this run
@@ -210,7 +231,9 @@ describe("a terminal on stdin with no readable output: refuses, never blocks", (
   it("runs no installer, so nothing is downloaded on an unanswered question", async () => {
     const { io } = machine({ stdinIsTTY: true, canAsk: false, answer: "never" });
 
-    await withinDeadline("rcloneReadiness", rcloneReadiness("auto", "ask", { io }));
+    await expect(
+      withinDeadline("rcloneReadiness", rcloneReadiness("auto", "ask", { io }))
+    ).resolves.toMatchObject({ ok: false });
 
     // `sudo` and a 30 MB download behind a question nobody saw is the outcome
     // the refusal exists to prevent, and it is not implied by `ok: false`.
@@ -258,7 +281,9 @@ describe("the seam's two booleans answer two different questions", () => {
     // command it would have printed instead.
     const { io, printed } = machine({ stdinIsTTY: true, canAsk: false, answer: "never" });
 
-    await withinDeadline("rcloneReadiness", rcloneReadiness("auto", "ask", { io }));
+    await expect(
+      withinDeadline("rcloneReadiness", rcloneReadiness("auto", "ask", { io }))
+    ).resolves.toMatchObject({ ok: false });
 
     const offer = printed.join("\n");
     expect(offer).toContain("brew install");
@@ -272,7 +297,9 @@ describe("the seam's two booleans answer two different questions", () => {
     // about `stdinIsTTY` and not a constant.
     const { io, printed } = machine({ stdinIsTTY: false, canAsk: false });
 
-    await withinDeadline("rcloneReadiness", rcloneReadiness("auto", "ask", { io }));
+    await expect(
+      withinDeadline("rcloneReadiness", rcloneReadiness("auto", "ask", { io }))
+    ).resolves.toMatchObject({ ok: false });
 
     const offer = printed.join("\n");
     expect(offer).toContain("macOS shows its password window");
@@ -288,7 +315,13 @@ describe("the unchanged rows", () => {
   it("--install-deps installs with no question, whatever the streams are", async () => {
     const { io, asked } = machine({ stdinIsTTY: true, canAsk: false, answer: "never" });
 
-    await withinDeadline("rcloneReadiness", rcloneReadiness("auto", "install", { io }));
+    // `--install-deps` runs the plan with no question, and on this machine the
+    // second preflight still finds no FUSE library — so the readiness is the
+    // "installed, but the preflight still fails" refusal that
+    // `rcloneReadiness`'s docblock enumerates, not an `ok: true`.
+    await expect(
+      withinDeadline("rcloneReadiness", rcloneReadiness("auto", "install", { io }))
+    ).resolves.toMatchObject({ ok: false });
 
     expect(asked).toEqual([]);
     expect(runInstallPlan).toHaveBeenCalledTimes(1);
@@ -297,9 +330,8 @@ describe("the unchanged rows", () => {
   it("--no-install-deps refuses before a plan is built, and never asks", async () => {
     const { io, asked } = machine({ stdinIsTTY: true, canAsk: true, answer: "never" });
 
-    const readiness = await withinDeadline(
-      "rcloneReadiness",
-      rcloneReadiness("auto", "never", { io })
+    const readiness = await settled(
+      withinDeadline("rcloneReadiness", rcloneReadiness("auto", "never", { io }))
     );
 
     expect(readiness.ok).toBe(false);
@@ -309,9 +341,8 @@ describe("the unchanged rows", () => {
   it("an operator who answers n gets a refusal and no install", async () => {
     const { io, asked } = machine({ canAsk: true, answer: false });
 
-    const readiness = await withinDeadline(
-      "rcloneReadiness",
-      rcloneReadiness("auto", "ask", { io })
+    const readiness = await settled(
+      withinDeadline("rcloneReadiness", rcloneReadiness("auto", "ask", { io }))
     );
 
     expect(readiness.ok).toBe(false);

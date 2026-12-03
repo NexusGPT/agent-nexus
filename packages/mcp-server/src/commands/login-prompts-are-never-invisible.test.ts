@@ -185,7 +185,31 @@ import { loginCommand } from "./login";
 
 const DEADLINE_MS = 2_000;
 
-/** Bound the wait, so a hang arrives as a named failure instead of as silence. */
+/**
+ * Bound the wait, so a hang arrives as a named failure instead of as silence.
+ *
+ * ══════════════════════════════════════════════════════════════════════════════
+ * 🔴 EVERY CALL OF THIS HELPER IS WRAPPED IN AN `expect`, AND ON THE SUCCESS
+ *    PATH THAT IS A GUARD NO MUTANT CAN SCORE TODAY — SAID HERE RATHER THAN
+ *    LEFT AS A SILENT PASS.
+ * ══════════════════════════════════════════════════════════════════════════════
+ *
+ * A bare `await withinDeadline(...)` on its own line reds its block THROUGH this
+ * helper, executing no assertion at all, so a mutant is scored dead by the
+ * deadline declining rather than by any arm — the shape `runWithInputEnded`'s
+ * header below already argues against for the refusal arms.
+ *
+ * ⚠️ FOR THE SIX SUCCESS-PATH ARMS THE WRAPPER IS DEFENSIVE AND NOT
+ * DISCRIMINATING, and that is a measured claim rather than an untried one:
+ * `loginCommand` handles every failure with an early `return`, and its whole
+ * success path — `refuseUnanswerableAsk`, `announceSettingsPage`, `readApiKey`,
+ * `refuseMalformedKey`, `verifyKeyWithApi` — contains ZERO `throw` statements
+ * (measured per file, against `packages/cli/.../login.resolve-key.ts`'s 1 as the
+ * control). So nothing on that path can reject or hang, and no mutant can red
+ * these settles. The wrapper is kept because the claim it carries is the one
+ * this file exists to defend: the command RETURNS. The arms that DO score it are
+ * the refusal arms, which reach the hang the race in `login.read-key.ts` cures.
+ */
 async function withinDeadline<T>(label: string, work: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_resolve, reject) => {
@@ -246,10 +270,42 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
     setTty(true, false, false);
   }
 
-  /** Answer the question the way a terminal would. */
+  /**
+   * Answer the question the way a terminal would.
+   *
+   * ══════════════════════════════════════════════════════════════════════════════
+   * 🔴 THE PRECONDITION IS AN `expect`, NEVER A FIXTURE THROW, AND THAT IS THIS
+   *    HELPER'S WHOLE CONTRACT.
+   * ══════════════════════════════════════════════════════════════════════════════
+   *
+   * A throw here reds the BLOCK without executing one assertion, so a mutant that
+   * stops the question being asked is scored dead by the fixture DECLINING to
+   * answer a question nobody asked — a kill credited to the harness rather than to
+   * any arm — a known shape, not a quirk of this fixture. It is the same colour and
+   * the same exit code as a scored red, so no battery reading either can tell them
+   * apart.
+   *
+   * ⚠️ THE TWO ASSERTIONS ARE IN THIS ORDER BECAUSE `toContain` ON `undefined`
+   * REDS ON ITS OWN ARGUMENT VALIDATION, NOT ON THE SUBJECT. With no interface
+   * opened, `interfaces[0]?.questions` is `undefined` and the matcher reports
+   * `the given combination of arguments (undefined and string) is invalid for
+   * this assertion` — measured. That is an executed assertion, so it is already
+   * better than a throw, and it names the MATCHER where the reader needs the
+   * SUBJECT. `createInterface` first makes the red
+   * `expected "spy" to be called 1 times, but got 0 times`, and the `questions`
+   * arm then carries the stronger claim for every tree where one WAS opened.
+   *
+   * The throw below is retained and is unreachable from any subject behaviour:
+   * the fake pushes to `questions` and to `answerers` in one call, so a recorded
+   * question has a resolver behind it by construction.
+   */
   function typeLine(line: string): void {
+    expect(createInterface).toHaveBeenCalledTimes(1);
+    expect(interfaces[0]?.questions).toContain(KEY_PROMPT);
     const answer = answerers.shift();
-    if (!answer) throw new Error("nothing asked a question — there is no answer to deliver");
+    if (!answer) {
+      throw new Error("the question is recorded with no resolver behind it — a FIXTURE defect");
+    }
     answer(line);
   }
 
@@ -301,7 +357,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
     const run = loginCommand([]);
     await Promise.resolve();
     typeLine(GOOD_KEY);
-    await withinDeadline("login", run);
+    await expect(withinDeadline("login", run)).resolves.toBeUndefined();
 
     expect(createInterface).toHaveBeenCalledTimes(1);
     expect(interfaces[0].questions).toEqual([KEY_PROMPT]);
@@ -380,7 +436,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
     const run = loginCommand([]);
     await Promise.resolve();
     typeLine(GOOD_KEY);
-    await withinDeadline("login", run);
+    await expect(withinDeadline("login", run)).resolves.toBeUndefined();
 
     expect(saveConfig).toHaveBeenCalledWith(expect.objectContaining({ apiKey: GOOD_KEY }));
   });
@@ -429,7 +485,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
     const run = loginCommand([]);
     await Promise.resolve();
     typeLine(GOOD_KEY);
-    await withinDeadline("login", run);
+    await expect(withinDeadline("login", run)).resolves.toBeUndefined();
 
     expect(onStderr()).toContain("Validating");
   });
@@ -440,7 +496,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
     const run = loginCommand([]);
     await Promise.resolve();
     typeLine(GOOD_KEY);
-    await withinDeadline("login", run);
+    await expect(withinDeadline("login", run)).resolves.toBeUndefined();
 
     expect(onStdout()).not.toContain("Validating");
   });
@@ -454,7 +510,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
     const run = loginCommand([]);
     await Promise.resolve();
     typeLine(GOOD_KEY);
-    await withinDeadline("login", run);
+    await expect(withinDeadline("login", run)).resolves.toBeUndefined();
 
     expect(logged.join("\n")).toContain("Logged in successfully");
   });
@@ -465,18 +521,13 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
   // ───────────────────────────────────────────────────────────────────────────
 
   it("a piped run ASKS THE QUESTION — asserted before any answer is delivered", async () => {
-    // 🔴 ITS OWN `expect` FIRES; THE ARM BELOW'S DOES NOT, AND THAT IS WHY BOTH
-    // EXIST. That one must `typeLine` before it can assert what was saved, and
-    // `typeLine` throws outright when nothing asked — so under a gate widened to
-    // a bare `!canAsk()` it reds at line 252 on the FIXTURE'S precondition and
-    // `expect(createInterface)…` never runs. The unit of a test result is the
-    // BLOCK, so that red proves the path was reached and scores nothing about
-    // what the arm claims (`core/vacuous-assertions.md`, fourth form).
-    //
-    // Measured three times in one mission — here, and in both of `packages/cli`'s
-    // ask-site specs — so it is the mission's commonest false kill rather than a
-    // local quirk: a mutant that stops a question being asked is scored dead by
-    // the fixture DECLINING to answer a question nobody asked.
+    // 🔴 THIS ARM REACHES ITS CLAIM WITH NOTHING BETWEEN THE CALL AND THE
+    // ASSERTION, WHICH IS WHY IT NEEDS NO FIXTURE GUARANTEE AT ALL. Every other
+    // piped arm can only assert what the subject DID with a line, so each one
+    // goes through `typeLine` or `endInputOnOpenedInterface` first — and that a
+    // failure there arrives as an `expect` rather than as a throw is a contract
+    // those two helpers carry, for the reason their headers give. This one asks
+    // the subject's record directly and depends on neither.
     //
     // `questions` is the interface's own record, so "it asked" is measured on the
     // subject rather than inferred from the fixture not having thrown.
@@ -498,7 +549,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
     const run = loginCommand([]);
     await Promise.resolve();
     typeLine(GOOD_KEY);
-    await withinDeadline("piped login", run);
+    await expect(withinDeadline("piped login", run)).resolves.toBeUndefined();
 
     expect(createInterface).toHaveBeenCalledTimes(1);
     expect(saveConfig).toHaveBeenCalledWith(expect.objectContaining({ apiKey: GOOD_KEY }));
@@ -518,16 +569,62 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
   // process exits 0 here; in this runner it renders as a hang.
   // ───────────────────────────────────────────────────────────────────────────
 
-  /** `< /dev/null`: stdin is a file at EOF, so no terminal anywhere and no line. */
+  /**
+   * End input on the interface the subject opened — through an `expect`, never a
+   * fixture throw.
+   *
+   * ══════════════════════════════════════════════════════════════════════════════
+   * 🔴 ELEVEN ARMS SHARED ONE FALSE KILL HERE, AND IT IS THIS FILE'S COMMONEST.
+   * ══════════════════════════════════════════════════════════════════════════════
+   *
+   * Under a gate widened to a bare `!canAsk()` the subject refuses before opening
+   * anything, so `interfaces[0]` is `undefined`. Eleven arms reach their claim
+   * only by ending input first — nine through {@link runWithInputEnded}, two by
+   * indexing this array directly — so without the assertion below each of them
+   * reds on a fixture precondition or on a bare `TypeError`, **executing no
+   * `expect` at all**. A fixture-precondition red and a scored red share a COLOUR
+   * and an EXIT CODE, so any battery reading either counts all eleven as kills.
+   *
+   * Measured under that mutant with the assertion in place: 13 red blocks and 13
+   * executed assertions, every one of them `expected "spy" to be called 1 times,
+   * but got 0 times`.
+   *
+   * `createInterface` is the subject's own record, so the red now names what the
+   * SUBJECT failed to do. The throw below is retained and is unreachable from any
+   * subject behaviour: the fake pushes onto `interfaces` inside the very call the
+   * assertion above has just counted.
+   */
+  function endInputOnOpenedInterface(): void {
+    expect(createInterface).toHaveBeenCalledTimes(1);
+    const rl = interfaces[0];
+    if (!rl) {
+      throw new Error("createInterface ran and recorded no interface — a FIXTURE defect");
+    }
+    rl.endInput();
+  }
+
+  /**
+   * `< /dev/null`: stdin is a file at EOF, so no terminal anywhere and no line.
+   *
+   * 🔴 THE SETTLE IS WRAPPED IN AN `expect` FOR THE SAME REASON THE PRECONDITION
+   * ABOVE IS. A bare `await withinDeadline(...)` here rejects THROUGH the helper
+   * on any mutant that restores the hang — the nine arms that reach their claim
+   * this way would then red on a raw `did not settle within 2000ms`, executing no
+   * assertion, and be scored as kills for a property none of them asserted.
+   * Wrapped, the same mutant reds them on `promise rejected … instead of
+   * resolving`, which is the subject failing to return.
+   *
+   * ⚠️ The rejection is the DEADLINE's, so the arms that follow depend on this
+   * one assertion to turn a hang into a verdict — exactly what `withinDeadline`'s
+   * own header says it exists for. The wrapper is what makes it scorable.
+   */
   async function runWithInputEnded(): Promise<void> {
     setTty(false, false, false);
 
     const run = loginCommand([]);
     await Promise.resolve();
-    const rl = interfaces[0];
-    if (!rl) throw new Error("no interface was opened — there is no input to end");
-    rl.endInput();
-    await withinDeadline("login with input ended", run);
+    endInputOnOpenedInterface();
+    await expect(withinDeadline("login with input ended", run)).resolves.toBeUndefined();
   }
 
   it("RETURNS instead of blocking when input ends before the key arrives", async () => {
@@ -535,7 +632,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
 
     const run = loginCommand([]);
     await Promise.resolve();
-    interfaces[0].endInput();
+    endInputOnOpenedInterface();
 
     await expect(withinDeadline("login with input ended", run)).resolves.toBeUndefined();
   });
@@ -548,7 +645,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
     setTty(false, false, false);
 
     const run = loginCommand([]);
-    interfaces[0].endInput();
+    endInputOnOpenedInterface();
 
     await expect(withinDeadline("login with input ended", run)).resolves.toBeUndefined();
   });
@@ -637,7 +734,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
     // satisfied by a mock that is simply never reachable.
     setBothOutputsRedirected();
 
-    await withinDeadline("refused login", loginCommand([]));
+    await expect(withinDeadline("refused login", loginCommand([]))).resolves.toBeUndefined();
 
     expect(createInterface).not.toHaveBeenCalled();
   });
@@ -647,7 +744,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
     // appears for a login that then refuses is worse than no window.
     setBothOutputsRedirected();
 
-    await withinDeadline("refused login", loginCommand([]));
+    await expect(withinDeadline("refused login", loginCommand([]))).resolves.toBeUndefined();
 
     expect(execMock).not.toHaveBeenCalled();
   });
@@ -657,7 +754,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
     // for a reachable run — so this is not a claim an inert command satisfies.
     setBothOutputsRedirected();
 
-    await withinDeadline("refused login", loginCommand([]));
+    await expect(withinDeadline("refused login", loginCommand([]))).resolves.toBeUndefined();
 
     expect(onStdout()).not.toContain(SETTINGS_URL);
   });
@@ -665,7 +762,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
   it("names the question it refused, so the operator knows what stopped the run", async () => {
     setBothOutputsRedirected();
 
-    await withinDeadline("refused login", loginCommand([]));
+    await expect(withinDeadline("refused login", loginCommand([]))).resolves.toBeUndefined();
 
     expect(onStderr()).toContain("Paste your API key (nxs_...)");
   });
@@ -673,18 +770,18 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
   it("names the cause, which is the pair of redirected streams", async () => {
     setBothOutputsRedirected();
 
-    await withinDeadline("refused login", loginCommand([]));
+    await expect(withinDeadline("refused login", loginCommand([]))).resolves.toBeUndefined();
 
     expect(onStderr()).toContain("nowhere to show the question");
   });
 
   it("names a remedy that removes the prompt rather than only the cause", async () => {
     // `NEXUS_API_KEY` is read ahead of the config file by `resolveApiKey`, so it
-    // skips this command entirely — the same remedy `config.ts` already names
-    // when no key is found at all.
+    // skips this command entirely — the same remedy `config-api-key.ts` already
+    // names when no key is found at all.
     setBothOutputsRedirected();
 
-    await withinDeadline("refused login", loginCommand([]));
+    await expect(withinDeadline("refused login", loginCommand([]))).resolves.toBeUndefined();
 
     expect(onStderr()).toContain("NEXUS_API_KEY");
   });
@@ -694,7 +791,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
     // true whatever this command does.
     setBothOutputsRedirected();
 
-    await withinDeadline("refused login", loginCommand([]));
+    await expect(withinDeadline("refused login", loginCommand([]))).resolves.toBeUndefined();
 
     expect(process.exitCode).not.toBe(0);
   });
@@ -704,7 +801,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
     // what a command that refused and forgot to say so leaves behind.
     setBothOutputsRedirected();
 
-    await withinDeadline("refused login", loginCommand([]));
+    await expect(withinDeadline("refused login", loginCommand([]))).resolves.toBeUndefined();
 
     expect(process.exitCode).toBeDefined();
   });
@@ -712,7 +809,7 @@ describe("a nexus-mcp login prompt is never written where nobody can read it", (
   it("saves nothing when it refuses", async () => {
     setBothOutputsRedirected();
 
-    await withinDeadline("refused login", loginCommand([]));
+    await expect(withinDeadline("refused login", loginCommand([]))).resolves.toBeUndefined();
 
     expect(saveConfig).not.toHaveBeenCalled();
   });

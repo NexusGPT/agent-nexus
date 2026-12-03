@@ -10,8 +10,8 @@
  *
  * What is validated is also narrower than a boundary: a `package.json` and a
  * lockfile read off the local disk, where the only questions are "is this an
- * object" and "is this map string-valued". `core/code-quality.md` names a type
- * guard as the correct instrument for exactly that, in place of a cast.
+ * object" and "is this map string-valued". A hand-written type
+ * guard is the correct instrument for exactly that, in place of a cast.
  */
 
 /** A JSON object — not null, not an array. */

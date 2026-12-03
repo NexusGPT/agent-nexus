@@ -75,6 +75,9 @@ export async function watchDeployment(
     // Somebody stopped the build. Settled, and it will never go live, so the
     // watch ends here rather than sitting out the deploy timeout on it.
     if (deployment.status === "CANCELLED") return { kind: "cancelled", deployment };
+    // Its app was deleted while this deployment was still live. Settled — there
+    // is no app left for it to serve — so the watch ends rather than polling.
+    if (deployment.status === "RETIRED") return { kind: "retired", deployment };
 
     if (deployment.status === "AWAITING_APPROVAL") {
       const approval = await io.readApproval();

@@ -175,10 +175,17 @@ describe("--overwrite answers the profile-overwrite prompt", () => {
     // Measured: mutant M1 reds this on the `toContain`, not on the deadline.
     const { ask, asked } = askingFake({ [OVERWRITE_QUESTION]: "y" });
 
-    await withinDeadline(
-      "the overwrite arm",
-      resolveProfileName({ ask, provided: "work", orgName: "Acme", overwrite: true })
-    );
+    // The settle carries its own assertion: bare, it rejects THROUGH the helper
+    // on any mutant that restores the hang, and the absence claim below would be
+    // scored as a kill having never executed. `"work"` is the REQUIREMENT —
+    // consenting to the overwrite proceeds with the name the invocation gave —
+    // and the sibling arm below asserts the same value off the hanging fake.
+    await expect(
+      withinDeadline(
+        "the overwrite arm",
+        resolveProfileName({ ask, provided: "work", orgName: "Acme", overwrite: true })
+      )
+    ).resolves.toBe("work");
 
     expect(asked.join("\n")).not.toContain(OVERWRITE_QUESTION);
   });
@@ -238,16 +245,18 @@ describe("the flag reaches the decision from the command", () => {
     // every other arm calls `resolveProfileName` directly.
     const { ask } = askingFake({});
 
-    await withinDeadline(
-      "runLogin with --overwrite",
-      runLogin({
-        ask,
-        effective: { apiKey: "nxs_new", profile: "work", overwrite: true },
-        baseUrl: undefined,
-        dashboardUrl: undefined,
-        resolvedBaseUrl: "https://api.example.com"
-      })
-    );
+    await expect(
+      withinDeadline(
+        "runLogin with --overwrite",
+        runLogin({
+          ask,
+          effective: { apiKey: "nxs_new", profile: "work", overwrite: true },
+          baseUrl: undefined,
+          dashboardUrl: undefined,
+          resolvedBaseUrl: "https://api.example.com"
+        })
+      )
+    ).resolves.toBeUndefined();
 
     expect(saved.names).toEqual(["work"]);
   });
@@ -292,7 +301,7 @@ describe("the consent flag is --overwrite, never --yes", () => {
    * aborts the rest of its own block, so when the `--yes` mutant red the first
    * one, `isConfirmable` and `destructiveCandidates` never executed — they were
    * neither passed nor failed, and the battery scored the block as one kill.
-   * `core/vacuous-assertions.md`'s fourth form, measured here: the mutant's own
+   * The unit of a test result is the BLOCK, measured here: the mutant's own
    * output named line 295 and nothing below it. Split, each property is scored
    * on its own, and the `--yes` mutant reds two of the three while leaving
    * `isConfirmable` green — which is the honest answer, since a hand-rolled

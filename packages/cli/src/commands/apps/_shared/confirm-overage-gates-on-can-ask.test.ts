@@ -398,10 +398,19 @@ describe("at a terminal with BOTH outputs redirected: refuses — the hang this 
     bothOutputsRedirected();
     question.mockImplementation(NEVER);
 
-    await withinDeadline(
-      "confirmOverageInteractively",
-      confirmOverageInteractively(CONFIRMATION_REQUIRED, RERUN)
-    );
+    // 🚨 THE SETTLE IS WRAPPED, AND THAT IS WHAT MAKES IT AN ASSERTION. A bare
+    // `await withinDeadline(…)` on its own line reds this whole block with ZERO
+    // assertions executed when the subject hangs OR resolves wrongly — the
+    // deadline's raw `Error` names only the helper, so the mutant is scored dead
+    // by the timeout rather than by any arm here, and `not.toHaveBeenCalled()`
+    // below never runs. Measured on this file: `return false` → `return true` in
+    // the refusal branch left this arm GREEN bare and reds it wrapped.
+    await expect(
+      withinDeadline(
+        "confirmOverageInteractively",
+        confirmOverageInteractively(CONFIRMATION_REQUIRED, RERUN)
+      )
+    ).resolves.toBe(false);
 
     // Its positive twin is "no --json, at a terminal: asks" above, over this
     // same spy — so "not called" here cannot be satisfied by a mock that is
@@ -414,10 +423,13 @@ describe("at a terminal with BOTH outputs redirected: refuses — the hang this 
     bothOutputsRedirected();
     question.mockImplementation(NEVER);
 
-    await withinDeadline(
-      "confirmOverageInteractively",
-      confirmOverageInteractively(CONFIRMATION_REQUIRED, RERUN)
-    );
+    // Wrapped, not bare — the arm above owns why.
+    await expect(
+      withinDeadline(
+        "confirmOverageInteractively",
+        confirmOverageInteractively(CONFIRMATION_REQUIRED, RERUN)
+      )
+    ).resolves.toBe(false);
 
     // The PRESENT half that pairs with the absence above: this run demonstrably
     // produced output, so "never asked" is about the branch and not about a
@@ -432,10 +444,13 @@ describe("at a terminal with BOTH outputs redirected: refuses — the hang this 
     bothOutputsRedirected();
     question.mockImplementation(NEVER);
 
-    await withinDeadline(
-      "confirmOverageInteractively",
-      confirmOverageInteractively(CONFIRMATION_REQUIRED, RERUN)
-    );
+    // Wrapped, not bare — the first arm of this block owns why.
+    await expect(
+      withinDeadline(
+        "confirmOverageInteractively",
+        confirmOverageInteractively(CONFIRMATION_REQUIRED, RERUN)
+      )
+    ).resolves.toBe(false);
 
     // A spend gate that stops while reporting success is the worst outcome
     // available, so the status is asserted and not inferred from the document.

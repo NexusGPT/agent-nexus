@@ -15,6 +15,7 @@ export type WatchOutcome =
   | { kind: "superseded"; deployment: WatchDeploymentSnapshot }
   | { kind: "displaced"; deployment: WatchDeploymentSnapshot }
   | { kind: "cancelled"; deployment: WatchDeploymentSnapshot }
+  | { kind: "retired"; deployment: WatchDeploymentSnapshot }
   | {
       kind: "approval-refused";
       deployment: WatchDeploymentSnapshot;

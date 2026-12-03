@@ -10,10 +10,16 @@ import { parseHostArgs } from "./host-args";
  * WHICH HOST THE BRIDGE TALKS TO: `--base-url` > `--region` > `NEXUS_BASE_URL`
  * > the config file > `NEXUS_ENV` > the EU default.
  *
- * `config.ts` resolves `~/.nexus-mcp/config.json` once, at load, so the home
+ * The chain itself lives in `config-base-url.ts`; `./config` is the index that
+ * re-exports it, and `packages/cli/src/base-url-precedence-is-one-rule.test.ts`
+ * pins the ORDER of it against the CLI's own by reading that leaf off disk. This
+ * suite owns the VALUES — the half that gate explicitly does not cover.
+ *
+ * `config-store.ts` resolves `~/.nexus-mcp/config.json` once, at load, so the home
  * directory is moved BEFORE the dynamic import — a static import would read the
- * real machine's profile and answer its host. The config file starts absent;
- * the arm that needs one writes it. One arm per `it`.
+ * real machine's profile and answer its host. Importing the index still loads that
+ * leaf at the same instant, so the hoist keeps working. The config file starts
+ * absent; the arm that needs one writes it. One arm per `it`.
  */
 
 type ConfigModule = typeof import("./config");

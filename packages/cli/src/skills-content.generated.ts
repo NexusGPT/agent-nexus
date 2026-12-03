@@ -1,5 +1,5 @@
 // AUTO-GENERATED — do not edit. Run: pnpm run gen:skills
-// Source: NexusGPT/claude-code-skills-nexus@8da3ad31970d60944ebc817fbfd8f132a3a93e82
+// Source: NexusGPT/claude-code-skills-nexus@221600ea8490229d04a19ec53605b45460b4450d
 //
 // The BULK of the bundled skills lives in `skills-content.generated.json`, beside
 // this file, and is read on FIRST USE rather than compiled into the CLI bundle.
@@ -39,7 +39,7 @@ export interface SkillEntry {
   files: SkillFile[];
 }
 
-export const SKILLS_NEXUS_SHA: string = "8da3ad31970d60944ebc817fbfd8f132a3a93e82";
+export const SKILLS_NEXUS_SHA: string = "221600ea8490229d04a19ec53605b45460b4450d";
 
 /** The shape written by `scripts/bundle-skills.ts` into the JSON asset. */
 interface SkillsPayload {

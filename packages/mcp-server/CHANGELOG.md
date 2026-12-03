@@ -1,5 +1,104 @@
 # @agent-nexus/mcp-server
 
+## 1.3.1
+### Patch Changes
+
+- ea89b36: The bridge's config layer is one file per precedence instead of one 330-line module.
+  `config.ts` is now a re-export index declaring nothing, and the four chains sit in
+  `config-store.ts` (the credential file, 116 lines), `config-profile-name.ts` (which
+  profile the process is on, 35), `config-base-url.ts` (the API host, 115),
+  `config-organization.ts` (the tenant, 89) and `config-api-key.ts` (the credential, 24).
+  
+  No behaviour change, and that is asserted rather than claimed: the 120 non-plumbing code
+  lines of the old module and the 120 of the five leaves are identical except for one
+  `export` keyword, which `selectedProfileName` needs now that it crosses a file boundary.
+  The same comparator reports a coined line as missing, so its silence is a reading rather
+  than an absence. Every specifier `./config` exported before is re-exported, in the same
+  spelling, so no importer and no published declaration moved.
+  
+  A patch rather than a minor because nothing a consumer can name changed: the entry point
+  is untouched, the resolver signatures are untouched, and the two types published through
+  them are the same types. What does move is bytes — tsup does not minify, so a module
+  boundary reaches the bundle.
+  
+  `resolveApiKey` gains the arm it never had. It is the one credential this bridge sends,
+  every sibling precedence is pinned by a behavioural suite and by a cross-package gate,
+  and this one was pinned by nothing: the forwarder's suite MOCKS it, and the only other
+  mention in the package's specs is a sentence in a comment, both of which are compatible
+  with the function being wrong. `config-api-key.test.ts` asserts its two levels in
+  opposite directions, that the winning environment variable does not write over the stored
+  file, and the two remedies its refusal names.
+- 95dfe08: `proxy.ts` is decomposed into one file per concern — the per-message deadline, JSON-RPC envelope reading and writing, the HTTP failure's user-facing copy, the per-message headers, the in-flight/cancellation registry, the one-message exchange, the forwarder, and the caller's option types — so no file exceeds 150 lines and no function 80.
+  
+  Patch rather than no-version-bump. The published surface is unchanged: `index.ts` still exports `startStdioProxy` and `ProxyOptions`, both signatures are identical, and the bridge's behaviour is untouched. But `tsup` does not minify and the bundle is assembled from nine modules instead of one, so the bytes in `dist/` do move and `tsc` emits a declaration per new module — a no-version-bump label would be a false claim about the published artifact.
+- 67cd1ba: `nexus-mcp login` is one file per concern
+  
+  - `@agent-nexus/mcp-server`: `commands/login.ts` was 215 lines holding one 87-line
+    `loginCommand`, and it now holds the SEQUENCE only — 84 lines, a 36-line
+    `loginCommand`. Each step is its own module: `login.ask-gate.ts` (the gate that
+    refuses when no stream can show the question), `login.settings-page.ts` (the
+    preamble and the browser open), `login.read-key.ts` (the ask, raced against input
+    ending), `login.key-format.ts` (empty and wrong-prefix refusals),
+    `login.verify-key.ts` (the authenticating API call), `login.key-prompt.ts` (the
+    question's one spelling, which two refusals quote), and `open-url.ts` (the
+    platform's browser command, which is a platform concern and not a login one).
+  
+    No behaviour changes and no message changes: every one of the command's 30 code
+    string literals, its 5 exit-code refusals and its 7 `console.error` calls are
+    carried over unaltered. The gate still runs BEFORE the browser opens — the order
+    two earlier fixes bought, now stated at the call site and in the gate's own header.
+  
+    One deliberate difference: the readline interface closes as soon as the answer is
+    in hand rather than after the validation call, because asking one question is its
+    whole job and the old scope was an artifact of a single `try` block. Every path
+    still closes it.
+  
+    `patch` rather than `minor`: nothing is added to the published module surface —
+    `src/index.ts` does not export `loginCommand` and is untouched, and
+    `loginCommand`'s own signature is unchanged. The bytes do move, because the new
+    modules are bundled into `dist/cli.js` and declarations are emitted for them, and
+    tsup does not minify — so this is not a no-version-bump change.
+- 0b580a3: `nexus-mcp whoami` decides both of the lines an API key governs from ONE resolution, so an empty `NEXUS_API_KEY` no longer makes the key line and the organization line describe different credentials
+  
+  `whoami` prints two things the API key decides: the masked `API Key:` line with the selector that
+  supplied it, and — when nothing has selected an organization — the `Org:` line's fallback, which
+  says whether the key reaches one tenant by construction or leaves the SERVER to pick. Those came
+  out of **two separate resolutions of the same credential**, written a few lines apart, and they
+  did not agree on every input.
+  
+  The key line tested `process.env.NEXUS_API_KEY` for **truthiness** and fell through to the config
+  file when it was empty. The organization fallback resolved the key again with `??`, which keeps an
+  empty string. So with `NEXUS_API_KEY` **set and empty** the two lines described different
+  credentials in one run: the key line reported the config file's key, while the fallback judged
+  `""`, found no `nxs_p_` / `nxs_o_` prefix on it, and printed `(none — the key's own organization
+  decides)`.
+  
+  ⚠️ **The case that was wrong is the one the fallback exists for.** Where the config file holds an
+  **org-unbound** key (`nxs_p_` personal, `nxs_o_` platform-operator) and no organization is
+  selected, the tenant is chosen by the server — and that run printed the reassuring line instead,
+  which is precisely the wrong-tenant case the label was added to surface. It now reads
+  `(NONE SELECTED — this key is org-unbound, so the server picks the tenant)`.
+  
+  `NEXUS_API_KEY=` in a shell, a `.env` line with nothing after the `=`, and a CI secret that
+  resolved empty all produce that state, so this is a reachable input rather than a synthetic one.
+  
+  **An empty environment variable is not a credential, and both answers now come off one branch.**
+  The precedence is written once, in `whoami.api-key-line.ts`, which resolves the key and returns
+  the masked display, its attribution and the organization fallback together. `config.ts`'s
+  `resolveApiKey` is deliberately not reused: it throws when no key is configured, where this
+  surface has to print `(none)` and carry on.
+  
+  **Why patch.** No exit code changes — `whoami` reports configuration and does not gate on it. The
+  only output that moves is the `Org:` fallback on runs where `NEXUS_API_KEY` is set to an empty
+  string, and in that case it moves from a wrong line to a right one. Every other invocation prints
+  exactly what it printed before, including the `(none)` and `(none — the key's own organization
+  decides)` texts themselves, which are unchanged.
+  
+  The key line had no test coverage at all, while the organization line and the base-URL line
+  beside it were both already pinned against this same shape — a label derived independently of the
+  thing it labels. `whoami.api-key-line.test.ts` now covers the precedence, the masking, and the
+  empty-variable case that separates the two spellings.
+
 ## 1.3.0
 ### Minor Changes
 

@@ -1,5 +1,22 @@
 # @agent-nexus/sdk
 
+## 5.2.1
+### Patch Changes
+
+- 788ed8c: The prompt-assistant type surface is derived rather than restated
+  
+  `index.ts` published the 14 types `./resources/prompt-assistant` declares through a
+  hand-maintained list, and that list had already drifted — `AwaitThreadOptions`,
+  `AwaitThreadResult` and `PromptAssistantThreadProgress` were absent from the package root
+  for as long as it was maintained by hand. It is now `export type * from
+  "./resources/prompt-assistant"`, the same derived form the file already uses for
+  `./resources` and for `./types`.
+  
+  No type, value or route changed. The 14 names the list carried are exactly the 14 the
+  module exports, so the public type surface is identical; the three values stay named by
+  hand because `export type *` carries types only. What changes is that the next type added
+  to the module cannot be silently absent from the root.
+
 ## 5.2.0
 ### Minor Changes
 

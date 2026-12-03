@@ -1,5 +1,81 @@
 # @agent-nexus/cli
 
+## 2.3.0
+### Minor Changes
+
+- 816305a: A deployment whose app is deleted while it is still live ends `RETIRED`
+  
+  Deleting a Vibe app used to soft-delete each of its deployments and leave the
+  status where it was, so a deleted app's last version kept reading `HEALTHY`.
+  `RETIRED` is the new terminal deployment status that says what happened: the
+  deployment was building, awaiting approval, deploying or serving when its app
+  was deleted. A deployment that had already ended keeps its own status.
+  
+  For `@nexus/types`:
+  
+  - `VibeDeploymentStatus` (and `DbEnum.VIBE_DEPLOYMENT_STATUS_VALUES`) gains
+    `RETIRED`, and `VibeDeploymentStatusReadSchema` accepts it. A consumer that
+    maps every status in an exhaustive `Record` or `switch` must place it.
+  - `vibeDeploymentOutcome("RETIRED")` is `"FAILED"` — terminal and not serving,
+    the same reading as `CANCELLED` and `DISPLACED`.
+  - `RETIRED` is not a cost-safety-active status.
+  
+  For `@agent-nexus/cli`:
+  
+  - `RETIRED` prints dim, like `CANCELLED`, `SUPERSEDED` and `DISPLACED`.
+  - `apps deploy --watch` ends at once on a retired deployment, prints
+    `vN will never go live — its app was deleted.` and exits `1`, rather than
+    polling until the deploy timeout. With `--json` the outcome is `retired`.
+  
+  No read of a live app returns a retired deployment: the status is only ever
+  written onto a row deleted with its app, and the database refuses `RETIRED` on
+  any row that is not.
+- 4deee43: A log-pipeline verdict that measured no nodes says so, instead of sending zeros
+  
+  `unverifiedLogPipeline` — the verdict for a check that could not run — reported
+  `expectedNodes: 0`, `reportingNodes: 0` and `silentNodes: []`. The schema had no empty
+  value for those fields, so a census that never ran was indistinguishable on the wire
+  from one that ran and found nothing. Rendered as counts, it paged
+  `Reporting nodes: 0 of 0 app node(s)` for a tenant nobody had looked at.
+  
+  `expectedNodes`, `reportingNodes` and `silentNodes` on `VibeLogPipelineHealthSchema` are
+  now `.optional()`. ABSENT means "not measured"; a present value — `0` and `[]` included
+  — is a measurement. `unverifiedLogPipeline` omits all three rather than writing a
+  placeholder, so a placeholder integer is no longer expressible.
+  
+  Every measured path is unchanged. `assessLogPipeline` writes real values on each of its
+  verdicts, `no_app_nodes` keeps its `0` because that census ran and found none, and
+  `withFailedShipperSubmits` — the one producer that writes `check_failed` WITH real
+  counts, because its census did run — still carries them.
+  
+  Breaking for `@nexus/types`, in two ways:
+  
+  - `logPipelineCountsUnmeasured` is REMOVED. It inferred "these counts were never taken"
+    from a four-part conjunction of `reason` and three placeholder values, which the wire
+    now states directly. The question it answered is `verdict.expectedNodes === undefined`.
+    A caller that imported it no longer compiles.
+  - The three fields' type widens, so a consumer that read `expectedNodes` as a `number`
+    now receives `number | undefined` and must decide what to render when it is absent.
+    The contract itself is a RELAXATION on the request side and
+    `scripts/check-contracts-breaking.mjs` reports no breaking change: that checker's
+    snapshot describes the `./contracts` entry only, and these declarations reach
+    consumers through `./json-schemas`.
+  
+  For `@agent-nexus/cli`, `nexus apps logs` no longer prints a node count it was not
+  given. On a healthy pipeline whose gateway sent no counts the empty-window note reads
+  `The log pipeline is healthy, so the app printed nothing here.` without the
+  `(3/3 nodes reporting)` clause, and an absent `silentNodes` names no nodes instead of
+  reporting none. A verdict that carries counts renders exactly as before.
+
+### Patch Changes
+
+- 298bd19: `nexus task-eval judge` help names the judges a node actually runs
+  
+  The task-eval judges are `claude-sonnet-5-5` and `gpt-6-luna`, and a call that names no judge is
+  scored by `gpt-6-luna`. A `judgeModel` naming a model that retires onto a judge — `gpt-4o`,
+  `gpt-4o-mini`, `claude-sonnet-4-5` — is accepted and runs on that model's retirement schedule,
+  and the result records the model that judged. The help's example and its fallback note say so.
+
 ## 2.2.1
 ### Patch Changes
 

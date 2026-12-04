@@ -434,6 +434,26 @@ describe("CLI docs are generated, and authored pages carry no command reference"
 
   // ── Direction 1 + 2: hand-edited, and stale. One equality. ──────────────────
 
+  it("a description is written as MDX text, so naming an argument cannot break the page", () => {
+    // `apps starter <dir>` describes itself as "…into <dir>, …". Written
+    // unescaped, `<dir>` opened a JSX tag that nothing closed: the page stopped
+    // compiling and the docs endpoint answered 500 for it. `{` opens an
+    // expression the same way. `scripts/verify-docs-render.ts` compiles the
+    // committed pages; this pins the renderer, which is where the text enters.
+    const namespace = namespaces.find((n) => n.commands.some((c) => !c.hidden));
+    if (namespace === undefined) throw new Error("no namespace with a visible command");
+    const command = namespace.commands.find((c) => !c.hidden);
+    if (command === undefined) throw new Error("unreachable: checked above");
+
+    const page = renderNamespacePage({
+      ...namespace,
+      commands: [{ ...command, description: "Copy into <dir>, keyed by {id}, as `<name>.zip`" }]
+    });
+
+    // Escaped in prose; untouched inside the code span, where a backslash would print.
+    expect(page).toContain("\nCopy into \\<dir>, keyed by \\{id}, as `<name>.zip`\n");
+  });
+
   it("every page marked generated matches a fresh projection", () => {
     const byName = new Map(namespaces.map((n) => [n.name, n]));
 

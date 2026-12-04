@@ -57,6 +57,17 @@ function fence(body: string, language = "text"): string[] {
   return ["```" + language, body, "```", ""];
 }
 
+/**
+ * Free text entering MDX prose: a bare `<` opens a JSX tag and `{` an expression, so
+ * `starter <dir>` ("…into <dir>, …") stopped its page compiling. Code spans stay as written.
+ */
+function mdxText(text: string): string {
+  return text
+    .split(/(`[^`]*`)/) // each code span lands at an odd index
+    .map((part, index) => (index % 2 === 1 ? part : part.replace(/[<{]/g, "\\$&")))
+    .join("");
+}
+
 function frontmatter(namespace: DocNamespace): string[] {
   const authored = AUTHORED_FRONTMATTER[namespace.name];
   if (authored === undefined) {
@@ -118,7 +129,7 @@ export function renderNamespacePage(namespace: DocNamespace): string {
     // namespace. Re-adding the name here produced `## nexus analytics analytics
     // feedback`, which reads as a real command and is not one.
     lines.push(`## nexus ${command.path}`, "");
-    if (command.description.trim().length > 0) lines.push(command.description.trim(), "");
+    if (command.description.trim().length > 0) lines.push(mdxText(command.description.trim()), "");
     if (command.aliases.length > 0) {
       lines.push(`Aliases: ${command.aliases.map((a) => `\`${a}\``).join(", ")}`, "");
     }

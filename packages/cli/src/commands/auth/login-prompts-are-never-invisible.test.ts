@@ -1,3 +1,4 @@
+import { deadlineOf, failureOf } from "@nexus/types-testing/settle-outcome";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { handleError } from "../../errors";
@@ -117,62 +118,12 @@ const TWO_ORGS: readonly UserOrganization[] = [
   { organizationId: "org_beta", name: "Beta", role: "member" }
 ];
 
-/** Bound the wait, so a hang arrives as a named failure instead of as silence. */
-async function withinDeadline<T>(label: string, work: Promise<T>): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(
-      () =>
-        reject(
-          new Error(
-            `${label} did not settle within ${DEADLINE_MS}ms — it is blocked on a keystroke for ` +
-              `a question written to a redirected stream, which is the hang this file refuses.`
-          )
-        ),
-      DEADLINE_MS
-    );
-  });
-  try {
-    return await Promise.race([work, deadline]);
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
-  }
-}
-
-/**
- * What a promise REJECTED with, or an Error saying it resolved instead.
- *
- * `.catch((err) => err)` alone is the shape that lies: a promise that RESOLVES
- * yields its own value, so the binding becomes whatever the subject returned —
- * `null` from `resolveApiKey`, a key string from `ask` — and every arm below it
- * then reads a property off the wrong thing. Two ways that is scored as a kill
- * nothing asserted: `(refusal as CategorizedCliError).exitCode` is `undefined`,
- * which SATISFIES `not.toBe(0)`; and on a `null` resolution the dereference
- * throws an ordinary `TypeError` before the block's first `expect` runs. Here
- * the binding is always an object, so the arm's own assertion executes and the
- * red names the subject.
- *
- * 🔴 A LOCAL COPY ON PURPOSE, NOT A DRY OVERSIGHT. The original is `failureOf`
- * in `apps/backend/src/_common/testing/settle-within.ts`, and it is unreachable
- * from here: `@nexus/backend` is in neither the dependencies nor the
- * devDependencies of `@agent-nexus/cli`, and the `src/*` alias its importers
- * resolve through is declared in `apps/backend/tsconfig.json` alone — this
- * package's tsconfig carries no `paths` block at all.
- *
- * ⚠️ AND NO ONE HELPER CAN SERVE BOTH LOGIN SPECS, WHICH IS WHY THE TWIN IN
- * `packages/mcp-server` IS NOT AN IMPORT OF THIS ONE. `@agent-nexus/cli` and
- * `@agent-nexus/sdk` both already carry `@nexus/types-testing`, so a shared
- * home has reach over them the moment an export lands there.
- * `@agent-nexus/mcp-server` declares NO workspace dependency whatsoever — not
- * `@nexus/types-testing`, not even `@nexus/types` — so it has no shared home to
- * converge onto, and giving it one is a dependency decision rather than a move.
- * Measured off the three `package.json` files, 2026-12-03.
- */
-const failureOf = (work: Promise<unknown>): Promise<unknown> =>
-  work.then(
-    () => new Error("expected a rejection, got a resolution"),
-    (error: unknown) => error
-  );
+const withinDeadline = deadlineOf({
+  ms: DEADLINE_MS,
+  because:
+    "it is blocked on a keystroke for a question written to a redirected stream, which is the " +
+    "hang this file refuses."
+});
 
 const KEY_PROMPT = "Paste your API key (nxs_...): ";
 

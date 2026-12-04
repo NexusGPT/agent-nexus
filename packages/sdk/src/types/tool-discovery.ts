@@ -69,8 +69,12 @@ export interface SearchMarketplaceToolsResponse {
 export interface ToolActionParameter {
   /** Parameter name (used as the key in `configuredProps`). */
   name: string;
-  /** Data type (e.g. "string", "boolean", "integer", "string[]"). */
-  type: string;
+  /**
+   * Data type (e.g. "string", "boolean", "integer", "string[]"). A CUSTOM_MANIFEST
+   * field declared with several OpenAPI 3.1 types carries them as an array, e.g.
+   * `["string", "null"]`.
+   */
+  type: string | string[];
   /** Human-readable label for the parameter. */
   label: string | null;
   /** Description of what this parameter controls. */

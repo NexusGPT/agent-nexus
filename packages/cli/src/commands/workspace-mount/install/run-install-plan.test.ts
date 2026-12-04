@@ -54,7 +54,7 @@ import {
 } from "../../../workspace-direct-mount/install/install-pins";
 import { WINFSP_PIN, winFspMsiUrl } from "../../../workspace-direct-mount/install/win32/winfsp-pin";
 import { managedRcloneFor } from "../../../workspace-direct-mount/managed-rclone";
-import { INSTALL_LOCK_DIR } from "./install-lock";
+import { INSTALL_LOCK_DIR } from "./install-lock-dir";
 import { runInstallPlan } from "./run-install-plan";
 
 const io: DepsIo = {

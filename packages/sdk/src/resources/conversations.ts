@@ -163,8 +163,8 @@ export class ConversationsResource extends BaseResource {
   async sendAgentMessage(
     conversationId: string,
     body: SendAgentMessageBody
-  ): Promise<{ success: boolean }> {
-    return this.http.request<{ success: boolean }>(
+  ): Promise<{ success: true; messageId: string }> {
+    return this.http.request<{ success: true; messageId: string }>(
       "POST",
       `/conversations/${conversationId}/agent-message`,
       { body }

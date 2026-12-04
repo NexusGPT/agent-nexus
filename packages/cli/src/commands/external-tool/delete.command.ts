@@ -11,9 +11,11 @@ import {
 } from "./has-attachments.report";
 
 const DELETE_HELP = `
-By default this refuses to delete if any agent tool config references the
-tool — the error lists up to 10 references plus the remaining count. Re-run
-with --force to cascade-delete the references along with the tool.
+By default this refuses to delete if any agent tool config or workflow node
+references the tool — the error lists up to 10 of each plus the remaining
+count. Re-run with --force to delete it anyway: the agent tool configs are
+removed with the tool, and each workflow keeps its node, which fails at its
+next run until a plugin is re-selected.
 
 Examples:
   $ nexus external-tool delete 11111111-1111-4111-8111-111111111111
@@ -36,7 +38,10 @@ export function registerExternalToolDeleteCommand(
     .command("delete")
     .description("Delete an external tool")
     .argument("<id>", "External tool ID")
-    .option("--force", "Cascade-delete: also remove any agent tool configs referencing this tool")
+    .option(
+      "--force",
+      "Delete even when referenced: removes the agent tool configs; workflow nodes stay and fail"
+    )
     .addHelpText("after", DELETE_HELP)
     .action(async (id: string, opts) => {
       try {

@@ -223,6 +223,22 @@ describe("@nexus/types stays out of the published bundle", () => {
     // Without this, deleting a gate's import would satisfy every assertion above
     // while removing that gate entirely — the file would still be there, still
     // named `.conformance.ts`, and comparing nothing.
+    //
+    // 🚨 THIS ARM IS WHAT MAKES A CONFORMANCE MODULE INDIVISIBLE, AND THE COST
+    // LANDS ON THE 150-LINE `max-lines` CAP IN THE ROOT `eslint.config.js`.
+    // Splitting a gate whose wire side comes through a shared vocabulary alias
+    // gives one half no direct `@nexus/types` import, so that half reds HERE —
+    // correctly, because its contract access would be transitive and this arm
+    // exists to refuse exactly that. `vibe-domain-wire-types.conformance.ts` is
+    // the file that hits both at once: it sits AT the cap and only its
+    // enum-array assertions reach the contract directly, so it cannot be cut and
+    // it cannot grow. The eslint block carries that argument in full, beside the
+    // cap it belongs to.
+    //
+    // ⚠️ SO A RED HERE AFTER A SPLIT IS NOT AN INVITATION TO ADD AN IMPORT. An
+    // import added to satisfy this arm, with no assertion that USES the contract
+    // it reaches for, is the gate switched off while reading green — which is the
+    // state this arm's first paragraph describes. Un-split instead.
     for (const file of conformance) {
       expect(readFileSync(join(SRC_DIR, file), "utf-8")).toMatch(IMPORTS_NEXUS_TYPES);
     }

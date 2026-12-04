@@ -113,6 +113,19 @@ const _hasAttachmentsSample: Mirrors<
   WireHasAttachments["sample"][number]
 > = AGREES;
 
+/** The nested workflow block, and its element, for the same reason as above. */
+const _hasAttachmentsWorkflows: Mirrors<
+  "ToolHasAttachmentsDetails.workflows",
+  ToolHasAttachmentsDetails["workflows"],
+  WireHasAttachments["workflows"]
+> = AGREES;
+
+const _hasAttachmentsWorkflowsSample: Mirrors<
+  "ToolHasAttachmentsDetails.workflows.sample[]",
+  ToolHasAttachmentsDetails["workflows"]["sample"][number],
+  WireHasAttachments["workflows"]["sample"][number]
+> = AGREES;
+
 // ============================================================
 // 409 TOOL_SPEC_BREAKING_CHANGE
 // ============================================================

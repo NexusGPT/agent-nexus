@@ -1,5 +1,5 @@
 /**
- * Fail a package build that produced no type declarations.
+ * Fail a package build whose output is missing a file its own manifest promises.
  *
  * ── The failure this exists for ─────────────────────────────────────────────
  *
@@ -21,6 +21,33 @@
  * without them. A clean that grows a new glob, a `tsc -b` that skips for some
  * other reason, a botched `outDir` — all of them land here, at the build that
  * produced the empty directory, instead of in a consumer's typecheck.
+ *
+ * ── Why it judges EVERY target and not only the `types` ones ────────────────
+ *
+ * It used to collect `types` conditions alone, and that under-reach left the
+ * `import` and `require` conditions — the ones a consumer RUNS — judged by
+ * nothing at all. The two halves of a package's build are written down
+ * separately: `tsup.config.ts` names the entries esbuild bundles into
+ * `dist/*.mjs` / `dist/*.js`, and `tsconfig.build.json` emits `dist/*.d.ts` from
+ * the whole program. Delete one `entry` line and the declaration still emits, so
+ * every `types` target resolves, every other condition of that subpath resolves
+ * to nothing, and the package publishes a subpath whose runtime file was never
+ * built. A consumer's first `require` of it is MODULE_NOT_FOUND.
+ *
+ * Measured on `@nexus/types-testing` by removing one `entry` from its tsup
+ * config: the whole publish-parity spec arm stayed green (30 tests, exit 0), the
+ * `published-inputs.json` census stayed byte-for-byte current — a module that is
+ * still in the declaration program never becomes `inert` — and the manifest
+ * carried `./dist/<name>.mjs` and `./dist/<name>.js` with nothing behind either.
+ *
+ * So the rule is now the one a consumer actually depends on: every path this
+ * manifest names, under `outDir`, exists after the build. `publishConfig.exports`
+ * is read beside `exports` because pnpm packs that map IN PLACE OF `exports`, and
+ * `main` / `module` / `types` / `typings` / `bin` are read because a resolver and
+ * npm reach those without any exports map at all. A target outside `outDir` is
+ * not this gate's business — the workspace `default: "./src/..."` conditions are
+ * source, and `scripts/assert-published-closure.mjs` is what refuses a target
+ * outside `files`.
  *
  * ── Why it is a build step and not a test ──────────────────────────────────
  *
@@ -81,30 +108,28 @@ function stringsUnder(node, out = []) {
   return out;
 }
 
-/** Only the `types` targets, in declaration order. */
-function typesUnder(node, out = []) {
-  if (typeof node !== "object" || node === null) return out;
-  for (const [key, value] of Object.entries(node)) {
-    if (key === "types" && typeof value === "string") out.push(value);
-    else typesUnder(value, out);
-  }
-  return out;
-}
-
 const clean = (entry) => entry.replace(/^\.\//, "");
 
 /**
- * Every `types` target the manifest promises, that lives under `outDir`.
+ * The manifest fields whose string value a resolver or npm turns into a file
+ * without consulting `exports` at all: the pre-`exports` fallbacks, and `bin`,
+ * which npm symlinks onto a consumer's PATH.
+ */
+const FILE_FIELDS = ["main", "module", "types", "typings"];
+
+/**
+ * Every path the manifest promises, that lives under `outDir`.
  *
- * Read from `exports` rather than listed here, because the manifest is what a
+ * Read from the manifest rather than listed here, because the manifest is what a
  * consumer actually resolves through. A partial emit — the shape a `rootDir`
- * mistake or a half-finished `tsc` produces — leaves the directory non-empty and
- * one entry point missing, which the count alone would pass.
+ * mistake, a half-finished `tsc`, or a deleted tsup `entry` produces — leaves the
+ * directory non-empty and one entry point missing, which the count alone would
+ * pass.
  *
  * ── Pattern subpaths ("./contracts/*") ─────────────────────────────────────
  *
- * A pattern's `types` target is not a path and never exists on disk, so taking
- * it literally reports every pattern as a missing entry point. Skipping it
+ * A pattern's target is not a path and never exists on disk, so taking it
+ * literally reports every pattern as a missing entry point. Skipping it
  * instead is the failure this whole file exists to prevent, one level down: a
  * pattern is the entry point a consumer resolves through, and an unemitted
  * expansion of it resolves to nothing exactly like an unemitted literal.
@@ -112,33 +137,34 @@ const clean = (entry) => entry.replace(/^\.\//, "");
  * So a pattern is EXPANDED, from the source side. The same subpath carries a
  * source target (`./src/api/domains/*\/index.ts`); every file that actually
  * matches it is a subpath a consumer can import today, and each one's `*` is
- * substituted into the `types` target. One pattern therefore asserts N
- * declarations rather than one — strictly more than the literal case, and it
- * cannot fall behind the tree, because the expansion is read off the tree.
+ * substituted into every target of that subpath. One pattern therefore asserts N
+ * files rather than one — strictly more than the literal case, and it cannot
+ * fall behind the tree, because the expansion is read off the tree.
  *
  * A pattern that expands to NOTHING is reported too: it is a subpath the
  * manifest publishes and nothing can satisfy.
  */
-function promisedTypes(manifest, outDir, cwd) {
+function promisedTargets(manifest, outDir, cwd) {
   const promised = new Set();
   const emptyPatterns = [];
 
   const record = (entry) => {
     const rel = clean(entry);
-    if (rel.startsWith(`${outDir}/`)) promised.add(rel);
+    if (rel === outDir || rel.startsWith(`${outDir}/`)) promised.add(rel);
   };
 
-  const exports_ = manifest.exports ?? {};
-  for (const [subpath, node] of Object.entries(exports_)) {
-    const targets = typesUnder(node);
+  // BOTH maps. pnpm packs `publishConfig.exports` IN PLACE OF `exports`, so each
+  // one is a map some consumer resolves against and a target in either has to be
+  // on disk. Keys that appear in both cost nothing — `promised` is a Set.
+  const maps = [manifest.exports, manifest.publishConfig?.exports];
+  for (const [subpath, node] of maps.flatMap((map) => Object.entries(map ?? {}))) {
+    const targets = stringsUnder(node).map(clean);
     if (!subpath.includes("*")) {
       for (const t of targets) record(t);
       continue;
     }
     // Source side of this subpath: the target that is not under outDir.
-    const source = stringsUnder(node)
-      .map(clean)
-      .find((s) => !s.startsWith(`${outDir}/`));
+    const source = targets.find((s) => !s.startsWith(`${outDir}/`));
     if (source === undefined || !source.includes("*")) {
       // No source pattern to expand from — assert the literal and let it fail
       // loudly rather than silently skipping a published subpath.
@@ -156,7 +182,16 @@ function promisedTypes(manifest, outDir, cwd) {
     for (const t of targets) for (const c of captures) record(t.replace("*", c));
   }
 
-  if (typeof manifest.types === "string") record(manifest.types);
+  for (const field of FILE_FIELDS) {
+    if (typeof manifest[field] === "string") record(manifest[field]);
+  }
+  // `bin` is either one path or a map of command name to path; npm symlinks each.
+  const { bin } = manifest;
+  if (typeof bin === "string") record(bin);
+  else if (bin !== null && typeof bin === "object") {
+    for (const value of Object.values(bin)) if (typeof value === "string") record(value);
+  }
+
   return { promised: [...promised], emptyPatterns };
 }
 
@@ -182,8 +217,16 @@ function main() {
     process.exit(1);
   }
 
+  const { promised, emptyPatterns } = promisedTargets(manifest, outDir, cwd);
   const emitted = declarations(abs);
-  if (emitted.length === 0) {
+  // Only a package that PROMISES a declaration owes one. `@agent-nexus/cli` builds
+  // with `dts: false` and no `tsc` step at all — its manifest names one `bin` target
+  // and no `types` anywhere — so a blanket "zero .d.ts is a failure" would refuse a
+  // correct build and keep that package's one target judged by nothing. The promise
+  // is read off the manifest, so a package that starts promising declarations is
+  // held to this the moment it does.
+  const promisesDeclarations = promised.some((entry) => /\.d\.[cm]?ts$/.test(entry));
+  if (promisesDeclarations && emitted.length === 0) {
     console.error(
       `assert-declarations: ${name} built ${outDir}/ with ZERO .d.ts files in it.\n` +
         `  The build exited 0 and the package is empty of types, so every consumer will fail\n` +
@@ -198,7 +241,10 @@ function main() {
     process.exit(1);
   }
 
-  const { promised, emptyPatterns } = promisedTypes(manifest, outDir, cwd);
+  // BEFORE the empty-population refusal below, because a pattern that expands to
+  // nothing produces an empty population BY THAT CAUSE, and the two prescribe
+  // different work: one is a manifest naming nothing, the other is a published
+  // subpath whose source side matched no file.
   if (emptyPatterns.length > 0) {
     console.error(
       `assert-declarations: ${name} publishes ${emptyPatterns.length} pattern subpath(s) that\n` +
@@ -207,22 +253,49 @@ function main() {
     );
     process.exit(1);
   }
+
+  // A package whose manifest names NOTHING under outDir gives this gate an empty
+  // population, and every assertion below is then vacuously true. That is the one
+  // way a green here can mean nothing at all, so it is a refusal rather than a pass.
+  if (promised.length === 0) {
+    console.error(
+      `assert-declarations: ${name} names NOT ONE path under ${outDir}/ in its own\n` +
+        `  package.json — no "exports", no "publishConfig.exports", no main/module/types/\n` +
+        `  typings and no "bin" target rooted there. So this gate has an EMPTY population\n` +
+        `  and every check it runs is vacuously true. Either the manifest should name what\n` +
+        `  the build produces, or this package should not be running this gate.`
+    );
+    process.exit(1);
+  }
+
   const missing = promised.filter((entry) => !fs.existsSync(path.join(cwd, entry)));
   if (missing.length > 0) {
+    // Which HALF of the build owes each path, because the two have opposite
+    // fixes: a declaration comes from `tsc -p/-b`, everything else from a tsup
+    // `entry`, and a missing runtime file with its declaration present is the
+    // signature of a deleted entry line.
+    const owedBy = (entry) =>
+      /\.d\.[cm]?ts$/.test(entry) ? "the declaration build" : "a tsup entry";
+    const bundled = missing.filter((entry) => owedBy(entry) === "a tsup entry");
     console.error(
       `assert-declarations: ${name} emitted ${emitted.length} declaration(s) but ${missing.length}\n` +
-        `  entry point(s) named by package.json "exports" are absent:\n` +
-        missing.map((entry) => `    ${entry}`).join("\n") +
-        `\n  A consumer importing one of those resolves nothing. The emit is PARTIAL, which a\n` +
-        `  count of files in ${outDir}/ cannot see — check the build tsconfig's include/exclude\n` +
-        `  and rootDir against the paths above.`
+        `  file(s) named by this package's own manifest are ABSENT from ${outDir}/:\n` +
+        missing.map((entry) => `    ${entry}   <- owed by ${owedBy(entry)}`).join("\n") +
+        `\n  A consumer resolving one of those gets MODULE_NOT_FOUND. The emit is PARTIAL, which\n` +
+        `  a count of files in ${outDir}/ cannot see.\n` +
+        (bundled.length > 0
+          ? `  ${bundled.length} of them is a bundler output, so check tsup.config.ts's \`entry\`\n` +
+            `  list first: deleting an entry still leaves the declaration emitting, so every\n` +
+            `  "types" condition of that subpath resolves while its "import"/"require" do not.\n`
+          : `  Every one is a declaration, so check the build tsconfig's include/exclude and\n` +
+            `  rootDir against the paths above.\n`)
     );
     process.exit(1);
   }
 
   console.log(
     `assert-declarations: ${name} — ${emitted.length} declarations in ${outDir}/, ` +
-      `${promised.length} entry point(s) resolved (pattern subpaths expanded from source)`
+      `${promised.length} manifest target(s) resolved (pattern subpaths expanded from source)`
   );
 }
 

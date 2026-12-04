@@ -10,7 +10,7 @@
 // o object, a array, 0 null. An EMPTY string is the projection declining to
 // make a claim, and matches every value.
 //
-// 500 routes: 397 with a checkable shape, 96 publishing no
+// 500 routes: 398 with a checkable shape, 95 publishing no
 // response schema, 7 whose payload has no key set to check.
 
 import type { RouteShapeManifest } from "./response-contract";
@@ -350,12 +350,12 @@ export const V1_RESPONSE_CONTRACT: RouteShapeManifest = {
   "POST /assets": {name:"AssetUpload",method:"POST",path:"/assets",payload:{kind:"object",fields:{"contentType":"s","createdAt":"s","id":"s","name":"s","sizeBytes":"n","updatedAt":"0s","url":"s"},required:["contentType","createdAt","id","name","sizeBytes","updatedAt","url"]}},
   "POST /channels/connections": {name:"ChannelConnectionCreate",method:"POST",path:"/channels/connections",payload:{kind:"undeclared",why:"noResponse"}},
   "POST /channels/phone-numbers/buy": {name:"ChannelPhoneNumberBuy",method:"POST",path:"/channels/phone-numbers/buy",payload:{kind:"object",fields:{"countryCode":"s","createdAt":"","friendlyName":"0s","id":"s","number":"s","price":"0s","region":"s","sid":"s"},required:["countryCode","createdAt","friendlyName","id","number","price","region","sid"]}},
-  "POST /channels/setup": {name:"ChannelSetupAutoProvision",method:"POST",path:"/channels/setup",payload:{kind:"object",fields:{"ready":"b","steps":"a","type":"s"},required:["ready","steps","type"]}},
+  "POST /channels/setup": {name:"ChannelSetupAutoProvision",method:"POST",path:"/channels/setup",payload:{kind:"object",fields:{"connectionId":"0s","ready":"b","steps":"a","type":"s"},required:["connectionId","ready","steps","type"]}},
   "POST /channels/whatsapp-senders": {name:"ChannelWhatsappSenderCreate",method:"POST",path:"/channels/whatsapp-senders",payload:{kind:"undeclared",why:"noResponse"}},
   "POST /channels/whatsapp-templates": {name:"ChannelWhatsappTemplateCreate",method:"POST",path:"/channels/whatsapp-templates",payload:{kind:"undeclared",why:"noResponse"}},
   "POST /channels/whatsapp-templates/:templateId/test-send": {name:"ChannelWhatsappTemplateTestSend",method:"POST",path:"/channels/whatsapp-templates/:templateId/test-send",payload:{kind:"undeclared",why:"noResponse"}},
   "POST /channels/whatsapp-templates/approvals": {name:"ChannelWhatsappTemplateApprovalSubmit",method:"POST",path:"/channels/whatsapp-templates/approvals",payload:{kind:"undeclared",why:"noResponse"}},
-  "POST /conversations/:conversationId/agent-message": {name:"ConversationSendAgentMessage",method:"POST",path:"/conversations/:conversationId/agent-message",payload:{kind:"undeclared",why:"noResponse"}},
+  "POST /conversations/:conversationId/agent-message": {name:"ConversationSendAgentMessage",method:"POST",path:"/conversations/:conversationId/agent-message",payload:{kind:"object",fields:{"messageId":"s","success":"b"},required:["messageId","success"]}},
   "POST /conversations/:conversationId/comments": {name:"ConversationAddComment",method:"POST",path:"/conversations/:conversationId/comments",payload:{kind:"object",fields:{"authorId":"0s","authorName":"0s","content":"s","createdAt":"","id":"s"},required:["authorId","authorName","content","createdAt","id"]}},
   "POST /conversations/:conversationId/mark-as-read": {name:"ConversationMarkAsRead",method:"POST",path:"/conversations/:conversationId/mark-as-read",payload:{kind:"object",fields:{"success":"b"},required:["success"]}},
   "POST /conversations/:conversationId/whatsapp-template": {name:"ConversationSendWhatsappTemplate",method:"POST",path:"/conversations/:conversationId/whatsapp-template",payload:{kind:"undeclared",why:"noResponse"}},

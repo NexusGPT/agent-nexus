@@ -657,9 +657,11 @@ export class SkillsResource extends BaseResource {
   /**
    * Delete an external tool.
    *
-   * Refuses with 409 (and a sample of attached agent tool configs) if anything
-   * depends on this tool. Pass `force: true` to cascade — the referencing
-   * AgentToolConfig rows are deleted alongside the tool. ToolCredentials are
+   * Refuses with 409 if an agent tool config or a workflow plugin node depends
+   * on this tool — `err.details` carries a sample and total of each. Pass
+   * `force: true` to delete it anyway: the referencing AgentToolConfig rows are
+   * deleted alongside the tool, and each referencing workflow node stays and
+   * fails at its next run until a plugin is re-selected. ToolCredentials are
    * always cleaned up regardless of `force`.
    *
    * @param externalToolId - External tool UUID.
@@ -671,7 +673,7 @@ export class SkillsResource extends BaseResource {
    * try {
    *   await client.skills.deleteExternalTool("tool-uuid");
    * } catch (err) {
-   *   // 409 if attached; inspect err.details.sample / err.details.total
+   *   // 409 if attached; inspect err.details.sample / err.details.workflows.sample
    *   await client.skills.deleteExternalTool("tool-uuid", { force: true });
    * }
    * ```

@@ -40,7 +40,7 @@
     "check:skills-lock": "tsx scripts/check-skills-lock.ts",
     "check:skills-drift": "tsx scripts/check-skills-drift.ts",
     "check:publish-pin": "tsx scripts/check-publish-pin.ts",
-    "build": "tsup",
+    "build": "tsup && node ../../scripts/assert-declarations.mjs dist",
     "build:refresh-skills": "pnpm run gen:skills && tsup",
     "dev": "tsup --watch",
     "test:auth": "tsx scripts/test-auth-login.ts",

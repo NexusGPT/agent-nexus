@@ -32,6 +32,20 @@ export function extractSpecBreakingChangeDetails(
 }
 
 /**
+ * The bindings a refusal can list. The API names only the ones the caller reaches and
+ * counts them all, so `bindings` can be empty while `total` is not.
+ */
+export function bindingLinesOf({
+  total,
+  bindings
+}: Pick<ToolSpecBreakingChangeDetails, "total" | "bindings">): string[] {
+  if (bindings.length === 0) return ["  • none in a workflow or agent this key can see"];
+  const listed = bindings.map((b) => `  • [${b.kind}] ${b.label}  → ${b.action}`);
+  const unlisted = total - bindings.length;
+  return unlisted > 0 ? [...listed, `  • … and ${unlisted} more`] : listed;
+}
+
+/**
  * The spec-breaking-change refusal, as ONE error document.
  *
  * Same defect and same fix as `reportToolHasAttachments`: the binding list went
@@ -48,11 +62,8 @@ export function reportSpecBreakingChange({
   const lines = [
     `  removed action(s): ${removedActions.join(", ")}`,
     `  bound by ${total} reference(s):`,
-    ...bindings.map((b) => `  • [${b.kind}] ${b.label}  → ${b.action}`)
+    ...bindingLinesOf({ total, bindings })
   ];
-  if (total > bindings.length) {
-    lines.push(`  • … and ${total - bindings.length} more`);
-  }
 
   printFailure(
     `Refusing to refresh: the new spec removes ${removedActions.length} action(s) still bound downstream:\n` +

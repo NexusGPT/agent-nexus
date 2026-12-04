@@ -1,4 +1,4 @@
-import { settled } from "@nexus/types-testing/settle-outcome";
+import { deadlineOf, settled } from "@nexus/types-testing/settle-outcome";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The install itself is faked: this spec pins the QUESTION and what happens
@@ -126,26 +126,12 @@ const DEADLINE_MS = 2_000;
  * every arm that could reach an unanswerable question is bounded and fails by
  * name instead of taking the suite to the runner's timeout.
  */
-async function withinDeadline<T>(label: string, work: Promise<T>): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(
-      () =>
-        reject(
-          new Error(
-            `${label} did not settle within ${DEADLINE_MS}ms — it is blocked on a keystroke ` +
-              `for a question written to a redirected stream, which is the hang this file refuses.`
-          )
-        ),
-      DEADLINE_MS
-    );
-  });
-  try {
-    return await Promise.race([work, deadline]);
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
-  }
-}
+const withinDeadline = deadlineOf({
+  ms: DEADLINE_MS,
+  because:
+    "it is blocked on a keystroke for a question written to a redirected stream, which is the " +
+    "hang this file refuses."
+});
 
 beforeEach(() => {
   runInstallPlan.mockReset();

@@ -24,12 +24,8 @@ import type { TApi } from "@nexus/types";
 import type { AdminVibeBuildRunnerTickResponse } from "./admin-wire-types";
 import type { VibeUnlistedVariant } from "./vibe-unlisted-variant";
 import type { ListedArms, UnlistedArmAdmitted } from "./vibe-wire-vocabulary.conformance";
-import {
-  ARMS_AGREE,
-  type ArmsAgree,
-  type NoUnmodelledArm,
-  type Wire
-} from "./wire-conformance.types";
+import { type Wire } from "./wire-conformance.types";
+import { ARMS_AGREE, type ArmsAgree, type NoUnmodelledArm } from "./wire-conformance.union.types";
 
 /** The response body of an admin endpoint, unwrapped from its envelope. */
 type Data<Domain extends keyof TApi, Op extends keyof TApi[Domain]> = Wire<

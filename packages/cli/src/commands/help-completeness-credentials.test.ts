@@ -249,7 +249,7 @@ describe("nexus external-tool --help", () => {
 
     expectAllPresent(help, [
       // pipedream-handler.ts RETURNS processPipedreamResponse's error message as
-      // the result, so tools-execution.service.ts still answers success: true.
+      // the result, so execute-tool-directly.use-case.ts still answers success: true.
       '"success": true DOES NOT MEAN THE ACTION SUCCEEDED',
       "Pipedream action failed:",
       // tool-external.ts merges and dispatches; `required` is parsed metadata

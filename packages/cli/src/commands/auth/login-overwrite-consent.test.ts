@@ -1,3 +1,4 @@
+import { deadlineOf } from "@nexus/types-testing/settle-outcome";
 import type { Command } from "commander";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -91,26 +92,10 @@ const DEADLINE_MS = 2_000;
 const OVERWRITE_QUESTION = "already exists. Overwrite?";
 
 /** Bound the wait, so an ignored flag arrives as a named failure, not silence. */
-async function withinDeadline<T>(label: string, work: Promise<T>): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(
-      () =>
-        reject(
-          new Error(
-            `${label} did not settle within ${DEADLINE_MS}ms — it is blocked on an overwrite ` +
-              `question that --overwrite should already have answered.`
-          )
-        ),
-      DEADLINE_MS
-    );
-  });
-  try {
-    return await Promise.race([work, deadline]);
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
-  }
-}
+const withinDeadline = deadlineOf({
+  ms: DEADLINE_MS,
+  because: "it is blocked on an overwrite question that --overwrite should already have answered."
+});
 
 /**
  * An `ask` that records every question and answers only the ones named.

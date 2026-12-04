@@ -1,4 +1,4 @@
-import { settled } from "@nexus/types-testing/settle-outcome";
+import { deadlineOf, settled } from "@nexus/types-testing/settle-outcome";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setJsonMode } from "../output";
@@ -72,27 +72,12 @@ const NEVER = (): Promise<string> => new Promise<string>(() => undefined);
 
 const DEADLINE_MS = 2_000;
 
-/** Bound the wait, so a hang arrives as a named failure instead of as silence. */
-async function withinDeadline<T>(label: string, work: Promise<T>): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(
-      () =>
-        reject(
-          new Error(
-            `${label} did not settle within ${DEADLINE_MS}ms — it is blocked on a keystroke ` +
-              `for a question written to a redirected stream, which is the hang this file exists to refuse.`
-          )
-        ),
-      DEADLINE_MS
-    );
-  });
-  try {
-    return await Promise.race([work, deadline]);
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
-  }
-}
+const withinDeadline = deadlineOf({
+  ms: DEADLINE_MS,
+  because:
+    "it is blocked on a keystroke for a question written to a redirected stream, which is the " +
+    "hang this file exists to refuse."
+});
 
 const RERUN = "nexus customer delete 3b1f8e42 --yes";
 

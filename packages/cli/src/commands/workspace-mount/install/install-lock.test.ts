@@ -14,12 +14,8 @@ const SANDBOX = vi.hoisted(() => {
   return dir;
 });
 
-import {
-  INSTALL_LOCK_BEAT_MS,
-  INSTALL_LOCK_DIR,
-  INSTALL_LOCK_TTL_MS,
-  withInstallLock
-} from "./install-lock";
+import { INSTALL_LOCK_BEAT_MS, INSTALL_LOCK_TTL_MS, withInstallLock } from "./install-lock";
+import { INSTALL_LOCK_DIR } from "./install-lock-dir";
 
 describe("withInstallLock — one installer at a time", () => {
   beforeEach(() => fs.rmSync(SANDBOX, { recursive: true, force: true }));

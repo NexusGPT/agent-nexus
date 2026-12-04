@@ -1,5 +1,6 @@
 /**
- * THE DRIFT GATE for `vibe-log-wire-types.ts` — the mechanism and vocabulary of
+ * THE DRIFT GATE for the log PAGE shapes in `vibe-log-wire-types.ts`
+ * (`--follow`’s SSE frame union is `vibe-log-stream-frames.conformance.ts`) — the mechanism and vocabulary of
  * `vibe-wire-types.conformance.ts`: each `const` is typed `true` only while the
  * CLI's hand-declared shape matches the contract, so `pnpm typecheck` fails,
  * naming the field, the day one drifts. Unreachable from `src/index.ts`.
@@ -11,8 +12,6 @@ import type {
   GetVibeAppLogsResponse,
   VIBE_LOG_WIRE_MAX_CONTAINS_LENGTH,
   VIBE_LOG_WIRE_MAX_LIMIT,
-  VibeAppLogStreamEndReason,
-  VibeAppLogStreamFrame,
   VibeLogColor,
   VibeLogLineDto,
   VibeLogPipelineHealthDto
@@ -22,7 +21,7 @@ import {
   type SameMembers,
   type VibeData
 } from "./vibe-wire-vocabulary.conformance";
-import { AGREES, type Mirrors, type Wire } from "./wire-conformance.types";
+import { AGREES, type Mirrors } from "./wire-conformance.types";
 
 // ============================================================
 // Runtime logs — the page, the follow, and the three ceilings
@@ -48,60 +47,6 @@ const _getAppLogs: Mirrors<
   GetVibeAppLogsResponse,
   VibeData<"GetAppLogs">
 > = AGREES;
-
-/**
- * The SSE frame union, arm by arm.
- *
- * `Mirrors` compares object KEYS, and `keyof` a union is only the keys every arm
- * shares — which for a discriminated union is `type` alone. Comparing the unions
- * whole would therefore assert almost nothing while looking thorough. Extracting
- * each arm on its discriminant is what makes `lines`, `reason` and `message`
- * actually get checked.
- *
- * The frame contract has no `TApi` entry by design — the stream sits outside the
- * codegen — so this reads the Zod schema's own output type. `["_output"]` rather
- * than `z.infer<…>` because it needs no `zod` import, which this package does not
- * have even as a devDependency.
- */
-type WireStreamFrame = Wire<(typeof NexusTypes.VibeAppLogStreamEventSchema)["_output"]>;
-type ArmOf<TUnion, TType extends string> = Extract<TUnion, { type: TType }>;
-
-const _logFrameLines: Mirrors<
-  "VibeAppLogStreamFrame(lines)",
-  ArmOf<VibeAppLogStreamFrame, "lines">,
-  ArmOf<WireStreamFrame, "lines">
-> = AGREES;
-
-const _logFrameEnd: Mirrors<
-  "VibeAppLogStreamFrame(end)",
-  ArmOf<VibeAppLogStreamFrame, "end">,
-  ArmOf<WireStreamFrame, "end">
-> = AGREES;
-
-const _logFrameError: Mirrors<
-  "VibeAppLogStreamFrame(error)",
-  ArmOf<VibeAppLogStreamFrame, "error">,
-  ArmOf<WireStreamFrame, "error">
-> = AGREES;
-
-/** Every `type` the wire union spells, and no others. */
-type Discriminants<TUnion> = TUnion extends { type: infer TType } ? TType : never;
-
-const _logFrameDiscriminants: SameMembers<
-  "VibeAppLogStreamFrame",
-  Discriminants<VibeAppLogStreamFrame>,
-  Discriminants<WireStreamFrame>
-> = true;
-
-/**
- * The end reasons, so a second reason added upstream fails here rather than
- * arriving as a value the CLI's own union calls impossible.
- */
-const _logEndReasons: SameMembers<
-  "VIBE_APP_LOG_STREAM_END_REASONS",
-  VibeAppLogStreamEndReason,
-  (typeof NexusTypes.VIBE_APP_LOG_STREAM_END_REASONS)[number]
-> = true;
 
 const _logColors: SameMembers<
   "VIBE_LOG_COLORS",
@@ -139,11 +84,6 @@ export const VIBE_LOG_WIRE_TYPES_CONFORM = [
   _logLine,
   _logPipeline,
   _getAppLogs,
-  _logFrameLines,
-  _logFrameEnd,
-  _logFrameError,
-  _logFrameDiscriminants,
-  _logEndReasons,
   _logColors,
   _maxLimit,
   _maxContains

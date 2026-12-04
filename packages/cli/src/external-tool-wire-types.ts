@@ -41,6 +41,17 @@ export interface ToolHasAttachmentsDetails {
     agentId: string;
     agentName: string;
   }>;
+  /**
+   * The workflow plugin nodes naming the tool. The 409 fires when EITHER total is
+   * non-zero, so `total` alone can be 0 on a real refusal.
+   */
+  workflows: {
+    total: number;
+    sample: Array<{
+      id: string;
+      name: string;
+    }>;
+  };
 }
 
 /**

@@ -209,6 +209,52 @@ const DEADLINE_MS = 2_000;
  * these settles. The wrapper is kept because the claim it carries is the one
  * this file exists to defend: the command RETURNS. The arms that DO score it are
  * the refusal arms, which reach the hang the race in `login.read-key.ts` cures.
+ *
+ * ══════════════════════════════════════════════════════════════════════════════
+ * 🚨 A LOCAL COPY ON PURPOSE. IMPORTING THE SHARED ONE BREAKS THE npm PUBLISH OF
+ *    THIS PACKAGE, AND NOTHING AT PR TIME WOULD REFUSE IT.
+ * ══════════════════════════════════════════════════════════════════════════════
+ *
+ * The seven `packages/cli` twins of this helper were retired onto
+ * `deadlineOf` in `@nexus/types-testing/settle-outcome`. This one was NOT, and
+ * the reason is mechanical rather than a preference. Measured 2026-12-03, every
+ * link read directly:
+ *
+ *   1. `@nexus/types-testing` is `workspace:*` and appears in NEITHER
+ *      `MIRROR_PACKAGES` ("cli sdk mcp-server") nor `MIRROR_SUPPORT_PACKAGES`
+ *      ("vibe-app-vendoring") in `.github/workflows/mirror-public-packages.yml`.
+ *      So `classifyManifest` in `scripts/_lib/mirror-manifests.mjs` puts it in
+ *      `strip`, and the mirrored manifest loses the entry.
+ *   2. It is 404 on the npm registry, so the mirror's install cannot recover it
+ *      from there either. Control: `@agent-nexus/mcp-server` is 200.
+ *   3. The mirror sync is `cp -R "source/packages/${pkg}"`, so `.test.ts` files
+ *      ARE carried. Confirmed against the live mirror: `NexusGPT/agent-nexus`
+ *      holds `packages/mcp-server/src/commands/` with THIS FILE in it, and its
+ *      `packages/` directory has no `types-testing` at all.
+ *   4. `release-mcp-server.yml` in that repo runs `pnpm --filter
+ *      "@agent-nexus/mcp-server" test` and GATES THE PUBLISH ON IT. Control:
+ *      `release-cli.yml` and `release-sdk.yml` have no test step, which is why
+ *      the CLI's copies were free to converge and this one is not.
+ *
+ * So the import would resolve to nothing in the one place it is not allowed to
+ * fail. And `isShippedSourceFile` — the PR-time guard that catches a stripped
+ * devDependency being imported — excludes `.test.ts` BY SUFFIX, deliberately;
+ * its own header names the cost of that choice as "a withheld release discovered
+ * in another repository's Actions tab", which is exactly what this would buy.
+ *
+ * `confirm.stream.ts` beside this file is the same call made the same way, and
+ * `confirm.stream.mirrored.test.ts` is the gate on it. The gate on THIS copy is
+ * `settle-outcome-mirrored-deadline.test.ts` in `packages/types-testing` — it
+ * cannot live here, because the canon it compares against is the one thing the
+ * mirror does not carry.
+ *
+ * debt: one hand-maintained copy of a 15-line deadline helper, in this package
+ *       only, held to the canon by a gate in another package.
+ *       Ceiling: the MECHANISM is gated for equality; the message PROSE is free
+ *       to differ, exactly as it differs across the converged cli specs.
+ *       Upgrade trigger: `@nexus/types-testing` entering `MIRROR_PACKAGES` or
+ *       `MIRROR_SUPPORT_PACKAGES`, or `release-mcp-server.yml` dropping its test
+ *       step. Either one makes the import safe and this copy deletable.
  */
 async function withinDeadline<T>(label: string, work: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;

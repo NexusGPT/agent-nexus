@@ -15,6 +15,11 @@ export interface ChannelSetupResponse {
   steps: ChannelSetupStep[];
 }
 
+/** The checklist after auto-provisioning, and the connection this call created, if any. */
+export interface ChannelAutoProvisionResponse extends ChannelSetupResponse {
+  connectionId: string | null;
+}
+
 export interface Connection {
   id: string;
   name: string;

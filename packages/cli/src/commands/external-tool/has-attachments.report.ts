@@ -21,6 +21,22 @@ export function extractToolHasAttachmentsDetails(err: unknown): ToolHasAttachmen
 }
 
 /**
+ * One binding site's block: a heading, its named sample, and "… and N more" off the
+ * difference between `total` and the sample — the server truncates the sample and
+ * counts across organizations, so `sample.length` is never the count. A site with
+ * nothing referencing the tool prints nothing; one the server may name none of says so.
+ */
+function referenceLines(heading: string, total: number, named: string[]): string[] {
+  if (total === 0) return [];
+  if (named.length === 0) return [`  ${heading}:`, "    • none this key can see"];
+  const lines = [`  ${heading}:`, ...named.map((n) => `    • ${n}`)];
+  if (total > named.length) {
+    lines.push(`    • … and ${total - named.length} more`);
+  }
+  return lines;
+}
+
+/**
  * The 409 from the "has attachments" guard, as ONE error document.
  *
  * ⚠️ THE SAMPLE LIST HAS TO RIDE INSIDE `message`, NOT BESIDE IT ON STDERR.
@@ -43,16 +59,29 @@ export function extractToolHasAttachmentsDetails(err: unknown): ToolHasAttachmen
  * and no opinion about the exit code. Returning the code keeps the document and
  * the status in one statement at the call site.
  */
-export function reportToolHasAttachments({ total, sample }: ToolHasAttachmentsDetails): number {
-  const lines = sample.map((a) => `  • ${a.label}  (agent: ${a.agentName})`);
-  if (total > sample.length) {
-    lines.push(`  • … and ${total - sample.length} more`);
-  }
+export function reportToolHasAttachments({
+  total,
+  sample,
+  workflows
+}: ToolHasAttachmentsDetails): number {
+  const lines = [
+    ...referenceLines(
+      `${total} agent tool config(s)`,
+      total,
+      sample.map((a) => `${a.label}  (agent: ${a.agentName})`)
+    ),
+    ...referenceLines(
+      `${workflows.total} workflow(s)`,
+      workflows.total,
+      workflows.sample.map((w) => `${w.name}  (workflow: ${w.id})`)
+    )
+  ];
 
   printFailure(
-    `Cannot delete: ${total} agent tool config(s) reference this external tool:\n${lines.join("\n")}`,
+    `Cannot delete: this external tool is still referenced by\n${lines.join("\n")}`,
     TOOL_HAS_ATTACHMENTS,
-    "Re-run with --force to cascade-delete the references along with the tool."
+    "Re-run with --force to delete it anyway: the agent tool configs are removed with it, " +
+      "and each workflow keeps its node, which fails until a plugin is re-selected."
   );
   // The request conflicts with state that exists — the same category HTTP 409
   // lands in. It returned a bare 1 before the taxonomy existed.

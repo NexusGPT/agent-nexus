@@ -714,6 +714,13 @@ export type V1ResponseAssertions = [
       MethodResult<NexusClient["conversations"]["addComment"]>
     >
   >,
+  // ConversationSendAgentMessage  POST /public/v1/conversations/:conversationId/agent-message  ->  client.conversations.sendAgentMessage()
+  Expect<
+    Equals<
+      ResponseOf<"ConversationSendAgentMessage">,
+      MethodResult<NexusClient["conversations"]["sendAgentMessage"]>
+    >
+  >,
   // ConversationMarkAsRead  POST /public/v1/conversations/:conversationId/mark-as-read  ->  client.conversations.markAsRead()
   Expect<
     Equals<
@@ -2000,6 +2007,7 @@ const GATED_ROUTES = [
   "ConversationGetMetadata",
   "CallRecordingGet",
   "ConversationAddComment",
+  "ConversationSendAgentMessage",
   "ConversationMarkAsRead",
   "ConversationClose",
   "EvaluationDatasetUpload",
@@ -3302,7 +3310,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 349;
+const GATED_ROUTE_COUNT = 350;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

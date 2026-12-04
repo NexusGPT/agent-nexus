@@ -1,5 +1,8 @@
 /**
- * THE ASSERTION VOCABULARY every wire drift gate in this package is written in.
+ * THE FIELD-SET ASSERTION VOCABULARY every wire drift gate in this package is
+ * written in. The `kind`-discriminated-union half is
+ * `wire-conformance.union.types.ts`, which imports these three operators and
+ * carries the same import-free constraint.
  *
  * The CLI publishes standalone, so every shape it declares for a response is a
  * HAND COPY of a contract that lives somewhere else. A hand copy is safe only
@@ -100,51 +103,3 @@ export type Mirrors<Label extends string, Cli, W, Declared = never> = readonly [
 
 /** Satisfied by a `Mirrors<…>` tuple only when all three of its members are `true`. */
 export const AGREES = [true, true, true] as const;
-
-/**
- * An arm is INHABITED. `Extract<U, {kind: "x"}>` is silently `never` when the
- * union does not carry that arm, and a `never` on both sides satisfies every
- * structural assertion — so a missing arm would read as a perfect match. That
- * trap is not hypothetical: it made an earlier version of the Vibe gate compare
- * nothing at all.
- */
-type Inhabited<Label extends string, T> = [T] extends [never]
-  ? [Label, "resolves to never — the arm does not exist on one side"]
-  : true;
-
-/** One arm of a `kind`-discriminated union. */
-type Arm<U, K extends string> = Extract<U, { kind: K }>;
-
-/**
- * The five assertions a DISCRIMINATED UNION's arm gets, keyed on `kind`.
- * The field-set operators above would compare a union's common keys and prove
- * almost nothing, so a union is compared arm by arm instead — and every arm is
- * asserted inhabited first, for the reason {@link Inhabited} gives.
- */
-export type ArmsAgree<Label extends string, Cli, W, K extends string> = readonly [
-  Inhabited<Label, Arm<Cli, K>>,
-  Inhabited<Label, Arm<W, K>>,
-  NoInventedFields<Label, Arm<Cli, K>, Arm<W, K>>,
-  OmitsExactly<Label, Arm<Cli, K>, Arm<W, K>, never>,
-  SharedFieldsMatch<Label, Arm<Cli, K>, Arm<W, K>>
-];
-
-/** Satisfied by an `ArmsAgree<…>` tuple only when all five members are `true`. */
-export const ARMS_AGREE = [true, true, true, true, true] as const;
-
-/**
- * The union carries no arm the CLI has not modelled. The per-arm assertions
- * cannot see a NEW `kind` — they only compare the arms they name — so this is
- * the one that fails when the backend grows a variant.
- */
-export type NoUnmodelledArm<
-  Label extends string,
-  Cli extends { kind: string },
-  W extends { kind: string }
-> = [Exclude<W["kind"], Cli["kind"]>] extends [never]
-  ? true
-  : [
-      Label,
-      "the wire union carries a kind the CLI does not model:",
-      Exclude<W["kind"], Cli["kind"]>
-    ];

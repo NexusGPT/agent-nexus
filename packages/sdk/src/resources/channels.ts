@@ -1,5 +1,6 @@
 import type {
   AutoProvisionBody,
+  ChannelAutoProvisionResponse,
   ChannelSetupResponse,
   Connection,
   CreateConnectionBody,
@@ -35,8 +36,8 @@ export class ChannelsResource extends BaseResource {
     });
   }
 
-  async autoProvision(body: AutoProvisionBody): Promise<ChannelSetupResponse> {
-    return this.http.request<ChannelSetupResponse>("POST", "/channels/setup", { body });
+  async autoProvision(body: AutoProvisionBody): Promise<ChannelAutoProvisionResponse> {
+    return this.http.request<ChannelAutoProvisionResponse>("POST", "/channels/setup", { body });
   }
 
   // ===========================================================================

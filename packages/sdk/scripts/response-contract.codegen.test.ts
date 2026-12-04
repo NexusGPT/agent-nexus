@@ -165,6 +165,7 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "ConversationListMessages",
   "ConversationMarkAsRead",
   "ConversationSearch",
+  "ConversationSendAgentMessage",
   "ConversationSetAssignedUsers",
   "ConversationUpdateMetadata",
   "ConversationUpdateStatuses",

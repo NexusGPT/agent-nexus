@@ -1,3 +1,4 @@
+import { deadlineOf, failureOf } from "@nexus/types-testing/settle-outcome";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { handleError } from "../../../errors";
@@ -153,55 +154,12 @@ import { runAuthoringRepl } from "./run-authoring-repl";
 
 const DEADLINE_MS = 2_000;
 
-/** Bound the wait, so a hang arrives as a named failure instead of as silence. */
-async function withinDeadline<T>(label: string, work: Promise<T>): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(
-      () =>
-        reject(
-          new Error(
-            `${label} did not settle within ${DEADLINE_MS}ms — it is blocked on a keystroke for ` +
-              `a prompt written to a redirected stream, which is the hang this file refuses.`
-          )
-        ),
-      DEADLINE_MS
-    );
-  });
-  try {
-    return await Promise.race([work, deadline]);
-  } finally {
-    if (timer !== undefined) clearTimeout(timer);
-  }
-}
-
-/**
- * What the run REJECTED with — or an Error saying it RESOLVED instead, so the
- * arm's own assertion executes either way.
- *
- * 🔴 `.catch((err) => err)` ALONE IS THE SHAPE THAT LIES: a promise that
- * RESOLVES yields its VALUE, so on a subject that wrongly succeeds the binding
- * is `undefined`, the next line dereferences it, and the block dies by an
- * ordinary `TypeError` — BEFORE the arm's own `expect` ever runs. The block is
- * red, the mutant is scored dead, and nothing was scored. Measured on this file
- * under one mutant (`run-authoring-repl.ts`'s gate made to `return` where it
- * must `throw`): of 7 reds, 4 carried matcher language and 3 were
- * `TypeError: Cannot read properties of undefined` reading `exitCode`,
- * `message` and `hint` — the three `.catch((err) => err)` sites. `expect.soft`
- * cannot catch those either; an ordinary throw is not an assertion failure.
- *
- * ⚠️ `apps/backend/src/_common/testing/settle-within.ts` ships this same cure
- * as `failureOf` and is UNREACHABLE from here: `@nexus/backend` is not a
- * dependency of `@agent-nexus/cli`, and the `src/*` alias its importers use is
- * declared in that app's tsconfig alone. So this is a SIBLING under the same
- * name, not a second copy of something this package could have imported.
- */
-function failureOf(work: Promise<unknown>): Promise<unknown> {
-  return work.then(
-    (value: unknown) => new Error(`expected a rejection, got a resolution: ${String(value)}`),
-    (error: unknown) => error
-  );
-}
+const withinDeadline = deadlineOf({
+  ms: DEADLINE_MS,
+  because:
+    "it is blocked on a keystroke for a prompt written to a redirected stream, which is the " +
+    "hang this file refuses."
+});
 
 const USER_PROMPT = "you › ";
 const LEGEND = "Type a user message";

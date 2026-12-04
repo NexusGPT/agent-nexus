@@ -1,18 +1,11 @@
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
-import path from "node:path";
 
 import { failure } from "../../../errors";
 import { ensureStateSubdir } from "../../../mount-registry";
-import { errnoOf } from "../../../workspace-direct-mount/errno-of";
 import { MANAGED_RCLONE_DIR } from "../../../workspace-direct-mount/managed-rclone";
+import { claimLock, INSTALL_LOCK_DIR, lockOwner, renameLock } from "./install-lock-dir";
 import { releasingOnSignal } from "./release-on-signal";
-
-/** A directory, because `mkdir` is the one filesystem call that is atomic and fails when the name exists. */
-export const INSTALL_LOCK_DIR = path.join(MANAGED_RCLONE_DIR, ".install-lock");
-
-/** Inside the lock: the token of the run that holds it, so a run releases only its own. */
-const OWNER_FILE = "owner";
 
 /**
  * A lock older than this belongs to a run that died holding it and is taken over.
@@ -63,7 +56,7 @@ export async function withInstallLock<T>(
 
 /** Move the lock's mtime to now — only while it is still this run's; a taken-over lock is the successor's to keep fresh. */
 function refresh(token: string, nowMs: number): void {
-  if (ownerOf(INSTALL_LOCK_DIR) !== token) return;
+  if (lockOwner(INSTALL_LOCK_DIR) !== token) return;
   try {
     fs.utimesSync(INSTALL_LOCK_DIR, nowMs / 1000, nowMs / 1000);
   } catch {
@@ -72,39 +65,16 @@ function refresh(token: string, nowMs: number): void {
 }
 
 function acquire(token: string, nowMs: number): boolean {
-  if (claim(token)) return true;
-  const holder = ownerOf(INSTALL_LOCK_DIR);
+  if (claimLock(token)) return true;
+  const holder = lockOwner(INSTALL_LOCK_DIR);
   let heldSince: number;
   try {
     heldSince = fs.statSync(INSTALL_LOCK_DIR).mtimeMs;
   } catch {
-    return claim(token); // released between the mkdir and the stat
+    return claimLock(token); // released between the mkdir and the stat
   }
   if (nowMs - heldSince < INSTALL_LOCK_TTL_MS) return false;
   return takeOver(token, holder);
-}
-
-/** `mkdir` decides; any failure but EEXIST is not "held" and says what it is. */
-function claim(token: string): boolean {
-  try {
-    fs.mkdirSync(INSTALL_LOCK_DIR);
-  } catch (error) {
-    const code = errnoOf(error);
-    if (code === "EEXIST") return false;
-    throw failure(
-      "local-failed",
-      `The install lock ${INSTALL_LOCK_DIR} could not be created (${code ?? String(error)}).`,
-      `Check that ${MANAGED_RCLONE_DIR} belongs to you and is writable, then mount again.`
-    );
-  }
-  try {
-    fs.writeFileSync(path.join(INSTALL_LOCK_DIR, OWNER_FILE), token);
-  } catch (error) {
-    // An ownerless lock (disk full) would refuse every install for 30 minutes.
-    fs.rmSync(INSTALL_LOCK_DIR, { recursive: true, force: true });
-    throw error;
-  }
-  return true;
 }
 
 /**
@@ -118,33 +88,16 @@ function claim(token: string): boolean {
  */
 function takeOver(token: string, staleHolder: string | null): boolean {
   const grave = `${INSTALL_LOCK_DIR}.stale-${token}`;
-  if (!moved(INSTALL_LOCK_DIR, grave)) return false; // another taker moved it first
-  if (ownerOf(grave) !== staleHolder) {
-    moved(grave, INSTALL_LOCK_DIR); // hand it back; a failure is the debt above
+  if (!renameLock(INSTALL_LOCK_DIR, grave)) return false; // another taker moved it first
+  if (lockOwner(grave) !== staleHolder) {
+    renameLock(grave, INSTALL_LOCK_DIR); // hand it back; a failure is the debt above
     return false;
   }
   fs.rmSync(grave, { recursive: true, force: true });
-  return claim(token);
-}
-
-function moved(from: string, to: string): boolean {
-  try {
-    fs.renameSync(from, to);
-    return true;
-  } catch {
-    return false;
-  }
+  return claimLock(token);
 }
 
 function release(token: string): void {
-  if (ownerOf(INSTALL_LOCK_DIR) !== token) return; // taken over while we ran: not ours to delete
+  if (lockOwner(INSTALL_LOCK_DIR) !== token) return; // taken over while we ran: not ours to delete
   fs.rmSync(INSTALL_LOCK_DIR, { recursive: true, force: true });
-}
-
-function ownerOf(lockDir: string): string | null {
-  try {
-    return fs.readFileSync(path.join(lockDir, OWNER_FILE), "utf-8");
-  } catch {
-    return null;
-  }
 }

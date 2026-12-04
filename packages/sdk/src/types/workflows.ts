@@ -43,6 +43,14 @@ import type { WorkflowExecutionStatus } from "./workflow-executions";
  */
 export type WorkflowStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED" | "PAUSED";
 
+/**
+ * The trigger a workflow is configured with — `Workflow.triggerType`, restated
+ * from the Postgres enum. Published on {@link WorkflowDetail} and on the skills
+ * workflow listing; {@link WfSummary} stays a string because a null column falls
+ * back to the first trigger node's type there.
+ */
+export type WorkflowTriggerType = "UNDETERMINED" | "SCHEDULE" | "WEBHOOK" | "AGENT" | "MANUAL";
+
 /** The subset of {@link WorkflowStatus} `GET /workflows` accepts as a filter. */
 export type WorkflowStatusFilter = "DRAFT" | "PUBLISHED" | "ARCHIVED";
 
@@ -149,7 +157,7 @@ export interface WorkflowDetail {
   name: string;
   description: string | null;
   status: WorkflowStatus;
-  triggerType: string | null;
+  triggerType: WorkflowTriggerType | null;
   iconUrl: string | null;
   /**
    * The inputs an agent must supply when it runs this workflow.

@@ -194,6 +194,20 @@ const CLAIMS: readonly Claim[] = [
     pattern: /The (\d+) visible namespaces:/,
     keys: ["visible"]
   },
+  // `rootOptions` was DERIVED here and referenced by no row, so the Global flags
+  // section went quietly short: `--api-region` landed on the root program and the
+  // document's list of nine never grew. A derivation nothing consumes is the same
+  // hole as a figure nobody pinned — the control below only checks the keys rows
+  // REFERENCE, so an orphaned one cannot report itself.
+  //
+  // The count is the tripwire for the LIST, which is the actual promise: a reader
+  // scripting against the CLI needs every root flag named, and only the number is
+  // mechanically checkable.
+  {
+    claim: "N options are declared on the root program",
+    pattern: /\*\*(\d+) options are declared on the root program\*\*/,
+    keys: ["rootOptions"]
+  },
   {
     claim: "N commands declare --yes",
     pattern: /\*\*(\d+) commands declare `--yes`\*\*/,

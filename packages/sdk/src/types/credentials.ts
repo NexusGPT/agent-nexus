@@ -1,3 +1,5 @@
+import type { DeploymentType } from "./deployments";
+
 // ============================================================================
 // Credential types
 // ============================================================================
@@ -13,7 +15,7 @@ export type CredentialSortField = "name" | "service" | "status" | "createdAt";
 export interface CredentialLinkedDeployment {
   id: string;
   name: string;
-  type: string;
+  type: DeploymentType;
 }
 
 export interface CredentialCreator {
@@ -46,6 +48,26 @@ export interface Credential {
    * `tools.credentials(toolId)` takes.
    */
   toolId?: string | null;
+  /**
+   * The OAuth connection this credential wraps, or null for every other source.
+   *
+   * 🔴 THIS IS NOT `id`. `id` identifies the credential; this identifies the
+   * OAuth connection behind it, and the OAuth-scoped routes take the latter —
+   * `client.cloudImports.browse`, `client.cloudImports.search` and
+   * `client.cloudImports.import` each take a `connectionId` resolved as an OAuth
+   * connection id. Both values are UUIDs, so passing the wrong one is accepted
+   * by the type system and refused by the server as an invalid credential.
+   *
+   * Use it when the connection was made outside your own API calls — in the app
+   * UI, or by a call whose handshake id you no longer hold. The handshake
+   * status poll publishes the id only while you still have that handshake id.
+   *
+   * ⚠️ Deliberately not named `connectionId`: the handshake status response's
+   * `connectionId` is polymorphic — an OAuth connection id for a built-in
+   * provider, a tool-credential id for a Pipedream one — and both are UUIDs.
+   * This field is one entity's id or null.
+   */
+  oauthConnectionId?: string | null;
 }
 
 // ============================================================================
@@ -125,6 +147,15 @@ export interface ConnectCredentialOAuthResult {
   expiresAt: string;
 }
 
+/** `ToolCredentials.type`, restated from the Postgres enum. */
+export type ToolCredentialsType =
+  | "oauth"
+  | "user_oauth"
+  | "service_http"
+  | "user_http"
+  | "none"
+  | "pipedream";
+
 /**
  * The credential exists as of this response.
  *
@@ -142,7 +173,7 @@ export interface ConnectCredentialApiKeyResult {
   credentialId: string | null;
   toolCredentialId: string;
   name: string | null;
-  type: string;
+  type: ToolCredentialsType;
   status: string;
   createdAt: string;
 }

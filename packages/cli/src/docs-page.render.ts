@@ -44,6 +44,8 @@
 import { AUTHORED_FRONTMATTER } from "./docs-page.frontmatter";
 import type { DocNamespace } from "./docs-page.model";
 import { renderDivergence } from "./docs-page.render.divergence";
+import { renderHiddenSiblings } from "./docs-page.render.hidden-siblings";
+import { renderRouteIndex } from "./docs-page.render.route-index";
 
 /** Frontmatter and body are separated so the gate can diff them independently. */
 export const GENERATED_MARKER = "generated: true";
@@ -109,20 +111,11 @@ export function renderNamespacePage(namespace: DocNamespace): string {
     );
   }
 
-  if (namespace.hiddenSiblings.length > 0) {
-    lines.push(
-      "## Aliases",
-      "",
-      "These are registered hidden, so they appear in NO `--help` output and no " +
-        "rendered-help scrape can find them. Each runs the same action as " +
-        `\`nexus ${namespace.name}\`:`,
-      "",
-      namespace.hiddenSiblings.map((alias) => `\`nexus ${alias}\``).join(" · "),
-      ""
-    );
-  }
+  lines.push(...renderHiddenSiblings(namespace));
 
-  for (const command of namespace.commands) {
+  if (namespace.routeIndex) lines.push(...renderRouteIndex(namespace.commands));
+
+  for (const command of namespace.routeIndex ? [] : namespace.commands) {
     if (command.hidden) continue;
 
     // `path` is already fully qualified — `walk()` prefixes it with the

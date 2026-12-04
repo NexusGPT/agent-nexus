@@ -5,7 +5,8 @@ export interface CustomerSummary {
   id: string;
   organizationId: string;
   externalUserId: string | null;
-  displayName: string;
+  /** `null` until the customer is named — `Customer.displayName` is nullable. */
+  displayName: string | null;
   primaryEmail: string | null;
   primaryPhone: string | null;
   avatarUrl: string | null;

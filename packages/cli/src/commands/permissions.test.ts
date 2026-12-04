@@ -385,4 +385,27 @@ describe("permissions org settings", () => {
 
     expect(request).not.toHaveBeenCalled();
   });
+
+  /**
+   * The system pins these closed and the route refuses each with a 400, so the
+   * choices — generated from the visibility schema, never listed in the command —
+   * must leave all three out. `track` is the one a hand-written list missed.
+   */
+  it.each(["vibe_app", "access_card", "track"])(
+    "refuses the pinned --resource-type %s locally, without calling the API",
+    async (resourceType) => {
+      await expect(
+        run([
+          "permissions",
+          "set-visibility",
+          "--resource-type",
+          resourceType,
+          "--visibility",
+          "closed"
+        ])
+      ).rejects.toThrow(/Allowed choices are .*\bagent\b/);
+
+      expect(request).not.toHaveBeenCalled();
+    }
+  );
 });

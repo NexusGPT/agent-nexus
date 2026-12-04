@@ -64,9 +64,7 @@ export function printDiagnoseNode(
   const iterations = node.loopIterations;
   if (iterations && iterations.length > 0) {
     const completedCount = iterations.filter((i) => i.status === "COMPLETED").length;
-    const failedCount = iterations.filter(
-      (i) => i.status === "ERROR" || i.status === "FAILED"
-    ).length;
+    const failedCount = iterations.filter((i) => i.status === "FAILED").length;
     console.log(
       `${indent}   ${color.dim(`${iterations.length} iterations: ${completedCount} completed${failedCount > 0 ? `, ${failedCount} failed` : ""}`)}`
     );

@@ -41,10 +41,28 @@ export const MULTIPART_FILE_FIELD = "file";
  *   object, or when it would collide with the file part.
  */
 export function buildMultipartBody(filePath: string, fields: unknown): FormData {
-  const absolutePath = resolveUploadPath(filePath);
+  return buildUploadForm(MULTIPART_FILE_FIELD, [filePath], fields);
+}
 
+/**
+ * The general form of {@link buildMultipartBody}: any number of files under the
+ * field a route names, plus the `--body` keys as text parts. `nexus v1` upload
+ * leaves call this with the field their contract declares — `files` for a batch
+ * route — and `nexus api --file` is the one-file case under `file`.
+ *
+ * @throws {Error} When a file does not exist, when `--body` is not a JSON object,
+ *   or when a `--body` key would collide with the file field.
+ */
+export function buildUploadForm(
+  field: string,
+  filePaths: readonly string[],
+  fields: unknown
+): FormData {
   const form = new FormData();
-  form.append(MULTIPART_FILE_FIELD, readUploadBlob(absolutePath), path.basename(absolutePath));
+  for (const filePath of filePaths) {
+    const absolutePath = resolveUploadPath(filePath);
+    form.append(field, readUploadBlob(absolutePath), path.basename(absolutePath));
+  }
 
   // `--body` was not passed at all. That is not an error — the file is the
   // whole request. `null` IS an error, and is caught below: an explicit flag
@@ -62,9 +80,9 @@ export function buildMultipartBody(filePath: string, fields: unknown): FormData 
 
   for (const [key, value] of Object.entries(fields)) {
     if (value === undefined) continue;
-    if (key === MULTIPART_FILE_FIELD) {
+    if (key === field) {
       throw new Error(
-        `--body cannot carry a "${MULTIPART_FILE_FIELD}" key when --file is used — ` +
+        `--body cannot carry a "${field}" key when --file is used — ` +
           `that is the field the uploaded file is sent under.`
       );
     }

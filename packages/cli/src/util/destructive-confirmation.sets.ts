@@ -1,3 +1,6 @@
+import { V1_ROUTE_COMMANDS } from "../commands/v1/generated/index.generated";
+import { confirmsBeforeActing, v1LeafPath } from "../commands/v1/v1-route-confirms";
+
 /**
  * THE OBLIGATION SET. Every entry is driven with no terminal and no `--yes`,
  * and must be OBSERVED calling `confirmDestructive` and then acting on nothing.
@@ -53,7 +56,11 @@ export const CONFIRMS_BEFORE_ACTING: readonly string[] = [
   "workflow edge delete",
   "workflow node delete",
   "workspace delete",
-  "workspace revert"
+  "workspace revert",
+  // Every `nexus v1` leaf that asks — derived from the generated route tables with
+  // the SAME predicate `registerV1Route` uses to make it ask, so this list cannot
+  // claim a confirmation the leaf does not make. `v1-route-confirms.ts` owns why.
+  ...V1_ROUTE_COMMANDS.filter(confirmsBeforeActing).map(v1LeafPath)
 ];
 
 /**

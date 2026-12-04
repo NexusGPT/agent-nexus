@@ -59,17 +59,23 @@ import {
 } from "./command-universe";
 import { divergencesByPath } from "./docs-page.divergences";
 import type { DocCommand, DocDivergence, DocNamespace } from "./docs-page.model.types";
+import { type DocRoutes, routesByPath } from "./docs-page.routes";
 
 export { unattributedHiddenSiblings };
 export type { DocCommand, DocDivergence, DocNamespace } from "./docs-page.model.types";
 
 /** Field by field — NEVER a spread. See the header on the lazy `help` getter. */
-function toDocCommand(node: CommandNode, divergences: Map<string, DocDivergence[]>): DocCommand {
+function toDocCommand(
+  node: CommandNode,
+  divergences: Map<string, DocDivergence[]>,
+  routes: DocRoutes
+): DocCommand {
   return {
     path: node.path,
     description: node.description,
     aliases: node.aliases,
     hidden: node.hidden,
+    route: routes.routeByPath.get(node.path),
     help: node.help,
     options: node.options,
     divergences: divergences.get(node.path) ?? []
@@ -78,12 +84,14 @@ function toDocCommand(node: CommandNode, divergences: Map<string, DocDivergence[
 
 function toDocNamespace(
   namespace: CommandNamespace,
-  divergences: Map<string, DocDivergence[]>
+  divergences: Map<string, DocDivergence[]>,
+  routes: DocRoutes
 ): DocNamespace {
   return {
     name: namespace.name,
     description: namespace.description,
     help: namespace.help,
+    routeIndex: routes.routeIndexes.has(namespace.path),
     aliases: namespace.aliases,
     hiddenSiblings: namespace.hiddenSiblings,
     // `flattenCommands` yields the namespace itself first; a docs page documents
@@ -91,7 +99,7 @@ function toDocNamespace(
     // block, so the head is dropped here rather than special-cased downstream.
     commands: flattenCommands(namespace)
       .slice(1)
-      .map((node) => toDocCommand(node, divergences)),
+      .map((node) => toDocCommand(node, divergences, routes)),
     sourceRefs: [namespace.sourcePath]
   };
 }
@@ -102,7 +110,9 @@ export async function buildDocNamespaces(): Promise<DocNamespace[]> {
     divergencesByPath()
   ]);
 
+  const routes = routesByPath();
+
   return namespaces
-    .map((namespace) => toDocNamespace(namespace, divergences))
+    .map((namespace) => toDocNamespace(namespace, divergences, routes))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

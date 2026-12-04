@@ -41,6 +41,16 @@ export type PermissionResourceType =
 export type GenericGrantResourceType = Exclude<PermissionResourceType, "knowledge" | "workspace">;
 
 /**
+ * A resource kind whose visibility an organization may override — every
+ * {@link PermissionResourceType} except the three the system pins CLOSED
+ * (`vibe_app`, `access_card`, `track`), which the server refuses with a 400.
+ */
+export type OverridableResourceType = Exclude<
+  PermissionResourceType,
+  "vibe_app" | "access_card" | "track"
+>;
+
+/**
  * The principal a grant is written for.
  *
  * `user` and `group` name a profile the access list can render. `organization`,
@@ -214,20 +224,12 @@ export interface OrgPermissionSettings {
  * organization's global default. It is not "leave unchanged" — omitting the
  * field entirely is refused with a 400.
  *
- * `vibe_app` and `access_card` are pinned CLOSED by the system and are refused
- * here with a 400 rather than stored as an override nothing honours.
+ * `vibe_app`, `access_card` and `track` are pinned CLOSED by the system and are
+ * refused here with a 400 rather than stored as an override nothing honours.
  */
 export interface UpdateResourceTypeVisibilityBody {
-  /**
-   * The resource type whose override to set or clear.
-   *
-   * WIDER THAN THE ROUTE, and deliberately left that way for now: the schema
-   * behind it accepts only the non-pinned types at RUNTIME, but its tuple is
-   * cast back to the full union, so this type cannot be narrowed without
-   * narrowing that cast — and `types-match-the-v1-contract.test.ts` gates the
-   * two as exactly equal. `vibe_app` and `access_card` are refused with a 400.
-   */
-  resourceType: PermissionResourceType;
+  /** The resource type whose override to set or clear — never a pinned one. */
+  resourceType: OverridableResourceType;
   /** The override to store, or `null` to remove it. */
   visibility: ResourceVisibility | null;
 }

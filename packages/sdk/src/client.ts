@@ -54,6 +54,7 @@ import { WorkflowExecutionsResource } from "./resources/workflow-executions";
 import { WorkflowsResource } from "./resources/workflows";
 import { WorkspacesResource } from "./resources/workspaces";
 import type { ContractReporter, RouteShapeManifest } from "./response-contract";
+import { V1Api } from "./v1/resources.generated";
 
 // ============================================================================
 // Client options
@@ -459,6 +460,16 @@ export class NexusClient {
    */
   public readonly roles: RolesResource;
 
+  /**
+   * Every Public API v1 route as a typed method, GENERATED from the contract —
+   * `client.v1.<contract file>.<route>()`, e.g. `client.v1.analyticsReports.analyticsReportCreate(body)`.
+   *
+   * A route the server adds reaches this namespace on the next regeneration with
+   * no hand-written step, which is why it can be ahead of the hand-written
+   * resources above. Where both exist, they call the same route.
+   */
+  public readonly v1: V1Api;
+
   constructor(opts: NexusClientOptions = {}) {
     const apiKey = opts.apiKey ?? getEnv("NEXUS_API_KEY");
     if (!apiKey) {
@@ -549,5 +560,6 @@ export class NexusClient {
     this.permissions = new PermissionsResource(http);
     this.userGroups = new UserGroupsResource(http);
     this.roles = new RolesResource(http);
+    this.v1 = new V1Api(http);
   }
 }

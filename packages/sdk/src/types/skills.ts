@@ -1,5 +1,40 @@
 import type { ModelConfig, ModelProvider } from "./common";
-import type { FolderRef } from "./workflows";
+import type { FolderRef, WorkflowStatus, WorkflowTriggerType } from "./workflows";
+
+/** What an AI task does — `AITask.category`, restated from the Postgres enum. */
+export type AgentTaskCategory =
+  | "GENERATION"
+  | "CLASSIFICATION"
+  | "EXTRACTION"
+  | "TRANSLATION"
+  | "SUMMARISATION";
+
+/** `AITask.inputFormat`, restated from the Postgres enum. */
+export type AITaskInputFormat = "JSON" | "TEXT";
+
+/** `AITask.outputFormat`, restated from the Postgres enum. */
+export type AITaskOutputFormat = "JSON" | "TEXT" | "TEMPLATE";
+
+/** An external tool's `status`, restated from the Postgres `ToolPublicationStatus` enum. */
+export type ToolPublicationStatus =
+  | "DRAFT"
+  | "IN_REVIEW"
+  | "PUBLISHED_ORG"
+  | "PUBLISHED"
+  | "ARCHIVED"
+  | "DISABLED";
+
+/** `DocumentTemplate.type`, restated from the Postgres enum. */
+export type DocumentTemplateType =
+  | "WORD_FORMAT"
+  | "WORD_TEMPLATE"
+  | "WORD_CONTENT"
+  | "POWERPOINT_TEMPLATE"
+  | "POWERPOINT_SPLIT"
+  | "EXCEL_TEMPLATE";
+
+/** `DocumentTemplate.status`, restated from the Postgres enum. */
+export type DocumentTemplateStatus = "DRAFT" | "SAVED";
 
 // ============================================================================
 // SHARED
@@ -43,10 +78,10 @@ export interface WorkflowSummary {
   name: string;
   /** Description of what the workflow does. */
   description: string | null;
-  /** Workflow status: "DRAFT", "PUBLISHED", or "ARCHIVED". */
-  status: string;
-  /** Trigger type: "AGENT", "WEBHOOK", "SCHEDULE", or "UNDETERMINED". */
-  triggerType: string;
+  /** Workflow status. */
+  status: WorkflowStatus;
+  /** Trigger type; `UNDETERMINED` when none is configured. */
+  triggerType: WorkflowTriggerType;
   /** URL to the workflow's icon, if any. */
   iconUrl: string | null;
   /**
@@ -94,17 +129,17 @@ export interface TaskSummary {
   name: string;
   /** Description of what the task does. */
   description: string | null;
-  /** Task category (e.g. "GENERATION", "CLASSIFICATION", "EXTRACTION"). */
-  category: string;
+  /** Task category. */
+  category: AgentTaskCategory;
   /**
    * What answers the task, fixed at create: `GENERATIVE` (a model that writes)
    * or `DECISION` (a decision model that answers typed questions).
    */
   kind: TaskKind;
   /** Input format: "TEXT" or "JSON". */
-  inputFormat: string;
+  inputFormat: AITaskInputFormat;
   /** Output format: "TEXT", "JSON", or "TEMPLATE". */
-  outputFormat: string;
+  outputFormat: AITaskOutputFormat;
   /** Model provider (e.g. "openai", "anthropic"). */
   modelProvider: string;
   /** Model name (e.g. "gpt-4o"). */
@@ -297,10 +332,10 @@ export interface DocumentTemplateSummary {
   name: string;
   /** Description of the template. */
   description: string | null;
-  /** Template type: "WORD_FORMAT", "WORD_TEMPLATE", "POWERPOINT_TEMPLATE", etc. */
-  type: string;
-  /** Template status: "DRAFT" or "SAVED". */
-  status: string;
+  /** Template type. */
+  type: DocumentTemplateType;
+  /** Template status. */
+  status: DocumentTemplateStatus;
   /** ISO 8601 creation timestamp. */
   createdAt: string;
   /** ISO 8601 last-updated timestamp. */
@@ -570,7 +605,7 @@ export interface ExecuteTaskResponse {
   /** Task output. */
   output: unknown;
   /** Output type (e.g. "TEXT", "JSON", "TEMPLATE"). */
-  outputType: string;
+  outputType: AITaskOutputFormat;
   /**
    * Present only when the task's model is not on the live model list (unknown or
    * retired) and its provider's fallback answered: `requested` is the id the task
@@ -600,7 +635,7 @@ export interface ExternalToolDetail {
   /** Base endpoint URL. */
   endpointUrl: string | null;
   /** Status (e.g. "PUBLISHED"). */
-  status: string;
+  status: ToolPublicationStatus;
   /** Number of actions extracted from the OpenAPI spec. */
   actionsCount: number;
   /** Auth type (e.g. "none", "service_http", "oauth"). */

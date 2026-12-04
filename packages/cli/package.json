@@ -35,6 +35,7 @@
     "gen:cli-surface-baseline": "tsx scripts/generate-cli-surface-baseline.ts",
     "gen:id-graph-ledger": "tsx scripts/generate-id-graph-ledger.ts",
     "gen:contract-help": "tsx scripts/generate-contract-help.ts",
+    "gen:v1-commands": "tsx scripts/generate-v1-commands.ts",
     "gen:json-shape": "tsx scripts/generate-json-shape.ts",
     "gen:skills": "tsx scripts/bundle-skills.ts",
     "check:skills-lock": "tsx scripts/check-skills-lock.ts",

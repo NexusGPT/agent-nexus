@@ -40,6 +40,7 @@ import { SKILL_FOLDER_TO_TRACING } from "./command-classification.skill-folder-t
 import { TRACKS_CORE } from "./command-classification.tracks-core";
 import { TRACKS_TASK_AND_EVENTS } from "./command-classification.tracks-task-events";
 import { UPGRADE_TO_WORKSPACE } from "./command-classification.upgrade-workspace";
+import { V1_ROUTES_CLASSIFICATION } from "./command-classification.v1";
 import type { CommandDisposition } from "./disposition";
 
 /**
@@ -118,5 +119,8 @@ export const COMMAND_CLASSIFICATION: Readonly<Record<string, CommandDisposition>
     // `tracks task why-not-ready` … `tracks event append` — 14 leaves
     { file: "command-classification.tracks-task-events.ts", entries: TRACKS_TASK_AND_EVENTS },
     // `upgrade` … `workspace unmount` — 63 leaves
-    { file: "command-classification.upgrade-workspace.ts", entries: UPGRADE_TO_WORKSPACE }
+    { file: "command-classification.upgrade-workspace.ts", entries: UPGRADE_TO_WORKSPACE },
+    // every `nexus v1` leaf, derived from the generated route tables — all
+    // `registration-only`; the file says why
+    { file: "command-classification.v1.ts", entries: V1_ROUTES_CLASSIFICATION }
   ]);

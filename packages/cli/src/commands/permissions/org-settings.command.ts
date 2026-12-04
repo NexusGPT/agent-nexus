@@ -11,8 +11,8 @@ Examples:
   $ nexus permissions org-settings --json
 
 Notes:
-  Assert on the effective map. vibe_app and access_card are pinned CLOSED by
-  the system, so a stored override on either changes nothing.`;
+  Assert on the effective map. Some types are pinned CLOSED by the system,
+  so a stored override on one of them changes nothing.`;
 
 /** `nexus permissions org-settings` */
 export function registerPermissionsOrgSettingsCommand(

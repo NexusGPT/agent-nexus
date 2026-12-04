@@ -4,6 +4,7 @@ import { Command } from "commander";
 
 import packageJson from "../package.json" with { type: "json" };
 import { parseTimeoutSeconds } from "./client";
+import { scopeV1LeavesToArgv } from "./commands/v1/leaf-scope";
 import { apiRegionOption } from "./root-api-region";
 import { decorateRootHelp } from "./root-help-decorations";
 import { registerNamespaces } from "./root-namespace-registrars";
@@ -126,6 +127,10 @@ function isProcessEntryPoint(): boolean {
 }
 
 if (isProcessEntryPoint()) {
+  // Build only the `nexus v1` domain this command line names — every other
+  // invocation would otherwise build 500 leaves it cannot reach. The reasoning
+  // and the measurement are in `commands/v1/leaf-scope.ts`.
+  scopeV1LeavesToArgv(process.argv.slice(2));
   const program = buildRootProgram();
 
   // If no arguments, show help (which includes the banner)

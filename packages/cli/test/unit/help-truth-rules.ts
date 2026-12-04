@@ -4,6 +4,8 @@
 // string instead of crashing on an impossible index.
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- see the note above */
 import { deriveCommandLeaves, isHiddenCommand } from "../../src/command-universe";
+import { resetV1LeafScope, scopeV1LeavesToArgv } from "../../src/commands/v1/leaf-scope";
+import { v1RouteOf } from "../../src/commands/v1/route-registry";
 import {
   type BuildCounters,
   buildCounters,
@@ -352,9 +354,22 @@ export async function resolveCommandRoutes(): Promise<RouteResolution> {
   // Resolve each node's route ONCE — the slice and the SDK scan do not vary per
   // example, and re-resolving per example would make the arm 1000x its cost.
   const routeOf = new Map<string, Descriptor[]>();
+  const byName = new Map([...descriptors.values()].map((d) => [d.name, d]));
   for (const node of nodes) {
     await yieldToEventLoop();
     const label = node.path.join(" ");
+    // A generated `nexus v1` leaf has no `client.<resource>.<method>(` in any
+    // source slice — it is registered from a table — but its route is KNOWN
+    // exactly: `registerV1Route` records the contract descriptor on the leaf.
+    // Reading that is a join, not an inference, and it puts every generated
+    // example in front of R3/R4, which judge its sampled ids against the route's
+    // own PathVars instead of leaving 500 commands blind.
+    const v1Route = v1RouteOf(node.cmd);
+    if (v1Route !== undefined) {
+      const descriptor = byName.get(v1Route);
+      if (descriptor) routeOf.set(label, [descriptor]);
+      continue;
+    }
     const slice = slices.get(node);
     if (!slice) continue;
     const found: Descriptor[] = [];
@@ -543,7 +558,20 @@ export async function runHelpTruthScan(): Promise<ScanReport> {
       // removing it changes no output and breaks no assertion about the tree. The
       // COST arms in `help-truth.test.ts` are what notice; they read the counters
       // `help-truth-scan.ts` keeps, and they red naming this line.
-      const program = await buildProgram({ recordOrigins: false });
+      //
+      // 🔴 AND SCOPED TO THE EXAMPLE'S OWN `nexus v1` DOMAIN, the same rule the
+      // binary applies to its own argv (`src/commands/v1/leaf-scope.ts`). The
+      // generated namespace is one leaf per v1 route — as many as the rest of the
+      // CLI — so a full tree per example doubled this hook's cost and crossed its
+      // `hookTimeout`. A parse needs only the commands the argv can reach, and the
+      // reset in `finally` keeps every OTHER tree this scan builds whole.
+      scopeV1LeavesToArgv(args);
+      let program: Awaited<ReturnType<typeof buildProgram>>;
+      try {
+        program = await buildProgram({ recordOrigins: false });
+      } finally {
+        resetV1LeafScope();
+      }
       const outcome = await parseExample(program, args, stdin ?? "");
       if (outcome.kind === "refused") {
         // 🚨 ONE REFUSAL IS NOT A FINDING, AND IT IS THE ONE THIS SCANNER

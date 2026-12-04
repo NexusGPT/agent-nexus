@@ -1,4 +1,5 @@
 import type { CommandOption } from "./command-universe";
+import type { V1RouteMark } from "./commands/v1/route-registry";
 
 /**
  * THE SHAPES A GENERATED DOCS PAGE IS RENDERED FROM. Plain data, no walk —
@@ -30,6 +31,8 @@ export interface DocCommand {
   readonly description: string;
   readonly aliases: readonly string[];
   readonly hidden: boolean;
+  /** The API route a generated command calls. */
+  readonly route: V1RouteMark | undefined;
   readonly help: string;
   readonly options: readonly CommandOption[];
   readonly divergences: readonly DocDivergence[];
@@ -38,6 +41,8 @@ export interface DocCommand {
 export interface DocNamespace {
   readonly name: string;
   readonly description: string;
+  /** Render the commands as an index of routes rather than a full reference. */
+  readonly routeIndex: boolean;
   readonly help: string;
   readonly aliases: readonly string[];
   readonly hiddenSiblings: readonly string[];

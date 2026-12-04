@@ -95,11 +95,11 @@ export const LEDGER_CEILING = 0;
  *
  * ⚠️ VISIBLE namespaces. `deriveCommandNamespaces()` drops a hidden command, so
  * one would be outside this count: a hidden command is a top-level command NAME
- * and never a namespace. The tree carries none today, so 52 top-level names are
- * {@link NAMESPACE_TOTAL} namespaces and the two agree — which is exactly when a
- * dropped filter stops being visible in the number.
+ * and never a namespace. The tree carries none today, so every top-level name
+ * is one of the {@link NAMESPACE_TOTAL} namespaces and the two agree — which is
+ * exactly when a dropped filter stops being visible in the number.
  */
-export const NAMESPACE_TOTAL = 54;
+export const NAMESPACE_TOTAL = 55;
 
 /**
  * Namespaces asserted to hold NO ledger entry at all — written out, never
@@ -301,6 +301,9 @@ export const CLEAN_NAMESPACES: readonly string[] = [
   "tracks",
   "upgrade",
   "user-group",
+  // Generated, and clean by construction: every leaf renders an example sampled from
+  // its own route's schema and a Notes block (`src/commands/v1/v1-route-help.ts`).
+  "v1",
   "version",
   // Every leaf spelled its workflow id `wf-123`, and `Workflow.id` is a
   // `@db.Uuid`, so all 29 examples that named one were a 400 the reader could

@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 
 import { COMMAND_CLASSIFICATION } from "./command-universe";
+import { v1RouteOf } from "./commands/v1/route-registry";
 import { boundCommand } from "./contract-binding";
 import { buildRootProgram, VERSION } from "./root-program";
 
@@ -57,6 +58,17 @@ export function walkLeaves(): RawLeaf[] {
   const classification = COMMAND_CLASSIFICATION as Readonly<Record<string, string>>;
 
   const visit = (command: Command, prefix: readonly string[]): void => {
+    // 🔴 THE GENERATED `nexus v1` MIRROR IS OUTSIDE THIS POPULATION, BY DECLARATION.
+    // Each of its leaves is one contract route, registered from data, and every
+    // route a hand-written command already drives is threaded HERE through that
+    // command. Admitting the mirror would not shrink the uncovered ledger — its
+    // mutating leaves land as `bound-but-mutates` rows either way — and its reads
+    // would double the sweep's live staging calls over routes already covered.
+    // So the population stays the hand-written tree; keyed on the route registry
+    // that `registerV1Route` writes, never on a name, so a hand-written namespace
+    // can never be skipped by spelling. Threading the v1-only routes is its own
+    // decision, not this walk's default.
+    if (v1RouteOf(command) !== undefined) return;
     const children = command.commands.filter((child) => child.name() !== "help");
     if (children.length > 0) {
       for (const child of children) visit(child, [...prefix, child.name()]);

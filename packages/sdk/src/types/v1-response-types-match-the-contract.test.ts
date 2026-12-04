@@ -125,9 +125,7 @@ type MethodResult<F> = F extends (...args: never[]) => Promise<infer R> ? R : ne
  * the SDK's own pagination shape, derived rather than served, so the contract's
  * `Response` is the ARRAY and comparing it to `PageResponse<T>` would report
  * drift on every list route. Which form a route takes is read off the HELPER the
- * method calls, not hand-classified: nine of the ten paginated routes cleared
- * this way and `WorkflowList` stayed red, which is the check that the rule
- * excuses a wrapper rather than a family.
+ * method calls, not hand-classified.
  */
 type PageItems<P> = P extends { data: infer D } ? D : never;
 
@@ -136,6 +134,50 @@ type PageItems<P> = P extends { data: infer D } ? D : never;
  * and the line names the route, the verb, the path and the method.
  */
 export type V1ResponseAssertions = [
+  // VersionList  GET /public/v1/agents/:agentId/versions  ->  client.agents.versions.list()  [paged]
+  Expect<
+    Equals<
+      ResponseOf<"VersionList">,
+      PageItems<MethodResult<NexusClient["agents"]["versions"]["list"]>>
+    >
+  >,
+  // DocumentList  GET /public/v1/documents  ->  client.documents.list()  [paged]
+  Expect<
+    Equals<ResponseOf<"DocumentList">, PageItems<MethodResult<NexusClient["documents"]["list"]>>>
+  >,
+  // DocumentListChildren  GET /public/v1/documents/:documentId/children  ->  client.documents.listChildren()  [paged]
+  Expect<
+    Equals<
+      ResponseOf<"DocumentListChildren">,
+      PageItems<MethodResult<NexusClient["documents"]["listChildren"]>>
+    >
+  >,
+  // TicketList  GET /public/v1/tickets  ->  client.tickets.list()  [paged]
+  Expect<Equals<ResponseOf<"TicketList">, PageItems<MethodResult<NexusClient["tickets"]["list"]>>>>,
+  // AssetList  GET /public/v1/assets  ->  client.assets.list()  [paged]
+  Expect<Equals<ResponseOf<"AssetList">, PageItems<MethodResult<NexusClient["assets"]["list"]>>>>,
+  // WorkflowExecutionList  GET /public/v1/workflows/executions  ->  client.workflowExecutions.list()  [paged]
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowExecutionList">,
+      PageItems<MethodResult<NexusClient["workflowExecutions"]["list"]>>
+    >
+  >,
+  // WorkflowExecutionListForWorkflow  GET /public/v1/workflows/:workflowId/executions  ->  client.workflowExecutions.listByWorkflow()  [paged]
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowExecutionListForWorkflow">,
+      PageItems<MethodResult<NexusClient["workflowExecutions"]["listByWorkflow"]>>
+    >
+  >,
+  // CustomerList  GET /public/v1/customers  ->  client.customers.list()  [paged]
+  Expect<
+    Equals<ResponseOf<"CustomerList">, PageItems<MethodResult<NexusClient["customers"]["list"]>>>
+  >,
+  // CustomerCreate  POST /public/v1/customers  ->  client.customers.create()
+  Expect<Equals<ResponseOf<"CustomerCreate">, MethodResult<NexusClient["customers"]["create"]>>>,
+  // CustomerUpdate  PATCH /public/v1/customers/:id  ->  client.customers.update()
+  Expect<Equals<ResponseOf<"CustomerUpdate">, MethodResult<NexusClient["customers"]["update"]>>>,
   // AgentDelete  DELETE /public/v1/agents/:agentId  ->  client.agents.delete()
   Expect<Equals<ResponseOf<"AgentDelete">, MethodResult<NexusClient["agents"]["delete"]>>>,
   // AgentUploadProfilePicture  POST /public/v1/agents/:agentId/profile-picture  ->  client.agents.uploadProfilePicture()
@@ -1874,7 +1916,176 @@ export type V1ResponseAssertions = [
     Equals<ResponseOf<"McpServerToolCall">, MethodResult<NexusClient["mcpServers"]["callTool"]>>
   >,
   // McpServerSync  POST /public/v1/mcp-servers/:serverId/sync  ->  client.mcpServers.sync()
-  Expect<Equals<ResponseOf<"McpServerSync">, MethodResult<NexusClient["mcpServers"]["sync"]>>>
+  Expect<Equals<ResponseOf<"McpServerSync">, MethodResult<NexusClient["mcpServers"]["sync"]>>>,
+  // The routes below are reached ONLY by the generated client (`client.v1`). Each
+  // is the generator's own output held to the same equality a hand-written
+  // method is, so a renderer that drifts from zod's inference reds here too.
+  // AgentWorkspaceList  GET /public/v1/agents/:agentId/workspaces  ->  client.v1.agentWorkspaces.agentWorkspaceList()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"AgentWorkspaceList">,
+      MethodResult<NexusClient["v1"]["agentWorkspaces"]["agentWorkspaceList"]>
+    >
+  >,
+  // AgentWorkspaceAttach  POST /public/v1/agents/:agentId/workspaces  ->  client.v1.agentWorkspaces.agentWorkspaceAttach()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"AgentWorkspaceAttach">,
+      MethodResult<NexusClient["v1"]["agentWorkspaces"]["agentWorkspaceAttach"]>
+    >
+  >,
+  // AgentWorkspaceDetach  DELETE /public/v1/agents/:agentId/workspaces  ->  client.v1.agentWorkspaces.agentWorkspaceDetach()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"AgentWorkspaceDetach">,
+      MethodResult<NexusClient["v1"]["agentWorkspaces"]["agentWorkspaceDetach"]>
+    >
+  >,
+  // AnalyticsReportCreate  POST /public/v1/analytics/reports  ->  client.v1.analyticsReports.analyticsReportCreate()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"AnalyticsReportCreate">,
+      MethodResult<NexusClient["v1"]["analyticsReports"]["analyticsReportCreate"]>
+    >
+  >,
+  // AnalyticsReportList  GET /public/v1/analytics/reports  ->  client.v1.analyticsReports.analyticsReportList()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"AnalyticsReportList">,
+      MethodResult<NexusClient["v1"]["analyticsReports"]["analyticsReportList"]>
+    >
+  >,
+  // AnalyticsReportGet  GET /public/v1/analytics/reports/:id  ->  client.v1.analyticsReports.analyticsReportGet()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"AnalyticsReportGet">,
+      MethodResult<NexusClient["v1"]["analyticsReports"]["analyticsReportGet"]>
+    >
+  >,
+  // AnalyticsReportListRuns  GET /public/v1/analytics/reports/:id/runs  ->  client.v1.analyticsReports.analyticsReportListRuns()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"AnalyticsReportListRuns">,
+      MethodResult<NexusClient["v1"]["analyticsReports"]["analyticsReportListRuns"]>
+    >
+  >,
+  // AnalyticsReportRunNow  POST /public/v1/analytics/reports/:id/run  ->  client.v1.analyticsReports.analyticsReportRunNow()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"AnalyticsReportRunNow">,
+      MethodResult<NexusClient["v1"]["analyticsReports"]["analyticsReportRunNow"]>
+    >
+  >,
+  // AnalyticsReportUpdate  PATCH /public/v1/analytics/reports/:id  ->  client.v1.analyticsReports.analyticsReportUpdate()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"AnalyticsReportUpdate">,
+      MethodResult<NexusClient["v1"]["analyticsReports"]["analyticsReportUpdate"]>
+    >
+  >,
+  // AnalyticsReportDelete  DELETE /public/v1/analytics/reports/:id  ->  client.v1.analyticsReports.analyticsReportDelete()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"AnalyticsReportDelete">,
+      MethodResult<NexusClient["v1"]["analyticsReports"]["analyticsReportDelete"]>
+    >
+  >,
+  // DeploymentVoiceSessionCreate  POST /public/v1/deployments/:deploymentId/voice-session  ->  client.v1.deployments.deploymentVoiceSessionCreate()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"DeploymentVoiceSessionCreate">,
+      MethodResult<NexusClient["v1"]["deployments"]["deploymentVoiceSessionCreate"]>
+    >
+  >,
+  // DeploymentAnonymousChatSessionCreate  POST /public/v1/deployments/:deploymentId/chat-session/anonymous  ->  client.v1.deployments.deploymentAnonymousChatSessionCreate()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"DeploymentAnonymousChatSessionCreate">,
+      MethodResult<NexusClient["v1"]["deployments"]["deploymentAnonymousChatSessionCreate"]>
+    >
+  >,
+  // McpRpc  POST /public/v1/mcp  ->  client.v1.mcp.mcpRpc()  (generated)
+  Expect<Equals<ResponseOf<"McpRpc">, MethodResult<NexusClient["v1"]["mcp"]["mcpRpc"]>>>,
+  // PermissionsUpdateRelation  PATCH /public/v1/permissions/:resourceType/:resourceId/access  ->  client.v1.permissions.permissionsUpdateRelation()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"PermissionsUpdateRelation">,
+      MethodResult<NexusClient["v1"]["permissions"]["permissionsUpdateRelation"]>
+    >
+  >,
+  // PermissionsListAccessible  GET /public/v1/permissions/accessible/:resourceType  ->  client.v1.permissions.permissionsListAccessible()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"PermissionsListAccessible">,
+      MethodResult<NexusClient["v1"]["permissions"]["permissionsListAccessible"]>
+    >
+  >,
+  // PermissionsCheck  POST /public/v1/permissions/check  ->  client.v1.permissions.permissionsCheck()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"PermissionsCheck">,
+      MethodResult<NexusClient["v1"]["permissions"]["permissionsCheck"]>
+    >
+  >,
+  // PermissionsRevokeImpact  POST /public/v1/permissions/revoke-impact  ->  client.v1.permissions.permissionsRevokeImpact()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"PermissionsRevokeImpact">,
+      MethodResult<NexusClient["v1"]["permissions"]["permissionsRevokeImpact"]>
+    >
+  >,
+  // PermissionsUpdateOrgSettings  PATCH /public/v1/permissions/org-settings  ->  client.v1.permissions.permissionsUpdateOrgSettings()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"PermissionsUpdateOrgSettings">,
+      MethodResult<NexusClient["v1"]["permissions"]["permissionsUpdateOrgSettings"]>
+    >
+  >,
+  // VibeRegisterAppAsTool  POST /public/v1/vibe/apps/:appId/register-as-tool  ->  client.v1.vibe.vibeRegisterAppAsTool()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"VibeRegisterAppAsTool">,
+      MethodResult<NexusClient["v1"]["vibe"]["vibeRegisterAppAsTool"]>
+    >
+  >,
+  // AgentList  GET /public/v1/agents  ->  client.agents.list()  [paged]
+  Expect<Equals<ResponseOf<"AgentList">, PageItems<MethodResult<NexusClient["agents"]["list"]>>>>,
+  // AgentGet  GET /public/v1/agents/:agentId  ->  client.agents.get()
+  Expect<Equals<ResponseOf<"AgentGet">, MethodResult<NexusClient["agents"]["get"]>>>,
+  // AgentCreate  POST /public/v1/agents  ->  client.agents.create()
+  Expect<Equals<ResponseOf<"AgentCreate">, MethodResult<NexusClient["agents"]["create"]>>>,
+  // AgentUpdate  PATCH /public/v1/agents/:agentId  ->  client.agents.update()
+  Expect<Equals<ResponseOf<"AgentUpdate">, MethodResult<NexusClient["agents"]["update"]>>>,
+  // AgentDuplicate  POST /public/v1/agents/:agentId/duplicate  ->  client.agents.duplicate()
+  Expect<Equals<ResponseOf<"AgentDuplicate">, MethodResult<NexusClient["agents"]["duplicate"]>>>,
+  // WorkflowList  GET /public/v1/workflows  ->  client.workflows.list()  [paged]
+  Expect<
+    Equals<ResponseOf<"WorkflowList">, PageItems<MethodResult<NexusClient["workflows"]["list"]>>>
+  >,
+  // WorkflowCreate  POST /public/v1/workflows  ->  client.workflows.create()
+  Expect<Equals<ResponseOf<"WorkflowCreate">, MethodResult<NexusClient["workflows"]["create"]>>>,
+  // WorkflowGet  GET /public/v1/workflows/:workflowId  ->  client.workflows.get()
+  Expect<Equals<ResponseOf<"WorkflowGet">, MethodResult<NexusClient["workflows"]["get"]>>>,
+  // WorkflowUpdate  PATCH /public/v1/workflows/:workflowId  ->  client.workflows.update()
+  Expect<Equals<ResponseOf<"WorkflowUpdate">, MethodResult<NexusClient["workflows"]["update"]>>>,
+  // WorkflowDuplicate  POST /public/v1/workflows/:workflowId/duplicate  ->  client.workflows.duplicate()
+  Expect<
+    Equals<ResponseOf<"WorkflowDuplicate">, MethodResult<NexusClient["workflows"]["duplicate"]>>
+  >,
+  // WorkflowExecutionDiagnose  GET /public/v1/workflows/executions/:executionId/diagnose  ->  client.workflowExecutions.diagnose()
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowExecutionDiagnose">,
+      MethodResult<NexusClient["workflowExecutions"]["diagnose"]>
+    >
+  >,
+  // EvaluationResults  GET /public/v1/skills/tasks/:taskId/evaluations/:sessionId/results  ->  client.evaluations.getResults()
+  Expect<
+    Equals<
+      ResponseOf<"EvaluationResults">,
+      PageItems<MethodResult<NexusClient["evaluations"]["getResults"]>>
+    >
+  >
 ];
 
 /**
@@ -1885,6 +2096,35 @@ export type V1ResponseAssertions = [
  * source makes it agree with itself for free.
  */
 const GATED_ROUTES = [
+  "VersionList",
+  "DocumentList",
+  "DocumentListChildren",
+  "TicketList",
+  "AssetList",
+  "WorkflowExecutionList",
+  "WorkflowExecutionListForWorkflow",
+  "CustomerList",
+  "CustomerCreate",
+  "CustomerUpdate",
+  "AgentWorkspaceList",
+  "AgentWorkspaceAttach",
+  "AgentWorkspaceDetach",
+  "AnalyticsReportCreate",
+  "AnalyticsReportList",
+  "AnalyticsReportGet",
+  "AnalyticsReportListRuns",
+  "AnalyticsReportRunNow",
+  "AnalyticsReportUpdate",
+  "AnalyticsReportDelete",
+  "DeploymentVoiceSessionCreate",
+  "DeploymentAnonymousChatSessionCreate",
+  "McpRpc",
+  "PermissionsUpdateRelation",
+  "PermissionsListAccessible",
+  "PermissionsCheck",
+  "PermissionsRevokeImpact",
+  "PermissionsUpdateOrgSettings",
+  "VibeRegisterAppAsTool",
   "ChatStopTurn",
   "ChatTurnStatus",
   "ChatHistoryList",
@@ -2240,7 +2480,20 @@ const GATED_ROUTES = [
   "McpServerList",
   "McpServerGet",
   "McpServerToolCall",
-  "McpServerSync"
+  "McpServerSync",
+  // ── left the ledger when the contract published their enum columns as enums ──
+  "AgentList",
+  "AgentGet",
+  "AgentCreate",
+  "AgentUpdate",
+  "AgentDuplicate",
+  "EvaluationResults",
+  "WorkflowList",
+  "WorkflowCreate",
+  "WorkflowGet",
+  "WorkflowUpdate",
+  "WorkflowDuplicate",
+  "WorkflowExecutionDiagnose"
 ] as const;
 
 /**
@@ -2293,24 +2546,9 @@ const GATED_ROUTES = [
  *   `string | null` type, so a `=== null` check misses it.
  */
 const V1_RESPONSE_DRIFT: Record<string, string> = {
-  // GET /public/v1/skills/tasks/:taskId/evaluations/:sessionId/results  ->  client.evaluations.getResults()
-  EvaluationResults:
-    "Measured with the checker: `Types of property 'status' are incompatible. Type 'string' is not assignable to type 'EvalRowStatus'.` The contract leaves `status` an unconstrained `string`; the SDK publishes the narrower named union `EvalRowStatus`. The SDK is NARROWER than the server, the same shape as the `AgentGet`/`AgentCreate` entries above: a legacy or newly-added status arrives as a value no caller can name and an exhaustive switch falls through silently. `judgeStatus` is `string` on both sides today but carries the same latent asymmetry; the checker stops at the first incompatible property, so it is unmeasured rather than known-equal. Fixing it is a decision about whether the contract should narrow or this package should widen, not a type edit.",
   // GET /public/v1/scores  ->  client.scores.list()
   ScoreList:
     '`valueType`, `scorableType` and `emitterType` are `z.nativeEnum(DbEnum.X)` in the contract, so they resolve to TS STRING-ENUM MEMBER types (`DbEnum.ScoreValueType.NUMERIC`), and this package publishes with empty dependencies and may not import `@nexus/types` (see `types/chat.ts`). A hand-written literal union is assignable to a string enum but NOT type-node equal to it, so `Equals` is false however the union is spelled — measured directly: `Expect<Equals<"NUMERIC"|"CATEGORICAL"|"BOOLEAN", DbEnum.ScoreValueType>>` does not compile. NOT a transcription slip and not a narrower/wider mismatch: the SDK type describes exactly the right values. Fixing it means either the contract spelling these as `z.enum([...])` like `TicketType` (which IS gated on a hand-written union), or this package gaining a way to mirror an enum nominally — both contract decisions rather than type edits. `ScoreRecord` is unaffected and IS gated, because its response is `{ scoreId: string }` and carries no enum. NOT NARROWABLE, which is why it is the one ledger row with no entry in `V1_RESPONSE_DRIFT_NARROWED`: `valueType` is the DISCRIMINANT of a three-member union, so erasing it collapses the very structure the type exists to express, and the contract side is recorded `kind: "opaque"` in `response-contract.generated.ts` — a union at the top level has no single key set to align against. Narrowing this row would need the union modelled on both sides first, which is the same contract decision the paragraph above already names.',
-  // GET /public/v1/agents/:agentId  ->  client.agents.get()
-  AgentGet:
-    "`model` is `string | null` in the contract and `AgentModel | null` here. The SDK is NARROWER than the server: it publishes a closed 16-member union over a field the schema does not constrain, so a legacy or newly-added identifier arrives as a value no caller can name and an exhaustive switch falls through silently. Fixing it is a decision about whether the server should narrow or this package should widen, not a type edit.",
-  // POST /public/v1/agents  ->  client.agents.create()
-  AgentCreate:
-    "`model` is `string | null` in the contract and `AgentModel | null` here. The SDK is NARROWER than the server: it publishes a closed 16-member union over a field the schema does not constrain, so a legacy or newly-added identifier arrives as a value no caller can name and an exhaustive switch falls through silently. Fixing it is a decision about whether the server should narrow or this package should widen, not a type edit.",
-  // PATCH /public/v1/agents/:agentId  ->  client.agents.update()
-  AgentUpdate:
-    "`model` is `string | null` in the contract and `AgentModel | null` here. The SDK is NARROWER than the server: it publishes a closed 16-member union over a field the schema does not constrain, so a legacy or newly-added identifier arrives as a value no caller can name and an exhaustive switch falls through silently. Fixing it is a decision about whether the server should narrow or this package should widen, not a type edit.",
-  // POST /public/v1/agents/:agentId/duplicate  ->  client.agents.duplicate()
-  AgentDuplicate:
-    "`model` is `string | null` in the contract and `AgentModel | null` here. The SDK is NARROWER than the server: it publishes a closed 16-member union over a field the schema does not constrain, so a legacy or newly-added identifier arrives as a value no caller can name and an exhaustive switch falls through silently. Fixing it is a decision about whether the server should narrow or this package should widen, not a type edit.",
   // GET /public/v1/agents/:agentId/tools  ->  client.agents.tools.list()
   ToolList:
     "`AgentToolConfig.config` is `unknown` here against a seven-key object in the contract (`toolId`, `workflowId`, `collectionId`, `action`, `toolCredentialId`, `instructions`, `parameters`). Opaque BY DESIGN — the shape varies by tool type and the SDK deliberately refuses to pick one. Typing it means modelling the per-type union first.",
@@ -2362,24 +2600,6 @@ const V1_RESPONSE_DRIFT: Record<string, string> = {
   // PUT /public/v1/conversations/:conversationId/assigned-users  ->  client.conversations.setAssignedUsers()
   ConversationSetAssignedUsers:
     "Two independent causes on `ConversationDetail`. (1) All five `contact` fields are REQUIRED here and optional in the contract, so the SDK claims a key is always present that the server may omit — the value reads `undefined` under a `string | null` type and a `=== null` check misses it. (2) `Satisfaction`'s `framework` and `source` are this package's own unions and do not equal the contract's, which is a member-set difference behind an identical NAME.",
-  // GET /public/v1/workflows  ->  client.workflows.list()
-  WorkflowList:
-    "`status` is `WorkflowStatus` here and bare `string` in the contract. The SDK is NARROWER than the server on a field the schema does not constrain — same shape as the agent `model` entry above, and the same open question: narrow the contract or widen this package.",
-  // POST /public/v1/workflows  ->  client.workflows.create()
-  WorkflowCreate:
-    "`status` is `WorkflowStatus` here and bare `string` in the contract. The SDK is NARROWER than the server on a field the schema does not constrain — same shape as the agent `model` entry above, and the same open question: narrow the contract or widen this package.",
-  // GET /public/v1/workflows/:workflowId  ->  client.workflows.get()
-  WorkflowGet:
-    "`status` is `WorkflowStatus` here and bare `string` in the contract. The SDK is NARROWER than the server on a field the schema does not constrain — same shape as the agent `model` entry above, and the same open question: narrow the contract or widen this package.",
-  // PATCH /public/v1/workflows/:workflowId  ->  client.workflows.update()
-  WorkflowUpdate:
-    "`status` is `WorkflowStatus` here and bare `string` in the contract. The SDK is NARROWER than the server on a field the schema does not constrain — same shape as the agent `model` entry above, and the same open question: narrow the contract or widen this package.",
-  // POST /public/v1/workflows/:workflowId/duplicate  ->  client.workflows.duplicate()
-  WorkflowDuplicate:
-    "`status` is `WorkflowStatus` here and bare `string` in the contract. The SDK is NARROWER than the server on a field the schema does not constrain — same shape as the agent `model` entry above, and the same open question: narrow the contract or widen this package.",
-  // GET /public/v1/workflows/executions/:executionId/diagnose  ->  client.workflowExecutions.diagnose()
-  WorkflowExecutionDiagnose:
-    "`status` is `string` here against the five-member execution-status union. The SDK is WIDER; a caller cannot exhaust `PENDING`/`RUNNING`/`COMPLETED`/`FAILED`/`CANCELLED`.",
   // GET /public/v1/documents/imports/providers  ->  client.cloudImports.listProviders()
   CloudImportListProviders:
     "`providers[].slug` is `CloudImportProviderSlug` here and bare `string` in the contract — the SDK is NARROWER than the server on a field the schema does not constrain.",
@@ -2412,23 +2632,6 @@ const V1_RESPONSE_DRIFT: Record<string, string> = {
  * these `Equals<true, false>` and fail.
  */
 export type V1ResponseDrift = [
-  // AgentGet  ->  client.agents.get()
-  Expect<Equals<Equals<ResponseOf<"AgentGet">, MethodResult<NexusClient["agents"]["get"]>>, false>>,
-  // AgentCreate  ->  client.agents.create()
-  Expect<
-    Equals<Equals<ResponseOf<"AgentCreate">, MethodResult<NexusClient["agents"]["create"]>>, false>
-  >,
-  // AgentUpdate  ->  client.agents.update()
-  Expect<
-    Equals<Equals<ResponseOf<"AgentUpdate">, MethodResult<NexusClient["agents"]["update"]>>, false>
-  >,
-  // AgentDuplicate  ->  client.agents.duplicate()
-  Expect<
-    Equals<
-      Equals<ResponseOf<"AgentDuplicate">, MethodResult<NexusClient["agents"]["duplicate"]>>,
-      false
-    >
-  >,
   // ToolList  ->  client.agents.tools.list()
   Expect<
     Equals<
@@ -2575,48 +2778,6 @@ export type V1ResponseDrift = [
       false
     >
   >,
-  // WorkflowList  ->  client.workflows.list()  [paged]
-  Expect<
-    Equals<
-      Equals<ResponseOf<"WorkflowList">, PageItems<MethodResult<NexusClient["workflows"]["list"]>>>,
-      false
-    >
-  >,
-  // WorkflowCreate  ->  client.workflows.create()
-  Expect<
-    Equals<
-      Equals<ResponseOf<"WorkflowCreate">, MethodResult<NexusClient["workflows"]["create"]>>,
-      false
-    >
-  >,
-  // WorkflowGet  ->  client.workflows.get()
-  Expect<
-    Equals<Equals<ResponseOf<"WorkflowGet">, MethodResult<NexusClient["workflows"]["get"]>>, false>
-  >,
-  // WorkflowUpdate  ->  client.workflows.update()
-  Expect<
-    Equals<
-      Equals<ResponseOf<"WorkflowUpdate">, MethodResult<NexusClient["workflows"]["update"]>>,
-      false
-    >
-  >,
-  // WorkflowDuplicate  ->  client.workflows.duplicate()
-  Expect<
-    Equals<
-      Equals<ResponseOf<"WorkflowDuplicate">, MethodResult<NexusClient["workflows"]["duplicate"]>>,
-      false
-    >
-  >,
-  // WorkflowExecutionDiagnose  ->  client.workflowExecutions.diagnose()
-  Expect<
-    Equals<
-      Equals<
-        ResponseOf<"WorkflowExecutionDiagnose">,
-        MethodResult<NexusClient["workflowExecutions"]["diagnose"]>
-      >,
-      false
-    >
-  >,
   // CloudImportListProviders  ->  client.cloudImports.listProviders()
   Expect<
     Equals<
@@ -2681,16 +2842,6 @@ export type V1ResponseDrift = [
   Expect<
     Equals<
       Equals<ResponseOf<"MeListOrganizations">, MethodResult<NexusClient["me"]["organizations"]>>,
-      false
-    >
-  >,
-  // EvaluationResults  ->  client.evaluations.getResults()
-  Expect<
-    Equals<
-      Equals<
-        ResponseOf<"EvaluationResults">,
-        PageItems<MethodResult<NexusClient["evaluations"]["getResults"]>>
-      >,
       false
     >
   >,
@@ -2789,12 +2940,6 @@ export type V1ResponseDrift = [
  * contract. Opaque by design; the other eleven keys — `type` among them — are not. */
 const TOOL_CONFIG_PATHS = ["config"] as const;
 
-/** `model` is `string | null` in the contract and a closed 16-member union here. */
-const AGENT_MODEL_PATHS = ["model"] as const;
-
-/** `status` is `WorkflowStatus` here and bare `string` in the contract. */
-const WORKFLOW_STATUS_PATHS = ["status"] as const;
-
 /** `thinkingDisplay` is `string` here against a literal union in the contract. It
  * sits on `TaskModelTuning`, which `TaskDetail` extends, so it is a TOP-LEVEL key of
  * the response rather than a nested one. */
@@ -2846,10 +2991,6 @@ const HTML_TEMPLATE_LIST_PATHS = [
 /** All three exist on the CONTRACT side only. `DeepOmit` is a no-op on the side
  * that lacks the key, which is what lets a one-sided absence be narrowed at all. */
 const WORKSPACE_LISTING_PATHS = ["references", "folders.modifiedAt", "folders.size"] as const;
-
-/** `status` is the measured divergence; `judgeStatus` carries the same latent
- * asymmetry and the checker stopped at the first, so it is named too. */
-const EVAL_RESULT_PATHS = ["status", "judgeStatus"] as const;
 
 /** `toolCalls` is contract-only. `tool` is erased whole because the drift is on
  * the KEY's optionality — required here, nullish in the contract — which no
@@ -2908,82 +3049,6 @@ export type V1ResponseDriftNarrowed = [
       DeepOmitAll<
         MethodResult<NexusClient["agents"]["tools"]["attachCollection"]>,
         typeof TOOL_CONFIG_PATHS
-      >
-    >
-  >,
-  // AgentGet
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"AgentGet">, typeof AGENT_MODEL_PATHS>,
-      DeepOmitAll<MethodResult<NexusClient["agents"]["get"]>, typeof AGENT_MODEL_PATHS>
-    >
-  >,
-  // AgentCreate
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"AgentCreate">, typeof AGENT_MODEL_PATHS>,
-      DeepOmitAll<MethodResult<NexusClient["agents"]["create"]>, typeof AGENT_MODEL_PATHS>
-    >
-  >,
-  // AgentUpdate
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"AgentUpdate">, typeof AGENT_MODEL_PATHS>,
-      DeepOmitAll<MethodResult<NexusClient["agents"]["update"]>, typeof AGENT_MODEL_PATHS>
-    >
-  >,
-  // AgentDuplicate
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"AgentDuplicate">, typeof AGENT_MODEL_PATHS>,
-      DeepOmitAll<MethodResult<NexusClient["agents"]["duplicate"]>, typeof AGENT_MODEL_PATHS>
-    >
-  >,
-  // WorkflowList
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"WorkflowList">, typeof WORKFLOW_STATUS_PATHS>,
-      DeepOmitAll<
-        PageItems<MethodResult<NexusClient["workflows"]["list"]>>,
-        typeof WORKFLOW_STATUS_PATHS
-      >
-    >
-  >,
-  // WorkflowCreate
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"WorkflowCreate">, typeof WORKFLOW_STATUS_PATHS>,
-      DeepOmitAll<MethodResult<NexusClient["workflows"]["create"]>, typeof WORKFLOW_STATUS_PATHS>
-    >
-  >,
-  // WorkflowGet
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"WorkflowGet">, typeof WORKFLOW_STATUS_PATHS>,
-      DeepOmitAll<MethodResult<NexusClient["workflows"]["get"]>, typeof WORKFLOW_STATUS_PATHS>
-    >
-  >,
-  // WorkflowUpdate
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"WorkflowUpdate">, typeof WORKFLOW_STATUS_PATHS>,
-      DeepOmitAll<MethodResult<NexusClient["workflows"]["update"]>, typeof WORKFLOW_STATUS_PATHS>
-    >
-  >,
-  // WorkflowDuplicate
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"WorkflowDuplicate">, typeof WORKFLOW_STATUS_PATHS>,
-      DeepOmitAll<MethodResult<NexusClient["workflows"]["duplicate"]>, typeof WORKFLOW_STATUS_PATHS>
-    >
-  >,
-  // WorkflowExecutionDiagnose
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"WorkflowExecutionDiagnose">, typeof WORKFLOW_STATUS_PATHS>,
-      DeepOmitAll<
-        MethodResult<NexusClient["workflowExecutions"]["diagnose"]>,
-        typeof WORKFLOW_STATUS_PATHS
       >
     >
   >,
@@ -3158,16 +3223,6 @@ export type V1ResponseDriftNarrowed = [
       DeepOmitAll<ResponseOf<"MeListOrganizations">, typeof ME_ORG_PATHS>,
       DeepOmitAll<MethodResult<NexusClient["me"]["organizations"]>, typeof ME_ORG_PATHS>
     >
-  >,
-  // EvaluationResults
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"EvaluationResults">, typeof EVAL_RESULT_PATHS>,
-      DeepOmitAll<
-        PageItems<MethodResult<NexusClient["evaluations"]["getResults"]>>,
-        typeof EVAL_RESULT_PATHS
-      >
-    >
   >
 ];
 
@@ -3183,16 +3238,6 @@ const V1_RESPONSE_DRIFT_NARROWED: Record<string, readonly string[]> = {
   ToolCreate: TOOL_CONFIG_PATHS,
   ToolUpdate: TOOL_CONFIG_PATHS,
   ToolAttachCollection: TOOL_CONFIG_PATHS,
-  AgentGet: AGENT_MODEL_PATHS,
-  AgentCreate: AGENT_MODEL_PATHS,
-  AgentUpdate: AGENT_MODEL_PATHS,
-  AgentDuplicate: AGENT_MODEL_PATHS,
-  WorkflowList: WORKFLOW_STATUS_PATHS,
-  WorkflowCreate: WORKFLOW_STATUS_PATHS,
-  WorkflowGet: WORKFLOW_STATUS_PATHS,
-  WorkflowUpdate: WORKFLOW_STATUS_PATHS,
-  WorkflowDuplicate: WORKFLOW_STATUS_PATHS,
-  WorkflowExecutionDiagnose: WORKFLOW_STATUS_PATHS,
   SkillsGetTask: SKILL_TUNING_PATHS,
   SkillsCreateTask: SKILL_TUNING_PATHS,
   SkillsDuplicateTask: SKILL_TUNING_PATHS,
@@ -3211,8 +3256,7 @@ const V1_RESPONSE_DRIFT_NARROWED: Record<string, readonly string[]> = {
   HtmlMessageTemplateGet: HTML_TEMPLATE_PATHS,
   HtmlMessageTemplateCreate: HTML_TEMPLATE_PATHS,
   HtmlMessageTemplateUpdate: HTML_TEMPLATE_PATHS,
-  MeListOrganizations: ME_ORG_PATHS,
-  EvaluationResults: EVAL_RESULT_PATHS
+  MeListOrganizations: ME_ORG_PATHS
 };
 
 /**
@@ -3243,16 +3287,6 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
   "ToolCreate",
   "ToolUpdate",
   "ToolAttachCollection",
-  "AgentGet",
-  "AgentCreate",
-  "AgentUpdate",
-  "AgentDuplicate",
-  "WorkflowList",
-  "WorkflowCreate",
-  "WorkflowGet",
-  "WorkflowUpdate",
-  "WorkflowDuplicate",
-  "WorkflowExecutionDiagnose",
   "SkillsGetTask",
   "SkillsCreateTask",
   "SkillsDuplicateTask",
@@ -3271,8 +3305,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
   "HtmlMessageTemplateGet",
   "HtmlMessageTemplateCreate",
   "HtmlMessageTemplateUpdate",
-  "MeListOrganizations",
-  "EvaluationResults"
+  "MeListOrganizations"
 ];
 
 /**
@@ -3310,7 +3343,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 350;
+const GATED_ROUTE_COUNT = 391;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

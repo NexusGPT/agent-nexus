@@ -47,6 +47,8 @@
  * icon and write a sentence.
  */
 
+import { API_DOOR_FRONTMATTER } from "./docs-page.frontmatter.api-doors";
+
 export interface AuthoredFrontmatter {
   readonly title: string;
   readonly icon: string;
@@ -89,12 +91,6 @@ export const AUTHORED_FRONTMATTER: Readonly<Record<string, AuthoredFrontmatter>>
     icon: "bar-chart-3",
     description:
       "Pull conversation, cost, and satisfaction metrics for your organization, and export them as CSV from the command line."
-  },
-  api: {
-    title: "API Passthrough CLI",
-    icon: "terminal",
-    description:
-      "Call any Nexus Public API v1 endpoint directly from the command line, with authentication, base URL, and response formatting handled for you."
   },
   apps: {
     title: "Apps CLI",
@@ -377,5 +373,6 @@ export const AUTHORED_FRONTMATTER: Readonly<Record<string, AuthoredFrontmatter>>
     icon: "users-round",
     description:
       "Create and manage user groups — the collections of members that a role or an access policy is applied to."
-  }
+  },
+  ...API_DOOR_FRONTMATTER
 };

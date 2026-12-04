@@ -1,3 +1,5 @@
+import type { DeploymentType } from "./deployments";
+
 export interface ChannelSetupStep {
   step: number;
   name: string;
@@ -10,7 +12,8 @@ export interface ChannelSetupStep {
 }
 
 export interface ChannelSetupResponse {
-  type: string;
+  /** The channel type asked about, echoed back. */
+  type: DeploymentType;
   ready: boolean;
   steps: ChannelSetupStep[];
 }

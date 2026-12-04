@@ -20,7 +20,8 @@ Examples:
 
 Notes:
   "none" clears the override so the type falls back to the org default.
-  vibe_app and access_card are pinned by the system and are refused here.`;
+  Types the system pins closed cannot be overridden, so --resource-type does
+  not offer them.`;
 
 /** `nexus permissions set-visibility` */
 export function registerPermissionsSetVisibilityCommand(
@@ -31,13 +32,14 @@ export function registerPermissionsSetVisibilityCommand(
     .command("set-visibility")
     .description("Set or clear the org's visibility override for one resource type")
     // The list this offers is SHORTER than `permissions grant`'s, and that is
-    // the contract's own doing rather than a narrowing declared here:
-    // access_card and vibe_app are pinned by the system, and the visibility
-    // schema already leaves them out.
+    // the contract's own doing rather than a narrowing declared here: the
+    // visibility schema leaves out every type the system pins, and the choices
+    // are generated from it. Nothing in this file names the pinned types, so the
+    // offered list is the only list.
     .addOption(
       enumOption(
         "--resource-type <type>",
-        "Resource type — access_card and vibe_app are pinned by the system and are not offered",
+        "Resource type — types the system pins closed are not offered",
         PERMISSIONS_UPDATE_RESOURCE_TYPE_VISIBILITY__BODY_RESOURCE_TYPE
       ).makeOptionMandatory()
     )

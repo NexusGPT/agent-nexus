@@ -14,10 +14,10 @@ export interface AgentSummary {
   lastName: string;
   /** Agent's role or job title (e.g. "Customer Support Agent"). */
   role: string;
-  /** Short biography displayed in agent cards. */
-  shortBio: string | null;
-  /** URL to the agent's profile picture. */
-  profilePicture: string | null;
+  /** Short biography displayed in agent cards. Never null; empty when unset. */
+  shortBio: string;
+  /** URL to the agent's profile picture. Never null; empty when unset. */
+  profilePicture: string;
   /** Agent lifecycle status. */
   status: AgentStatus;
   /** Model identifier. Must be a valid `AgentModel` enum value (e.g. "GPT_4_1", "DEFAULT"). Use `client.models.list()` to get all available models. */

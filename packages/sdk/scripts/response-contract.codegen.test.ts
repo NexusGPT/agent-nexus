@@ -485,7 +485,20 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "EvaluationFormats",
   "EvaluationJudges",
   "WorkflowEdgeCreate",
-  "WorkflowTestingStopExecution"
+  "WorkflowTestingStopExecution",
+  // ── the paged lists, and the customer row they share with create/update:
+  //    noResponse until they declared the bare array their handlers send ──
+  "AgentList",
+  "VersionList",
+  "DocumentList",
+  "DocumentListChildren",
+  "TicketList",
+  "AssetList",
+  "CustomerList",
+  "CustomerCreate",
+  "CustomerUpdate",
+  "WorkflowExecutionList",
+  "WorkflowExecutionListForWorkflow"
 ];
 
 const projection = projectResponseContract();

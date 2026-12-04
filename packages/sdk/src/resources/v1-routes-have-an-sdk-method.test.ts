@@ -2,7 +2,7 @@ import { eachOrRefuse } from "@nexus/types-testing/each-or-refuse";
 import { shrinkOnlyLedger } from "@nexus/types-testing/shrink-only-ledger";
 import { describe, expect, it } from "vitest";
 
-import { collectRoutes, reachedBySdk } from "./v1-route-scan.conformance";
+import { collectRoutes, HAND_WRITTEN_SDK_SOURCE, reachedBySdk } from "./v1-route-scan.conformance";
 
 /**
  * THE GATE between a Public API v1 route and an SDK method that can reach it.
@@ -232,66 +232,32 @@ import { collectRoutes, reachedBySdk } from "./v1-route-scan.conformance";
  *
  * 24 → 23. `ChatResource.history` landed and took that row with it, as its reason
  * said it would.
+ *
+ * 23 → 0. The SDK now carries a GENERATED method for every v1 route —
+ * `client.v1.<contract file>.<route>()`, emitted by `../../scripts/v1-codegen/`
+ * into `../v1/resources.generated.ts` — so every row was reached at once and left
+ * in one commit. A route added to the contract is now reached by regenerating,
+ * and `../../scripts/v1-sdk.codegen.test.ts` is red until somebody does: the
+ * failure this ledger existed to catch moved from "nobody wrote the method" to
+ * "nobody ran the generator", and that one is refused before review.
+ *
+ * ⚠️ THREE OF THE RETIRED REASONS WERE ABOUT A CALLER, NOT ABOUT A METHOD, AND
+ * GENERATION ANSWERS NONE OF THEM. `McpRpc` (forwarded directly by the MCP
+ * server), the two `ClaudeCodeSkill*` routes (consumed by a toolchain) and
+ * `DeploymentAnonymousChatSessionCreate` now each have a method, and a method is
+ * all this gate can see. The last one still cannot be issued WITHOUT a
+ * credential — `HttpClient.credentialHeaders` refuses that — so a browser holding
+ * no org key is no better served than before; the generated method sends the
+ * client's own key. That debt is real and lives with the HTTP client, not here.
+ *
+ * A ceiling of 0 with an empty ledger is not the gate switched off: the
+ * `findings` population is still every route with no call site, and any one of
+ * them reds the "never grows" arm at once.
  */
-const V1_ROUTES_WITHOUT_AN_SDK_METHOD_CEILING = 23;
+const V1_ROUTES_WITHOUT_AN_SDK_METHOD_CEILING = 0;
 
 const V1_ROUTES_WITHOUT_AN_SDK_METHOD: Record<string, string> = {
-  // ── Analytics reports: scheduled-report CRUD, no SDK resource ────────────
-  AnalyticsReportCreate: "analytics report scheduling has no SDK resource yet",
-  AnalyticsReportList: "analytics report scheduling has no SDK resource yet",
-  AnalyticsReportGet: "analytics report scheduling has no SDK resource yet",
-  AnalyticsReportListRuns: "analytics report scheduling has no SDK resource yet",
-  AnalyticsReportRunNow: "analytics report scheduling has no SDK resource yet",
-  AnalyticsReportUpdate: "analytics report scheduling has no SDK resource yet",
-  AnalyticsReportDelete: "analytics report scheduling has no SDK resource yet",
-
-  // ── Permissions / ACL surface, no SDK resource ───────────────────────────
-  PermissionsUpdateRelation: "permissions surface has no SDK resource yet",
-  PermissionsListAccessible: "permissions surface has no SDK resource yet",
-  PermissionsCheck: "permissions surface has no SDK resource yet",
-  PermissionsRevokeImpact: "permissions surface has no SDK resource yet",
-  PermissionsUpdateOrgSettings: "permissions surface has no SDK resource yet",
-
-  // ── Agent workspaces ─────────────────────────────────────────────────────
-  AgentWorkspaceList: "agent workspace attachment has no SDK resource yet",
-  AgentWorkspaceAttach: "agent workspace attachment has no SDK resource yet",
-  AgentWorkspaceDetach: "agent workspace attachment has no SDK resource yet",
-
-  // ── Claude Code skill delivery ───────────────────────────────────────────
-  // Served to the `claude-code` toolchain over HTTP, not driven by a CLI verb.
-  ClaudeCodeSkillExists: "consumed by the Claude Code toolchain, not by an SDK caller",
-  ClaudeCodeSkillDownload: "consumed by the Claude Code toolchain, not by an SDK caller",
-
-  // ── Protocol / transport endpoints, deliberately not SDK methods ─────────
-  // `POST /public/v1/mcp` is the JSON-RPC envelope every MCP client speaks;
-  // @agent-nexus/mcp-server forwards to it directly rather than through a
-  // typed resource method, so a resource wrapper would have no caller.
-  McpRpc: "JSON-RPC transport endpoint — @agent-nexus/mcp-server forwards to it directly",
-
-  // `McpServerList`, `McpServerGet` and `McpServerToolCall` were all three here
-  // and are all three gone: `McpServersResource.list` / `.get` / `.callTool` reach
-  // them. Do not re-add any of them. `McpRpc` above stays, and the two are not the
-  // same surface — it is Nexus AS the MCP server, reads no `McpServerTool` row, and
-  // differs from these by one plural.
-
-  // ── Individually unreached ───────────────────────────────────────────────
-  VibeRegisterAppAsTool: "vibe app surface is driven by the vibe SDK, not this one",
-  DeploymentVoiceSessionCreate: "voice session handshake is driven by the realtime client",
-  DeploymentAnonymousChatSessionCreate:
-    "the route's principal presents NO credential, and HttpClient.credentialHeaders throws " +
-    "unless it resolves a chat-session token or an api-key — so no send path in this SDK can " +
-    "issue a deliberately uncredentialled request. Writable the day one can; the route carries " +
-    "a verified identity an org-key mint cannot give a browser, so this is debt, not a design.",
-  // `DeploymentChatSessionCreate` and `ChatSendMessageStream` were both here and
-  // are both gone: `ChatResource.createSession` / `.stream` / `.streamRaw` reach
-  // them. Do not re-add either — see the ceiling's docblock for why the second
-  // row's "impossible" reason was a fact about this client, not about the route.
-  //
-  // `ChatResumeStream`, `ChatStopTurn`, `ChatTurnStatus` and `ChatHistoryList`
-  // were here too and are gone: `ChatResource.resume` / `.resumeRaw` / `.stop` /
-  // `.status` / `.history` reach them, on the same chat-session token.
-  WorkflowOverviewValidateNodeVariables: "editor-only validation probe, no CLI verb",
-  TracingAnalyticsExport: "no SDK method — export is unexposed"
+  // Empty: every v1 route has a generated method. See the ceiling's docblock.
 };
 
 describe("every Public API v1 route has an SDK method", () => {
@@ -319,7 +285,9 @@ describe("every Public API v1 route has an SDK method", () => {
    * reported unreached — then ledgered, which is the expensive half: a ledgered
    * route is a route this gate has stopped watching, so deleting either method
    * would have gone unnoticed. They are asserted against the LIVE source
-   * because that is the claim that regresses.
+   * because that is the claim that regresses — the HAND-WRITTEN source, because
+   * the generated client reaches both routes too and would satisfy the assertion
+   * with either method deleted.
    */
   it.each([
     ["SkillsDeleteExternalTool", "DELETE", "/public/v1/skills/external-tools/:externalToolId"],
@@ -329,7 +297,7 @@ describe("every Public API v1 route has an SDK method", () => {
       "/public/v1/tools/:toolId/initiate-client-credentials"
     ]
   ])("%s is reached even though the call appends a query expression", (name, method, routePath) => {
-    expect(reachedBySdk(method, routePath)).toBe(true);
+    expect(reachedBySdk(method, routePath, HAND_WRITTEN_SDK_SOURCE)).toBe(true);
     // And it must NOT be ledgered — a ledgered route is one this gate no longer watches.
     expect(Object.keys(V1_ROUTES_WITHOUT_AN_SDK_METHOD)).not.toContain(name);
   });

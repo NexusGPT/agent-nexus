@@ -6,6 +6,30 @@
 export type WorkflowExecutionStatus = "PENDING" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
 
 /**
+ * What started an execution — `WorkflowExecution.executionTrigger`, restated
+ * from the Postgres enum. `UNKNOWN` marks a row written before it was recorded.
+ */
+export type WorkflowExecutionTrigger =
+  | "WEBHOOK"
+  | "SCHEDULE"
+  | "PLATFORM_EVENT"
+  | "AGENT_INPUT"
+  | "RETRIGGER"
+  | "WORKFLOW_TEST"
+  | "NODE_TEST"
+  | "UNKNOWN";
+
+/** One node's state — `WorkflowExecutionNode.status`, the Postgres `NodeState` enum. */
+export type NodeState =
+  | "PENDING"
+  | "READY"
+  | "RUNNING"
+  | "COMPLETED"
+  | "SKIPPED"
+  | "WAITING"
+  | "ERROR";
+
+/**
  * What an execution row actually IS (NEX-3178).
  *
  * - `run` — a real end-to-end run of the workflow.
@@ -117,9 +141,9 @@ export interface ExecutionSummary {
   executionType: WorkflowExecutionType;
   /**
    * For a `loop_iteration`, the id of the loop / do-while node in the workflow
-   * graph whose body this row ran. `null` for `run` and `node_test`.
+   * graph whose body this row ran. `null` for `run` and `node_test`; always present.
    */
-  parentNodeId?: string | null;
+  parentNodeId: string | null;
   /**
    * This execution's OWN nodes, tallied by status — one entry per graph node it
    * ran, equal to `diagnose().nodes`'s length. The same figure whether read
@@ -137,8 +161,8 @@ export interface ExecutionSummary {
 
 /** Response from `client.workflowExecutions.get()`. */
 export interface ExecutionDetail extends ExecutionSummary {
-  /** What started the execution (webhook, schedule, manual, ...), or `null`. */
-  triggerType: string | null;
+  /** What started the execution, or `null`. */
+  triggerType: WorkflowExecutionTrigger | null;
   /** Payload the trigger carried. Shape is workflow-specific. */
   triggerData: unknown;
   /** Failure message, or `null` when the execution did not fail. */
@@ -192,7 +216,7 @@ export interface ExecutionNodeResult {
   /** Node type discriminator, or `null` when the node is gone from the graph. */
   nodeType: string | null;
   /** Node execution status. */
-  status: string;
+  status: NodeState;
   /** Input the node received. Shape is node-specific. */
   input: unknown;
   /**
@@ -290,7 +314,7 @@ export interface ExecutionDiagnoseLoopIteration {
   /** Iteration number, 1-based. */
   iteration: number;
   /** Status of the sub-execution, or `"UNKNOWN"` when its row is gone. */
-  status: string;
+  status: WorkflowExecutionStatus | "UNKNOWN";
   /** Nodes that ran inside this iteration. */
   nodes: ExecutionDiagnoseNode[];
 }
@@ -304,7 +328,7 @@ export interface ExecutionDiagnoseNode {
   /** Node type discriminator, or `null`. */
   nodeType: string | null;
   /** Node status. Defaults to `"PENDING"` when the node never ran. */
-  status: string;
+  status: NodeState;
   /** Node duration in milliseconds, or `null` when it cannot be computed. */
   duration: number | null;
   /** Failure message, or `null`. */
@@ -336,7 +360,7 @@ export interface ExecutionDiagnose {
   /** Workflow display name, or `null` if the workflow is gone. */
   workflowName: string | null;
   /** Execution status. */
-  status: string;
+  status: WorkflowExecutionStatus;
   /** Same as {@link ExecutionSummary.duration} for this execution. */
   duration: number | null;
   /** Same as {@link ExecutionSummary.startedAt} for this execution. */

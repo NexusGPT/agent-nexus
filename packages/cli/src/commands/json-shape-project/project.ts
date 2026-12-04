@@ -37,8 +37,9 @@ export async function projectJsonShapes(sourceRoot = defaultSourceRoot()): Promi
     branches: 0
   };
 
+  const roots = new Set(leaves.map((leaf) => leaf.path.split(" ")[0]));
   for (const leaf of leaves) {
-    const best = bestMatch(scanned, leaf.path);
+    const best = bestMatch(scanned, leaf.path, roots);
 
     if (best.length === 0) {
       unclassified["no-registration"] += 1;

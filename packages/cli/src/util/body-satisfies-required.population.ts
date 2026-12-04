@@ -1,5 +1,7 @@
 import type { Command, Option } from "commander";
 
+import { v1RouteOf } from "../commands/v1/route-registry";
+
 /**
  * ══════════════════════════════════════════════════════════════════════════════
  * WHY THIS IS ONE SEAM AND NOT A LIST
@@ -64,6 +66,14 @@ export interface DeferredRequirement {
 export function findDeferredRequirements(root: Command): DeferredRequirement[] {
   const out: DeferredRequirement[] = [];
   for (const command of everyCommand(root)) {
+    // 🔴 A GENERATED `nexus v1` LEAF NEVER PARTICIPATES. Its mandatory options
+    // are query keys and `--file`, and the route's JSON body is a SEPARATE slot
+    // of the same request — a body key named like a query key is a different
+    // field, not another spelling of the flag. Letting the body satisfy them
+    // accepted a missing `--file` when the body happened to carry `file`, and
+    // asked for a body key the multipart request never reads. Keyed on the
+    // registry `registerV1Route` writes, never on a name.
+    if (v1RouteOf(command) !== undefined) continue;
     const bodyOption = findJsonBodyOption(command);
     if (!bodyOption) continue;
     const options = command.options.filter((option) => option.mandatory && option !== bodyOption);

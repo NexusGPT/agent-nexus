@@ -1,3 +1,5 @@
+import type { DocumentStatus } from "./documents";
+
 /** A cloud storage provider, in the form used in a URL path. */
 export type CloudImportProviderSlug = "google-drive" | "sharepoint" | "notion";
 
@@ -98,7 +100,7 @@ export interface ImportCloudItemsParams {
 export interface ImportedDocument {
   id: string;
   name: string;
-  status: string;
+  status: DocumentStatus;
 }
 
 /**

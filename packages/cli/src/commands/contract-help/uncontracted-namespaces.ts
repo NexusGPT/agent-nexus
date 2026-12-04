@@ -97,5 +97,16 @@ export const UNCONTRACTED_NAMESPACES: readonly UncontractedNamespace[] = [
       "unit/help-truth.ledger.ts, where a test pins it to the live tree; a " +
       "number written here would be prose that nothing can redden, and the two " +
       "that used to be here had both gone stale."
+  },
+  {
+    namespace: "v1",
+    surface: "/api/public/v1 — every route, one generated leaf each",
+    because:
+      "GENERATED, ONE LEAF PER ROUTE, AND NOT YET BOUND. Each leaf is built from " +
+      "a generated table rather than a hand-written registration, so there is no " +
+      "`bindCommand` call to carry a projected descriptor. Binding it means " +
+      "generating a contract-help projection per route beside the tables, which is " +
+      "a feature of the generator, not a binding anyone forgot. Until then the " +
+      "leaves send the request their client.v1 method sends and the server validates."
   }
 ];

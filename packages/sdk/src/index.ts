@@ -42,6 +42,13 @@ export {
  */
 export * from "./resources";
 
+// The generated v1 client: `client.v1`'s class, and every route's request and
+// response types under one namespace — `V1.AnalyticsReportCreateBody`.
+export { V1Api } from "./v1/resources.generated";
+export type { V1UploadFile } from "./v1/runtime";
+export type * as V1 from "./v1/types.generated";
+export type { V1RequestOptions } from "./v1/v1-resource";
+
 // HTTP client (for advanced usage)
 export type { HttpClientOptions, RequestOptions, RetryNotice, RetryRefusal } from "./http-client";
 export { HttpClient, normalizePagingMeta } from "./http-client";

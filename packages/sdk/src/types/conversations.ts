@@ -1,8 +1,37 @@
+import type { DeploymentType } from "./deployments";
+
 // ============================================================================
 // Conversation types
 // ============================================================================
 
 export type ConversationStatus = "OPEN" | "RUNNING" | "ARCHIVED" | "DELETED";
+
+/** `Message.status`, restated from the Postgres `MessageStatus` enum. */
+export type MessageStatus =
+  | "PROCESSED"
+  | "IN_PROGRESS"
+  | "RUNNING_TOOL"
+  | "RUNNING_TASK"
+  | "CANCELLED"
+  | "WAITING_VALIDATION"
+  | "INVALIDATED"
+  | "FAILED";
+
+/** The tool family of a TOOL_CALL / TOOL_RESULT row — `Message.toolType`. */
+export type ToolType =
+  | "TASK"
+  | "INTERNAL_TOOL"
+  | "COLLECTION"
+  | "EXTERNAL_TOOL"
+  | "FLOW"
+  | "WORKFLOW"
+  | "IMAGE_GENERATION"
+  | "WHATSAPP"
+  | "PIPEDREAM"
+  | "PLUGIN"
+  | "END_CONVERSATION"
+  | "DOCUMENT_TEMPLATE"
+  | "MEMORY";
 export type ConversationTicketStatus =
   | "SUBMITTED"
   | "IN_PROGRESS"
@@ -81,7 +110,7 @@ export interface MessageTool {
   /** TOOL_RESULT — name of the tool that produced this row. */
   name: string | null;
   /** Tool family: EXTERNAL_TOOL, WORKFLOW, PLUGIN, TASK, … */
-  toolType: string | null;
+  toolType: ToolType | null;
   /** TOOL_CALL — the invocations this agent turn issued. */
   calls: Array<{ id: string | null; name: string | null }> | null;
 }
@@ -103,7 +132,7 @@ export interface ConversationMessage {
   /** Tool provenance on TOOL_CALL / TOOL_RESULT rows; null on every other type. */
   tool: MessageTool | null;
   content: string | null;
-  status: string | null;
+  status: MessageStatus | null;
   createdAt: string;
   files: MessageFile[];
   /**
@@ -193,7 +222,7 @@ export type SatisfactionMode = "latest" | "all" | "summary";
  */
 export interface ConversationContact {
   identifier: string;
-  service: string | null;
+  service: DeploymentType | null;
   displayName: string | null;
   primaryPhone: string | null;
   primaryEmail: string | null;
@@ -202,7 +231,7 @@ export interface ConversationContact {
 
 export interface ConversationDetail extends ConversationSummary {
   deploymentName: string | null;
-  channelType: string | null;
+  channelType: DeploymentType | null;
   memberCount: number;
   /** Null when the conversation has no channel session or no linked identity. */
   contact?: ConversationContact | null;

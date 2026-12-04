@@ -57,9 +57,13 @@ that names the old behaviour and the new one, and a major version.
 ### The binary and its installation
 
 `npm install -g @agent-nexus/cli` installs one executable, `nexus`, from
-`dist/index.js`. The package ships `dist` and nothing else, and declares exactly
-one runtime dependency, `commander`. Everything else — including
-`@agent-nexus/sdk` — is bundled at build time.
+`dist/index.js`. The package ships `dist` and this file — `files` in
+`package.json` names both, and `compatibility-ships-in-the-tarball.test.ts`
+proves it by asking `npm pack` what would be published rather than by reading
+that array — and declares exactly one runtime dependency, `commander`.
+Everything else — including `@agent-nexus/sdk` — is bundled at build time. So
+this document is part of the tarball you installed, and a stale number in it is a
+wrong promise rather than an internal note.
 
 **You may rely on:** the binary name, one global install giving you `nexus` on
 `PATH`, and no transitive runtime dependency tree to audit beyond `commander`.
@@ -69,13 +73,13 @@ runtime dependency.
 
 ### Command names and required arguments
 
-The CLI registers **54 top-level commands**, of which **54 are visible** and 0 are
-hidden — there are none at all (see INTERNAL). Under them sit **657 command nodes**
-and **562 invocable leaves**. Derive these yourself with `deriveCommandNodes()` and
+The CLI registers **55 top-level commands**, of which **55 are visible** and 0 are
+hidden — there are none at all (see INTERNAL). Under them sit **1220 command nodes**
+and **1062 invocable leaves**. Derive these yourself with `deriveCommandNodes()` and
 `deriveCommandLeaves()` in `src/command-universe.ts`; they walk the real commander
 tree rather than a list somebody maintains.
 
-The 54 visible namespaces:
+The 55 visible namespaces:
 
 ```
 access-card       admin          agent        agent-collection  agent-skill
@@ -88,10 +92,10 @@ known-issues      mcp            mcp-server   model             permissions
 phone-number      prompt         prompt-assistant  role          score
 skill-folder      skills         task              task-eval     template
 ticket            tool           tracing           tracks        upgrade
-user-group        version        workflow          workspace
+user-group        v1             version        workflow          workspace
 ```
 
-⚠️ **Two of those 54 are carved out of this tier: `apps` and `admin`.** They are
+⚠️ **Two of those 55 are carved out of this tier: `apps` and `admin`.** They are
 visible because operators need to find them, not because they are stable. See
 UNSTABLE.
 
@@ -110,14 +114,21 @@ authoring — type `task-eval` for AI-task evaluations.
 
 ### Global flags
 
-Nine options are declared on the root program and work anywhere in the line,
+**10 options are declared on the root program** and work anywhere in the line,
 before or after the subcommand:
 
 ```
 -v, --version          --json                 --api-key <key>
---base-url <url>       --dashboard-url <url>  --profile <name>
---timeout <seconds>    --auto-update          --no-auto-update
+--base-url <url>       --api-region <region>  --dashboard-url <url>
+--profile <name>       --timeout <seconds>    --auto-update
+--no-auto-update
 ```
+
+That count is pinned to `buildRootProgram(VERSION).options.length` by
+`compatibility-figures.test.ts`, so a flag added to the root program turns the
+build red until it is listed above. The list is the promise; the count is what
+stops the list going quietly short, which is how `--api-region` was missing from
+it.
 
 **You may rely on:** each flag existing, taking the kind of value it takes today,
 and being accepted at any position in the argument line.
@@ -202,9 +213,9 @@ the typo exits 1 with the error document below.
 
 **The construction has one shape it cannot reach, and it is named here rather
 than implied: a call site that writes to `process.stdout` directly and then
-exits.** Commander never sees those bytes. `--print-contract`, declared on 177
-commands, was exactly that — 196 bytes of prose at exit 0 under `--json`. It now
-branches on JSON mode itself, and `every-zero-exit-path-is-ledgered.test.ts`
+exits.** Commander never sees those bytes. `--print-contract` was exactly that —
+prose on stdout at exit 0 under `--json`, on every command that declares it. It
+now branches on JSON mode itself, and `every-zero-exit-path-is-ledgered.test.ts`
 fails on any `process.exit(` call site in this package that is not written down
 with what it does about `--json`, so the next one cannot arrive in silence.
 
@@ -215,10 +226,10 @@ than going through a printer — the `writes-its-own-json` count in the generate
 `src/json-shape.generated.ts`, which is the only derived reading of that number.
 A module-level flag cannot see a write it was not asked to make, so that half is
 covered by gates rather than by construction: the `json-one-document.test.ts`
-gate, which drives **555 of the 562 leaves** and parses each one's stdout, and
+gate, which drives **1055 of the 1062 leaves** and parses each one's stdout, and
 `json-contract-is-total.test.ts`, which drives every node's `--help`, the root's
-`--version`, an unknown command on every namespace, `--print-contract` on the 177
-commands that declare it, and the one command that is invocable AND a namespace
+`--version`, an unknown command on every namespace, `--print-contract` on every
+command that declares it, and the one command that is invocable AND a namespace
 (`docs`, which the leaf population excludes by construction). The gates are
 weaker than the construction, and saying so is the point.
 
@@ -243,15 +254,17 @@ for. Both are deliberate, both are exempt in
 `src/commands/json-one-document.scan.ts`, and the gate asserts that list stays at
 **seven or fewer** so it cannot grow quietly.
 
-⚠️ **Only three of the seven say so on their own `--help`** — `cue export`,
-`tracing export` and `tracing export-bulk` carry _"THE OUTPUT IS THE PAYLOAD,
-VERBATIM"_. On the other four screens the root epilogue's "ONE JSON document on
-STDOUT" is the only statement a reader gets, and it is wrong for that command. So
+⚠️ **Only three of the seven say so on their own `--help`**, and not in one
+wording — `cue export` carries _"THE OUTPUT IS THE PAYLOAD, VERBATIM"_, while
+`tracing export` and `tracing export-bulk` carry _"IT PRINTS THE PAYLOAD TO
+STDOUT AND NOTHING ELSE"_. On the other four screens the root epilogue's "ONE
+JSON document on STDOUT" is the only statement a reader gets, and it is wrong for
+that command. So
 this table, not the per-command help, is the authority on which leaves are
 exempt.
 
 **You may rely on:** `nexus --json <cmd> | jq .` never choking on a banner — on
-the 555 leaves the gate drives. And on every terminal path — `--help`,
+the 1055 leaves the gate drives. And on every terminal path — `--help`,
 `--version`, `--print-contract`, an unknown command, a refusal — one parseable
 document on stdout whether the command succeeded or not.
 
@@ -316,7 +329,7 @@ category a particular failure falls into is EVOLVING — see below.
 
 ### A destructive command with no terminal refuses
 
-**47 commands declare `--yes`**, and every one of them behaves identically:
+**109 commands declare `--yes`**, and every one of them behaves identically:
 
 - `--yes` (or `--force`) → proceed.
 - No `--yes`, and the question can be both asked and answered → prompt, and treat
@@ -338,11 +351,11 @@ either moves the question to a stream you can still see, or it stops the command
 eight-row truth table in a single arm, beside a control proving the refusal's own
 deadline fires.
 
-All 47 declare the flag through `confirmable()` and ask through
+All 109 declare the flag through `confirmable()` and ask through
 `confirmDestructive()`, both in `src/util/confirm.ts`; the refusal lives in that
 one helper, and no command parses `--yes` for itself.
 
-**All 47 refuse, and that is DRIVEN rather than asserted from the source.**
+**All 109 refuse, and that is DRIVEN rather than asserted from the source.**
 `destructive-confirmation.driven.test.ts` runs each one with `stdin.isTTY` forced
 false and no `--yes`, in a sandboxed `HOME` and working directory with the network
 seams stubbed, and requires the refusal. Its spy calls THROUGH to the real helper
@@ -359,13 +372,13 @@ Refusing costs one retry; proceeding costs the data.
 
 🚨 **DECLARING `--yes` IS NOT THE SAME AS BEING DESTRUCTIVE, AND 20 DESTRUCTIVE
 COMMANDS DO NOT CONFIRM.** `destructiveCandidates()` in
-`destructive-confirmation.scan.ts` derives **71** candidates by verb —
+`destructive-confirmation.scan.ts` derives **133** candidates by verb —
 `delete`, `purge`, `revoke`, `rotate`, `wipe` and 19 more — and every one must
 appear in exactly one of three declared sets:
 
 | Set                       | Count | What it means                                             |
 | ------------------------- | ----- | --------------------------------------------------------- |
-| `CONFIRMS_BEFORE_ACTING`  | 47    | destroys, and confirms. The promise above covers these.   |
+| `CONFIRMS_BEFORE_ACTING`  | 109   | destroys, and confirms. The promise above covers these.   |
 | `NOT_DESTRUCTIVE`         | 4     | carries a destructive-sounding verb and destroys nothing. |
 | `UNCONFIRMED_DESTRUCTIVE` | 20    | **destroys and does NOT confirm.** Named debt.            |
 
@@ -419,15 +432,17 @@ flat. Six envelope shapes exist, named in `src/json-shape-help.ts`:
 
 `record` · `list` · `array` · `success` · `dryRun` · `envelope`
 
-**450 of the 562 leaves** carry a derived shape line on their `--help`, generated
+**450 of the 1062 leaves** carry a derived shape line on their `--help`, generated
 into `src/json-shape.generated.ts` from the printer each action actually reaches.
 `json-shape.codegen.test.ts` recomputes the file and fails on any difference, so a
 command whose printer changes turns the build red rather than shipping a `--help`
 line describing the old shape.
 
-The remaining 112 carry **no** shape line, and that is the honest output rather
-than a gap: 84 write their own document, 17 branch to two shapes, 3 have no
-registration the scan can read, 8 reach no printer, and 0 is ambiguous. A default
+The remaining 612 carry **no** shape line, and that is the honest output rather
+than a gap: 84 write their own document, 17 branch to two shapes, 503 have no
+registration the scan can read, 8 reach no printer, and 0 is ambiguous. Of the
+503, 500 are the `nexus v1` leaves, registered from generated data rather than a
+`.command()` literal; every one of them emits `{ data, meta? }`. A default
 would be a claim nobody measured.
 
 `envelope` is the route's own response object, unnarrowed — the same document
@@ -462,7 +477,7 @@ fails the build. Read it before scripting against a command that is on it.
 The MEANINGS are STABLE. Which of them a particular failure lands in is not, and it
 moves in one direction: from `1` toward something specific.
 
-`handleError` returned `1` on every branch, at 467 call sites, until the taxonomy
+`handleError` returned `1` on every branch, at every call site, until the taxonomy
 existed. Those sites now get the category their error type names — a 404 exits `4`,
 a timeout exits `8`, an unreachable API exits `7` — and `1` is what is left when the
 CLI genuinely cannot say more. Refinement continues: a failure that exits `1` today
@@ -473,7 +488,7 @@ non-zero, and a code narrowing rather than widening — `4` will not become `1`.
 
 **A change here means:** a failure that exited `1` now exits something specific.
 That is announced in `CHANGELOG.md` when it affects a documented outcome, and is not
-announced when it is one of the 467 sites that never had a contract to break.
+announced when it is one of the many sites that never had a contract to break.
 
 ⚠️ **THIS SECTION IS ABOUT FAILURES. A SUCCESS BECOMING A FAILURE IS A DIFFERENT
 CHANGE, AND IT IS A BREAK.** Everything above says how a non-zero exit may move; a
@@ -558,7 +573,7 @@ Every leaf is classified in `COMMAND_CLASSIFICATION` as `safe`,
 `safe-with-fixture`, `registration-only` or `never-execute`.
 `classifyCommandUniverse()` diffs the declaration against the derived tree; an
 unclassified leaf fails the build, so a command cannot be added silently. Today:
-562 leaves, **0 unclassified, 0 stale**, 61 classified `safe`.
+1062 leaves, **0 unclassified, 0 stale**, 61 classified `safe`.
 
 `safe-with-fixture` is executed exactly like `safe`, and additionally its
 response must not be empty. The sweep runs both, so the count above is the
@@ -583,7 +598,9 @@ first because everything else in this tier is smaller.
 The path, end to end:
 
 1. `HttpClient.requestWithMeta` in `packages/sdk/src/http-client.ts` parses the
-   response body (`JSON.parse(rawBody)`, line 623).
+   response body — the `JSON.parse(rawBody)` inside that method. No line number:
+   a line number in another package's file is wrong by the next edit to it, and
+   nothing in this repository re-derives one.
 2. If the body is a v1 success envelope it returns `json.data` typed as `T`. The
    guard, `isSuccessEnvelope`, tests that `success` is `true` and that a `data` key
    exists — a shape test for the ENVELOPE, **not** a schema check on the payload.
@@ -672,10 +689,12 @@ self-upgrade      selfupgrade
 ```
 
 `nexus get`, `nexus new`, `nexus install` and `nexus
-sync` are plausible names for something else entirely — `get` ends 40 leaves in
-this tree, `update` ends 29, and `install` and `sync` are declared aliases of
-`skills update` — and all four replaced the running binary. They were absent from
-`--help` by construction, so nothing warned you.
+sync` are plausible names for something else entirely — `get` and `update` each
+end dozens of leaves in this tree, and `install` and `sync` are declared aliases
+of `skills update` — and all four replaced the running binary. Count them with
+`deriveCommandLeaves()` in `src/command-universe.ts` rather than trusting a
+figure here; these two moved by one and by two while nothing checked them. They
+were absent from `--help` by construction, so nothing warned you.
 
 The three that survive are `update`, `latest` and `up`, and they are no longer
 hidden commands at all: they are declared aliases on `upgrade`, so they appear in
@@ -683,7 +702,7 @@ hidden commands at all: they are declared aliases on `upgrade`, so they appear i
 STABLE for the same reason every other command name is — a rename without an alias
 is a breaking change.
 
-Verified by walking the tree: 54 top-level commands, 54 visible, 0 hidden, and no
+Verified by walking the tree: 55 top-level commands, 55 visible, 0 hidden, and no
 hidden command anywhere in the tree.
 
 **This section is kept because the tier still exists and its population is empty.**
@@ -741,39 +760,41 @@ session at level 4 or 5.
 
 Read by the CLI today: `NEXUS_API_KEY`, `NEXUS_PROFILE`, `NEXUS_ORGANIZATION_ID`,
 `NEXUS_BASE_URL`, `NEXUS_DASHBOARD_URL`, `NEXUS_ENV`, `NEXUS_ADMIN_TOKEN`,
-`NEXUS_NO_AUTO_UPDATE`, `NEXUS_NO_PROMPTS`.
+`NEXUS_NO_AUTO_UPDATE`, `NEXUS_NO_PROMPTS`, `NEXUS_CHAT_SESSION_TOKEN`.
 
-**Eight of the nine are named on a help screen, and which screen is not
+**Nine of the ten are named on a help screen, and which screen is not
 guessable:**
 
-| Variable                | Named on             |
-| ----------------------- | -------------------- |
-| `NEXUS_API_KEY`         | `nexus --help`       |
-| `NEXUS_PROFILE`         | `nexus --help`       |
-| `NEXUS_ORGANIZATION_ID` | `nexus --help`       |
-| `NEXUS_NO_AUTO_UPDATE`  | `nexus --help`       |
-| `NEXUS_ADMIN_TOKEN`     | `nexus admin --help` |
-| `NEXUS_BASE_URL`        | `nexus docs --help`  |
-| `NEXUS_ENV`             | `nexus docs --help`  |
-| `NEXUS_DASHBOARD_URL`   | `nexus docs --help`  |
-| `NEXUS_NO_PROMPTS`      | nowhere              |
+| Variable                   | Named on             |
+| -------------------------- | -------------------- |
+| `NEXUS_API_KEY`            | `nexus --help`       |
+| `NEXUS_PROFILE`            | `nexus --help`       |
+| `NEXUS_ORGANIZATION_ID`    | `nexus --help`       |
+| `NEXUS_NO_AUTO_UPDATE`     | `nexus --help`       |
+| `NEXUS_ADMIN_TOKEN`        | `nexus admin --help` |
+| `NEXUS_CHAT_SESSION_TOKEN` | `nexus v1 --help`    |
+| `NEXUS_BASE_URL`           | `nexus docs --help`  |
+| `NEXUS_ENV`                | `nexus docs --help`  |
+| `NEXUS_DASHBOARD_URL`      | `nexus docs --help`  |
+| `NEXUS_NO_PROMPTS`         | nowhere              |
 
 `NEXUS_API_KEY`, `NEXUS_PROFILE` and `NEXUS_ORGANIZATION_ID` are each repeated on
 one or more `auth` or `workspace` screens; the table names one screen to read.
-Those eight behave as this document's STABLE flags do.
+Those nine behave as this document's STABLE flags do.
 
 ⚠️ **Re-derive that table by RENDERING every screen, never by reading the source.**
 A source search answers where a variable is USED, which is a different question
 from where it is DOCUMENTED, and neither location predicts the other:
 `NEXUS_BASE_URL` is read inside the bundled SDK's HTTP client and is named on
 `nexus docs --help`. `captureHelp()` over `deriveCommandNodes()` in
-`src/command-universe.ts` renders all 657 nodes, and the root program is a 658th
+`src/command-universe.ts` renders all 1220 nodes, and the root program is a 1221st
 screen that walk does not include.
 
 **`NEXUS_NO_PROMPTS` is read by the CLI and named on no help screen.** Treat it as
 internal — an undocumented variable is not a promise, whatever it currently does.
 
-⚠️ It is read at exactly **one** site, in `src/commands/apps.ts`, where it
+⚠️ It is read at exactly **one** site, in
+`src/commands/apps/_shared/print-triggered-deployment.ts`, where it
 suppresses one follow-up hint printed after a deployment is triggered. It is not a
 global non-interactive switch, and setting it changes nothing about the
 destructive-confirmation section above: with no terminal and no `--yes`, a
@@ -792,8 +813,10 @@ version and its own promises.
 
 ## What we cannot promise yet, and why
 
-Three things a consumer would reasonably expect us to guarantee, and that we do not
-guarantee today. Each is a defect with an owner, not a design decision.
+What a consumer would reasonably expect us to guarantee, and that we do not
+guarantee today. Each is a defect with an owner, not a design decision. The list
+is numbered below and carries no cardinal here: it started at four, and each
+closure since has left the cardinal behind — it read `Three` over two entries.
 
 ### 1. `--json` payload shapes are the backend's response, unvalidated
 

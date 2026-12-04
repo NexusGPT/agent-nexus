@@ -66,7 +66,10 @@ describe("the tree this file measures is the tree the entry point builds", () =>
     async () => {
       const discovered = await discoveredRegistrars();
       const wired = [
-        ...readFileSync(WIRING_TS, "utf-8").matchAll(/^\s*(register[A-Za-z]+)\(program\);$/gm)
+        // `\w`, not `[A-Za-z]`: a registrar name may carry a digit
+        // (`registerV1Commands`), and discovery reads `register[A-Z]\w*`, so a
+        // letters-only scan here reported a wired registrar as missing.
+        ...readFileSync(WIRING_TS, "utf-8").matchAll(/^\s*(register\w+)\(program\);$/gm)
       ]
         .map((m) => m[1])
         .sort();

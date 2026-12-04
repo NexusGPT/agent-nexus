@@ -89,6 +89,9 @@ import {
   deriveCommandNamespaces,
   flattenCommands
 } from "./command-universe";
+import { isDeprecatedV1Route } from "./commands/v1/deprecated-routes";
+import { V1_ROUTE_COMMANDS } from "./commands/v1/generated/index.generated";
+import { v1LeafPath } from "./commands/v1/v1-route-confirms";
 import { AUTHORED_FRONTMATTER } from "./docs-page.frontmatter";
 import { buildDocNamespaces, type DocNamespace } from "./docs-page.model";
 import { GENERATED_MARKER, renderNamespacePage } from "./docs-page.render";
@@ -488,6 +491,24 @@ describe("CLI docs are generated, and authored pages carry no command reference"
     expect(examined).toBeGreaterThanOrEqual(GENERATED_PAGE_FLOOR);
 
     expect(drifted).toEqual([]);
+  });
+
+  it("a route-index page lists every route's command exactly once", () => {
+    // The equality above compares the page with the RENDERER, so a renderer that
+    // dropped a row would agree with the page it wrote. This reads the route
+    // tables instead. Moved off them, it would prove nothing.
+    // A deprecated route's row carries its disclosure in the Path cell — named from the
+    // declared list, so the row is exact either way and a missing or misplaced marker
+    // is a wrong row rather than a tolerated suffix.
+    const page = readFileSync(join(COMMAND_DOCS, "v1.mdx"), "utf8");
+    const wrong = V1_ROUTE_COMMANDS.filter((route) => {
+      const status = isDeprecatedV1Route(route) ? " · **deprecated**" : "";
+      const row = `| \`nexus ${v1LeafPath(route)}\` | ${route.method} | \`/api/public/v1${route.path}\`${status} |`;
+      return page.split("\n").filter((line) => line === row).length !== 1;
+    }).map((route) => route.route);
+
+    expect(V1_ROUTE_COMMANDS.length).toBeGreaterThanOrEqual(500);
+    expect(wrong).toEqual([]);
   });
 
   it("no generated page names a CLI version, so a release cannot make the tree stale", () => {

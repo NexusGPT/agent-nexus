@@ -129,6 +129,7 @@ export const ENV_VAR_DOCUMENTATION: Readonly<Record<string, string | null>> = {
   NEXUS_ADMIN_TOKEN: "admin",
   NEXUS_API_KEY: ROOT_SCREEN,
   NEXUS_BASE_URL: "docs",
+  NEXUS_CHAT_SESSION_TOKEN: "v1",
   NEXUS_DASHBOARD_URL: "docs",
   NEXUS_ENV: "docs",
   NEXUS_NO_AUTO_UPDATE: ROOT_SCREEN,

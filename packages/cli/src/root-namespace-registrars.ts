@@ -51,6 +51,7 @@ import { registerTracingCommands } from "./commands/tracing";
 import { registerTracksCommands } from "./commands/tracks";
 import { registerUpgradeCommand } from "./commands/upgrade";
 import { registerUserGroupCommands } from "./commands/user-group";
+import { registerV1Commands } from "./commands/v1";
 import { registerVersionCommands } from "./commands/version";
 import { registerWorkflowCommands } from "./commands/workflow";
 import { registerWorkspaceCommands } from "./commands/workspace";
@@ -137,4 +138,5 @@ export function registerNamespaces(program: Command): void {
   registerAppsCommands(program);
   registerUpgradeCommand(program);
   registerDocsCommand(program);
+  registerV1Commands(program);
 }

@@ -1,3 +1,5 @@
+import type { CredentialStatus } from "./credentials";
+
 // ============================================================================
 // API key connection types
 // ============================================================================
@@ -18,7 +20,7 @@ export interface ApiKeyConnection {
   service: ApiKeyService;
   name: string | null;
   description: string | null;
-  status: string;
+  status: CredentialStatus;
   apiKeyConnectionId: string | null;
   oauthConnectionId: string | null;
   createdAt: string;

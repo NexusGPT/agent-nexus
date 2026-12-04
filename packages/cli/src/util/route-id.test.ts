@@ -40,7 +40,7 @@ import { allRouteIds, routeIdOf } from "./route-id";
 /** Every `register*Commands` export the root program actually wires into the tree. */
 function declaredRegistrars(): { symbol: string; module: string }[] {
   const source = readFileSync(join(__dirname, "..", "root-namespace-registrars.ts"), "utf8");
-  const pattern = /import \{ (register\w+)(?:,[^}]*)? \} from "(\.\/commands\/[a-z-]+)"/g;
+  const pattern = /import \{ (register\w+)(?:,[^}]*)? \} from "(\.\/commands\/[a-z0-9-]+)"/g;
 
   const seen = new Set<string>();
   const found: { symbol: string; module: string }[] = [];

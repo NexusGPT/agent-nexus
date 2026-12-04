@@ -23,10 +23,27 @@ import type { ScannedLeaf } from "../json-shape.scan";
  * AGREED on all 368 — 0 disagreements. A cross-module join is therefore purely
  * additive on this tree, and an ambiguous longest match is refused rather than
  * guessed.
+ *
+ * 🔴 A SCANNED PATH THAT STARTS AT A TOP-LEVEL NAMESPACE IS ANCHORED, SO IT
+ * MATCHES ITS OWN LEAF EXACTLY AND NEVER AS A SUFFIX. `nexus v1` registers its
+ * leaves from generated data — no `.command()` literal for the scan to read — and
+ * it mirrors the SDK's resource names, so `v1 tracks create` ENDS WITH the
+ * hand-written `tracks create`. A suffix join gave fourteen `v1` leaves the
+ * printer of an unrelated hand-written command, which would have rendered a false
+ * `--json` shape line into their `--help`. Measured when this landed: with the
+ * anchor, every non-`v1` leaf projects exactly as it did without it (450 of 450,
+ * same shapes), and no `v1` leaf is joined to anything.
  */
-export function bestMatch(pool: readonly ScannedLeaf[], leafPath: string): ScannedLeaf[] {
+export function bestMatch(
+  pool: readonly ScannedLeaf[],
+  leafPath: string,
+  roots: ReadonlySet<string>
+): ScannedLeaf[] {
+  const anchored = (entry: ScannedLeaf): boolean => roots.has(entry.relativePath.split(" ")[0]);
   const candidates = pool.filter(
-    (entry) => leafPath === entry.relativePath || leafPath.endsWith(` ${entry.relativePath}`)
+    (entry) =>
+      leafPath === entry.relativePath ||
+      (!anchored(entry) && leafPath.endsWith(` ${entry.relativePath}`))
   );
   if (candidates.length === 0) return [];
 

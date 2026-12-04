@@ -133,7 +133,11 @@ const importsOf = (file: string, source: string): string[] =>
 const COMPUTED_LOADS_ALLOWED: ReadonlyArray<string> = [
   // This gate's own runtime arm, which imports each specifier under test to prove
   // where it LANDS — the one thing a literal specifier cannot express.
-  path.join("scripts", "workspace-imports-stay-aliased.test.ts")
+  path.join("scripts", "workspace-imports-stay-aliased.test.ts"),
+  // The v1 codegen reads each contract domain file off disk, so it imports
+  // `pathToFileURL(<file under CONTRACT_DIR>).href` — always a `file://` URL, never a
+  // bare workspace specifier.
+  path.join("scripts", "v1-codegen", "contract-domains.ts")
 ];
 
 const scan = (): {

@@ -18,6 +18,21 @@
 export type DocumentStatus = "PENDING" | "PROCESSING" | "READY" | "ERROR" | "SYNCING";
 
 /**
+ * Where a document's content came from. Restated from the `DocumentSourceType`
+ * Postgres enum, same caveat as `DocumentStatus` above.
+ */
+export type DocumentSourceType =
+  | "FILE"
+  | "WEBSITE"
+  | "DEPLOYMENT"
+  | "TEXT"
+  | "API"
+  | "GOOGLE_SHEET"
+  | "GOOGLE_DRIVE"
+  | "SHAREPOINT"
+  | "NOTION";
+
+/**
  * What a document IS — distinct from its source, which is where it came from
  * (`"type": "PDF"` with `"sourceType": "FILE"`, not the reverse). Restated from
  * the `DocumentType` Postgres enum, same caveat as `DocumentStatus` above.
@@ -48,9 +63,9 @@ export interface DocumentInfo {
   /** Document name. */
   name: string;
   /** Document type (e.g. "PDF", "TEXT", "WEBSITE_PAGE", "GOOGLE_SHEET"). */
-  type: string;
+  type: DocumentType;
   /** Processing status (e.g. "PROCESSING", "READY", "ERROR"). */
-  status: string;
+  status: DocumentStatus;
   /** ISO 8601 creation timestamp. */
   createdAt: string;
 }
@@ -64,13 +79,13 @@ export interface DocumentDetail {
   /** Optional description. */
   description: string | null;
   /** Document type (e.g. "PDF", "TEXT", "WEBSITE_PAGE", "GOOGLE_SHEET"). */
-  type: string;
+  type: DocumentType;
   /** Where the document came from (e.g. "FILE", "WEBSITE", "GOOGLE_SHEET"). */
-  sourceType: string | null;
+  sourceType: DocumentSourceType | null;
   /** MIME type of the document. */
   mimeType: string | null;
   /** Processing status (e.g. "PROCESSING", "READY", "ERROR"). */
-  status: string;
+  status: DocumentStatus;
   /** Whether this document is a folder. */
   isFolder: boolean;
   /** Source URL (for websites or Google Sheets). */
@@ -210,11 +225,11 @@ export interface DocumentSummary {
   /** Name shown in the UI, or `null` when it falls back to `name`. */
   displayName: string | null;
   /** Document type discriminator. */
-  type: string;
-  /** Where the document came from, or `null` for a direct upload. */
-  sourceType: string | null;
+  type: DocumentType;
+  /** Where the document came from (e.g. "FILE", "WEBSITE"). Always set. */
+  sourceType: DocumentSourceType;
   /** Processing status. */
-  status: string;
+  status: DocumentStatus;
   /** Whether this row is a folder rather than a document. */
   isFolder: boolean;
   /** UUID of the containing folder, or `null` at the root. */
@@ -284,7 +299,7 @@ export interface DeleteDocumentResponse {
  */
 export interface ReprocessDocumentResponse {
   /** Always `"PROCESSING"`. */
-  status: string;
+  status: DocumentStatus;
   /** Whether the document was queued now or was already in flight. */
   message: string;
 }

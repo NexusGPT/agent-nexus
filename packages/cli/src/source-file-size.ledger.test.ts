@@ -148,7 +148,7 @@ const CEILING_LINES = 150;
  * pinned to EQUALITY in both directions, so a stale one reds either way.
  */
 const LEDGER: Readonly<Record<string, number>> = {
-  "cli-surface.generated.ts": 642,
+  "cli-surface.generated.ts": 1142,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -173,7 +173,7 @@ const LEDGER: Readonly<Record<string, number>> = {
   "commands/task.contract.generated.ts": 284,
   "commands/tracing.contract.generated.ts": 232,
   "commands/tracks.contract.generated.ts": 581,
-  "docs-page.frontmatter.ts": 381,
+  "docs-page.frontmatter.ts": 378,
   "id-graph.leaf-residue.ts": 161,
   "id-graph.uncovered.generated.ts": 357,
   "json-shape.generated.ts": 474,

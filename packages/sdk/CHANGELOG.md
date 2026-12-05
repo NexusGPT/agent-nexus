@@ -1,5 +1,171 @@
 # @agent-nexus/sdk
 
+## 6.0.0
+### Major Changes
+
+- 7896338: A tool parameter's `type` is a string or a string array, and every published parameter can be filled
+  
+  `GET /api/public/v1/tools/:toolId` publishes each CUSTOM_MANIFEST parameter's
+  `type` exactly as the manifest stores it, and a field declared with several
+  OpenAPI 3.1 types is stored as an array (`["string", "null"]`). The route has
+  always served that array; its contract said `string`.
+  
+  - `@nexus/types`: `ToolActionParameterSchema.type` accepts a string or a string
+    array, the stored field's own alphabet.
+  - `@agent-nexus/sdk`: `ToolActionParameter.type` is `string | string[]`. This is a
+    MAJOR change: widening a published field's type breaks every TypeScript consumer
+    that passes it where a `string` is expected — `param.type.toLowerCase()` and
+    `const t: string = param.type` stop compiling. Narrow first:
+    `Array.isArray(param.type)`.
+  
+  The same route changes how it treats malformed stored parameters:
+  
+  - an entry that is not an object (a `null` in the list) is left out and its
+    siblings are published, where it used to fail the whole request with a `500`;
+  - a Pipedream parameter with no string name is left out, since a caller sends a
+    value under that name and cannot fill one without it;
+  - a key stored with the wrong type reads as absent and takes the documented
+    fallback (`type` → `"string"`, `label` / `description` → `null`).
+
+### Minor Changes
+
+- 3a8c4e4: A credential says which OAuth connection it wraps
+  
+  `GET /public/v1/credentials` published `id` — the `Credential` id — and nothing the
+  OAuth-scoped routes accept. `GET /documents/imports/:provider/items`,
+  `GET /documents/imports/:provider/search` and
+  `POST /documents/imports/:provider/import` each take `connectionId` and resolve it as
+  an `OAuthConnection` id, scoped to the organization. Those are two different columns
+  on one row and BOTH ARE WELL-FORMED UUIDs, so handing over the wrong one type-checks,
+  parses, and comes back as an auth-invalid refusal that names neither.
+  
+  A caller whose OAuth connection was made in the app UI — or by an earlier API call
+  whose `handshakeId` was not retained — had no published value joining the two. The
+  handshake status poll publishes one, and only while you still hold that handshake id.
+  
+  - `@nexus/types`: `oauthConnectionId` on the credential item schema, public v1 and
+    internal alike. Optional and nullable: it carries the `OAuthConnection` id for an
+    `oauth_connection` credential and `null` for every other source.
+  - `@agent-nexus/sdk`: `Credential.oauthConnectionId`, and the regenerated
+    `V1_RESPONSE_CONTRACT`.
+  
+  Additive in both: no field moved, no field was removed, and a consumer reading only
+  the fields it read before is unaffected. `nexus credential list --json` carries the
+  new key with no CLI change, because the CLI's `--json` payload is the backend's
+  response verbatim — which `packages/cli/COMPATIBILITY.md` states under UNSTABLE and
+  again under "What we cannot promise yet".
+  
+  NAMED FOR THE ENTITY AND NOT `connectionId`, deliberately. The handshake status
+  response's `connectionId` is polymorphic — an `OAuthConnection` id for a built-in
+  provider, a `ToolCredentials` id for a Pipedream one, both UUIDs — so a third
+  spelling of that name would inherit the ambiguity this field exists to remove. A
+  tool credential publishes `null` here rather than its own id.
+- 5be54a4: Every Public API v1 route is now callable from the SDK, through `client.v1`
+  
+  `client.v1` carries one typed method for every route of the Public API v1,
+  grouped by area — `client.v1.analyticsReports.analyticsReportCreate(body)`,
+  `client.v1.permissions.permissionsCheck(body)`,
+  `client.v1.agentWorkspaces.agentWorkspaceList(agentId)`. It is generated from the
+  API's own contract, so a route the API adds reaches `client.v1` in the next
+  release with its request and response types, and the routes that had no SDK
+  method before — analytics report schedules, the permissions surface, agent
+  workspace attachment, among others — are callable today.
+  
+  Every request and response type is importable under the `V1` namespace:
+  `import type { V1 } from "@agent-nexus/sdk"`, then `V1.AnalyticsReportCreateBody`.
+  
+  The chat visitor routes authenticate with a chat-session token rather than your
+  organization key. Bind it once and call them as usual:
+  `client.v1.withRequestOptions({ chatSessionToken }).chat.chatTurnStatus(deploymentId)`.
+  `withRequestOptions` also takes `headers` and `timeoutMs`, and returns a new
+  client, leaving the original unbound.
+  
+  An upload route that takes several files takes a list of `{ file, fileName }`
+  (`V1UploadFile`), and an empty list is allowed; a single-file route takes
+  `(file, fileName?)`.
+  
+  A list route that pages returns the same `PageResponse<T>` the existing resources
+  return. A route that answers with a file returns the undecoded `Response`, and the
+  caller owns its body. A route whose response the API does not yet describe returns
+  `unknown`.
+  
+  Nothing existing changes: every resource you already use — `client.agents`,
+  `client.assets`, and the rest — keeps its name, its methods and its types.
+- 0f21a7b: Responses name the values an enum field can hold
+  
+  - `@agent-nexus/sdk` and `@nexus/types`: response fields that can only hold a fixed set
+    of values are typed as that set instead of `string`. This covers a document's `type`,
+    `status` and `sourceType`; an agent's `model`; a workflow's `status`; a task's
+    `category`, `inputFormat` and `outputFormat`, and a task run's `outputType`; a document template's `type` and
+    `status`; an external tool's `status`; an evaluation result's `status` and
+    `judgeStatus`; an execution's `triggerType` and its node statuses; a conversation's
+    `channelType`, contact `service`, message `status` and `toolType`; and the types on
+    connected credentials and channel setup. The values sent are unchanged.
+  - The sets can grow. When a new value is added, a `switch` that lists every member stops
+    being exhaustive, so keep a default branch if you need to handle values added later.
+  - `@agent-nexus/cli`: `execution diagnose` follows the typed statuses. Its output is unchanged.
+- 709ddbf: Nine paged Public API v1 list routes, and customer create and update, now declare the response they send
+  
+  `AgentList`, `VersionList`, `CustomerList`, `DocumentList`, `DocumentListChildren`, `TicketList`, `AssetList`, `WorkflowExecutionList` and `WorkflowExecutionListForWorkflow` each declare their `Response`: the bare array of rows under `data`, with the page on the envelope's `meta`. `CustomerCreate` and `CustomerUpdate` declare the customer row they return. The server now checks every one of these responses against its contract, and `client.v1`'s methods for them return typed results — `PageResponse<…Item>` for the lists — instead of `unknown`.
+  
+  Corrected in `@agent-nexus/sdk`:
+  
+  - `CustomerSummary.displayName` is `string | null`. `displayName` is nullable, as the API always returned: a customer nobody has named yet comes back with `null`, which the type said could not happen.
+  - `AgentSummary.shortBio` and `.profilePicture` are `string`, `DocumentSummary.sourceType` is `string`, and `ExecutionSummary.parentNodeId` is always present (`string | null`). The API never sent `null` for the first three or omitted the last; the types now say so, so null checks on them can go.
+  - `UpdateResourceTypeVisibilityBody.resourceType` is the new `OverridableResourceType`, which leaves out `vibe_app`, `access_card` and `track`. Those three values were always refused with a 400 — the system pins them closed — and the type now says so. Nothing changes at runtime; code that passes a value typed as the wider `PermissionResourceType` now needs narrowing before it compiles.
+  
+  Breaking in `@nexus/types`:
+  
+  - `ListAgentsResponseSchema`, `ListVersionsResponseSchema` and `ListTicketsResponseSchema` (and the `ListAgentsResponse` and `ListVersionsResponse` types) are the bare row arrays the routes send. They described a `{ agents | versions | tickets, meta }` object no route ever returned.
+  - `OVERRIDABLE_RESOURCE_TYPES` is `readonly OverridableResourceType[]`, so `z.enum(OVERRIDABLE_RESOURCE_TYPES)` — the `resourceType` of `PermissionsUpdateResourceTypeVisibility` — no longer accepts the pinned types it always refused at runtime. `isResourceVisibilityPinned` narrows to the new `PinnedResourceType`.
+  - `PermissionSetSurfaceValueSchema` keeps its union's own type, so the `surfaces` of `RolesCreatePermissionSet` and `RolesUpdatePermissionSet` infer `PermissionSetSurfaceValue[]` as input rather than `unknown[]`.
+  - Fields that are never null on the wire are no longer published as nullable: `AgentSummarySchema.shortBio` and `.profilePicture` (NOT NULL columns, so every agent response carries a string), `DocumentSummarySchema.sourceType` (a NOT NULL enum column), and `DocumentSummarySchema.displayName` is always present (null when unset). `ExecutionSummarySchema.parentNodeId` is always present (null for a run that is not a loop pass). Parsing with these schemas now refuses a payload missing those values.
+  
+  Added: `ListDocumentsResponseSchema`, `ListAssetsResponseSchema`, `ListExecutionsResponseSchema`, `PublicCustomerResponseSchema`, `PublicCustomerListResponseSchema`, `PinnedResourceType`, `OverridableResourceType`.
+
+### Patch Changes
+
+- 233314a: Create routes answer the id of the row they created
+  
+  - `@nexus/types`:
+    - `ZUsers.CreateUserApiKey` and `ZUsers.CreatePersonalToken` answer `id`, the stored key
+      row, beside the raw `key`.
+    - `ZTools.ConfirmOauth` answers `ConfirmOauthCompletedSchema`: the published
+      `ConfirmOauthResponseDataSchema` plus `toolCredentialsId`, the credential the flow
+      activated. `ConfirmOauthResponseDataSchema` itself is unchanged.
+    - `ZVault.ClaimPoolSlot` answers `provider` beside `message`.
+    - `ZChats.CreateChatRoom`'s `data.id` is the Chat entity's own `id`, checked at runtime.
+    - `ZChats.AddMessageAsAgent` answers `{ messageId }`; `ZChats.AddComment` answers the
+      chat plus `commentId`; `ZAdminPanel.CreateOverride` answers the admin user plus
+      `overrideId`.
+    - Public API v1: `ConversationSendAgentMessage` declares `SendAgentMessageResponseSchema`,
+      `{ success, messageId }`, and `ChannelSetupAutoProvision` answers
+      `ChannelAutoProvisionResponseSchema`, the setup checklist plus `connectionId`.
+    - Public API v0: `PublicMessageSendResponseSchema` carries `data`, holding the written
+      message's `messageId`.
+  - `@agent-nexus/sdk`: `conversations.sendAgentMessage()` returns
+    `{ success: true; messageId: string }`, and `channels.autoProvision()` returns
+    `ChannelAutoProvisionResponse`, the setup checklist plus `connectionId: string | null`.
+  
+  Every change adds a field; none removes or narrows one a caller reads.
+- 0155dca: `nexus external-tool delete` names the workflows a delete would break
+  
+  The 409 `TOOL_HAS_ATTACHMENTS` refusal now also fires when a workflow plugin node
+  references the tool, not only an agent tool config, and its `details` carry a new
+  `workflows: { total, sample: [{ id, name }] }` block beside the existing agent
+  `total` / `sample`. Deleting a tool used to leave those nodes pointing at nothing,
+  so a scheduled workflow failed at its next run with no warning at delete time.
+  
+  The CLI prints both lists, and its `--help` and `--force` text say what `--force`
+  does to each: agent tool configs are removed with the tool, while a workflow keeps
+  its node, which fails until a plugin is re-selected. The SDK's
+  `deleteExternalTool` doc names the new field, and `@nexus/types`'
+  `ToolHasAttachmentsDetailsSchema` declares it.
+  
+  Nothing existing moves: `code`, status, exit code and the agent fields are
+  unchanged. A script that read `details.total` alone can now meet a refusal where
+  `total` is `0` and `details.workflows.total` is not.
+
 ## 5.2.1
 ### Patch Changes
 

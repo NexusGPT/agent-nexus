@@ -1,5 +1,24 @@
 # @agent-nexus/mcp-server
 
+## 1.3.2
+### Patch Changes
+
+- 401bae7: The config module's doc comment names the oxlint config that arms `import/no-cycle`
+  
+  - `@agent-nexus/mcp-server`: the doc comment on `src/config.ts` now names
+    `packages/config/lint/oxlint/workspace-files.json`, which the root `.oxlintrc.json`
+    extends, as the source of `import/no-cycle` on this package, and the `lint` script
+    runs `oxlint`. Documentation and tooling only; nothing a consumer imports or runs
+    changed.
+- abe2dd5: Split the mirrored prompt-stream predicate into `confirm.stream.ts` and a
+  `confirm.stream.write.ts` leaf, so neither file sits against the 150-line cap.
+  
+  No exported symbol moves and no behaviour changes: `promptStream`, `promptLine`,
+  `canAsk` and `askWouldHang` all stay reachable from `./confirm.stream`, because
+  the stem re-exports the leaf. This is a patch rather than a `no-version-bump`
+  because the published bytes genuinely move — `tsup` does not minify, so a new
+  module boundary reaches the bundle even though behaviour is identical.
+
 ## 1.3.1
 ### Patch Changes
 

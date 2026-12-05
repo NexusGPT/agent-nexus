@@ -1,5 +1,364 @@
 # @agent-nexus/cli
 
+## 2.4.0
+### Minor Changes
+
+- fa90037: `prompt-assistant get-thread --wait --json` and `await-thread --json` answer `.wait`, the key every other waiting command answers
+  
+  Three `prompt-assistant` verbs wait on a thread and, until now, two of them spoke a different
+  vocabulary from the rest of the CLI. `chat --json` publishes `wait` / `waited` / `timedOut` —
+  the same three keys the WhatsApp-template verbs publish, from the same module — while
+  `get-thread --wait` and `await-thread` published the SDK's own `{thread, outcome, waitedMs}`
+  and nothing else. So a script asking `.wait` across the CLI's waiting commands got an answer
+  from four of them and `null` from these two, over the same wait result type, in the same
+  command group.
+  
+  Both now carry the three waiting keys beside the fields they already had:
+  
+  ```
+  wait      "resolved" | "timed-out"
+  waited    boolean, derived from wait
+  timedOut  boolean, derived from wait
+  ```
+  
+  `wait` is `"resolved"` on every outcome where the wait reached the state the invocation asked
+  for, and `"timed-out"` only when the budget was spent with the status still moving. The
+  derivation is the one module those other verbs already route through, so a fifth and sixth
+  caller is not a fifth and sixth copy of the rule.
+  
+  ## Additive — `outcome` is not deprecated and will not be
+  
+  No key is removed, no key is renamed, and no key's value changes for any run. `thread`,
+  `outcome` and `waitedMs` are untouched, and `outcome` stays the field to read when the
+  difference matters: it separates `terminal` from `assistant-replied` from `generating`, and
+  `wait` structurally cannot — it has three members and draws one distinction over a wait that
+  ran. This is one fact at two granularities, not two vocabularies, and `wait` is computed from
+  `outcome` in a single place so the two cannot disagree.
+  
+  `not-requested` is unreachable on both verbs: `await-thread` waits unconditionally and
+  `get-thread` reaches this document only under `--wait`. The key ships anyway, because reading
+  every waiting command with one expression is the point.
+  
+  ## `get-thread` without `--wait` is unchanged
+  
+  That document is the thread as the route returned it, and it carries no waiting keys. Nothing
+  waited, and the absence of the wait envelope is what that looks like on this verb — the same
+  way the absence of the whole `approval` object is on `channel template create`. The exit codes
+  are unchanged on both verbs: a timeout still exits `8` and is still not a failure.
+- 880eb19: `nexus admin vibe-consumption-cap set` takes `--backup <int|none>`
+  
+  The backup-minute override was readable and not writable. `get` has printed
+  `backupMinCap` and `effectiveBackupMinCap` since the backup meter shipped, and
+  the API has accepted `backupMinCap` on the PATCH the whole time — `set` simply
+  declared no flag for it, so the only way to install or clear that override was
+  to call the route by hand.
+  
+  - `--backup` is tri-state exactly like `--compute`, `--build` and `--egress`:
+    omit it to leave the column untouched, pass `none` to clear the override, pass
+    a non-negative integer to install one. The platform default is 5000
+    backup-minutes per billing window.
+  - It is accepted wherever one of the other three is, and the
+    "at least one flag is required" refusal now names it.
+  
+  Two help-text corrections on the same command, neither of which changes
+  behaviour:
+  
+  - The `--egress 0` example claimed it would "forbid all egress". It does not. A
+    cap of 0 makes the org breach on the first unit metered, and a breach flips it
+    `OK -> WARNING`, which asks for confirmation before its next Vibe deploy. Caps
+    are soft: they never block usage and never suspend.
+  - The notes now say so outright, including that the comparison is a strict `>`
+    (a total sitting exactly on its cap does not breach) and that `SUSPENDED` is a
+    separate admin action.
+- 0f87c8c: Every Public API v1 route is a `nexus v1` command
+  
+  - New `nexus v1 <domain> <operation>` namespace: one command per Public API v1
+    route, generated from the v1 contract with the same plan that generates the
+    SDK's `client.v1`, so the tree mirrors it one to one —
+    `nexus v1 analytics-reports run-now <id>` sends the request
+    `client.v1.analyticsReports.analyticsReportRunNow(id)` sends.
+  - Path parameters are positionals. Query parameters are flags typed from the
+    contract: numbers, `true|false`, enum choices, repeatable lists and JSON values.
+    A request body is `--body <json | file.json | ->`. An upload is `--file`, and a
+    batch upload takes several.
+  - Output is always JSON, `{ data, meta? }`. A route that answers raw bytes streams
+    them to stdout, or writes them to `--output <file>`; under `--json` it needs
+    `--output` and prints `{ output, bytes, contentType }`.
+  - The seven chat visitor routes take a chat-session token instead of your API key,
+    read from `NEXUS_CHAT_SESSION_TOKEN`. Without it they refuse before sending
+    anything.
+  - No existing command changes. The hand-written commands still cover the same
+    routes with friendlier flags, tables and follow modes; `nexus v1` covers every
+    route, including the ones that had no command before — among them the
+    scheduled analytics reports, the permission checks, agent workspaces and the
+    workflow test runner's execution reads.
+
+### Patch Changes
+
+- 7a78a93: Every `--data` request body says so on its own `--help`
+  
+  - `nexus credential update`, `nexus access-card create` and `nexus access-card update`
+    now carry the note their two `ticket` siblings already had: on these commands the
+    request body is `--data`, not `--body`. 309 flags in the tree spell it `--body` and
+    five spell it `--data`, so an operator who guesses reaches
+    `error: unknown option '--body'` and exit 5. Commander's did-you-mean cannot help
+    there — it scores edit distance over the flags the leaf itself declares, and `--body`
+    is not one of them — so the refusal's `Run "… --help" for the full usage.` is the
+    whole remedy, and three of the five pages it points at did not mention the spelling.
+  - The root epilogue already named all five commands, and a leaf's `--help` does not
+    render the root epilogue. That is the gap: the fact was published on a page the
+    refused caller is not sent to.
+  - `nexus html-template render` keeps `--data` and is deliberately excluded. Its value is
+    the data a template renders against rather than a request body, so the note would be
+    false there; `request-body-flag-spelling.test.ts` now derives that distinction from
+    the flag's own description and pins it in both directions.
+  - No flag, argument, `--json` field or exit code changes.
+- b883a4c: A deployment status prints the tone every other reader gives it
+  
+  - `@agent-nexus/cli`: `nexus admin vibe-deployment` colours its `Status` row through the
+    same exhaustive table the rest of the vibe commands already use, so the six transition
+    verbs and `nexus admin vibe-build-job` no longer disagree about what a status looks
+    like. `BUILDING` and `DEPLOYING` print yellow — in flight, worth polling — and
+    `SUPERSEDED`, `DISPLACED`, `CANCELLED` and `RETIRED` print dim, which reads as
+    terminal with nothing failed, rather than printing uncoloured. `AWAITING_APPROVAL`,
+    `HEALTHY`, `FAILED` and `ROLLED_BACK` are unchanged. Colour only: no machine-readable
+    output moves, and a status this binary does not recognise still prints plain.
+- 57974fd: The json-shape scan walks through a re-export barrel instead of stopping at one
+  
+  - `@agent-nexus/cli`: `commands/json-shape`'s cross-module index now records the names a
+    file RE-EXPORTS (`export { x } from "./y"`), and `resolveDeclaration` hops them to the
+    module that declares `x`. A pure re-export barrel declares nothing, so the walk used to
+    end there and report the action as reaching no printer — honest, and a gap.
+    `nexus skills update` imports its install runner through `commands/claude-code.ts`,
+    which is such a barrel, so the scan could not see that the command writes its own
+    `--json` document.
+  - No published surface moves. Measured against the pristine resolver over all 560 scanned
+    registrations, EXACTLY ONE leaf changes classification: `skills update`, from
+    `no-printer` to `writes-its-own-json`. Both are abstain buckets, so `JSON_SHAPES` is
+    byte-identical at 450 entries, no command gains or loses a `--help` shape sentence, and
+    no command's `--json` output changes — the scan reads code and does not alter it.
+    `COMPATIBILITY.md`'s two derived counts follow the generated artifact: 85 → 86 leaves
+    that build their own document, 7 → 6 that reach no printer.
+  - Re-exports are indexed for VALUES only. Type-only re-exports are skipped in both
+    spellings — no type has a body, so a hop through one can only reach a dead end — and
+    `export * from` is not followed: every one in the scanned tree sits in
+    `vibe-wire-types.ts`, a pure type index, so there is no function body behind any of them.
+    The hop is bounded by a visited set rather than a hop budget, so a barrel cycle
+    terminates instead of truncating at a number somebody picked.
+- 372217d: `external-tool update` and `update-spec` explain a refused refresh that lists no bindings
+  
+  The API names only the workflows and agents your key can reach when it refuses a spec
+  refresh, while still counting every one the refresh would break. When it names none, the
+  command now says they are in workflows or agents the key cannot see, instead of printing
+  "… and N more" under an empty list.
+- 9615ba1: The bundled skills switch Claude accounts only on a machine whose owner said yes, and their hooks run on Windows
+  
+  Cue's automatic claude-swap account switching is opt-in: it asks once per machine where claude-swap already has two or more accounts, and it no longer installs claude-swap by itself. The hooks now start on Windows (Git Bash) and read Windows paths.
+- 500c7da: `COMPATIBILITY.md` ships inside this package's tarball — `files` names it — so every
+  figure in it is a promise to a consumer rather than an internal note. Each one has now
+  been re-derived against the command tree, and eight were stale.
+  
+  Nothing a caller sees changes. No command, flag, exit code, error document or output
+  shape moved; the only executable change is one new row in a test that pins the document.
+  
+  **The surface did not move, but the document's account of it did, in one place that
+  matters.** The Global flags section said "Nine options are declared on the root program"
+  over a list of nine — and the root program declares ten. `--api-region <region>` was
+  absent from the list while being accepted at any position like every other global flag.
+  That section promises "each flag existing, taking the kind of value it takes today", so
+  the flag was covered by the promise and missing from the enumeration of it. It is now
+  listed, and the count is pinned to `buildRootProgram(VERSION).options.length` so the list
+  cannot go short again in silence.
+  
+  The figures that were corrected or removed, each against the live tree: `--print-contract`
+  was said to be declared on 177 commands and is declared on 252 (twice); the
+  `JSON.parse(rawBody)` citation named line 623 of `packages/sdk/src/http-client.ts`, which
+  is line 1280; `NEXUS_NO_PROMPTS` was said to be read in `src/commands/apps.ts`, which
+  contains no read of it — the one read is in
+  `src/commands/apps/_shared/print-triggered-deployment.ts`; `get` was said to end 40 leaves
+  and ends 41, `update` 29 and ends 27; `handleError` was said to have returned `1` at 467
+  call sites and the tree holds 580 (twice); and "Three things a consumer would reasonably
+  expect us to guarantee" stood over two numbered entries, having started at four. Three
+  exempt leaves were credited with a verbatim `--help` string that only `cue export` carries.
+  "The package ships `dist` and nothing else" was false about this very document.
+  
+  Where a figure was an incidental census rather than a promise it was removed and the
+  derivation named in its place, because a corrected cardinal in a hand-written sentence rots
+  again — most of these had.
+  
+  **On the bump, argued from this document's own clauses, because they do not reach this
+  case.** Its version table has four rows: a break in a STABLE surface is major; a removal
+  from an EVOLVING surface after its cycle is minor; an addition anywhere is minor; a change
+  in an UNSTABLE surface is patch or minor. All four classify a change to the CLI's
+  **surface**, and no surface moved here — `--api-region` already shipped and already
+  worked, so nothing was added, removed or broken. The document is not one of its own four
+  tiers; it is the thing that describes them, and it has no clause for "the shipped contract
+  became more accurate about an unchanged surface". So this is `patch` by elimination rather
+  than by a rule: it is the only bump that asserts nothing false about the surface, where
+  `minor` would claim an addition and `major` a STABLE break. The reading a reviewer might
+  prefer instead is that the published contract now _promises_ a flag it did not enumerate,
+  which is a widening of the promise and not of the surface — stated here rather than buried,
+  since a script that worked on 1.16.2 behaves identically and no consumer loses anything.
+- 9bd5547: Five files sitting at the governed 150-line cap are one file per concern
+  
+  - `apps deploy`: `deploy.command.ts` keeps the leaf's WIRING — its flags, its
+    description and its help registration. `deploy.handler.ts` holds what the leaf
+    does, in the same shape as `redeployShaForRollback` beside it, which runs the
+    same flow for `rollback --to <sha>`. `deploy-help.ts` holds the `--help` block
+    as a module-level const, carried over BYTE FOR BYTE: the template literal's
+    sha256 is identical at both ends of the range.
+  - `workspace-mount install`: the on-disk lock itself — the directory, its owner
+    token, and the three filesystem calls atomic enough to build a lock out of —
+    is `install-lock-dir.ts`, which reads no clock and holds no policy. That
+    leaves `install-lock.ts` the POLICY alone: the TTL after which a crashed run's
+    lock is taken over, the heartbeat a live run writes, and what a refused caller
+    is told. The three helpers gained their subject — `claimLock`, `renameLock`,
+    `lockOwner` — because they are read at a call site in another file now, where
+    a bare verb says nothing about what is being claimed.
+  - `formatEdgeReachability` moves out of `vibe-app-fields.ts` into its own
+    `format-edge-reachability.ts`, every verdict string unaltered.
+  - The two conformance modules that split — `vibe-log-stream-frames.conformance.ts`
+    and `wire-conformance.union.types.ts` — are listed in `published-inputs.json`,
+    so they reach no published byte and are not what this release is for.
+  
+  No behaviour change and no surface change. Nothing in `COMPATIBILITY.md`'s four
+  tiers moves: no command name or required argument, no global flag, no optional
+  flag, no `--json` envelope or payload field, no exit code, no destructive-command
+  refusal, and no help-text sentence. Every string literal, every refusal and every
+  exit code in the moved blocks is carried over unaltered. The symbols that moved
+  are internal modules, which no tier covers — this package publishes `dist` with
+  `dts: false` and an empty `declarations` set, so a consumer cannot name one.
+  
+  `patch` rather than `minor`: `COMPATIBILITY.md` prices "an addition anywhere" as
+  a minor, and nothing is added to anything a consumer can name.
+  
+  `patch` rather than `no-version-bump`: the published bytes genuinely move. tsup
+  does not minify and `splitting` is off, so the one `dist/index.js` is assembled
+  from the module graph and a new module boundary reaches it — measured on this
+  package, a prettier re-wrap over one `src/` file that changed no string and no
+  call moved `dist/index.js` by 264 bytes. Declaring that this change ships no
+  published byte would be a false claim about the artifact.
+- 709ddbf: `nexus permissions set-visibility` and `org-settings` no longer list the pinned resource types in their help
+  
+  The help of `set-visibility` and `org-settings` named two pinned types and missed the third (`track`). Both now say that the system pins some types closed, and `set-visibility --resource-type` lists exactly the types you can override.
+- 14e0e45: `nexus eval conv new --json` prints one document
+  
+  - Under `--json` the authoring REPL no longer writes its status lines — `Authoring <title> (<id>)`
+    and `No turns accepted — conversation left in DRAFT.` or `<title> is READY (<id>)` — to stdout.
+    They go to the prompt stream with the rest of the dialogue, and stdout carries one JSON
+    document: the conversation, as created (DRAFT) or as returned by `ready`.
+  - Without `--json` the output is unchanged.
+- 0155dca: `nexus external-tool delete` names the workflows a delete would break
+  
+  The 409 `TOOL_HAS_ATTACHMENTS` refusal now also fires when a workflow plugin node
+  references the tool, not only an agent tool config, and its `details` carry a new
+  `workflows: { total, sample: [{ id, name }] }` block beside the existing agent
+  `total` / `sample`. Deleting a tool used to leave those nodes pointing at nothing,
+  so a scheduled workflow failed at its next run with no warning at delete time.
+  
+  The CLI prints both lists, and its `--help` and `--force` text say what `--force`
+  does to each: agent tool configs are removed with the tool, while a workflow keeps
+  its node, which fails until a plugin is re-selected. The SDK's
+  `deleteExternalTool` doc names the new field, and `@nexus/types`'
+  `ToolHasAttachmentsDetailsSchema` declares it.
+  
+  Nothing existing moves: `code`, status, exit code and the agent fields are
+  unchanged. A script that read `details.total` alone can now meet a refusal where
+  `total` is `0` and `details.workflows.total` is not.
+- 7178dcf: One greedy line fill serves four help renderers, with the published bytes unmoved
+  
+  - `@agent-nexus/cli`: `packLines(tokens, width, separator)` in `src/util/pack-lines.ts`
+    is the one greedy fill this package owns. Four sites each wrote it out separately —
+    `wrapValues` in `contract-help.layout.ts`, `wrapMembers` and `renderUnion` under
+    `commands/role/body-shapes/`, and the private `wrap` in `probe-barrier-help.ts`.
+  
+    They were measured against each other before any was touched, on the three questions
+    that decide whether four spellings are one algorithm. **The unit**: all four pack
+    elements of a sequence of strings; three are handed one already and
+    `probe-barrier-help.ts` splits a sentence on single spaces first, so that split is a
+    tokenisation and stays at its call site. **The width**: all four compare
+    `String.prototype.length` — UTF-16 code units — against a number, so none is correct
+    for a full-width or combining character and the helper inherits that rather than
+    quietly improving it. **An over-long single token**: all four emit it alone, unsplit,
+    overflowing. Those agree, so the four converge.
+  
+    What they disagreed on is only what goes between and after items — a separator, a
+    trailing comma or pipe marking the list as continuing, an indent, a continuation
+    prefix, and whether the result is lines or one string. Every one of those stays with
+    its caller, which is why the helper takes two parameters rather than six.
+  
+    One asymmetry is PRESERVED rather than reconciled: `width` is the CONTENT width, and
+    two of the four callers counted their indent inside it while two did not. A caller
+    whose contract measured the indent passes `WRAP_AT - indent.length`; a caller whose
+    `width` argument never counted it passes it through. Reconciling them would move the
+    break column at two sites, which is published help text.
+  
+    Nothing a user can observe changes. Every node of the real command tree was rendered
+    through the CLI's own `outputHelp` before and after — 1,220 nodes, byte-identical by
+    sha256 — and the four sites contribute 30, 29, 19, 106 and 6 wrapped renderings to
+    that dump, so none of them is passing vacuously. A differential arm over 3,442 cases
+    then compares the pristine bodies against the converged ones on inputs the real tree
+    does not produce: empty input, a token wider than the width, every length either side
+    of each width in use, a separator inside a token, and non-BMP characters.
+  
+    `patch`, not `minor`. `COMPATIBILITY.md` scores "An addition anywhere" as **minor**,
+    and that row has nothing to score here: this package declares no `exports` map and no
+    `main`, only `bin.nexus`, so it publishes an executable rather than an import surface
+    and `packLines` is reachable by no consumer. The four tiers describe that executable's
+    behaviour, and every one of them is byte-identical, so no surface moves at all.
+  
+  - `@agent-nexus/cli`: `probe-barrier.test.ts` takes its leaf enumeration from
+    `indexCommandTree` instead of carrying a fifth copy of the commander-tree walk. Its
+    private copy fused the same four rules as the installer it tests, which meant a
+    `PROBE_BARRIER` key could be valid under this spec's own path rule and invalid under
+    the canonical one that `cli-surface.walk.ts`, `docs-page.routes.ts` and
+    `command-universe` all use, with nothing to notice. The installer's own walk is
+    deliberately left alone, so the spec still compares two independently written
+    traversals and only the enumeration is shared. Proven equal on the real program —
+    1,062 leaves, identical keys and identical `Command` objects — and on six adversarial
+    synthetic trees, against two controls that each had to fire.
+- 0f21a7b: Responses name the values an enum field can hold
+  
+  - `@agent-nexus/sdk` and `@nexus/types`: response fields that can only hold a fixed set
+    of values are typed as that set instead of `string`. This covers a document's `type`,
+    `status` and `sourceType`; an agent's `model`; a workflow's `status`; a task's
+    `category`, `inputFormat` and `outputFormat`, and a task run's `outputType`; a document template's `type` and
+    `status`; an external tool's `status`; an evaluation result's `status` and
+    `judgeStatus`; an execution's `triggerType` and its node statuses; a conversation's
+    `channelType`, contact `service`, message `status` and `toolType`; and the types on
+    connected credentials and channel setup. The values sent are unchanged.
+  - The sets can grow. When a new value is added, a `switch` that lists every member stops
+    being exhaustive, so keep a default branch if you need to handle values added later.
+  - `@agent-nexus/cli`: `execution diagnose` follows the typed statuses. Its output is unchanged.
+- abe2dd5: Split the mirrored prompt-stream predicate into `confirm.stream.ts` and a
+  `confirm.stream.write.ts` leaf, so neither file sits against the 150-line cap.
+  
+  No exported symbol moves and no behaviour changes: `promptStream`, `promptLine`,
+  `canAsk` and `askWouldHang` all stay reachable from `./confirm.stream`, because
+  the stem re-exports the leaf. This is a patch rather than a `no-version-bump`
+  because the published bytes genuinely move — `tsup` does not minify, so a new
+  module boundary reaches the bundle even though behaviour is identical.
+- 57974fd: The json-shape scan says which three enumerators walk `src/`, and stops pinning their counts
+  
+  - `@agent-nexus/cli`: the note in `commands/json-shape.scan.ts` about `enumerate.ts`
+    keeping its own `sourceFiles` named two enumerators and compared the wrong pair of
+    them — it set `util/scan-program.ts`'s count against `json-error-document`'s, in a
+    paragraph about this scan's, so the difference it reported conflated two independent
+    filters. There are THREE enumerators and TWO filter differences, and both differences
+    are deliberate: the AST scans drop `*.generated.ts` because a generated module here is
+    bundled skill markdown with no control flow in it, while `scanSourceFiles` keeps it
+    because that list is the root set for a `ts.Program` whose consumers ask the checker;
+    and only `json-error-document`'s drops its own `json-error-document.*` sources, which
+    its own document states is load-bearing rather than decorative. Converging them onto
+    one enumerator would delete a deliberate exclusion.
+  - The pinned file counts are gone, replaced by the command that re-derives them from the
+    three shipped predicates. They had moved under the sentence quoting them — 925 and 873
+    against a live 2015, 1900 and 1890, and "51 generated files" against 115 — and a stale
+    pair reads as measured long after it stopped being. The `.d.ts` half of the old note
+    survives, because it is still true and still the difference a reader wrongly expects to
+    matter: all three admit `.d.ts` and `src/` holds none.
+  - Documentation only. No value, type or behaviour changes.
+
 ## 2.3.0
 ### Minor Changes
 

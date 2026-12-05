@@ -1,5 +1,26 @@
 # @agent-nexus/cli
 
+## 2.5.0
+### Minor Changes
+
+- 885c926: `credential get` now prints OAUTH CONNECTION ID, the OAuth connection a credential wraps — the id `cloud-import browse|search|import --connection-id` resolves. It was already in `--json` as `oauthConnectionId` and reachable from no human-readable surface, so the only way to read it was to know the field name. `credential list` and `cloud-import --help` now say where to find it; `cloud-import --help` previously told operators to read it in the app, which is no longer the only route.
+
+### Patch Changes
+
+- 856d77a: A Vibe consumption-cap override above 2147483647 is now refused rather than attempted. `nexus admin vibe-consumption-cap set` refuses it before the request leaves, naming the ceiling, and the PATCH contract refuses it with a 400 naming the field. Each cap column is a 32-bit integer, so such a value used to reach Postgres and abort the write with an out-of-range error that named no field and prescribed nothing.
+- 5c554a0: `admin vibe-consumption-cap set`'s flags are checked against the record view
+  
+  - The flag → request-body mapping is declared once in `CAP_SET_FLAGS` and
+    iterated by the action, rather than repeated in one `if` block per flag. A
+    flag registered with no row there now parses and is dropped in a way a spec
+    reports, instead of silently.
+  - A new spec derives the record view's override columns and the options
+    commander registered on `set`, and requires every displayed override column to
+    have a flag. All four do, so there is no override the CLI displays and cannot
+    write, and a fifth column added to the view with no flag is a failing spec
+    rather than a sentence nobody writes.
+  - No change to any command, flag, help text or printed output.
+
 ## 2.4.0
 ### Minor Changes
 

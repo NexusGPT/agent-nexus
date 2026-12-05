@@ -408,15 +408,25 @@ describe("the unchecked shadow is counted, never read as clean", () => {
     // `error-path` is deliberately NOT in here. A compliant error document is a
     // measurement of clause 2, not an absence — see the ledger's own note on
     // why the old 153 flattened a passing majority into a failing-looking one.
-    const unchecked = report.counts.silent + report.counts.undrivable;
+    //
+    // A run is `undrivable` only after TWO timeouts, the second driven alone once
+    // the population is done (`json-one-document/redrive.ts`), so a slow runner
+    // cannot reach this count — and the message names every run in it, so a red
+    // says which commands rather than how many.
+    const uncheckedRuns = report.runs.filter(
+      (run) => run.outcome === "silent" || run.outcome === "undrivable"
+    );
+    const named = uncheckedRuns.map((run) => `  ${run.key}  [${run.outcome}] ${run.detail}`);
 
     expect(
-      unchecked,
-      `\n\n${unchecked} of ${report.runs.length} runs were checked by NEITHER clause ` +
+      uncheckedRuns.length,
+      `\n\n${uncheckedRuns.length} of ${report.runs.length} runs were checked by NEITHER clause ` +
         `(silent=${report.counts.silent}, undrivable=${report.counts.undrivable}); ` +
         `the ceiling is ${UNCHECKED_CEILING}.\n` +
         `A command the scan cannot drive is UNCHECKED, not clean. Either make it drivable ` +
-        `— a better placeholder, a stubbed seam — or raise the ceiling deliberately.`
+        `— a better placeholder, a stubbed seam — or raise the ceiling deliberately.\n` +
+        `Re-driven alone after a first timeout: ${report.redriven.join(", ") || "none"}.\n\n` +
+        named.join("\n")
     ).toBeLessThanOrEqual(UNCHECKED_CEILING);
   });
 

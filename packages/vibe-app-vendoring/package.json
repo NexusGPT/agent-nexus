@@ -18,7 +18,7 @@
   "scripts": {
     "build": "tsup && tsc -p tsconfig.build.json && node ../../scripts/assert-declarations.mjs dist",
     "typecheck": "node ../../node_modules/typescript7/bin/tsc --noEmit",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "oxlint . --max-warnings 0",
     "test": "node --no-sparkplug ./node_modules/vitest/vitest.mjs run",
     "test:watch": "node --no-sparkplug ./node_modules/vitest/vitest.mjs"
   },

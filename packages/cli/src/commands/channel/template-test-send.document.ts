@@ -1,5 +1,5 @@
+import { waitDocumentFields } from "../../wait-document-fields";
 import { type DeliveryOutcome, isDeliveryTerminal } from "./template-test-send.await-delivery";
-import { waitDocumentFields } from "./template-wait.document-fields";
 
 /**
  * The fields `test-send` adds to its `--json` record on top of the send

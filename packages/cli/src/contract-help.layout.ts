@@ -1,4 +1,5 @@
 import type { Slot } from "./contract-help.types";
+import { packLines } from "./util/pack-lines";
 
 /**
  * THE TWO LAYOUT FACTS the contract `--help` block needs: how wide a wrapped
@@ -10,21 +11,16 @@ import type { Slot } from "./contract-help.types";
 
 const WRAP_AT = 76;
 
-/** Comma-joined values, wrapped at {@link WRAP_AT} columns including the indent. */
+/**
+ * Comma-joined values, wrapped at {@link WRAP_AT} columns including the indent.
+ *
+ * `WRAP_AT - indent.length` is what keeps "including the indent" true: `packLines`
+ * measures CONTENT, so the indent is subtracted here rather than counted there.
+ * No trailing comma — a wrapped value list reads as one list because it is
+ * introduced by a `— one of:` line, unlike `wrap-members.ts`'s enumerations.
+ */
 export function wrapValues(values: readonly string[], indent: string): string[] {
-  const lines: string[] = [];
-  let current = "";
-  for (const value of values) {
-    const next = current === "" ? value : `${current}, ${value}`;
-    if (`${indent}${next}`.length > WRAP_AT && current !== "") {
-      lines.push(indent + current);
-      current = value;
-    } else {
-      current = next;
-    }
-  }
-  if (current !== "") lines.push(indent + current);
-  return lines;
+  return packLines(values, WRAP_AT - indent.length, ", ").map((line) => indent + line);
 }
 
 export const SLOT_LABEL: Record<Slot, string> = {

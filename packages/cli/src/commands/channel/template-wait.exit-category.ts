@@ -1,5 +1,5 @@
 import { EXIT_CODES, type ExitCategory } from "../../exit-codes";
-import type { WaitFacts } from "./template-wait.document-fields";
+import type { WaitFacts } from "../../wait-document-fields";
 
 /**
  * WHAT THIS CLI'S OWN IMPATIENCE DOES TO THIS PROCESS'S STATUS.
@@ -27,7 +27,7 @@ import type { WaitFacts } from "./template-wait.document-fields";
  * This file never sees a status string and has no way to grow an opinion about
  * one. A timed-out approval and a timed-out delivery are the SAME fact — one
  * `pollForTerminalState` loop spent its budget — which is exactly the argument
- * {@link import("./template-wait.document-fields").waitDocumentFields} already
+ * {@link import("../../wait-document-fields").waitDocumentFields} already
  * makes for the `wait` key it derives from the same two booleans. The exit code
  * follows that seam instead of inventing a second one: what the CLI's impatience
  * means is decided HERE, once, for both remotes; what a settled verdict means is

@@ -3,7 +3,7 @@ import readline from "node:readline";
 import type { Command } from "commander";
 
 import { createClient } from "../../../client";
-import { color } from "../../../output";
+import { color, emitDocument, isJsonMode } from "../../../output";
 import { askWouldHang, promptLine, promptStream } from "../../../util/confirm";
 import { unseeablePromptRefusal, USER_PROMPT } from "./repl-unseeable-prompt";
 import { runCandidateLoop } from "./run-candidate-loop";
@@ -68,6 +68,18 @@ import { runCandidateLoop } from "./run-candidate-loop";
  * Cosmetic, pre-existing; the text arrives. `run-authoring-repl.test.ts` has
  * the arms, the mutants and the 2,000 ms deadline that names a hang.
  */
+/**
+ * A status line of the session. 🔴 UNDER `--json` IT IS DIALOGUE, NEVER THE
+ * DOCUMENT: prose on stdout left a script that pipes its answers and closes the
+ * pipe with two unparseable lines and no record of the conversation it created.
+ * There it goes to the prompt stream and the conversation is the one document;
+ * a terminal session prints exactly what it always did.
+ */
+function narrate(text: string): void {
+  if (isJsonMode()) promptLine(text);
+  else console.log(text);
+}
+
 export async function runAuthoringRepl(
   program: Command,
   opts: { agentId: string; deploymentId: string; title: string; variant?: string }
@@ -83,7 +95,7 @@ export async function runAuthoringRepl(
     title: opts.title,
     ...(opts.variant !== undefined ? { variant: opts.variant } : {})
   });
-  console.log(
+  narrate(
     `Authoring ${color.bold(conversation.title)} (${conversation.id})` +
       (opts.variant !== undefined ? ` on variant "${opts.variant}"` : "")
   );
@@ -123,11 +135,13 @@ export async function runAuthoringRepl(
     }
 
     if (lastAcceptedIndex === null) {
-      console.log("No turns accepted — conversation left in DRAFT.");
+      narrate("No turns accepted — conversation left in DRAFT.");
+      if (isJsonMode()) emitDocument(conversation);
       return;
     }
-    await client.goldenConversations.ready(conversation.id);
-    console.log(`${conversation.title} is READY (${conversation.id})`);
+    const ready = await client.goldenConversations.ready(conversation.id);
+    narrate(`${conversation.title} is READY (${conversation.id})`);
+    if (isJsonMode()) emitDocument(ready);
   } finally {
     rl.close();
   }

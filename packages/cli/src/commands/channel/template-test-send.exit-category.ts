@@ -45,7 +45,7 @@ import { isDeliveryFailed } from "./template-test-send.await-delivery";
  * remotes are different, the alphabets are different — `rejected` against
  * `failed` / `undelivered` — and a file deciding both would have to hold two
  * unrelated status vocabularies to justify one shared constant.
- * `template-wait.document-fields.ts` already refuses that convergence for the
+ * The package's `wait-document-fields.ts` already refuses that convergence for the
  * document ("THE TERMINAL VOCABULARY DOES NOT CONVERGE AND MUST NOT"); the exit
  * codes follow the same seam. One module per remote, plus one for the poll.
  *

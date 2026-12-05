@@ -98,6 +98,65 @@ function dataFlagCommands(): string[] {
     .sort();
 }
 
+/**
+ * The REQUEST-BODY subset of {@link dataFlagCommands} — the five, without
+ * `html-template render`.
+ *
+ * The partition is the `--data` flag's own DESCRIPTION, so the exclusion that
+ * the docblock above states in prose is derived here instead of listed. The
+ * five request bodies read "Request body as JSON, …" — a string 79 `--body`
+ * flags in this tree carry verbatim, which is the evidence they are one concept
+ * under two names — and `html-template render` reads "Data object as JSON, …".
+ *
+ * Keyed on the description rather than on a path list for the same reason the
+ * set above is derived at all: a sixth command spelling a request body `--data`
+ * joins this population without anyone editing a list, and must then satisfy
+ * the arm below rather than being silently outside it.
+ */
+function requestBodyDataCommands(): Command[] {
+  return everyCommand(buildRootProgram()).filter((command) =>
+    command.options.some(
+      (option) =>
+        option.long === "--data" &&
+        /<json/.test(option.flags) &&
+        /^Request body\b/.test(option.description)
+    )
+  );
+}
+
+/**
+ * The `--data <json>` flags that are NOT a request body, declared with the reason.
+ *
+ * A DECLARED exemption rather than a silence, because the arm that uses it refuses
+ * a `--data` command in NEITHER set — and a command in neither set is the one case
+ * the two populations above cannot see between them.
+ *
+ * `html-template render` sends `{ data }`, so its flag names a FIELD of the body
+ * rather than the body: the same shape as `tracks event append --payload`, which
+ * sends `{ type, actorAgentId, payload }` and is likewise not a competing spelling.
+ * The note those five carry would be false here, which is why this is an exemption
+ * and not a gap to close.
+ */
+const NOT_A_REQUEST_BODY: readonly string[] = ["html-template render"];
+
+/** The `--help` a caller actually sees for one leaf, `addHelpText` included. */
+function helpOf(command: Command): string {
+  let out = "";
+  command.configureOutput({ writeOut: (str) => (out += str) });
+  command.outputHelp();
+  return out;
+}
+
+/**
+ * The sentence every `--data` request body owes its own `--help`.
+ *
+ * Two variants ship — one closes "— this differs from other commands.", the
+ * other "like \"<sibling> create\"." — so the pinned needle is the prefix they
+ * share. Whitespace-joined before matching, because a Notes block is
+ * hand-wrapped at ~80 columns and matching raw would tie this to the wrap.
+ */
+const USES_DATA_NOTE = "Uses --data (not --body) for JSON input";
+
 /** The epilogue's SENDING A BODY block — the paragraph making the claim. */
 function sendingABodyBlock(): string {
   const start = EPILOGUE.indexOf("SENDING A BODY");
@@ -144,5 +203,109 @@ describe("the root epilogue's --data list is the tree's --data list", () => {
 
     const namespaces = new Set(dataFlagCommands().map((path) => path.split(" ")[0]));
     expect(namespaces.size).toBeGreaterThan(1);
+  });
+});
+
+/**
+ * EVERY `--data` REQUEST BODY SAYS SO ON ITS OWN `--help`, NOT ONLY ON THE ROOT'S.
+ *
+ * ══════════════════════════════════════════════════════════════════════════════
+ * WHY THIS IS THE CURE AND A RENAME IS NOT
+ * ══════════════════════════════════════════════════════════════════════════════
+ *
+ * The spelling is not being unified, and that is a decision rather than a
+ * deferral. Measured on the real commander tree: 309 flags spell the request
+ * body `--body` against 5 that spell it `--data`, so the inconsistency is real —
+ * and both ways of removing it cost more than it does.
+ *
+ *   - ADDING `--body` as an alias is additive under `COMPATIBILITY.md` →
+ *     EVOLVING → "Optional flags on individual commands", so it is licensed. It
+ *     is still wrong: nothing here can deprecate a FLAG. A `DeprecationRecord`
+ *     is keyed by a LEAF's shape, so `--data` could never be retired, and the
+ *     surface would carry both spellings on these five for ever. Worse, the
+ *     epilogue's derived claim would stay TRUE and become INCOMPLETE — five
+ *     commands really would still spell it `--data` while also taking `--body` —
+ *     and the spec above cannot see that, because its population is keyed on
+ *     `--data` alone. That is the accretion defect this file exists to refuse,
+ *     reached through the fix for it.
+ *   - REMOVING `--data` needs a deprecation cycle under that same clause, and a
+ *     flag-level cycle is not expressible for the same reason. It would also red
+ *     the two anti-vacuity arms above: the population falls to 1 and its
+ *     namespace count to 1.
+ *
+ * What the row actually costs an operator is ONE retry, and it is already
+ * named: `nexus ticket create --body '{}'` exits 5 with
+ * `unknown option '--body'` and `Run "nexus ticket create --help" for the full
+ * usage.` Commander's did-you-mean cannot help — it scores edit distance over
+ * the leaf's OWN declared flags, and `--body` is not one of them. Measured: the
+ * same leaf answers `(Did you mean --body?)` to `--bodyy` on a leaf that
+ * declares `--body`, so the mechanism is live and structurally silent here.
+ *
+ * So the remedy belongs on the page that refusal sends the reader to. The root
+ * epilogue names all five and the exception, and `--help` on a LEAF does not
+ * render the root epilogue — measured: zero occurrences of its `SENDING A BODY`
+ * heading in `nexus ticket create --help`. Three of the five said nothing about
+ * the confusion on their own page; by the standard `root-help-epilogue.ts`
+ * states — "if Nexus documentation states something about a command that its
+ * `--help` does not, the help is incomplete by definition" — those three pages
+ * were incomplete, and that is the defect that was fixable.
+ *
+ * ── WHAT THIS ARM CAN AND CANNOT SEE ────────────────────────────────────────
+ *
+ * It pins the note's PRESENCE on a derived population, so a sixth `--data`
+ * request body is held to it and a leaf that loses the sentence in a refactor
+ * reds. It does not read the sentence's prose, and it deliberately does not
+ * reach `html-template render`: that flag is not a request body, so the note
+ * would be false there. The exclusion arm below is what keeps that distinction
+ * live rather than commented.
+ */
+describe("every --data request body names the spelling on its own --help", () => {
+  it("read a real population, and the exclusion is live", () => {
+    // Anti-vacuity: an empty population passes the arm below by checking nothing.
+    expect(requestBodyDataCommands().length).toBeGreaterThan(3);
+
+    // The DISCRIMINATING control, and the whole argument for keying on the
+    // description. `html-template render` must sit in the --data set and OUTSIDE
+    // this one; if the partition ever collapses, both sets are the same object
+    // and the arm below would demand a false note on a non-body flag.
+    const paths = requestBodyDataCommands().map(commandPath);
+    expect(dataFlagCommands()).toContain("html-template render");
+    expect(paths).not.toContain("html-template render");
+  });
+
+  it("names --data (not --body) on each one", () => {
+    const missing = requestBodyDataCommands()
+      .filter((command) => !helpOf(command).replace(/\s+/g, " ").includes(USES_DATA_NOTE))
+      .map(commandPath);
+    expect(missing).toEqual([]);
+  });
+
+  it("leaves no --data command unclassified", () => {
+    // The hole the two arms above leave between them. Each is keyed on the flag's
+    // DESCRIPTION, so a new command spelling a request body `--data` with different
+    // wording lands in neither population and nothing else here reds — it would be
+    // outside the note's reach while reading as covered. This refuses that, so the
+    // next such command forces a decision: carry the note, or be declared above.
+    const requestBody = new Set(requestBodyDataCommands().map(commandPath));
+    const unclassified = dataFlagCommands().filter(
+      (path) => !requestBody.has(path) && !NOT_A_REQUEST_BODY.includes(path)
+    );
+    expect(unclassified).toEqual([]);
+
+    // The exemption list must stay EARNED: an entry that has stopped being a
+    // `--data` command at all is a stale row, and a stale exemption silently
+    // widens the hole above.
+    const live = new Set(dataFlagCommands());
+    expect(NOT_A_REQUEST_BODY.filter((path) => !live.has(path))).toEqual([]);
+  });
+
+  it("does not put that note on a flag that is not a request body", () => {
+    // The other direction, so the note cannot spread to `--data` flags whose
+    // value is NOT a body — the one case the epilogue calls out separately.
+    const render = everyCommand(buildRootProgram()).find(
+      (command) => commandPath(command) === "html-template render"
+    );
+    expect(render).toBeDefined();
+    expect(helpOf(render as Command).replace(/\s+/g, " ")).not.toContain(USES_DATA_NOTE);
   });
 });

@@ -109,7 +109,7 @@ export const MISCODED_CEILING = 0;
  * Runs no clause could check at all.
  *
  * ══════════════════════════════════════════════════════════════════════════════
- * THIS NUMBER WAS 153 AND IT IS NOW 1, AND ALMOST NONE OF THAT IS NEW COVERAGE.
+ * THE FIRST PASS COUNTED 153 HERE, AND ALMOST NONE OF THE DROP IS NEW COVERAGE.
  * ══════════════════════════════════════════════════════════════════════════════
  *
  * The first pass counted 153 runs as an unmeasured shadow: 93 `silent` plus 59
@@ -128,17 +128,18 @@ export const MISCODED_CEILING = 0;
  * `error-path` leaves the shadow because a compliant error document is a
  * measurement, not an absence.
  *
- * 1 when this landed: one leaf the real root program registers no command for.
  * A CEILING rather than an equality, so improving drivability is never blocked
- * by this file; only losing coverage is.
+ * by this file; only losing coverage is. A run counts as `undrivable` only after
+ * a second timeout, driven alone (`util/driven-run-budget.ts`), so a slow runner
+ * cannot reach it.
  *
- * 2 since Prompt Lab phase 2: `eval conv new` is an interactive REPL — it
- * creates a conversation and then reads stdin for the authoring loop, so the
- * scan cannot drive it to a document. Its scriptable twins (`eval conv
- * create/add-user/generate/...`) are the checked surface; the REPL is sugar
- * over them by contract (its own help says so).
+ * The stdin-reading commands — `eval conv new`'s authoring REPL and `auth
+ * login`'s prompter — sat here only because the harness gave them a pipe that
+ * never closed. Every driven run now gets a stdin already at EOF
+ * (`util/closed-stdin.ts`), which is what a scripted caller hands
+ * them, and both end on it as they are built to.
  */
-export const UNCHECKED_CEILING = 2;
+export const UNCHECKED_CEILING = 0;
 
 /**
  * The floor on runs that reached a real payload document.

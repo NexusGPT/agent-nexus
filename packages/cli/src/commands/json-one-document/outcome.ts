@@ -94,6 +94,11 @@ export interface ScanReport {
   readonly counts: Readonly<Record<Outcome, number>>;
   /** Runs whose argv carried at least one synthesized value. Sanity on the synthesizer. */
   readonly runsWithSynthesizedArgs: number;
+  /**
+   * Keys whose first attempt missed the budget and were driven a second time,
+   * alone. Each is `undrivable` only if that second attempt missed it too.
+   */
+  readonly redriven: readonly string[];
   /** Every run that FAILED, by how it told the caller. The second clause. */
   readonly errorCounts: Readonly<Record<ErrorOutcome, number>>;
   /** Failures that broke the error clause: prose, silence, or a masked failure. */

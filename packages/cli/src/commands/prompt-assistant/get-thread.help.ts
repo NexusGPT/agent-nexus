@@ -24,10 +24,18 @@ Notes:
   never "no prompt was produced".
 
   --wait MOVES THE PATHS DOWN ONE LEVEL. Without it the document is the thread
-  itself; with it the document is {thread, outcome, waitedMs} and the thread's
-  own fields are under .thread. outcome is terminal, assistant-replied,
-  generating or timed-out — the same verdict the exit code carries, readable
-  without inspecting $?.
+  itself; with it the document is {thread, outcome, waitedMs, wait, waited,
+  timedOut} and the thread's own fields are under .thread. outcome is terminal,
+  assistant-replied, generating or timed-out — the same verdict the exit code
+  carries, readable without inspecting $?.
+
+  .wait IS THE SHORT ANSWER, .outcome THE FULL ONE. wait is resolved or
+  timed-out here, the same key every other --wait command in this CLI answers,
+  so one expression reads them all; waited and timedOut are its older spelling
+  and are derived from it. Only .outcome separates terminal from
+  assistant-replied from generating, so read it when the difference matters.
+  The three waiting keys appear only WITH --wait: without it nothing waited,
+  and the document is the thread as the route returned it.
 
   THE SHAPE, read from the top level without --wait and from .thread with it:
     thread          {threadId, status, messages, promptResult}

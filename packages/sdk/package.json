@@ -50,7 +50,7 @@
     "build": "tsup && tsc -p tsconfig.build.json && node ../../scripts/assert-declarations.mjs dist && node ../../scripts/assert-published-imports.mjs dist",
     "dev": "tsup --watch --onSuccess \"tsc -p tsconfig.build.json\"",
     "typecheck": "node ../../node_modules/typescript7/bin/tsc --noEmit && node ../../node_modules/typescript7/bin/tsc --noEmit -p tsconfig.scripts.json",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "oxlint . --max-warnings 0",
     "prepublishOnly": "pnpm run build",
     "gen:response-contract": "tsx scripts/generate-response-contract.ts",
     "gen:v1": "tsx scripts/generate-v1-sdk.ts"

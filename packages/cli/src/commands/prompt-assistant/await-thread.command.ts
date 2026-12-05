@@ -5,6 +5,7 @@ import { handleError } from "../../errors";
 import { printEnvelope, printRecord } from "../../output";
 import { GET_THREAD_FIELDS } from "./_shared/get-thread-fields";
 import { parseAfterMessageCount, parseAwaitSeconds } from "./_shared/parsers";
+import { threadWaitFields } from "./_shared/thread-wait-fields";
 import { waitExitCode } from "./_shared/wait-exit-code";
 import { MAX_AWAIT_SECONDS } from "./_shared/wait-timings";
 import { PROMPT_ASSISTANT_AWAIT_THREAD_HELP } from "./await-thread.help";
@@ -39,7 +40,14 @@ export function registerPromptAssistantAwaitThreadCommand(pa: Command, program: 
         // The server's own wait response: {thread, outcome, waitedMs}. `outcome`
         // is the answer to "did it finish", and a `--json` caller could not read
         // it before NEX-4139 — it existed only as this process's exit code.
-        printEnvelope(result, () => {
+        //
+        // `threadWaitFields` adds the package's three waiting keys BESIDE it, so
+        // one `.wait` expression reads this verb and every other `--wait` verb in
+        // the CLI. `AwaitThreadResult.outcome` has three members where
+        // `WaitForThreadResult`'s has four, and both carry `timed-out`, which is
+        // the only one the derivation reads — so the two verbs answer one key
+        // without either of them losing its own union.
+        printEnvelope({ ...result, ...threadWaitFields(result.outcome) }, () => {
           printRecord(result.thread, GET_THREAD_FIELDS);
         });
         // The hint carries the FLAGS BACK, not just the id. Resuming without

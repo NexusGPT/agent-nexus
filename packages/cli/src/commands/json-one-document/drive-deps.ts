@@ -49,8 +49,6 @@ export class ProcessExitCalled extends Error {
   }
 }
 
-export const RUN_BUDGET_MS = 8_000;
-
 export interface DriveDeps {
   /** Fresh root program per run — commander stores parsed values on the tree. */
   readonly buildProgram: () => Command;

@@ -1,4 +1,5 @@
 import { CliArgumentError } from "../../errors";
+import type { TimedAttempt } from "../../util/driven-run-budget";
 import { classifyErrorOutcome } from "./classify-error";
 import { describeErrorDetail } from "./describe-error-detail";
 import { describeStdout } from "./describe-stdout";
@@ -36,8 +37,29 @@ export async function driveOne(
   argv: readonly string[],
   deps: DriveDeps
 ): Promise<LeafRun> {
-  const { stdout, stderr, runExitCode, timedOut, threw } = await runInSandbox(argv, deps);
-  const requestsAttempted = deps.requestCount();
+  return (await driveOnce(key, leaf, argv, deps)).run;
+}
+
+/** {@link driveOne}, keeping whether the budget won — the re-drive reads it. */
+export async function driveOnce(
+  key: string,
+  leaf: string,
+  argv: readonly string[],
+  deps: DriveDeps
+): Promise<TimedAttempt<LeafRun>> {
+  const sandbox = await runInSandbox(argv, deps);
+  const run = classifyRun(key, leaf, argv, sandbox, deps.requestCount());
+  return { run, timedOut: sandbox.timedOut };
+}
+
+function classifyRun(
+  key: string,
+  leaf: string,
+  argv: readonly string[],
+  sandbox: Awaited<ReturnType<typeof runInSandbox>>,
+  requestsAttempted: number
+): LeafRun {
+  const { stdout, stderr, runExitCode, timedOut, threw } = sandbox;
 
   // `CliArgumentError` is what the production installer throws for a refusal at
   // the parse boundary — the class `handleError` itself branches on, so the scan

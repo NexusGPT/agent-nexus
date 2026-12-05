@@ -18,6 +18,10 @@
 import type { Command } from "commander";
 
 import { PROBE_BARRIER, type ProbeBarrierEntry } from "./probe-barrier";
+import { packLines } from "./util/pack-lines";
+
+/** The width the rest of this CLI's help is written to, indent included. */
+const WRAP_AT = 78;
 
 /**
  * The stable half of the sentence.
@@ -36,22 +40,17 @@ export const PROBE_BARRIER_HELP_PREFIX = "Probe barrier";
  * unwrapped they render as one long line that a narrow terminal breaks at an
  * arbitrary column, mid-word, with no indent — which reads as a rendering
  * fault and undermines the one line whose whole job is to be believed.
+ *
+ * The `.split(" ")` is the TOKENISATION and it belongs here rather than in
+ * `packLines`: this is the one wrap site in the package whose input is a
+ * sentence rather than an already-separated list, and that split is the whole of
+ * the difference. `WRAP_AT - indent.length` keeps the indent inside the measured
+ * column, which is what this function has always done.
  */
 function wrap(text: string, indent: string): string {
-  const lines: string[] = [];
-  let current = "";
-
-  for (const word of text.split(" ")) {
-    if (current === "") current = word;
-    else if (`${current} ${word}`.length + indent.length <= 78) current = `${current} ${word}`;
-    else {
-      lines.push(indent + current);
-      current = word;
-    }
-  }
-  if (current !== "") lines.push(indent + current);
-
-  return lines.join("\n");
+  return packLines(text.split(" "), WRAP_AT - indent.length, " ")
+    .map((line) => indent + line)
+    .join("\n");
 }
 
 /** The line, for one entry. Exported so the gate asserts one string, not a copy of it. */

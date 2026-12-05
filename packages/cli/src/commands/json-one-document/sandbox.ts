@@ -1,11 +1,7 @@
 import { handleError } from "../../errors";
+import { raceThenDrain } from "../../util/driven-run-budget";
 import { patchStreams } from "./capture";
-import {
-  captureCommanderOutput,
-  type DriveDeps,
-  ProcessExitCalled,
-  RUN_BUDGET_MS
-} from "./drive-deps";
+import { captureCommanderOutput, type DriveDeps, ProcessExitCalled } from "./drive-deps";
 
 /**
  * Run one command with every stream captured and `process.exit` neutralised.
@@ -58,16 +54,8 @@ export async function runInSandbox(
   let timedOut = false;
   let threw: unknown;
   try {
-    await Promise.race([
-      program.parseAsync(["node", "nexus", "--json", ...argv]),
-      new Promise((resolve) => {
-        const timer = setTimeout(() => {
-          timedOut = true;
-          resolve(undefined);
-        }, RUN_BUDGET_MS);
-        timer.unref?.();
-      })
-    ]);
+    // The patches stay in place through the drain — see `raceThenDrain`.
+    timedOut = await raceThenDrain(program.parseAsync(["node", "nexus", "--json", ...argv]));
   } catch (error) {
     // Every failure shape is DATA here — a commander refusal, a thrown SDK stub,
     // a command that rejects its own placeholder. What each STREAM holds is the

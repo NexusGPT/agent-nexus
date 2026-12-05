@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { defined } from "@nexus/types-testing/defined";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { hostPlatform, stagePlatform } from "../../stage-platform";
@@ -72,7 +73,11 @@ describe("realDepsIo — the real bag, and how it tells failures apart", () => {
       pretendPlatform(platform);
       execFileSync.mockImplementationOnce(() => "rclone v1.74.4\n");
       realDepsIo().rcloneVersion("rclone" as RcloneBinary);
-      return (execFileSync.mock.lastCall?.[2] as { cwd?: string }).cwd;
+      return (
+        defined(execFileSync.mock.lastCall?.[2], "the options handed to execFileSync") as {
+          cwd?: string;
+        }
+      ).cwd;
     };
     expect(cwdOf("win32")).toBe(os.homedir());
     expect(cwdOf("darwin")).toBeUndefined();

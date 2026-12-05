@@ -1,7 +1,10 @@
+import type { Command } from "commander";
+
 import { argvWithoutConfirmation } from "./destructive-confirmation.argv";
 import type { CandidateDeps, CandidateRun } from "./destructive-confirmation.candidate-run";
 import { everyCommand } from "./destructive-confirmation.candidates";
 import { driveOne } from "./destructive-confirmation.drive-one";
+import { createRedriver } from "./driven-run-budget";
 
 /**
  * HAND THE EVENT LOOP BACK between candidates.
@@ -32,30 +35,39 @@ export async function runDestructiveConfirmationScan(
 ): Promise<Map<string, CandidateRun>> {
   const index = new Map(everyCommand(deps.buildProgram()));
   const runs = new Map<string, CandidateRun>();
-
-  for (const leaf of leaves) {
+  // A first timeout is a reading of the runner; `driven-run-budget.ts` drives it
+  // once more, alone, after the population, and only that second one stands.
+  // The attempt carries the commander-refusal retry itself, so the re-drive gets
+  // the same second look the first pass does.
+  const redriver = createRedriver(async (input: { leaf: string; command: Command }) => {
     await yieldToEventLoop();
-    const command = index.get(leaf);
-    if (command === undefined) continue;
-
-    let run = await driveOne(leaf, argvWithoutConfirmation(leaf, command, deps.sandboxDir), deps);
-
+    const first = await driveOne(
+      input.leaf,
+      argvWithoutConfirmation(input.leaf, input.command, deps.sandboxDir),
+      deps
+    );
     // A commander refusal means the action never ran, so the run measured
     // NOTHING — it is not a command that failed to ask. Retry once with every
     // option filled, which is what the deferred-`--body` requirement needs. The
     // gate asserts no run is left in this state, so a shape neither attempt
     // reaches is reported rather than counted as compliant.
-    if (run.refusedByCommander) {
-      await yieldToEventLoop();
-      run = await driveOne(
-        leaf,
-        argvWithoutConfirmation(leaf, command, deps.sandboxDir, true),
-        deps
-      );
-    }
+    if (!first.run.refusedByCommander) return first;
+    await yieldToEventLoop();
+    return driveOne(
+      input.leaf,
+      argvWithoutConfirmation(input.leaf, input.command, deps.sandboxDir, true),
+      deps
+    );
+  });
 
-    runs.set(leaf, run);
+  for (const leaf of leaves) {
+    await yieldToEventLoop();
+    const command = index.get(leaf);
+    if (command === undefined) continue;
+    runs.set(leaf, (await redriver.drive({ leaf, command })).run);
   }
 
+  for (const { input, second } of await redriver.redriveTimeouts())
+    runs.set(input.leaf, second.run);
   return runs;
 }

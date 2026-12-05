@@ -27,6 +27,8 @@ Examples:
   $ nexus access-card update 11111111-1111-4111-8111-111111111111 --data '{"policies":{"gmail:send_email":{"parameters":{"to":{"enabled":false,"value":"support@company.com"}}}}}'
 
 Notes:
+  Uses --data (not --body) for JSON input, like "access-card create".
+
   policies IS REPLACED WHOLESALE, NEVER MERGED. Send the complete map every
   time — sending one action drops every other action the card allowed, and the
   response looks like a successful update.

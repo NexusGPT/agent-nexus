@@ -26,7 +26,7 @@
  * AN ACCIDENT. A leaf declares its own shapes and takes what it needs from
  * another LEAF, never from this file — an index its own siblings import back
  * from is a cycle, and `import/no-cycle` is armed on this package from
- * `packages/config/eslint/base-flat.js` at one warning per sibling.
+ * `packages/config/lint/oxlint/workspace-files.json` at one warning per sibling.
  *
  * It never reaches the published binary as a dependency edge: every conformance
  * module is unreachable from `src/index.ts`, so tsup leaves each one — and the

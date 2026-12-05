@@ -1,4 +1,5 @@
 import { setJsonMode } from "../../output";
+import { closeStdin } from "../../util/closed-stdin";
 import { ProcessExitCalled } from "./drive-deps";
 
 /**
@@ -39,12 +40,16 @@ export function patchStreams(chunks: string[], captureErr: (text: string) => voi
     throw new ProcessExitCalled(code ?? 0);
   }) as typeof process.exit;
 
+  // Input as well as output: a scripted caller's stdin is at EOF. See the file.
+  const restoreStdin = closeStdin();
+
   return (): void => {
     console.log = realLog;
     console.error = realErr;
     process.stdout.write = realWrite;
     process.stderr.write = realErrWrite;
     process.exit = realExit;
+    restoreStdin();
     // A RESET, not the other half of a pair. One `nexus` process runs one
     // command; this one runs five hundred, so the flag the program may have set
     // has to be cleared before the next leaf is driven, or run N+1 inherits run

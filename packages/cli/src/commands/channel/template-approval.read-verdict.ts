@@ -27,12 +27,13 @@ export interface TemplateApprovalRow {
 export type ApprovalDisposition = "settled" | "awaiting" | "unrecognised";
 
 /**
- * Twilio's vocabulary, partitioned. Written down three times in this repository
- * already and cited rather than re-derived a fourth: the api client's
+ * Twilio's vocabulary, partitioned. Written down twice in this repository already
+ * and cited rather than re-derived a third time: the api client's
  * `twilio-template-approvals.api.ts` ("unsubmitted | received | pending |
- * approved | rejected"), the console's `whatsapp-template-view.mapper.ts`, and
- * `approval-buckets.ts`, which buckets `received` WITH `pending` as
- * `awaitingMeta` behind a test asserting its buckets partition the list.
+ * approved | rejected"), and the console's `whatsapp-template-view.mapper.ts`.
+ * The console's own summary row buckets `received` WITH `pending` as
+ * `awaitingMeta`; that row lives in `NexusGPT/nexus-frontend` and is not a file
+ * this package can be checked against, so the two above are the citable pair.
  *
  * 🔴 `received` DECIDES THE SHAPE OF THIS FILE. It is a wait state — Twilio holds
  * the submission and Meta has not ruled — and it is neither `pending` nor

@@ -110,6 +110,7 @@
  *   · `codes.ts`            which codes imply a request left this process;
  *   · `classify-error.ts`   which error clause a FAILED run fell into;
  *   · `drive-one.ts`        one leaf, driven and classified;
+ *   · `redrive.ts`          a first timeout driven once more, alone, before it counts;
  *   · `run-scan.ts`         the population, the loop, and the tallies.
  *
  * 🚨 `driveOne` WAS 220 LINES AND IS THE ONE FUNCTION THIS SPLIT DECOMPOSED

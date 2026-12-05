@@ -49,7 +49,7 @@
     "id-thread:plan": "tsx scripts/id-thread-sweep.ts --plan",
     "test": "node --no-sparkplug ./node_modules/vitest/vitest.mjs run",
     "typecheck": "node ../../node_modules/typescript7/bin/tsc --noEmit && node ../../node_modules/typescript7/bin/tsc --noEmit -p tsconfig.test.json && node ../../node_modules/typescript7/bin/tsc --noEmit -p tsconfig.strip.json",
-    "lint": "eslint . --max-warnings 9",
+    "lint": "oxlint . --max-warnings 9",
     "prepublishOnly": "pnpm run build"
   },
   "dependencies": {

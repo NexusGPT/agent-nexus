@@ -1,6 +1,6 @@
 import type { WaitForThreadResult } from "@agent-nexus/sdk";
 
-import { waitDocumentFields } from "../../channel/template-wait.document-fields";
+import { threadWaitFields } from "./thread-wait-fields";
 
 /**
  * The one document a wait produces, on every outcome including the timeout.
@@ -21,7 +21,7 @@ import { waitDocumentFields } from "../../channel/template-wait.document-fields"
  * consumer to write a presence check before it can branch."
  *
  * The three keys and their derivation are NOT redeclared here. They are the ones
- * `channel/template-wait.document-fields.ts` already publishes for the three
+ * the package's `wait-document-fields.ts` already publishes for the three
  * WhatsApp-template verbs — `wait`, `waited`, `timedOut` — and that module's own
  * argument is why this file imports it rather than copying it: "Correcting the
  * two laggards in place would leave three copies that happen to agree, and the
@@ -82,8 +82,10 @@ export function waitDocument(result: WaitForThreadResult): Record<string, unknow
     status: thread.status,
     response: lastAssistant?.content ?? "",
     ...(thread.promptResult ? { promptResult: thread.promptResult } : {}),
-    // Both parameters are booleans, so the shared helper takes them by NAME:
-    // transposed positionally they type-check and invert the document.
-    ...waitDocumentFields({ waited: true, settled: result.outcome !== "timed-out" })
+    // The `outcome` → `settled` mapping is `thread-wait-fields.ts`'s, because
+    // `get-thread --wait` and `await-thread` now derive the same keys from the
+    // same union: three call sites spelling `outcome !== "timed-out"` is the
+    // drift `wait-document-fields.ts` exists to make impossible.
+    ...threadWaitFields(result.outcome)
   };
 }

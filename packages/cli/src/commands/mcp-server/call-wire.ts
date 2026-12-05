@@ -22,7 +22,7 @@ import type { NexusClient } from "@agent-nexus/sdk";
  * Three siblings need these — `call-body.ts`, `call-failure.ts` and
  * `call-render.ts` — and declaring them in any one would make the others import
  * across. `import/no-cycle` is armed on this package through
- * `packages/config/eslint/base-flat.js`, and a shared type declared in a sibling
+ * `packages/config/lint/oxlint/workspace-files.json`, and a shared type declared in a sibling
  * rather than a leaf is how that starts.
  */
 

@@ -80,8 +80,8 @@ import { registerWorkspaceCommands } from "./commands/workspace";
  * package entry point and this is 54 imports plus 54 calls; it carries only the
  * ten lines that compose them. Nothing here imports `index.ts` or
  * `root-program.ts` back — `import/no-cycle` is `warn` in
- * `packages/config/eslint/base-flat.js` and this package runs
- * `eslint . --max-warnings 9` sitting at 8.
+ * `packages/config/lint/oxlint/workspace-files.json` and this package runs
+ * `oxlint . --max-warnings 9` sitting at 8.
  */
 export function registerNamespaces(program: Command): void {
   registerAuthCommands(program);

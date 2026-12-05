@@ -45,7 +45,7 @@
     "dev": "tsup --watch",
     "start:stdio": "node dist/cli.js",
     "typecheck": "node ../../node_modules/typescript7/bin/tsc --noEmit --skipLibCheck && node ../../node_modules/typescript7/bin/tsc --noEmit -p tsconfig.vitest.json",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "oxlint . --max-warnings 0",
     "test": "node --no-sparkplug ./node_modules/vitest/vitest.mjs run",
     "prepublishOnly": "pnpm run build"
   },

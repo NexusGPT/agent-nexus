@@ -1,6 +1,6 @@
+import { waitDocumentFields } from "../../wait-document-fields";
 import { isApprovalTerminal } from "./template-approval.read-verdict";
 import type { CreateApprovalOutcome } from "./template-create.await-verdict";
-import { waitDocumentFields } from "./template-wait.document-fields";
 
 /**
  * The `approval` sub-document `create --submit` puts inside its `--json` record.

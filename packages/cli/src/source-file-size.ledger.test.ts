@@ -20,15 +20,15 @@ import { listFilesRecursively } from "./util/list-files-recursively";
  * ── WHAT THIS IS FOR ────────────────────────────────────────────────────────
  *
  * `commands/role.ts` was one multi-thousand-line file. It was split into one
- * file per subcommand, and the split is held in place by an ESLint `max-lines`
- * cap of 150 armed at the END of the root `eslint.config.js` — scoped to a
+ * file per subcommand, and the split is held in place by a `max-lines`
+ * cap of 150 armed in an override of the root `.oxlintrc.json` — scoped to a
  * NAMED LIST OF GLOBS, which started as `commands/role*` alone and has grown a
  * tree at a time as each was split. No list and no count is written here,
  * because both move the next time a tree joins; read the block itself, from the
  * repo root:
  *
  * ```
- * sed -n '/^ *files: \[/,/^ *\]/p' eslint.config.js | tail -20
+ * node -e 'const c=require("./.oxlintrc.json");for(const o of c.overrides)if(o.rules?.["max-lines"]&&o.rules["max-lines"]!=="off")console.log(o.files.join("\n"))'
  * ```
  *
  * That scoping is deliberate and correct: arming the flat rule over the whole
@@ -78,20 +78,34 @@ import { listFilesRecursively } from "./util/list-files-recursively";
  *
  * ── HOW THE LINES ARE COUNTED ───────────────────────────────────────────────
  *
- * {@link countLines} is ESLint's `max-lines` algorithm under
+ * {@link countLines} is oxlint's `max-lines` algorithm under
  * `skipBlankLines: false, skipComments: false`, reproduced exactly: split on
- * ESLint's own `lineBreakPattern`, then drop ONE trailing empty line. Verified
+ * the same line-break pattern, then drop ONE trailing empty line. Verified
  * against the real thing rather than assumed, and RE-DERIVED rather than quoted
  * — from `packages/cli`, redirected because the JSON runs to megabytes:
  *
  * ```
- * pnpm exec eslint src --rule '{"max-lines":["error",{"max":1,"skipBlankLines":false,"skipComments":false}]}' -f json
+ * D=$(mktemp -d)
+ * printf '%s\n' '{ "rules": { "max-lines": ["error", { "max": 1, "skipBlankLines": false, "skipComments": false }] } }' > "$D/max1.json"
+ * pnpm exec oxlint src -c "$D/max1.json" -f json > "$D/out.json"
  * ```
  *
+ * 🔴 THE OPTIONS ARRIVE THROUGH A CONFIG FILE BECAUSE THERE IS NOWHERE ELSE FOR
+ * THEM TO ARRIVE. oxlint has no `--rule`: `-D`/`--deny` takes a rule NAME and
+ * carries no options at all, so `max: 1` is reachable only through `-c`, and a
+ * command translated flag-for-flag from the ESLint spelling cannot work.
+ *
+ * ⚠️ READ THE ROWS WHOSE `code` IS `eslint(max-lines)`. oxlint keeps the ESLint
+ * plugin name for every rule it inherits, so a filter spelled
+ * `oxlint(max-lines)` matches nothing and the zero reads as a clean package. A
+ * few rows from oxlint's default plugins ride along in that file and are not
+ * `max-lines` rows; no count for either is written here, for the reason the
+ * paragraph below gives about this run's population.
+ *
  * `max: 1` makes every file exceed the cap and report its own line count in the
- * refusal, and every count ESLint reports equals the number this function
- * returns. That is what makes "the row reached 150 and the file is now
- * lint-clean" a true statement and not a hopeful one.
+ * message — `File has too many lines (51).` — and every count oxlint reports
+ * equals the number this function returns. That is what makes "the row reached
+ * 150 and the file is now lint-clean" a true statement and not a hopeful one.
  *
  * ⚠️ NO CARDINAL FOR THAT RUN IS WRITTEN HERE, AND THE POPULATION IS WHY. It
  * lints every `.ts` file under `src` — `*.test.ts` and generated files included
@@ -110,10 +124,13 @@ import { listFilesRecursively } from "./util/list-files-recursively";
  *
  * ── WHAT IS DELIBERATELY NOT IN THE POPULATION ──────────────────────────────
  *
- * `*.test.ts` files, which have no size gate anywhere in this repository — the
- * role ratchet carries the same `ignores: ["**\/*.test.ts"]`. This spec is
- * itself a `.test.ts`, so the table does not have to carry a row for the file
- * that holds it, and adding a row cannot change its own number.
+ * `*.test.ts` files, which have no size gate anywhere in this repository — a
+ * later override of the root `.oxlintrc.json` turns `max-lines` and
+ * `max-lines-per-function` `off` for `**\/*.test.ts`. They are LINTED and the
+ * size rules do not reach them, which is not the same thing as being ignored:
+ * nothing puts them in `ignorePatterns`. This spec is itself a `.test.ts`, so
+ * the table does not have to carry a row for the file that holds it, and adding
+ * a row cannot change its own number.
  *
  * GENERATED files ARE in the population (`*.generated.ts`, `*.ledger.ts`). A
  * generated file that grows without bound is still a file that grows without
@@ -200,19 +217,25 @@ const LEDGER_CEILING = 21;
 const SRC_ROOT = dirname(fileURLToPath(import.meta.url));
 
 /**
- * ESLint's own `lineBreakPattern`, built from escape sequences so that no
+ * The `max-lines` line-break pattern, built from escape sequences so that no
  * source-level line terminator can be introduced here by an editor or a
  * formatter.
+ *
+ * ⚠️ THE AGREEMENT MEASURED ABOVE IS SCOPED TO THE TERMINATORS THIS PACKAGE
+ * ACTUALLY CARRIES, WHICH ARE `\n` ALONE. No file under `src` holds a `\r`, a
+ * U+2028 or a U+2029, so the three alternatives past the first are carried from
+ * the rule's documented pattern and are UNMEASURED here — not wrong, unmeasured.
+ * Nothing in this spec would notice if oxlint disagreed about one of them.
  */
 const LINE_BREAK = new RegExp("\\r\\n|[\\r\\n\\u2028\\u2029]", "u");
 
 /**
- * ESLint's `max-lines` count under `skipBlankLines: false, skipComments: false`,
+ * oxlint's `max-lines` count under `skipBlankLines: false, skipComments: false`,
  * reproduced exactly.
  *
- * The trailing-empty-line pop is ESLint's, including its `length > 1` guard: a
- * file ending in a newline splits into one extra empty entry that is not a real
- * line, while a wholly empty file still counts as one.
+ * The trailing-empty-line pop is the rule's own, including its `length > 1`
+ * guard: a file ending in a newline splits into one extra empty entry that is
+ * not a real line, while a wholly empty file still counts as one.
  */
 function countLines(text: string): number {
   const lines = text.split(LINE_BREAK);

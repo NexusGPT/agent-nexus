@@ -1,8 +1,8 @@
 import { CliArgumentError, handleError } from "../errors";
 import { setJsonMode } from "../output";
+import { closeStdin } from "./closed-stdin";
 import type { CandidateDeps, CandidateRun } from "./destructive-confirmation.candidate-run";
-
-const RUN_BUDGET_MS = 8_000;
+import { raceThenDrain, type TimedAttempt } from "./driven-run-budget";
 
 class ProcessExitCalled extends Error {
   constructor(readonly code: number) {
@@ -18,11 +18,16 @@ interface Captured {
 }
 
 /**
- * Silence stdout, collect stderr, and make `process.exit` throw.
+ * Silence stdout, collect stderr, make `process.exit` throw, and close stdin.
  *
  * `process.exit` has to throw rather than exit: a driven command that calls it
  * would otherwise take the whole vitest worker with it, and the exit CODE is
  * one of the facts a run is measured on.
+ *
+ * Stdin is input to the same run and gets the same treatment: a candidate that
+ * reads it — a `--body -`, a prompter — would otherwise wait on the worker's
+ * own pipe, which never reaches EOF, and burn both budgets as a "stuck"
+ * command. `closed-stdin.ts` says why EOF is the honest stand-in.
  */
 function captureProcess(): Captured {
   const errChunks: string[] = [];
@@ -42,6 +47,7 @@ function captureProcess(): Captured {
   process.exit = ((code?: number): never => {
     throw new ProcessExitCalled(code ?? 0);
   }) as typeof process.exit;
+  const restoreStdin = closeStdin();
 
   return {
     errChunks,
@@ -51,6 +57,7 @@ function captureProcess(): Captured {
       process.stdout.write = realWrite;
       process.stderr.write = realErrWrite;
       process.exit = realExit;
+      restoreStdin();
       // A RESET, not the other half of a pair: one `nexus` process runs one
       // command and this runs sixty, so a mode the program set must not reach
       // the next leaf.
@@ -59,12 +66,15 @@ function captureProcess(): Captured {
   };
 }
 
-/** Drive ONE candidate to completion and report what it did. */
+/**
+ * Drive ONE candidate and report what it did, and whether the budget won —
+ * `driven-run-budget.ts` re-drives a timed-out one alone.
+ */
 export async function driveOne(
   leaf: string,
   argv: readonly string[],
   deps: CandidateDeps
-): Promise<CandidateRun> {
+): Promise<TimedAttempt<CandidateRun>> {
   const program = deps.buildProgram();
   const captured = captureProcess();
 
@@ -75,16 +85,8 @@ export async function driveOne(
   let timedOut = false;
   let threw: unknown;
   try {
-    await Promise.race([
-      program.parseAsync(["node", "nexus", ...argv]),
-      new Promise((resolve) => {
-        const timer = setTimeout(() => {
-          timedOut = true;
-          resolve(undefined);
-        }, RUN_BUDGET_MS);
-        timer.unref?.();
-      })
-    ]);
+    // The capture stays in place through the drain — see `raceThenDrain`.
+    timedOut = await raceThenDrain(program.parseAsync(["node", "nexus", ...argv]));
   } catch (error) {
     threw = error;
     // The entry point ends with `.catch(err => { process.exitCode = handleError(err) })`,
@@ -104,7 +106,7 @@ export async function driveOne(
   const exitCode = process.exitCode;
   process.exitCode = previousExitCode;
 
-  return {
+  const measured: CandidateRun = {
     leaf,
     argv,
     asked: deps.wasAsked(),
@@ -114,4 +116,5 @@ export async function driveOne(
     stderr: captured.errChunks.join("\n").trim(),
     timedOut
   };
+  return { run: measured, timedOut };
 }

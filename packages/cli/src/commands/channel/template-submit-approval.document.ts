@@ -1,6 +1,6 @@
+import { waitDocumentFields } from "../../wait-document-fields";
 import { isApprovalTerminal } from "./template-approval.read-verdict";
 import type { SubmitApprovalOutcome } from "./template-submit-approval.await-verdict";
-import { waitDocumentFields } from "./template-wait.document-fields";
 
 /**
  * The fields `submit-approval` adds to its `--json` record on top of the submit

@@ -319,6 +319,67 @@ const CLAIMS: readonly Claim[] = [
   }
 ];
 
+/**
+ * DERIVED, AND DELIBERATELY PINNED TO NO SENTENCE — each with the reason it is one.
+ *
+ * ══════════════════════════════════════════════════════════════════════════════
+ * WHY THIS SET HAS TO EXIST
+ * ══════════════════════════════════════════════════════════════════════════════
+ *
+ * The control above — `derived every figure the claims below reference` — walks
+ * `CLAIMS.flatMap(c => c.keys)`, so its population IS the set of names the rows
+ * carry. A derivation NO row names is therefore outside both the claims and the
+ * control: no row reaches it because no row names it, and the control does not
+ * reach it because it is not in the control's population. It is a figure this
+ * file computes and never evaluates, and nothing here has a field for it.
+ *
+ * 🚨 THE TELL IS NOT A GAP. It is a COMPLETE green with every control FIRING —
+ * which is why "is this control vacuous" passes straight over it. `rootOptions`
+ * was derived here and referenced by no row, and the Global flags section went
+ * quietly short while this file reported a full house.
+ *
+ * ── WHY A BARE "EVERY DERIVED KEY IS CONSUMED" ARM WOULD BE WRONG ────────────
+ *
+ * Some of these figures are correctly unpinned, so an arm with no exemption set
+ * reds on a correct decision. What separates an EXEMPTION SET from a SUPPRESSION
+ * LIST is that it is ratcheted in BOTH directions, which the two arms below do:
+ *
+ *  - an entry naming a key `derived` no longer produces is RED (stale);
+ *  - an entry naming a key a row now DOES reference is RED (outlived its cause).
+ *
+ * So a row cannot be added to make a red go away and then outlive the reason it
+ * was added for. The reason itself is PROSE and a reader is the only check on it
+ * — the test asserts only that one is present. Read every clause of a reason and
+ * ask whether it would be false for a figure that genuinely needs a sentence;
+ * where one clause would still hold, the row is a hole.
+ */
+const DERIVED_WITHOUT_A_CLAIM: Readonly<Record<string, string>> = {
+  classified:
+    "Deliberately unpinned. The only sentence that could carry it is `Today: N leaves, " +
+    "0 unclassified, 0 stale, M classified safe`, and that row keys `leaves` on purpose: " +
+    "the map's size equals the leaf count only while nothing is unclassified, so pinning " +
+    "the document to the map would let a stale leaf count and a stale map agree with each " +
+    "other forever. The argument is written at that row's `keys`, which is where it reaches " +
+    "whoever is about to repoint it.",
+  exempt:
+    "Consumed transitively rather than directly: `driven` is `leaves - exempt`, and two rows " +
+    "pin `driven`, so a wrong `EXEMPT_LEAVES` length reds this file. The document states the " +
+    "figure itself only as the WORD `seven` — in `The seven leaves that do NOT print JSON` and " +
+    "four sentences around it — and every pattern here captures `(\\d+)`, so no row can pin it " +
+    "without rewording the document to a numeral.",
+  handRolled:
+    'Pinned elsewhere, by NAME rather than by count: `it("no command declares --yes by hand")` ' +
+    "in `src/util/destructive-confirmation.test.ts` asserts this exact partition is EMPTY and " +
+    "lists the offending command paths when it is not. A count row here would be strictly " +
+    "weaker than the arm that already exists.",
+  viaConfirmable:
+    "Follows from `handRolled`: the two partition `withYes`, so `viaConfirmable + handRolled` " +
+    "is `declaresYes` by construction, and the sibling arm above pins `handRolled` at zero. " +
+    "That is what makes the document's `All N declare the flag through confirmable()` " +
+    "mechanically true; the numeral in that sentence is pinned to `declaresYes`, and " +
+    "retargeting it here would only duplicate the sibling arm's guarantee."
+};
+
 describe("controls", () => {
   it("reads a COMPATIBILITY.md with content in it", () => {
     // Without this every regex would fail to match on an empty string and the
@@ -334,6 +395,88 @@ describe("controls", () => {
       missing,
       "A derivation returned nothing. Every assertion below would then compare a " +
         "number against undefined, which is a red for the wrong reason."
+    ).toEqual([]);
+  });
+
+  // 🚨 ONE PROPERTY PER BLOCK, and that is a measurement rather than a style
+  // choice. A failing assertion throws and aborts the rest of its own `it`, so
+  // the unit of a test result is the BLOCK and never the arm: folded into one
+  // block, the first of these four to red would leave the other three neither
+  // passed nor failed, while the battery scored the block as one kill.
+  // `login-overwrite-consent.test.ts` carries the measured instance.
+
+  it("every derived figure is consumed by a CLAIMS row, or exempt with a reason", () => {
+    // CONTROL, and it is the only thing that lets this arm fail: an EMPTY
+    // `derived` has no orphans, so a derivation that produced nothing would
+    // turn the census below into a green over no figures at all. The
+    // stale-exemption arm reds on an empty `derived` by construction; this one
+    // does not, so it needs the population asserted first.
+    expect(
+      Object.keys(derived).length,
+      "The derivation produced no more figures than there are exemptions, so the census " +
+        "below would be a green over nothing. Read `beforeAll`, not this list."
+    ).toBeGreaterThan(Object.keys(DERIVED_WITHOUT_A_CLAIM).length);
+
+    const referenced = new Set(CLAIMS.flatMap((claim) => claim.keys));
+    const orphans = Object.keys(derived)
+      .filter((key) => !referenced.has(key) && !(key in DERIVED_WITHOUT_A_CLAIM))
+      .sort();
+
+    expect(
+      orphans,
+      "A FIGURE IS DERIVED HERE AND EVALUATED BY NOTHING. No CLAIMS row names it, so no " +
+        "assertion compares it to the document, and the control above cannot see it either " +
+        "— that control's population is the set of keys the rows carry. This is how " +
+        "`rootOptions` sat derived and unpinned while `--api-region` reached the root " +
+        "program and the document's list of nine never grew, in a section whose stated " +
+        "promise is each flag existing.\n" +
+        "Either pin it — add a CLAIMS row anchored to the sentence that asserts it — or, " +
+        "if it is correctly unpinned, add it to DERIVED_WITHOUT_A_CLAIM with the reason, " +
+        "and make that reason one that would be FALSE for a figure the document does " +
+        "promise."
+    ).toEqual([]);
+  });
+
+  it("no exemption names a key the derivation no longer produces", () => {
+    const stale = Object.keys(DERIVED_WITHOUT_A_CLAIM)
+      .filter((key) => !(key in derived))
+      .sort();
+
+    expect(
+      stale,
+      "A STALE EXEMPTION. This key is excused from needing a claim row and is no longer " +
+        "derived at all, so the row excuses nothing and will silently excuse whatever is " +
+        "named that next. Delete it. Without this arm DERIVED_WITHOUT_A_CLAIM is a suppression " +
+        "list rather than an exemption set: entries could only ever be added."
+    ).toEqual([]);
+  });
+
+  it("no exemption outlives the claim row that now consumes its key", () => {
+    const referenced = new Set(CLAIMS.flatMap((claim) => claim.keys));
+    const outlived = Object.keys(DERIVED_WITHOUT_A_CLAIM)
+      .filter((key) => referenced.has(key))
+      .sort();
+
+    expect(
+      outlived,
+      "AN EXEMPTION HAS OUTLIVED ITS CAUSE. A CLAIMS row now references this key, so it " +
+        "is pinned to a sentence and the reason recorded beside it is false. Delete the " +
+        "exemption. Left standing it would excuse the key again the day that row is " +
+        "repointed, which is the exact silence the exemption was supposed to make loud."
+    ).toEqual([]);
+  });
+
+  it("every exemption carries a reason", () => {
+    const reasonless = Object.entries(DERIVED_WITHOUT_A_CLAIM)
+      .filter(([, reason]) => reason.trim() === "")
+      .map(([key]) => key)
+      .sort();
+
+    expect(
+      reasonless,
+      "An exemption with no reason is a suppression. Nothing mechanical can judge whether " +
+        "a reason is a real one — that is a reader's job — so a blank is the one thing " +
+        "this arm can refuse, and it refuses it."
     ).toEqual([]);
   });
 

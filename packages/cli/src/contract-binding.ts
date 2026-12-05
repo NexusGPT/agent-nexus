@@ -59,9 +59,9 @@
  * not move. What moved out are the declarations, into the `contract-binding.*`
  * siblings this file re-exports — one job each, and none of them imports this
  * file back. That direction is load-bearing rather than tidy: `import/no-cycle`
- * is `warn` in `packages/config/eslint/base-flat.js`, a sibling importing a
+ * is `warn` in `packages/config/lint/oxlint/workspace-files.json`, a sibling importing a
  * shared value back out of the index it is re-exported from costs ONE warning
- * PER SIBLING, and this package runs `eslint . --max-warnings 9` sitting at 8.
+ * PER SIBLING, and this package runs `oxlint . --max-warnings 9` sitting at 8.
  */
 
 export { bindCommand } from "./contract-binding.bind-command";

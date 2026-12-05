@@ -13,8 +13,8 @@ import { autoUpdate, checkForUpdate, isAutoUpdateDisabled } from "./util/version
  * imports `index.ts` or `root-program.ts` back, so `version` arrives as an
  * argument rather than as the `VERSION` constant it is read from — a static
  * import of that constant would be a cycle, and `import/no-cycle` is `warn` in
- * `packages/config/eslint/base-flat.js` against a package running
- * `eslint . --max-warnings 9` sitting at 8.
+ * `packages/config/lint/oxlint/workspace-files.json` against a package running
+ * `oxlint . --max-warnings 9` sitting at 8.
  *
  * 🚨 THE `.catch` BELOW IS NOT A SPARE COPY OF THE PER-LEAF ONE, AND DELETING
  *    EITHER SIDE CHANGES BEHAVIOUR.

@@ -11,6 +11,7 @@ Examples:
   $ nexus credential update 11111111-1111-4111-8111-111111111111 --data '{"name":"Staging","description":null}'
 
 Notes:
+  Uses --data (not --body) for JSON input — this differs from other commands.
   ONLY name AND description ARE WRITABLE, and WHICH OF THE TWO depends on the
   credential's SOURCE — the field "credential get" prints and "credential list
   --source" filters on. A credential is a pointer into one of three tables, and

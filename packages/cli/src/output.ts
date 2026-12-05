@@ -9,7 +9,7 @@
 //
 // This file IMPORTS NOTHING, deliberately. A leaf that imported the index back
 // would make the index part of a cycle, and `import/no-cycle` is armed on this
-// package (from `packages/config/eslint/base-flat.js`, not the root config) at
+// package (from `packages/config/lint/oxlint/workspace-files.json`, which the root config extends) at
 // one warning PER SIBLING against a nine-warning package cap. So every leaf
 // imports its neighbours DIRECTLY and never through here.
 //

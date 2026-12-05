@@ -8,8 +8,9 @@
  * ── WHY THIS INDEX DECLARES NOTHING ─────────────────────────────────────────
  *
  * 🔴 `import/no-cycle` IS ARMED ON THIS PACKAGE — from
- * `packages/config/eslint/base-flat.js`, which ESLint reaches by walking UP from
- * a package with no config of its own, not from the root `eslint.config.js`. It
+ * `packages/config/lint/oxlint/workspace-files.json`, which the root `.oxlintrc.json`
+ * extends: oxlint walks UP from a package with no config of its own to that root
+ * config, and `import/` appears nowhere in the root file itself. It
  * is a `warn` and this package lints at `--max-warnings 0`, so one warning is a
  * red. A re-export index that declared a shared value and whose leaves then
  * imported it back would cost one per leaf, so every value and every type is

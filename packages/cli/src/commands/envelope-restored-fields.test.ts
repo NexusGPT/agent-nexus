@@ -243,6 +243,68 @@ describe("the prompt-assistant waits carry `outcome`", () => {
     expect((doc.thread as { threadId?: unknown }).threadId).toBe("th-1");
   });
 
+  /**
+   * ONE `expect` PER CASE, ASSERTING A THREE-KEY OBJECT RATHER THAN THREE
+   * SEPARATE ARMS. A failing assertion throws and abandons the rest of its own
+   * block, so three arms in one `it` are scored on whichever one a given mutant
+   * reaches first; one `toEqual` over the triple reports all three values in the
+   * failure message instead.
+   *
+   * 🔴 THE TWO CASES ARE A PAIR AND NEITHER ALONE DISCRIMINATES. `wait` is
+   * derived as `settled: outcome !== "timed-out"`, so a mutant pinning `settled`
+   * to `false` is invisible to a timeout case and a mutant pinning it to `true`
+   * is invisible to a resolved one. The timeout case is the default mock; the
+   * resolved case re-mocks, which is also why they cannot share a block.
+   */
+  it("await-thread — the package's waiting keys, on a timeout", async () => {
+    const doc = await runJson(registerPromptAssistantCommands, [
+      "prompt-assistant",
+      "await-thread",
+      "th-1"
+    ]);
+
+    expect({ wait: doc.wait, waited: doc.waited, timedOut: doc.timedOut }).toEqual({
+      wait: "timed-out",
+      waited: true,
+      timedOut: true
+    });
+  });
+
+  it("get-thread --wait — a wait that reached its target is `resolved`", async () => {
+    const thread = { threadId: "th-1", status: "completed", messages: [], promptResult: null };
+    waitForThread.mockResolvedValue({ thread, outcome: "terminal", waitedMs: 1_200 });
+
+    const doc = await runJson(registerPromptAssistantCommands, [
+      "prompt-assistant",
+      "get-thread",
+      "th-1",
+      "--wait"
+    ]);
+
+    expect({ wait: doc.wait, waited: doc.waited, timedOut: doc.timedOut }).toEqual({
+      wait: "resolved",
+      waited: true,
+      timedOut: false
+    });
+  });
+
+  it("get-thread WITHOUT --wait carries no waiting keys", async () => {
+    // The thread's own field is asserted in the SAME object as the absent key,
+    // so this cannot pass over a document that failed to arrive — an absence
+    // over an empty haystack is true for the wrong reason.
+    const doc = await runJson(registerPromptAssistantCommands, [
+      "prompt-assistant",
+      "get-thread",
+      "th-1"
+    ]);
+
+    expect({ threadId: doc.threadId, wait: doc.wait, waited: doc.waited }).toEqual({
+      threadId: "th-1",
+      wait: undefined,
+      waited: undefined
+    });
+  });
+
   it("get-thread WITHOUT --wait is unchanged — the thread flat, no wrapper", async () => {
     // The branch that must NOT move. It adopted `printEnvelope` so the command
     // has ONE derivable shape, and the response IS the thread, so the document

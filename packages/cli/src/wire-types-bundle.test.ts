@@ -225,7 +225,7 @@ describe("@nexus/types stays out of the published bundle", () => {
     // named `.conformance.ts`, and comparing nothing.
     //
     // 🚨 THIS ARM IS WHAT MAKES A CONFORMANCE MODULE INDIVISIBLE, AND THE COST
-    // LANDS ON THE 150-LINE `max-lines` CAP IN THE ROOT `eslint.config.js`.
+    // LANDS ON THE 150-LINE `max-lines` CAP IN THE ROOT `.oxlintrc.json`.
     // Splitting a gate whose wire side comes through a shared vocabulary alias
     // gives one half no direct `@nexus/types` import, so that half reds HERE —
     // correctly, because its contract access would be transitive and this arm

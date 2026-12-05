@@ -12,8 +12,8 @@ import type { JsonShapeId } from "./json-shape-help";
  *
  *    503  no-registration
  *      0  ambiguous
- *     84  writes-its-own-json
- *      8  no-printer
+ *     86  writes-its-own-json
+ *      6  no-printer
  *     17  branches
  *
  * `json-shape.codegen.test.ts` recomputes this file and fails on any

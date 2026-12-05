@@ -2,10 +2,8 @@
  * The build-job row view, shared by all four transition verbs.
  *
  * It prints `status` through `colorizeStatus`, the exhaustive `Record` over both
- * the deployment and build-job vocabularies. `admin-vibe-deployment` does NOT —
- * it carries its own if-chain, and the two disagree on four of the eight
- * deployment statuses. That divergence is recorded at the other site, where the
- * if-chain is, rather than here.
+ * the deployment and build-job vocabularies, as every other reader of this
+ * vocabulary does.
  */
 
 import { type AdminVibeBuildJobResponse } from "../../../admin-wire-types";

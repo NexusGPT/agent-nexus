@@ -44,6 +44,19 @@ export interface ModuleIndex {
   readonly imports: Map<string, DeclarationSite>;
   /** `import * as ns` binding -> the file it names. */
   readonly namespaces: Map<string, string>;
+  /**
+   * Re-exported name -> where `export { … } from` says it is declared.
+   *
+   * 🚨 SEPARATE FROM `imports`, AND MERGING THE TWO WOULD INVENT EDGES. `export
+   * { x } from "./y"` binds NOTHING in this file's own scope, so a call to `x`
+   * written in this module's body does not reach `./y`'s declaration — it is a
+   * reference error. `imports` answers "what can a call written HERE reach";
+   * this map answers "what does a call written ELSEWHERE, through this module's
+   * name, reach". Folding a re-export into `imports` would resolve the first
+   * question with the second's data, which is the collision `ModuleIndex`
+   * exists to remove, reintroduced one layer up.
+   */
+  readonly reexports: Map<string, DeclarationSite>;
 }
 
 export type SourceIndex = ReadonlyMap<string, ModuleIndex>;

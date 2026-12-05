@@ -6,11 +6,12 @@
  * lets an operator tell "an explicit cap that happens to equal the default"
  * apart from "no override at all".
  *
- * 🔴 `backupMinCap` HAS NO `--backup` FLAG ON `set`. The record prints four
- * override/effective pairs and `set` accepts three (`--compute`, `--build`,
- * `--egress`), so the backup override is READ-ONLY from this CLI. That is the
- * shipped surface and is left exactly as it stands here; it is recorded because
- * reading the two files side by side is the only way to notice it.
+ * 🔴 THIS VIEW AND `set`'s FLAGS ARE ONE SURFACE, AND NOTHING CHECKS THAT THEY
+ * AGREE. A pair printed here with no flag on `set` is an override an operator
+ * can READ and cannot WRITE, and the only way to notice is reading the two
+ * files side by side — `backupMinCap` was exactly that for the life of the
+ * backup meter. So a column added here takes a flag in `../set.command.ts` in
+ * the same change: four pairs here, four flags there.
  */
 
 import type { VibeOrgConsumptionCapResponse } from "../../../admin-vibe-cost-safety-wire-types";

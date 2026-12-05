@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import { EXIT_CODES, exitCategoryFor } from "../../exit-codes";
+import { waitDocumentFields } from "../../wait-document-fields";
 import { readChannelCommandSource } from "./channel-command-source.testkit";
-import { waitDocumentFields } from "./template-wait.document-fields";
 import { applyWaitExitCode, WAIT_TIMED_OUT_EXIT_CATEGORY } from "./template-wait.exit-category";
 
 /**

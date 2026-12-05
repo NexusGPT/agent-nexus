@@ -32,6 +32,7 @@
 import { Command } from "commander";
 import { describe, expect, it } from "vitest";
 
+import { indexCommandTree } from "./command-tree-index";
 import {
   classifyCommandUniverse,
   COMMAND_CLASSIFICATION,
@@ -49,19 +50,43 @@ import { buildRootProgram } from "./root-program";
  * every assertion below would pass over a program that is not the CLI. See the
  * header of `probe-barrier.ts` on the docs projection, which has exactly that
  * shape and is green today.
+ *
+ * ══════════════════════════════════════════════════════════════════════════════
+ * THE ENUMERATION IS {@link indexCommandTree}'S. THE TREE IS STILL OURS, AND
+ * THAT SPLIT IS THE WHOLE POINT.
+ * ══════════════════════════════════════════════════════════════════════════════
+ *
+ * This function used to carry its own walk, and that walk was the same four
+ * rules as `applyProbeBarrierHelpLine`'s — recurse, skip `help`, join the path,
+ * start at the program's children — written out a second time. That is the shape
+ * `command-tree-index.ts`'s header calls the fifth form of vacuous assertion,
+ * and it cost something specific here: a `PROBE_BARRIER` key could be valid
+ * under this file's private path rule and invalid under the CANONICAL one that
+ * `cli-surface.walk.ts`, `docs-page.routes.ts` and `command-universe` all use,
+ * with nothing to notice the divergence. Keyed to the shared index, the table is
+ * now checked against the same path vocabulary as the docs and the surface
+ * baseline.
+ *
+ * 🔴 WHAT IS DELIBERATELY *NOT* CONVERGED IS THE INSTALLER'S OWN WALK.
+ * `applyProbeBarrierHelpLine` keeps its own traversal, so the thing being
+ * COMPARED is still two independently written walks agreeing — the enumeration
+ * here, the installation there — and `indexCommandTree` takes the program rather
+ * than building one, so the tree under test is the one `buildRootProgram`
+ * assembled. Converge how the tree is walked; never converge what is compared.
+ *
+ * The leaf predicate stays here because the shared index holds EVERY node:
+ * `indexCommandTree` never emits the root, so the old `path.length > 0` guard is
+ * not needed, and `children.length === 0` is the same test the installer uses to
+ * decide a leaf.
  */
 function realLeaves(): ReadonlyMap<string, Command> {
   const leaves = new Map<string, Command>();
 
-  const visit = (command: Command, prefix: readonly string[]): void => {
-    const path = command.parent ? [...prefix, command.name()] : [];
+  for (const [path, command] of indexCommandTree(buildRootProgram())) {
     const children = (command.commands as Command[]).filter((c) => c.name() !== "help");
+    if (children.length === 0) leaves.set(path, command);
+  }
 
-    if (children.length === 0 && path.length > 0) leaves.set(path.join(" "), command);
-    for (const child of children) visit(child, path);
-  };
-
-  visit(buildRootProgram(), []);
   return leaves;
 }
 

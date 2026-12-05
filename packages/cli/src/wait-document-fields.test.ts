@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { submitApprovalDocumentFields } from "./template-submit-approval.document";
-import { testSendDocumentFields } from "./template-test-send.document";
-import { waitDocumentFields } from "./template-wait.document-fields";
+import { submitApprovalDocumentFields } from "./commands/channel/template-submit-approval.document";
+import { testSendDocumentFields } from "./commands/channel/template-test-send.document";
+import { waitDocumentFields } from "./wait-document-fields";
 
 /**
  * THE PROPERTIES OF THE DERIVATION, WHICH NINE DOCUMENTS CANNOT STATE.
  *
- * `template-wait.json-document.test.ts` drives all three verbs through commander
+ * It sits beside the module rather than beside the three channel verbs, because the
+ * derivation is the PACKAGE's; the two channel predicates it imports are what give
+ * the "must not converge" arms below something real to disagree about.
+ *
+ * `commands/channel/template-wait.json-document.test.ts` drives all three verbs through commander
  * and asserts the nine documents `--json` actually writes. That is the contract,
  * and it is the stronger arm; nothing here repeats it.
  *

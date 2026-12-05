@@ -1,6 +1,25 @@
 /**
  * The six terminals this scan classifies a leaf by, and the one that outranks
  * the rest.
+ *
+ * ── THE SIX SHAPES ARE SIX FUNCTIONS, SO A CLASSIFICATION IS A DEFINITION ────
+ *
+ * What makes "which shape does this leaf print" mechanical rather than a matter
+ * of opinion is that every one of those shapes is produced by exactly ONE
+ * function in the `output-*` family behind `output.ts`, and each of those
+ * functions has a single `if (isJsonMode())` branch:
+ *
+ *   printRecord(data, fields)   -> emitDocument(data)          the object, flat
+ *   printList(data, meta, cols) -> emitDocument({ data, meta })
+ *   printTable(rows, cols)      -> emitDocument(rows)          a bare array
+ *   printSuccess(message, data) -> emitDocument({ success: true, message, …data })
+ *   printDryRun(message, data)  -> emitDocument({ dryRun: true, message, …data })
+ *   printEnvelope(env, render)  -> emitDocument(env)           the response itself
+ *
+ * So the question is the same as "which of those six does this leaf's action
+ * reach", and it is answered by reading the code rather than by running it.
+ * `json-shape-help.ts` owns why a caller needs the answer at all — `--json` is
+ * not uniformly wrapped, and the cost of guessing is a silent `null`.
  */
 
 /** The six, and nothing else. Each is a terminal in the walk below. */

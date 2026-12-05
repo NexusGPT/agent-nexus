@@ -11,7 +11,7 @@ import { describeStdout } from "../json-one-document.scan";
  * THE ASSEMBLERS' OWN SPEC IS NOT THIS. IT PROVES THE FUNCTION, NOT THE DOCUMENT.
  * ══════════════════════════════════════════════════════════════════════════════
  *
- * `template-wait.document-fields.test.ts` calls the three assemblers directly.
+ * The package's `wait-document-fields.test.ts` calls the three assemblers directly.
  * That is the right subject for the derivation, and it is blind to everything
  * between the assembler and a caller's `jq`: the spread order in `channel.ts`,
  * a response key of the same name winning, a second document landing beside the

@@ -5,8 +5,14 @@ import { resolveDeclaration } from "./resolve-declaration";
 /**
  * Which of the six does this set of calls reach, transitively?
  *
- * The six are TERMINALS: reaching one records it and stops. See the header for
- * why expanding `printList` classifies all 53 list commands as ambiguous.
+ * The six are TERMINALS: reaching one records it and stops.
+ *
+ * ⚠️ AND THAT IS WHY THEY ARE TERMINALS RATHER THAN ORDINARY NODES. `printList`
+ * CALLS `printTable` — on its NON-json branch, to draw the table. A call graph
+ * that expands the six reports `printList+printTable` for all 53 list commands
+ * and classifies none of them, because two shapes look like a branch. So the
+ * walk stops AT a printer: reaching one is the answer, never a question to ask
+ * again one level down.
  */
 export function reachedPrinters(
   seed: ReadonlySet<string>,

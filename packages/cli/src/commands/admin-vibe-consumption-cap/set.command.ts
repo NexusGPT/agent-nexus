@@ -27,8 +27,11 @@ Examples:
   Clear the compute override (back to platform default), bump build:
     $ nexus admin vibe-consumption-cap set org_abc --compute none --build 10000
 
-  Forbid all egress for an under-investigation org:
+  Breach on any egress at all for an under-investigation org:
     $ nexus admin vibe-consumption-cap set org_abc --egress 0
+
+  Raise backup-minutes for a tenant whose nightly dumps are legitimately long:
+    $ nexus admin vibe-consumption-cap set org_abc --backup 20000
 
 Notes:
   Tri-state PATCH — each flag has THREE meanings:
@@ -42,6 +45,13 @@ Notes:
 
   At least one flag is required (empty body would be a no-op PATCH and is
   refused locally with exit 5, mirroring the backend's 422).
+
+  Every cap is SOFT. The rollup compares a billing window's total against the
+  effective cap with a strict ">", so a total sitting exactly ON the cap does
+  not breach and a cap of 0 breaches on the first unit metered. A breach flips
+  the org OK -> WARNING, which asks for confirmation before its next Vibe
+  deploy; it never blocks usage and never suspends. SUSPENDED is a separate
+  admin action:  nexus admin vibe-cost-safety set <org> --status SUSPENDED
 `;
 
 /** Registers the verb on the `vibe-consumption-cap` command group. */
@@ -66,17 +76,22 @@ export function registerVibeConsumptionCapSetCommand(
       "--egress <int|none>",
       'Egress-MB cap override. Pass an int to install, "none" to clear, omit to leave untouched.'
     )
+    .option(
+      "--backup <int|none>",
+      'Backup-minute cap override. Pass an int to install, "none" to clear, omit to leave untouched.'
+    )
     .addHelpText("after", HELP)
     .action(
       async (
         organizationId: string,
-        cmdOpts: { compute?: string; build?: string; egress?: string }
+        cmdOpts: { compute?: string; build?: string; egress?: string; backup?: string }
       ) => {
         try {
           const body: {
             computeMinCap?: CapPatchValue;
             buildMinCap?: CapPatchValue;
             egressMbCap?: CapPatchValue;
+            backupMinCap?: CapPatchValue;
           } = {};
           if (cmdOpts.compute !== undefined) {
             body.computeMinCap = parseCapFlag("--compute", cmdOpts.compute);
@@ -87,10 +102,13 @@ export function registerVibeConsumptionCapSetCommand(
           if (cmdOpts.egress !== undefined) {
             body.egressMbCap = parseCapFlag("--egress", cmdOpts.egress);
           }
+          if (cmdOpts.backup !== undefined) {
+            body.backupMinCap = parseCapFlag("--backup", cmdOpts.backup);
+          }
 
           if (Object.keys(body).length === 0) {
             throw AdminCliError.localValidation(
-              'At least one of --compute / --build / --egress is required. Pass an int to install, "none" to clear, omit to leave a column untouched.'
+              'At least one of --compute / --build / --egress / --backup is required. Pass an int to install, "none" to clear, omit to leave a column untouched.'
             );
           }
 

@@ -1,5 +1,5 @@
 /**
- * THE WAITING FIELDS EVERY `--wait` DOCUMENT IN THIS DIRECTORY CARRIES.
+ * THE WAITING FIELDS EVERY `--wait` DOCUMENT IN THIS PACKAGE CARRIES.
  *
  * ══════════════════════════════════════════════════════════════════════════════
  * ONE SITE, BECAUSE THREE THAT AGREE TODAY IS A CONVENTION AND NOT A FIX
@@ -22,6 +22,21 @@
  * stopped them. Every caller routes through here, so the shapes cannot diverge
  * again without deleting this file.
  *
+ * ── WHY IT SITS AT THE PACKAGE ROOT ───────────────────────────────────────────
+ *
+ * It lives beside `errors-document.ts`, the other module that states a rule
+ * every `--json` document in this package obeys, and for the same reason: the
+ * claim above is about the PACKAGE, and a rule addressed to one command group's
+ * directory invites the next caller to copy it rather than import it. It used to
+ * sit in `commands/channel/` under a `template-wait.` prefix, and a
+ * `prompt-assistant` caller then reached across two command groups for a rule
+ * that belongs to neither.
+ *
+ * No count of callers is written here, because it moves: the callers are
+ * whatever imports this module.
+ *
+ *     git grep -n 'wait-document-fields' -- packages/cli/src
+ *
  * ── WHAT CONVERGES ────────────────────────────────────────────────────────────
  *
  * `timedOut` on an approval and `timedOut` on a delivery are the SAME fact: a
@@ -35,9 +50,10 @@
  * `approvals` for the first, the message SID for the second.
  *
  * It is not exit 0 either, on the two verbs where `--wait` is a flag a caller
- * asked for: `template-wait.exit-category.ts` exits `timed-out` there, off these
- * same two booleans, so the number and this `wait` key cannot disagree.
- * `create --submit` polls unconditionally and still exits 0 on its own timeout.
+ * asked for: `commands/channel/template-wait.exit-category.ts` exits `timed-out`
+ * there, off these same two booleans, so the number and this `wait` key cannot
+ * disagree. `create --submit` polls unconditionally and still exits 0 on its own
+ * timeout.
  *
  * 🚨 THE TERMINAL VOCABULARY DOES NOT CONVERGE AND MUST NOT. `approved` /
  * `rejected` and `delivered` / `read` / `failed` / `undelivered` are different

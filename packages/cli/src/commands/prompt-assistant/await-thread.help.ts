@@ -25,6 +25,12 @@ Notes:
   the message count you read before sending.
 
   READ .outcome, NOT ONLY THE EXIT CODE. The document is {thread, outcome,
-  waitedMs}, so the thread's own fields are under .thread. outcome is terminal,
-  assistant-replied or timed-out; timed-out is the resume signal above and not
-  a failure.`;
+  waitedMs, wait, waited, timedOut}, so the thread's own fields are under
+  .thread. outcome is terminal, assistant-replied or timed-out; timed-out is
+  the resume signal above and not a failure.
+
+  .wait IS THE SHORT ANSWER, .outcome THE FULL ONE. wait is resolved or
+  timed-out here, the same key every other --wait command in this CLI answers,
+  so one expression reads them all; waited and timedOut are its older spelling
+  and are derived from it. Only .outcome separates terminal from
+  assistant-replied, so read it when the difference matters.`;

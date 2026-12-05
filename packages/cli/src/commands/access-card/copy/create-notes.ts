@@ -16,6 +16,8 @@ Examples:
       --data '{"policies":{"gmail:send_email":{}}}'
 
 Notes:
+  Uses --data (not --body) for JSON input — this differs from other commands.
+
   --data ALSO TAKES A .json PATH OR "-" FOR STDIN, and the examples above use the
   inline form on purpose: this command declares other required flags, so --data
   is resolved BEFORE the action runs and a missing file fails at parse time

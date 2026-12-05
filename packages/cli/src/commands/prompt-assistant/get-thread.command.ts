@@ -5,6 +5,7 @@ import { handleError } from "../../errors";
 import { printEnvelope, printRecord } from "../../output";
 import { GET_THREAD_FIELDS } from "./_shared/get-thread-fields";
 import { parseWaitSeconds } from "./_shared/parsers";
+import { threadWaitFields } from "./_shared/thread-wait-fields";
 import { waitExitCode } from "./_shared/wait-exit-code";
 import { waitOptions } from "./_shared/wait-options";
 import { DEFAULT_WAIT_SECONDS } from "./_shared/wait-timings";
@@ -45,7 +46,13 @@ export function registerPromptAssistantGetThreadCommand(pa: Command, program: Co
         // `outcome` is what the wait actually DID — settled, still generating,
         // or out of time — and until NEX-4139 it survived only as the process
         // exit code, which a pipeline reads long after it has parsed stdout.
-        printEnvelope(waited, () => {
+        //
+        // `threadWaitFields` adds the package's three waiting keys BESIDE it, so
+        // one `.wait` expression reads this verb and every other `--wait` verb in
+        // the CLI. It is additive: `thread`, `outcome` and `waitedMs` are
+        // untouched, and `outcome` stays the richer of the two — that module owns
+        // why both ship rather than one replacing the other.
+        printEnvelope({ ...waited, ...threadWaitFields(waited.outcome) }, () => {
           printRecord(waited.thread, GET_THREAD_FIELDS);
         });
         const code = waitExitCode(waited, threadId);

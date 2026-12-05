@@ -1,3 +1,4 @@
+import { defined } from "@nexus/types-testing/defined";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -268,7 +269,9 @@ describe("requestRaw", () => {
 
     const init = fetchFn.mock.calls[0][1];
     expect(init?.body).toBe(JSON.stringify({ from: "2026-01-01" }));
-    expect((init?.headers as Record<string, string>)["Content-Type"]).toBe("application/json");
+    expect(
+      (defined(init?.headers, "the request's headers") as Record<string, string>)["Content-Type"]
+    ).toBe("application/json");
   });
 
   it("returns the raw text on success", async () => {

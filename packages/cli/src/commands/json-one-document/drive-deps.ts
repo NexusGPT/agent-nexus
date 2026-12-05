@@ -43,9 +43,21 @@ export function captureCommanderOutput(command: Command, onStderr: (text: string
  * refusal, and the second is the one that means "nothing reached stdout".
  */
 export class ProcessExitCalled extends Error {
-  constructor(readonly code: number) {
+  /**
+   * Declared as a field and assigned in the body, never as a parameter property.
+   *
+   * A parameter property EMITS an assignment, so it is not erasable syntax, and
+   * Node's strip-only mode refuses the whole module with
+   * `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`. This module is on the runtime import
+   * graph of `scripts/generate-cli-docs.ts`, which `TYPE_STRIPPED_SCRIPTS` runs
+   * that way — so the parameter-property spelling made that script unrunnable.
+   */
+  readonly code: number;
+
+  constructor(code: number) {
     super(`process.exit(${code})`);
     this.name = "ProcessExitCalled";
+    this.code = code;
   }
 }
 

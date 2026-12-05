@@ -2,7 +2,14 @@
 export const CLOUD_IMPORT_HELP = `
 Every command here needs a --connection-id, and THERE IS NO COMMAND THAT MAKES
 ONE. Connecting a Google, SharePoint or Notion account is an OAuth flow that
-happens in the app; the id it produces is what you paste here.
+happens in the app.
+
+READING THAT ID BACK IS A COMMAND, THOUGH, AND IT IS NOT THE CREDENTIAL'S OWN
+ID. "nexus credential list --source oauth_connection" finds the credential;
+"nexus credential get <id>" then prints OAUTH CONNECTION ID, which is the value
+this flag takes. The ID in that listing is the Credential id and is NOT it —
+both are UUIDs on the same record, which is why the wrong one is refused with
+nothing naming the cause (see the next paragraph).
 
 THAT ID IS A UUID, AND IT IS CHECKED BEFORE ANYTHING ELSE IN YOUR CALL. The
 "conn-1" style ids in the examples below are placeholders, not a shape the API
@@ -17,8 +24,8 @@ the PROVIDER connection. Reconnect the account in the app instead.
 
 SHAREPOINT ALSO NEEDS A --site-id, AND NO COMMAND HERE REPORTS ONE. Five
 commands take it and none produces it: the sub-command that used to list sites
-is gone. Read the site id in the app, under the connected SharePoint account,
-the same way you read the connection id.
+is gone. Read the site id in the app, under the connected SharePoint account —
+and unlike the connection id, no command prints this one.
 
 The shape of a working import is always the same:
   1. "cloud-import browse <provider> --connection-id ... --folder-id root"

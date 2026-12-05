@@ -16,6 +16,14 @@ import { RESOLVE_HOOK, TYPE_STRIPPED_SCRIPTS } from "./type-stripped-script";
  * through it prove the happy path end to end; what they cannot prove is that the
  * erasable-syntax typecheck covers every script they launch, or that the resolve
  * hook refuses what it should rather than reaching for a file it should not.
+ *
+ * These arms read config and spawn nothing on purpose: `pr-checks.yml`'s header records
+ * `Tests: Vitest` going red on `packages/cli` with every test passing, from `spawnSync`
+ * under a worker whose RPC deadline the suite cannot raise.
+ *
+ * The coverage of the DYNAMIC half of the graph — the modules `registrar-discovery.ts`
+ * loads — is `type-stripped-coverage.test.ts`, which reads discovery and the compiler's own
+ * program instead of a constant.
  */
 
 const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -28,7 +36,6 @@ describe("tsconfig.strip.json", () => {
     throw new Error(ts.flattenDiagnosticMessageText(error.messageText, "\n"));
   const strip = config as {
     compilerOptions?: { erasableSyntaxOnly?: unknown };
-    include?: unknown;
     files?: unknown;
   };
 
@@ -43,10 +50,6 @@ describe("tsconfig.strip.json", () => {
 
   it("allows erasable syntax only", () => {
     expect(strip.compilerOptions?.erasableSyntaxOnly).toBe(true);
-  });
-
-  it("inherits no include, so its errors answer for those files alone", () => {
-    expect(strip.include).toEqual([]);
   });
 });
 

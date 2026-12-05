@@ -5,6 +5,13 @@
  * clears the override, an integer installs one. That three-way split is the
  * whole reason `parseCapFlag` exists as its own function and never sees the
  * omitted case — the caller decides presence, the parser decides value.
+ *
+ * 🚨 THE FLAG → BODY-KEY CORRESPONDENCE IS `CAP_SET_FLAGS` AND IS NOT REPEATED
+ * HERE. The action iterates it, so a flag registered below with no entry there
+ * parses and is silently dropped — which is why
+ * `record-view-and-set-flags-correspond.test.ts` holds the registered options
+ * against that table in both directions. The `.option()` calls stay
+ * hand-written: generating them from the table would make that arm a tautology.
  */
 
 import type { Command } from "commander";
@@ -16,6 +23,7 @@ import type {
 import { AdminCliError, handleAdminError } from "../../util/admin-errors";
 import { adminRequest } from "../../util/admin-http";
 import { resolveAdminOpts } from "../../util/admin-opts";
+import { CAP_SET_FLAGS, type CapSetBodyKey, type CapSetOptionKey } from "./_shared/cap-set-flags";
 import { parseCapFlag } from "./_shared/parse-cap-flag";
 import { printConsumptionCapRecord } from "./_shared/print-consumption-cap-record";
 
@@ -81,47 +89,29 @@ export function registerVibeConsumptionCapSetCommand(
       'Backup-minute cap override. Pass an int to install, "none" to clear, omit to leave untouched.'
     )
     .addHelpText("after", HELP)
-    .action(
-      async (
-        organizationId: string,
-        cmdOpts: { compute?: string; build?: string; egress?: string; backup?: string }
-      ) => {
-        try {
-          const body: {
-            computeMinCap?: CapPatchValue;
-            buildMinCap?: CapPatchValue;
-            egressMbCap?: CapPatchValue;
-            backupMinCap?: CapPatchValue;
-          } = {};
-          if (cmdOpts.compute !== undefined) {
-            body.computeMinCap = parseCapFlag("--compute", cmdOpts.compute);
-          }
-          if (cmdOpts.build !== undefined) {
-            body.buildMinCap = parseCapFlag("--build", cmdOpts.build);
-          }
-          if (cmdOpts.egress !== undefined) {
-            body.egressMbCap = parseCapFlag("--egress", cmdOpts.egress);
-          }
-          if (cmdOpts.backup !== undefined) {
-            body.backupMinCap = parseCapFlag("--backup", cmdOpts.backup);
-          }
-
-          if (Object.keys(body).length === 0) {
-            throw AdminCliError.localValidation(
-              'At least one of --compute / --build / --egress / --backup is required. Pass an int to install, "none" to clear, omit to leave a column untouched.'
-            );
-          }
-
-          const opts = resolveAdminOpts(program, admin);
-          const data = await adminRequest<VibeOrgConsumptionCapResponse>(opts, {
-            method: "PATCH",
-            path: `/api/admin/vibe/consumption-cap/${encodeURIComponent(organizationId)}`,
-            body
-          });
-          printConsumptionCapRecord(data);
-        } catch (err) {
-          process.exitCode = handleAdminError(err);
+    .action(async (organizationId: string, cmdOpts: Partial<Record<CapSetOptionKey, string>>) => {
+      try {
+        const body: Partial<Record<CapSetBodyKey, CapPatchValue>> = {};
+        for (const { flag, option, body: bodyKey } of CAP_SET_FLAGS) {
+          const raw = cmdOpts[option];
+          if (raw !== undefined) body[bodyKey] = parseCapFlag(flag, raw);
         }
+
+        if (Object.keys(body).length === 0) {
+          throw AdminCliError.localValidation(
+            `At least one of ${CAP_SET_FLAGS.map((entry) => entry.flag).join(" / ")} is required. Pass an int to install, "none" to clear, omit to leave a column untouched.`
+          );
+        }
+
+        const opts = resolveAdminOpts(program, admin);
+        const data = await adminRequest<VibeOrgConsumptionCapResponse>(opts, {
+          method: "PATCH",
+          path: `/api/admin/vibe/consumption-cap/${encodeURIComponent(organizationId)}`,
+          body
+        });
+        printConsumptionCapRecord(data);
+      } catch (err) {
+        process.exitCode = handleAdminError(err);
       }
-    );
+    });
 }

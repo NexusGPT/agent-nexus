@@ -3,6 +3,8 @@ import type { Command } from "commander";
 import { createClient } from "../../client";
 import { handleError } from "../../errors";
 import { printRecord } from "../../output";
+import { nonBlankOr } from "../../util/present-text";
+import { CREDENTIAL_GET_HELP } from "./get.help";
 
 /** `nexus credential get <id>` */
 export function registerCredentialGetCommand(credential: Command, program: Command): void {
@@ -10,29 +12,7 @@ export function registerCredentialGetCommand(credential: Command, program: Comma
     .command("get")
     .description("Get credential details")
     .argument("<id>", "Credential ID")
-    .addHelpText(
-      "after",
-      `
-Examples:
-  $ nexus credential get 11111111-1111-4111-8111-111111111111
-  $ nexus credential get 11111111-1111-4111-8111-111111111111 --json
-
-Notes:
-  SOURCE IS THE FIELD THAT DECIDES WHAT ELSE WORKS, and it is the one printed
-  here that nothing on this screen explains. It says which record backs the row —
-  oauth_connection, api_key_connection or tool_credential — and it settles two
-  separate questions: what "credential delete" has to tear down on the way out,
-  and which of name/description "credential update" can actually store. Only
-  api_key_connection stores both; see "credential update --help".
-  A null description is normal rather than empty: two of the three sources have
-  no description column at all, so the field is null for every row backed by one.
-  NO SECRET MATERIAL IS RETURNED and none ever will be — this is the inventory
-  record, not the token. Use "external-tool test-auth" to find out whether the
-  stored credentials still work.
-  ACCESS CARDS ARE A SEPARATE READ: "nexus access-card list --credential-id
-  <id>". This record does not say how many policies hang off it.
-  STATUS is the stored connection state, not a live probe.`
-    )
+    .addHelpText("after", CREDENTIAL_GET_HELP)
     .action(async (id: string) => {
       try {
         const client = createClient(program.optsWithGlobals());
@@ -42,6 +22,27 @@ Notes:
           { key: "service", label: "Service" },
           { key: "name", label: "Name" },
           { key: "source", label: "Source" },
+          // Directly under SOURCE, which is the field that decides whether this
+          // one carries a value at all: the mapper publishes it on the OAuth
+          // branch and null on all three others. Not wedged into the ID/Service/
+          // Name group above, which every row fills — a field that is "—" for
+          // two of the three sources belongs with the field that explains why.
+          // Full value, never abbreviated, for `toolId`'s reason in
+          // `list.command.ts`: this is an argument the operator pastes into
+          // `cloud-import --connection-id`, so a cut one has to be looked up
+          // again. "—" rather than an empty cell, so "wraps no OAuth
+          // connection" reads as an answer instead of as missing data.
+          //
+          // The label names the ENTITY, and that is load-bearing rather than
+          // verbose. `credential connect-status` prints a "Connection ID" which
+          // is POLYMORPHIC — an OAuthConnection id on the built-in branch and a
+          // ToolCredentials id on the Pipedream one — so reusing that label here
+          // would erase the one distinction this field exists to make.
+          {
+            key: "oauthConnectionId",
+            label: "OAuth Connection ID",
+            format: (v) => nonBlankOr(v, "—")
+          },
           { key: "status", label: "Status" },
           { key: "accountIdentifier", label: "Account" },
           { key: "failureReason", label: "Failure Reason" },

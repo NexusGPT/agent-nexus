@@ -20,6 +20,11 @@ Notes:
   "credential delete" has to tear down on the way out.
   The ID printed here is the one "access-card list --credential-id" wants and
   the one "external-tool execute --credential" accepts.
+  THE OAUTH CONNECTION ID IS NOT A COLUMN HERE, AND IT IS NOT THE ID ABOVE.
+  "cloud-import browse|search|import --connection-id" resolves the OAuth
+  connection a credential wraps, which is a separate UUID on the same row and
+  is non-null only for oauth_connection rows. Read it with
+  "credential get <id>", or under --json as oauthConnectionId.
   🔴 SERVICE IS A LABEL AND DOES NOT SAY A TOOL IS CONNECTED. For a tool
   credential it is the tool's public name, and nothing makes that unique — one
   organization held two rows reading SERVICE "Apify" that belonged to the

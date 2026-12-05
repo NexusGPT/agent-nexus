@@ -2,14 +2,49 @@
 // resolve hook they are launched with, as ERASABLE syntax only.
 //
 // Stripping only erases: an `enum`, a runtime `namespace` or a parameter property
-// in any module those scripts import is an `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX` at
-// spawn time. This makes it a typecheck error instead, naming the line.
+// in a module this PROGRAM READS is an `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX` at
+// spawn time, and this turns it into a typecheck error instead, naming the line.
+//
+// 🔴 THE PROGRAM IS WHAT BOUNDS THAT, AND STATIC IMPORTS DO NOT REACH THE WHOLE
+// GRAPH. `command-universe/registrar-discovery.ts` imports every command module
+// with `await import(pathToFileURL(join(directory, file)).href)` — a specifier
+// computed from `readdirSync`, which TypeScript resolves to NOTHING. A module
+// reachable only through that hop is therefore outside any program built from
+// static imports, and `erasableSyntaxOnly` never reads it however strict it is.
+// A guarantee stated over "any module those scripts import" is false for exactly
+// that half of the graph, and it was false here: a parameter property in
+// `src/commands/json-one-document/drive-deps.ts` made
+// `scripts/generate-cli-docs.ts` unrunnable and survived two months, because the
+// one gate that could have named the line could not see the file.
+//
+// `include` is therefore the directory that hop enumerates, and NOT `[]`;
+// `exclude` drops the two suffixes discovery itself skips, so this program reads
+// the same population discovery can import. The glob is non-recursive because
+// `readdirSync` is: a subdirectory enters through its parent's imports, which is
+// how `json-one-document/` is read.
+//
+// 🔴 IT IS NARROW ON PURPOSE AND MUST STAY NARROW. Inheriting `tsconfig.json`'s
+// own `include` pulls every file under `src` and, through their type imports,
+// `@nexus/types`' own enums into a program that answers for these scripts alone.
+// Naming an `include` here OVERRIDES that inherited one rather than adding to it,
+// which is what makes the narrow form safe where the broad one is not. That is
+// measured rather than assumed, and the measurement is a command — no figure for
+// the program size is written here, because it moves with every module anyone
+// lands and would read as checked long after it stopped being:
+//
+//   cd packages/cli
+//   node ../../node_modules/typescript7/bin/tsc --noEmit -p tsconfig.strip.json
+//   node ../../node_modules/typescript7/bin/tsc --noEmit --listFiles -p tsconfig.strip.json \
+//     | grep -c '\.ts$'
+//
+// `src/type-stripped-coverage.test.ts` builds this program in-process with the TypeScript
+// API and refuses it missing any module `registrar-discovery.ts` loads, and refuses it
+// broad. `tsc --listFiles` above is the same population from the compiler the `typecheck`
+// script runs.
 //
 // `files` is `TYPE_STRIPPED_SCRIPTS` plus `RESOLVE_HOOK`, both from
-// `src/type-stripped-script.ts`; `src/type-stripped-script.test.ts` refuses the
-// two disagreeing. `include` is emptied because `tsconfig.json`'s would otherwise
-// be inherited, pulling every file under `src` — and, through their type imports,
-// `@nexus/types`' own enums — into a program that only answers for these files.
+// `src/type-stripped-script.ts`; `src/type-stripped-script.test.ts` refuses the two
+// disagreeing.
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
@@ -19,7 +54,8 @@
     "erasableSyntaxOnly": true,
     "types": ["node"]
   },
-  "include": [],
+  "include": ["src/commands/*.ts"],
+  "exclude": ["src/commands/*.test.ts", "src/commands/*.conformance.ts"],
   "files": [
     "scripts/check-publish-pin.ts",
     "scripts/generate-cli-docs.ts",

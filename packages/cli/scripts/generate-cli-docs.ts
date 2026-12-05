@@ -36,9 +36,10 @@
  * 🚨 THIS SCRIPT USED TO OVERWRITE AN AUTHORED PAGE WITHOUT SAYING SO, and the
  * only thing standing between the documented `--out content/docs/cli/commands`
  * and the loss of a hand-written page was a reviewer remembering. That is a
- * warning where a mechanism belongs, and it was already load-bearing: two pages
- * are deliberately held back today, and running the documented command took
- * both.
+ * warning where a mechanism belongs, and it was already load-bearing: a page is
+ * deliberately held back today, and running the documented command took it. How
+ * many there are is a `--check` away and is deliberately not a figure here —
+ * `--check` prints one `HELD:` line per authored page and a `<h> held` tally.
  *
  * A page carrying {@link GENERATED_MARKER} is a projection and is rewritten. A
  * page on disk WITHOUT that marker is authored, and this script now leaves it

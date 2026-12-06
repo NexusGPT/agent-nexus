@@ -1,13 +1,22 @@
 /**
- * `nexus admin vibe-tenant-cluster force-converge` — the HEALTHY-only lever.
+ * `nexus admin vibe-tenant-cluster force-converge` — the operator's entry point
+ * into the reconcile loop's repair path.
  *
- * 🔴 NOT A GENERAL "UNSTICK A DEGRADED CLUSTER" LEVER. The reconcile loop
- * already retries `pulumi up` on PROVISIONING / UPDATING / DEGRADED every tick
- * on its own, so calling this against an already-DEGRADED cluster returns
- * `already_converging` and writes nothing. Its actual job is unsticking a
+ * 🔴 It runs from three statuses, and the outcome's `from` names which one. A
  * HEALTHY cluster whose drift PREVIEW is wrong — reports clean while a declared
- * resource is missing live — which is the one state the loop cannot
- * self-correct from, because HEALTHY is only observed, never driven.
+ * resource is missing live — is the state the loop cannot self-correct from at
+ * all, because HEALTHY is only observed, never driven. A DEGRADED cluster is
+ * forced too: the loop converges one only inside the unattended window and only
+ * on a refreshed preview showing drift, so one whose preview cannot run is
+ * merely alarmed on, and forcing it re-stamps the reason as forced — a prefix
+ * the loop reads as the operator's authority to converge now, keeping the reason
+ * it replaced inside the new one. A ROLLING cluster is UPDATING but only
+ * WATCHED, so it is forced like a HEALTHY one.
+ *
+ * The loop does already retry `pulumi up` every tick on PROVISIONING and on a
+ * plain UPDATING, so against those this answers `already_converging` and writes
+ * nothing — deliberately, rather than overwriting a `statusReason` that explains
+ * a real in-flight stack operation.
  */
 
 import type { Command } from "commander";
@@ -19,20 +28,30 @@ import { resolveAdminOpts } from "../../util/admin-opts";
 import { printForceConvergeOutcome } from "../admin-vibe-tenant-cluster.print-repair";
 
 const HELP = `
-🔴 HEALTHY-only. The reconcile loop already retries PROVISIONING / UPDATING /
-DEGRADED clusters every tick with no help from this command — see the
-already_converging outcome below. This exists for the one state the loop
-cannot self-correct: a HEALTHY cluster whose drift PREVIEW reports clean
-while a declared resource is actually missing from live infrastructure, so
-the loop never has a reason to degrade (and therefore converge) it.
+🔴 HEALTHY, a settling roll, or DEGRADED. The reconcile loop retries
+PROVISIONING and plain UPDATING clusters every tick with no help from this
+command — see the already_converging outcome below. This exists for the
+states the loop cannot self-correct:
+
+  - a HEALTHY cluster whose drift PREVIEW reports clean while a declared
+    resource is actually missing from live infrastructure, so the loop never
+    has a reason to degrade (and therefore converge) it;
+  - a DEGRADED cluster, which the loop converges only inside the unattended
+    window and only on a refreshed preview showing drift — so one whose
+    preview cannot run at all is merely alarmed on. Forcing re-stamps its
+    reason, keeping the replaced one inside the new one;
+  - a ROLLING cluster, which is UPDATING but only WATCHED, never converged.
 
 Examples:
   $ nexus admin vibe-tenant-cluster force-converge org_abc --reason "drift preview missing the NAT gateway, confirmed via aws ec2 describe-nat-gateways"
 
 Outcome shapes:
-  forced               HEALTHY → DEGRADED, converges on the next tick.
-  already_converging   No-op — already PROVISIONING / UPDATING / DEGRADED,
-                        which the loop already converges every tick.
+  forced               <from> → DEGRADED, converges on the next tick. The
+                        "from" field is the status the row was read at —
+                        HEALTHY, a rolling cluster's UPDATING, or DEGRADED
+                        re-stamped. Absent from an older server's answer.
+  already_converging   No-op — already PROVISIONING or plain UPDATING, which
+                        the loop already converges every tick.
   reconcile_paused      No-op — an operator is holding this cluster out
                         of the sweep with reconcile-pause. Release the
                         pause first, or nothing will ever converge.

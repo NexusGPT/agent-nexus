@@ -28,8 +28,17 @@ export function printForceConvergeOutcome(data: VibeTenantClusterForceConvergeOu
   const raw: Record<string, unknown> = data;
   switch (data.kind) {
     case "forced": {
+      // `from` is the status the row was read at, never HEALTHY by assumption —
+      // a ROLLING cluster is forced from UPDATING and a DEGRADED one is
+      // re-stamped. Absent means the server predates the field; said so rather
+      // than guessed.
+      const from = data.from ?? "an unreported status";
       printRecord(raw, [
-        { key: "kind", label: "Outcome", format: () => color.green("forced (HEALTHY → DEGRADED)") },
+        {
+          key: "kind",
+          label: "Outcome",
+          format: () => color.green(`forced (${from} → DEGRADED)`)
+        },
         { key: "reason", label: "Recorded reason" }
       ]);
       return;

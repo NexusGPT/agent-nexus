@@ -6,8 +6,12 @@
  * `complete-teardown` are the operator repair levers (NEX-4213); and
  * `request-server-roll` asks a serving cluster to roll its servers.
  *
- * 🔴 `force-converge` IS NOT A GENERAL "UNSTICK A DEGRADED CLUSTER" LEVER — read
- * its own `--help`, or the header of its module. It is HEALTHY-only.
+ * 🔴 `force-converge` runs from HEALTHY, from a settling ROLL — UPDATING, but
+ * only watched — and from DEGRADED, where it re-stamps the reason as forced and
+ * the loop reads that prefix as the operator's authority to converge now. It is
+ * a NO-OP on a cluster the loop already converges every tick (PROVISIONING,
+ * plain UPDATING) and refused on a draining or retired one. Its outcome names
+ * which status it moved FROM; read its own `--help` for the shapes.
  *
  * All five responses are DISCRIMINATED outcomes rather than a flat record, so
  * each has its own printer instead of a shared one — in

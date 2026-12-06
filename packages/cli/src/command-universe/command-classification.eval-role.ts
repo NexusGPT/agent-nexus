@@ -25,15 +25,15 @@ import type { CommandDisposition } from "./disposition";
 /** 73 leaves, `eval conv list` … `role workspace-grants`. */
 export const EVAL_TO_ROLE: Readonly<Record<string, CommandDisposition>> = {
   // Golden-conversation authoring. `conv list` is a read with no required
-  // input, but it is NOT `safe`: the namespace is whitelist-gated on
-  // PROMPT_EVAL and the swept organization holds no opt-in, so the deployed
-  // API answers the flag guard's generic 403 ("This feature is not enabled
-  // for your organization") — a sentence `policy-refusal.sh` deliberately
-  // does not match (broadening that list is the silent-and-permanent failure
-  // its own header warns about). A `safe` row here would be a permanently
-  // red sweep leaf, red for the flag working as designed. Every other verb
-  // needs an id or mutates, and `conv new` is an interactive REPL that
-  // creates a conversation the moment it starts.
+  // input, and it stays `registration-only` rather than `safe` until a sweep
+  // has been watched answering it 200 for the swept organization: the
+  // namespace used to sit behind a feature flag that organization lacked, and
+  // a `safe` row nobody has seen pass is a sweep leaf that may be red on day
+  // one. Every other verb needs an id or mutates, and `conv new` is an
+  // interactive REPL that creates a conversation the moment it starts.
+  // debt: `conv list` and `run list` are not swept, so a broken list route on
+  //       either namespace reaches no sweep.
+  //       Upgrade trigger: one sweep run reading both lists 200 for the swept org.
   "eval conv list": "registration-only",
   "eval conv create": "registration-only",
   "eval conv get": "registration-only",
@@ -45,14 +45,11 @@ export const EVAL_TO_ROLE: Readonly<Record<string, CommandDisposition>> = {
   "eval conv checkpoint": "registration-only",
   "eval conv ready": "registration-only",
   "eval conv new": "never-execute",
-  // Eval runs. `run list` is a read with no required input and is NOT `safe`,
-  // for the same reason `conv list` above is not: the namespace is
-  // whitelist-gated on PROMPT_EVAL, and the swept organization holds no
-  // opt-in, so the deployed API answers the flag guard's generic 403 that
-  // `policy-refusal.sh` deliberately does not match. Every other verb needs an
-  // id or mutates — and `run create` is the one leaf in this CLI that would
-  // spend real money on every sweep, because each cell runs the agent live
-  // with its tools and then calls a judge.
+  // Eval runs. `run list` is a read with no required input and stays
+  // `registration-only` for the same reason `conv list` above does. Every
+  // other verb needs an id or mutates — and `run create` is the one leaf in
+  // this CLI that would spend real money on every sweep, because each cell
+  // runs the agent live with its tools and then calls a judge.
   "eval run create": "registration-only",
   "eval run preview": "registration-only",
   "eval run list": "registration-only",

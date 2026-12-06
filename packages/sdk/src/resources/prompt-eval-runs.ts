@@ -12,7 +12,6 @@ import { BaseResource } from "./base-resource";
 
 /**
  * PROMPT EVAL RUNS — the matrix. Accessed via `client.promptEvalRuns`.
- * Feature-flag gated (PROMPT_EVAL, whitelist): orgs without the flag get 403.
  *
  * ## The loop
  *

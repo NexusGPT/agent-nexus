@@ -15,7 +15,6 @@ import { BaseResource } from "./base-resource";
 
 /**
  * GOLDEN CONVERSATIONS — authoring. Accessed via `client.goldenConversations`.
- * Feature-flag gated (PROMPT_EVAL, whitelist): orgs without the flag get 403.
  *
  * ## The authoring loop
  *

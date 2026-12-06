@@ -45,12 +45,15 @@ export type VibeTenantClusterDisableOutcome =
  * `AdminVibeTenantClusterForceConvergeOutcomeSchema` in
  * `packages/types/src/api/domains/admin/zadmin-vibe-tenant-cluster-operator-repair.ts` — see
  * that file for what each variant means. `forced` is the only variant where a
- * converge will actually run: `already_converging` covers PROVISIONING /
- * UPDATING / DEGRADED, all of which the reconcile loop already retries every
- * tick, so this lever is a genuine no-op on a cluster already stuck DEGRADED.
+ * converge will actually run, and its `from` is the status the row was read at —
+ * HEALTHY, a ROLLING cluster's UPDATING, or DEGRADED re-stamped — optional
+ * because a server predating the field sends none. `already_converging` covers
+ * PROVISIONING / UPDATING, which the reconcile loop already retries every tick;
+ * a DEGRADED cluster is forced and re-stamped instead, so this lever is not a
+ * no-op on one.
  */
 export type VibeTenantClusterForceConvergeOutcome =
-  | { kind: "forced"; reason: string }
+  | { kind: "forced"; from?: VibeTenantClusterStatus; reason: string }
   | { kind: "already_converging"; status: VibeTenantClusterStatus }
   | { kind: "reconcile_paused"; status: VibeTenantClusterStatus; pausedReason: string | null }
   | { kind: "not_converging"; status: VibeTenantClusterStatus }

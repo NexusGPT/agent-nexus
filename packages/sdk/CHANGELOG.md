@@ -1,5 +1,15 @@
 # @agent-nexus/sdk
 
+## 6.0.1
+### Patch Changes
+
+- fd7cd92: Prompt Lab is no longer described as feature-flag gated
+  
+  `client.goldenConversations` and `client.promptEvalRuns` no longer say an organization needs a
+  flag: the golden-conversation and eval-run routes are open to every organization, so the
+  `403` for a missing flag is gone. The CLI's `eval conv list` and `eval run list` keep their
+  sweep disposition until a sweep has been seen reading both lists.
+
 ## 6.0.0
 ### Major Changes
 

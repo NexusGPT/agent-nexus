@@ -1,5 +1,16 @@
 # @agent-nexus/cli
 
+## 2.5.1
+### Patch Changes
+
+- e111c7a: A forced converge on a tenant cluster that is paused between the read and the write now reports `reconcile_paused` instead of answering `forced` over a write the reconcile sweep will never pick up. The operator-repair description and the CLI's repair output name the pause as the reason, and an absent `from` status is reported as unreported rather than rendered raw.
+- fd7cd92: Prompt Lab is no longer described as feature-flag gated
+  
+  `client.goldenConversations` and `client.promptEvalRuns` no longer say an organization needs a
+  flag: the golden-conversation and eval-run routes are open to every organization, so the
+  `403` for a missing flag is gone. The CLI's `eval conv list` and `eval run list` keep their
+  sweep disposition until a sweep has been seen reading both lists.
+
 ## 2.5.0
 ### Minor Changes
 

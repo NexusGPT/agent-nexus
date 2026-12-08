@@ -95,6 +95,12 @@ export interface PromptAssistantThreadResponse {
   progress: PromptAssistantThreadProgress;
 }
 
+/** Response from `client.promptAssistant.deleteThread()`. */
+export interface DeletePromptAssistantThreadResponse {
+  /** Always `true` on success. */
+  deleted: true;
+}
+
 export interface AwaitThreadOptions {
   /**
    * How long the SERVER holds the request, 1..55 s (default 55).
@@ -312,8 +318,8 @@ export class PromptAssistantResource extends BaseResource {
     );
   }
 
-  async deleteThread(threadId: string): Promise<{ deleted: boolean }> {
-    return this.http.request<{ deleted: boolean }>(
+  async deleteThread(threadId: string): Promise<DeletePromptAssistantThreadResponse> {
+    return this.http.request<DeletePromptAssistantThreadResponse>(
       "DELETE",
       `/prompt-assistant/threads/${threadId}`
     );

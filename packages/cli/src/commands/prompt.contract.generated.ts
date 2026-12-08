@@ -30,6 +30,7 @@ export const PROMPT_COMPARE_CONTRACT = {
   name: "PromptCompare",
   method: "GET",
   route: "/public/v1/agents/:agentId/prompt-compare",
+  responseListKey: "changes",
   fields: [
     { path: "PathVars.agentId", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "Params.a", slot: "Params", type: "string", required: true, depth: 0 },

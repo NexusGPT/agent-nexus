@@ -597,7 +597,7 @@ export class WorkflowsResource extends BaseResource {
    * @param workflowId - Workflow UUID.
    * @param executionId - Execution UUID.
    * @param nodeId - Node UUID.
-   * @returns Node execution result with input, output, and logs.
+   * @returns Node execution result with input, output, metadata and timing.
    */
   async getNodeExecutionResult(
     workflowId: string,

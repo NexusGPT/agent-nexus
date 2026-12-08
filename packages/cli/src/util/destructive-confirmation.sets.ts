@@ -12,8 +12,10 @@ import { confirmsBeforeActing, v1LeafPath } from "../commands/v1/v1-route-confir
 export const CONFIRMS_BEFORE_ACTING: readonly string[] = [
   "access-card delete",
   "agent delete",
+  "agent workspace detach",
   "agent-skill delete",
   "agent-tool delete",
+  "analytics report delete",
   "apps delete",
   "apps deployments cancel",
   "apps domains remove",
@@ -36,6 +38,7 @@ export const CONFIRMS_BEFORE_ACTING: readonly string[] = [
   "eval run abort",
   "folder delete",
   "html-template delete",
+  "permissions update-org-settings",
   "phone-number buy",
   "phone-number release",
   "prompt variant archive",
@@ -79,6 +82,9 @@ export const NOT_DESTRUCTIVE: Readonly<Record<string, string>> = {
   "execution cancel":
     "Stops a PENDING/RUNNING execution and its loop children. The execution records and " +
     "every node result already produced survive; nothing stored is removed.",
+  "permissions revoke-impact":
+    "A READ despite the word: it reports which grants `permissions revoke` WOULD remove, " +
+    "for the same tuple, and removes nothing. The route is a POST only because it takes a body.",
   "workspace restore":
     "Recovers deleted files from the S3 backup. It only ever ADDS objects back — its own " +
     "help states live files are never overwritten — so there is nothing to lose by running it.",

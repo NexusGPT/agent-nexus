@@ -75,10 +75,10 @@ export interface DeploymentDetail extends DeploymentSummary {
   settings: unknown;
   /**
    * State of the underlying provider connection, or `null` when the channel
-   * needs none. Derived from the OAuth connection's status, falling back to the
-   * API-key connection's.
+   * needs none. The OAuth connection's status, falling back to the API-key
+   * connection's — both read off the one `OAuthConnectionStatus` column type.
    */
-  connectionStatus: string | null;
+  connectionStatus: OAuthConnectionStatus | null;
   /**
    * State of the channel's inbound webhook subscription.
    *
@@ -88,6 +88,9 @@ export interface DeploymentDetail extends DeploymentSummary {
    */
   inboundWebhook?: InboundWebhookState | null;
 }
+
+/** `OAuthConnection.status` and `ApiKeyConnection.status`, restated from the Postgres enum. */
+export type OAuthConnectionStatus = "CONNECTED" | "EXPIRING_SOON" | "NEEDS_REAUTH" | "DISCONNECTED";
 
 /** Whether a deployment's inbound webhook is live, and until when. */
 export interface InboundWebhookState {

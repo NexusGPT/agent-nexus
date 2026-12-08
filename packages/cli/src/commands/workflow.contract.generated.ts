@@ -51,7 +51,8 @@ export const WORKFLOW_LIST__PARAMS_STATUS = {
   contractValues: [
     "DRAFT",
     "PUBLISHED",
-    "ARCHIVED"
+    "ARCHIVED",
+    "PAUSED"
   ]
 } as const satisfies ContractEnum;
 
@@ -123,7 +124,7 @@ export const WORKFLOW_LIST_CONTRACT = {
   fields: [
     { path: "Params.page", slot: "Params", type: "integer", required: false, depth: 0 },
     { path: "Params.limit", slot: "Params", type: "integer", required: false, depth: 0 },
-    { path: "Params.status", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["DRAFT", "PUBLISHED", "ARCHIVED"] },
+    { path: "Params.status", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["DRAFT", "PUBLISHED", "ARCHIVED", "PAUSED"] },
     { path: "Params.search", slot: "Params", type: "string", required: false, depth: 0 },
     { path: "Params.folder", slot: "Params", type: "string", required: false, depth: 0 }
   ]

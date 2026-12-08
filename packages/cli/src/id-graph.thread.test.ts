@@ -25,7 +25,8 @@ const AGENT_SOURCE = {
   kind: "producer-leaf" as const,
   param: "agentId",
   leaf: "agent list",
-  route: "/public/v1/agents"
+  route: "/public/v1/agents",
+  rows: { kind: "data" as const }
 };
 
 const body = (rows: readonly unknown[]): string => JSON.stringify({ success: true, data: rows });
@@ -43,7 +44,7 @@ describe("planThread", () => {
     // The threaded record is what the race re-check is later asked about, so it
     // has to carry the producer and the param, not just the value.
     expect(plan.kind === "ready" && plan.threaded).toEqual([
-      { param: "agentId", producer: "agent list", id: "a-1" }
+      { param: "agentId", producer: "agent list", id: "a-1", rows: { kind: "data" } }
     ]);
   });
 
@@ -114,7 +115,8 @@ describe("planThread", () => {
       kind: "producer-leaf" as const,
       param: "toolId",
       leaf: "tool list",
-      route: "/public/v1/tools"
+      route: "/public/v1/tools",
+      rows: { kind: "data" as const }
     };
     const plan = planThread(
       leafWith([second]),
@@ -147,7 +149,8 @@ describe("planThread", () => {
       kind: "producer-leaf" as const,
       param: "toolId",
       leaf: "tool list",
-      route: "/public/v1/tools"
+      route: "/public/v1/tools",
+      rows: { kind: "data" as const }
     };
     const plan = planThread(
       leafWith([AGENT_SOURCE, second]),

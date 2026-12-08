@@ -187,8 +187,13 @@ test("the audit's reach is bounded and does not silently shrink", () => {
   // that stops resolving contributes no descriptor, so it can HIDE one — and the
   // gate would go green while covering less. Reported as a ceiling so a refactor
   // that breaks resolution is loud rather than quietly narrowing.
+  //
+  // 1, and it is `deployment duplicate`: the SDK method is @deprecated and no v1
+  // route exists for it, which `descriptor-match.test.ts` pins as permanent.
+  // Every other leaf resolves — including the ones calling the generated
+  // `client.v1.<contract>.<route>()` surface, which `sdkRouteIndex` reads.
   assert.ok(
-    audit.unresolvedLeaves <= 8,
+    audit.unresolvedLeaves <= 1,
     `${audit.unresolvedLeaves} leaves name an SDK call this scan cannot resolve to a route; ` +
       `each one can hide an unclassified descriptor`
   );

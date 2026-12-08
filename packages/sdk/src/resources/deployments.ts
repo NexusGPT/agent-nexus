@@ -1,7 +1,11 @@
 import type { AvatarSession, EndAvatarSessionResponse } from "../types/avatars";
 import type {
+  AttachedWhatsAppTemplateMessage,
   AttachWhatsAppTemplateBody,
+  DetachDeploymentTemplateResponse,
   UpdateDeploymentTemplateBody,
+  UpdateDeploymentTemplateSettingsResponse,
+  UpdatedWhatsAppTemplateMessage,
   WhatsAppTemplateMessage
 } from "../types/channels";
 import type { PageResponse } from "../types/common";
@@ -210,8 +214,8 @@ export class DeploymentsResource extends BaseResource {
   async attachDeploymentTemplate(
     deploymentId: string,
     body: AttachWhatsAppTemplateBody
-  ): Promise<WhatsAppTemplateMessage> {
-    return this.http.request<WhatsAppTemplateMessage>(
+  ): Promise<AttachedWhatsAppTemplateMessage> {
+    return this.http.request<AttachedWhatsAppTemplateMessage>(
       "POST",
       `/deployments/${deploymentId}/whatsapp-templates`,
       { body }
@@ -222,8 +226,8 @@ export class DeploymentsResource extends BaseResource {
     deploymentId: string,
     templateId: string,
     body: UpdateDeploymentTemplateBody
-  ): Promise<WhatsAppTemplateMessage> {
-    return this.http.request<WhatsAppTemplateMessage>(
+  ): Promise<UpdatedWhatsAppTemplateMessage> {
+    return this.http.request<UpdatedWhatsAppTemplateMessage>(
       "PATCH",
       `/deployments/${deploymentId}/whatsapp-templates/${templateId}`,
       { body }
@@ -233,8 +237,8 @@ export class DeploymentsResource extends BaseResource {
   async detachDeploymentTemplate(
     deploymentId: string,
     templateId: string
-  ): Promise<{ detached: boolean }> {
-    return this.http.request<{ detached: boolean }>(
+  ): Promise<DetachDeploymentTemplateResponse> {
+    return this.http.request<DetachDeploymentTemplateResponse>(
       "DELETE",
       `/deployments/${deploymentId}/whatsapp-templates/${templateId}`
     );
@@ -243,8 +247,8 @@ export class DeploymentsResource extends BaseResource {
   async updateDeploymentTemplateSettings(
     deploymentId: string,
     body: { allowAgentToCreateAndSendTemplates?: boolean }
-  ): Promise<{ updated: boolean }> {
-    return this.http.request<{ updated: boolean }>(
+  ): Promise<UpdateDeploymentTemplateSettingsResponse> {
+    return this.http.request<UpdateDeploymentTemplateSettingsResponse>(
       "PATCH",
       `/deployments/${deploymentId}/whatsapp-templates/settings`,
       { body }

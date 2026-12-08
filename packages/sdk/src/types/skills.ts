@@ -1,4 +1,5 @@
 import type { ModelConfig, ModelProvider } from "./common";
+import type { DocumentSourceType, DocumentStatus, DocumentType } from "./documents";
 import type { FolderRef, WorkflowStatus, WorkflowTriggerType } from "./workflows";
 
 /** What an AI task does — `AITask.category`, restated from the Postgres enum. */
@@ -751,7 +752,8 @@ export interface TestExternalToolBody {
 
 /** Response from `client.skills.initiateClientCredentials()`. */
 export interface InitiateClientCredentialsResponse {
-  success: boolean;
+  /** Always `true`: a failed token fetch is thrown, never returned. */
+  success: true;
   credentialId: string;
 }
 
@@ -803,12 +805,12 @@ export interface CollectionDocument {
   id: string;
   /** Document name. */
   name: string;
-  /** Document type discriminator. */
-  type: string;
-  /** Processing status. */
-  status: string;
-  /** Where the document came from, or `null` for a direct upload. */
-  sourceType: string | null;
+  /** Document type. */
+  type: DocumentType;
+  /** Processing status. `READY` is terminal success. */
+  status: DocumentStatus;
+  /** Where the document's content came from. Always set. */
+  sourceType: DocumentSourceType;
   /** ISO 8601 creation timestamp. */
   createdAt: string;
 }

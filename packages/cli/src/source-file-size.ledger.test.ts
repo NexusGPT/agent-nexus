@@ -165,35 +165,51 @@ const CEILING_LINES = 150;
  * pinned to EQUALITY in both directions, so a stale one reds either way.
  */
 const LEDGER: Readonly<Record<string, number>> = {
-  "cli-surface.generated.ts": 1156,
+  // GENERATED, RAISED +15: one surface row per hand-written `analytics report`,
+  // `agent workspace` and `permissions` leaf. The surface IS the command tree, so
+  // the only way to shrink it is to remove a command.
+  "cli-surface.generated.ts": 1171,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
-  // BUDGET, not a violation count.
-  "commands/agent.contract.generated.ts": 233,
-  "commands/analytics.contract.generated.ts": 169,
+  // BUDGET, not a violation count. RAISED +30 for the two `agent workspace` routes it
+  // now binds.
+  "commands/agent.contract.generated.ts": 263,
+  // GENERATED, RAISED +238: the five `analytics report` routes it now binds, each
+  // carrying the structured query's own enums. Same reason as the agent contract.
+  "commands/analytics.contract.generated.ts": 407,
   // +6, RAISED: one import and one `onDeprecation:` line, plus why the raw
   // `nexus api <path>` door needed wiring — it is the only way onto a route with
   // no typed command. The reporting is already its own file, so shrinking back
   // would mean moving an unrelated concern out to make room: the wrong reason.
-  "commands/channel.contract.generated.ts": 167,
-  "commands/collection.contract.generated.ts": 174,
-  "commands/contract-help.ledger.ts": 600,
-  "commands/conversation.contract.generated.ts": 168,
+  // GENERATED, RAISED +1: the contract gained the typed `actions[].type` field of a
+  // WhatsApp quick-reply template, and the generator mirrors one row per field.
+  "commands/channel.contract.generated.ts": 168,
+  // GENERATED, RAISED +2, and likewise conversation (+1), eval (+2), role (+3),
+  // tracing (+1) and tracks (+10) below: the generator records, per list route, the
+  // key its rows are printed under, so the id-thread sweep reads a producer in the
+  // shape it prints. One line per list route, so the size follows the contract.
+  "commands/collection.contract.generated.ts": 176,
+  "commands/conversation.contract.generated.ts": 169,
   "commands/customer.contract.generated.ts": 151,
   "commands/deployment.contract.generated.ts": 323,
-  "commands/eval.contract.generated.ts": 219,
+  "commands/eval.contract.generated.ts": 221,
   "commands/help-suggestions.ledger.ts": 2258,
-  "commands/permissions.contract.generated.ts": 167,
-  "commands/role.contract.generated.ts": 553,
+  // GENERATED, RAISED +168: the five `permissions` routes it now binds. Same reason as
+  // the agent contract.
+  "commands/permissions.contract.generated.ts": 335,
+  "commands/role.contract.generated.ts": 556,
   // GENERATED, same reason as the agent contract above.
   "commands/task.contract.generated.ts": 284,
-  "commands/tracing.contract.generated.ts": 232,
-  "commands/tracks.contract.generated.ts": 581,
+  "commands/tracing.contract.generated.ts": 233,
+  "commands/tracks.contract.generated.ts": 591,
   "docs-page.frontmatter.ts": 390,
   "id-graph.leaf-residue.ts": 161,
-  "id-graph.uncovered.generated.ts": 360,
-  "json-shape.generated.ts": 481,
+  // GENERATED, RAISED +6: one row per new leaf the id-graph classifies as not
+  // threadable (a write, or a leaf with no provable method), each naming its reason.
+  "id-graph.uncovered.generated.ts": 366,
+  // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf.
+  "json-shape.generated.ts": 496,
   "probe-barrier.ts": 666
 };
 
@@ -211,7 +227,7 @@ const LEDGER: Readonly<Record<string, number>> = {
  * explicit decision this gate exists to buy. Draining rows lowers it in the same
  * change and passes in silence.
  */
-const LEDGER_CEILING = 21;
+const LEDGER_CEILING = 20;
 
 /** The directory this spec lives in, which IS `packages/cli/src`. */
 const SRC_ROOT = dirname(fileURLToPath(import.meta.url));

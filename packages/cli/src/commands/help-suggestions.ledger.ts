@@ -110,7 +110,7 @@
  * spec for `channel-01`, and it is the shape any future `defect` row is retired
  * by — a test of the CLI, never of this ledger.
  *
- * ⚠️ THIS FILE IMPORTS NOTHING. Same reason as `contract-help.ledger.ts`: a
+ * ⚠️ THIS FILE IMPORTS NOTHING. Same reason as `contract-help.ledger.ts` and its parts: a
  * ledger that imports a command file drags in that file's generated contract
  * module, and the drift check runs the generators against a tree it has just
  * wiped. `help-suggestions.ledger.test.ts` fails on any import statement here.

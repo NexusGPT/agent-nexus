@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { deriveIdGraph } from "../../src/id-graph";
 import { typeStrippedScriptArgv } from "../../src/type-stripped-script";
 
 /**
@@ -61,12 +62,12 @@ import { typeStrippedScriptArgv } from "../../src/type-stripped-script";
  * text was NOT SCORED, whatever colour its block is.
  *
  *   · N1, `bindCommand(list, AGENT_SKILL_LIST_CONTRACT)` deleted — the leaf
- *     leaves the graph, so its row is gone AND `vanished` falls 4 -> 3.
+ *     leaves the graph, so its row is gone AND `vanished` falls by one.
  *     In the old single-block shape, one arrow: the `agent-skill list` name.
  *     The count, `failed`, the `not.toMatch` and `reached` were UNSCORED.
  *   · N2, `bindCommand(list, TOOL_LIST_CONTRACT)` deleted — `agent-tool list`
  *     is the fourth `agentId` consumer and the one that block does not name,
- *     so only the count moves. One arrow: `expected 3 to be 4`.
+ *     so only the count moves. One arrow: the count's, one short.
  *
  * ⚠️ SO THE ORDER OF THE ARMS IS NOT THE VARIABLE, AND MOVING THEM FIXES ONE
  * MUTANT RATHER THAN THE CLASS. With the count first, N1 scores the count and
@@ -131,6 +132,27 @@ import { typeStrippedScriptArgv } from "../../src/type-stripped-script";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIXTURE = join(HERE, "fake-nexus.ts");
 
+/**
+ * Each producer's real list shape, handed to the fake so it answers `{ reports }`
+ * where the CLI prints `{ reports }` — never a universal `{ data }`, which is what
+ * let a reader blind to every route-document producer pass this file.
+ *
+ * ⚠️ THIS IS THE DERIVATION FEEDING BOTH SIDES, so it cannot catch a WRONG
+ * derivation — the fake and the reader would agree on it. That half is
+ * `src/id-graph.list-shape.test.ts`, which pins the shapes against literals read
+ * off each command's printer. What this catches is a READER that ignores the
+ * shape it is handed, which is the defect that shipped.
+ */
+const LIST_SHAPES = JSON.stringify(
+  Object.fromEntries(
+    deriveIdGraph().executable.flatMap((leaf) =>
+      leaf.sources.flatMap((source) =>
+        source.kind === "producer-leaf" ? [[source.leaf, source.rows] as const] : []
+      )
+    )
+  )
+);
+
 interface Run {
   readonly code: number;
   readonly stdout: string;
@@ -143,7 +165,7 @@ function sweep(env: Readonly<Record<string, string>>): Promise<Run> {
   return new Promise<Run>((resolve, reject) => {
     const proc = spawn(process.execPath, typeStrippedScriptArgv("scripts/id-thread-sweep.ts"), {
       cwd: join(HERE, "..", ".."),
-      env: { ...process.env, NEXUS_BIN: `node ${FIXTURE}`, ...env }
+      env: { ...process.env, NEXUS_BIN: `node ${FIXTURE}`, FAKE_LIST_SHAPES: LIST_SHAPES, ...env }
     });
 
     let stdout = "";
@@ -241,6 +263,21 @@ describe("the id-thread sweep, end to end", () => {
 
     it("reports no needs-input skips", () => {
       expect(summary.needsInput).toBe(0);
+    });
+
+    // 🔴 ONE CONSUMER PER ROUTE-DOCUMENT PRODUCER, BY NAME. Each producer below
+    // prints its rows under the route's own key — `reports`, `servers`, `items`,
+    // `tracks` — and the reader used to see none of them. The mutant that reds all
+    // four: drop the `shape.key` branch from `rowsFrom` so it reads `data` only;
+    // every leaf behind these producers then reports SKIPPED_NO_ID, and the
+    // no-id count above moves with them.
+    it.each([
+      ["analytics report get", "analytics report list"],
+      ["mcp-server get", "mcp-server list"],
+      ["external-tool get", "external-tool list"],
+      ["tracks get", "tracks list"]
+    ])("REACHES %s, threaded from %s", (consumer) => {
+      expect(run.stdout).toMatch(new RegExp(`^REACHED\\s+${consumer}\\b`, "m"));
     });
   });
 
@@ -391,7 +428,7 @@ describe("a row deleted between the list call and the read", () => {
   describe("when the producer still lists other rows", () => {
     // `agent list` publishes a doomed row once, then never again; any consumer
     // handed it answers `not-found` (4) with a NOT_FOUND document - which is
-    // precisely what the live 404s were. Three leaves consume `agentId`.
+    // precisely what the live 404s were. Five leaves consume `agentId`.
     let run: Run;
     let summary: ReturnType<typeof counts>;
 
@@ -473,10 +510,10 @@ describe("a row deleted between the list call and the read", () => {
     });
 
     it("counts every agentId consumer as vanished", () => {
-      // Four leaves take `agentId`, and none of them may be called a no-id skip.
-      // The three named above are three of the four; this is the only arm that
-      // sees the fourth, which is why it must be able to fail on its own.
-      expect(summary.vanished).toBe(4);
+      // Five leaves take `agentId`, and none of them may be called a no-id skip.
+      // The three named above are three of the five; this is the only arm that
+      // sees the other two, which is why it must be able to fail on its own.
+      expect(summary.vanished).toBe(5);
     });
 
     it("fails nothing", () => {
@@ -555,7 +592,7 @@ describe("a row deleted between the list call and the read", () => {
 describe("a producer re-read that comes back unreadable", () => {
   // `agent list` publishes the doomed row once, so a consumer threads it and
   // gets a not-found — and the re-read that not-found triggers answers exit 0
-  // with an error page. Three leaves consume `agentId`.
+  // with an error page. Five leaves consume `agentId`.
   let run: Run;
   let summary: ReturnType<typeof counts>;
 
@@ -634,8 +671,9 @@ describe("a producer re-read that comes back unreadable", () => {
  *
  * ── HOW A CASE LANDS AT A CHOSEN `provisioned` ──────────────────────────────
  *
- * 31 executable leaves. `tracks list` feeds 10 of them, `agent list` 4,
- * `collection list` 3, `execution list` 2, `document list` 2, `mcp-server list` 1.
+ * 34 executable leaves. `tracks list` feeds 10 of them, `agent list` 5,
+ * `collection list` 3, `analytics report list` 2, `execution list` 2,
+ * `document list` 2, `mcp-server list` 1.
  * `FAKE_EMPTY_PRODUCERS` empties named
  * producers only, so the arithmetic is exact and the boundary is reachable from
  * both sides. Every case asserts the number it landed on rather than only the
@@ -643,9 +681,10 @@ describe("a producer re-read that comes back unreadable", () => {
  * new figure, instead of sliding one of them past the boundary in silence.
  */
 
-/** 31 - (10 + 4 + 3 + 2 + 2) = 10, EXACTLY the floor, which must pass. */
-const AT_FLOOR_PRODUCERS = "tracks list,agent list,collection list,execution list,document list";
-/** 31 - (10 + 4 + 3 + 2 + 2 + 1) = 9, under the floor, which must not. */
+/** 34 - (10 + 5 + 3 + 2 + 2 + 2) = 10, EXACTLY the floor, which must pass. */
+const AT_FLOOR_PRODUCERS =
+  "tracks list,agent list,collection list,analytics report list,execution list,document list";
+/** 34 - (10 + 5 + 3 + 2 + 2 + 2 + 1) = 9, under the floor, which must not. */
 const BELOW_FLOOR_PRODUCERS = `${AT_FLOOR_PRODUCERS},mcp-server list`;
 
 describe("the provisioned floor", () => {
@@ -664,7 +703,7 @@ describe("the provisioned floor", () => {
     }, ONE_SWEEP);
 
     it("reports the provisioned population it landed on", () => {
-      expect(provisioned).toEqual({ provisioned: 9, executable: 31, floor: 10 });
+      expect(provisioned).toEqual({ provisioned: 9, executable: 34, floor: 10 });
     });
 
     // Neither of the other two non-zero rungs applies, so 8 is the only code
@@ -678,8 +717,8 @@ describe("the provisioned floor", () => {
       expect(summary.failed).toBe(0);
     });
 
-    it("counts 22 no-id skips", () => {
-      expect(summary.noId).toBe(22);
+    it("counts 25 no-id skips", () => {
+      expect(summary.noId).toBe(25);
     });
 
     it("exits 8", () => {
@@ -714,7 +753,7 @@ describe("the provisioned floor", () => {
     });
 
     it("reports the provisioned population it landed on", () => {
-      expect(provisioned).toEqual({ provisioned: 10, executable: 31, floor: 10 });
+      expect(provisioned).toEqual({ provisioned: 10, executable: 34, floor: 10 });
     });
 
     it("fails nothing", () => {
@@ -727,9 +766,9 @@ describe("the provisioned floor", () => {
   });
 
   describe("on the concurrent-delete race, however many rows it takes", () => {
-    // 🔴 THE SELECTIVITY CASE. 22 leaves are SKIPPED_ID_VANISHED, so only 9 are
-    // reached — UNDER the floor of 10 — and every one of those 22 HAD a
-    // fixture, so provisioned is still the full 31 and the run passes. A floor
+    // 🔴 THE SELECTIVITY CASE. 25 leaves are SKIPPED_ID_VANISHED, so only 9 are
+    // reached — UNDER the floor of 10 — and every one of those 25 HAD a
+    // fixture, so provisioned is still the full 34 and the run passes. A floor
     // keyed on `reached` exits 8 here and calls a race a coverage outage.
     let run: Run;
     let summary: ReturnType<typeof counts>;
@@ -745,8 +784,8 @@ describe("the provisioned floor", () => {
       summary = counts(run.stdout);
     }, SLOW_SWEEP);
 
-    it("counts 22 rows as vanished", () => {
-      expect(summary.vanished).toBe(22);
+    it("counts 25 rows as vanished", () => {
+      expect(summary.vanished).toBe(25);
     });
 
     it("counts none of them as a no-id skip", () => {
@@ -775,7 +814,7 @@ describe("the provisioned floor", () => {
     });
 
     it("keeps the FULL provisioned population, because a vanished row HAD a fixture", () => {
-      expect(provisionedOf(run.stdout).provisioned).toBe(31);
+      expect(provisionedOf(run.stdout).provisioned).toBe(34);
     });
 
     it("exits 0", () => {
@@ -800,7 +839,7 @@ describe("the provisioned floor", () => {
     });
 
     it("reports the provisioned population it landed on", () => {
-      expect(provisionedOf(run.stdout).provisioned).toBe(21);
+      expect(provisionedOf(run.stdout).provisioned).toBe(24);
     });
 
     it("keeps NOTHING EXISTED TO TEST WITH", () => {
@@ -808,7 +847,7 @@ describe("the provisioned floor", () => {
     });
 
     it("names the unexercised namespace and its share of the harness", () => {
-      expect(run.stdout).toMatch(/^\s+10 leaves in `tracks` unexercised - 32% of this harness/m);
+      expect(run.stdout).toMatch(/^\s+10 leaves in `tracks` unexercised - 29% of this harness/m);
     });
 
     it("names the remedy", () => {

@@ -21,6 +21,7 @@ export const CHAT_HISTORY_LIST_CONTRACT = {
   name: "ChatHistoryList",
   method: "GET",
   route: "/public/v1/deployments/:deploymentId/chat/messages",
+  responseListKey: "messages",
   fields: [
     { path: "PathVars.deploymentId", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "Params.before", slot: "Params", type: "string", required: false, depth: 0 },

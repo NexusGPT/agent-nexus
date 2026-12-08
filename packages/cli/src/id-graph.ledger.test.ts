@@ -209,7 +209,26 @@ const gate = shrinkOnlyLedger({
   // the sweep must never run it regardless: it stamps a server roll generation and
   // degrades the cluster, so the next converge rolls every one of its servers.
   //
-  // 329 -> 332 for three bound writes (NEX-8222), each `bound-but-mutates`:
+  // 329 -> 339: ten new leaves taking an id, the hand-written layer over three
+  // v1 contracts — `analytics report …`, `agent workspace …` and four
+  // `permissions` verbs. Three write and ARE bound, so they are
+  // `bound-but-mutates` and the residue is correct: `agent workspace attach`
+  // (POST), `analytics report update` and `permissions update-relation` (PATCH).
+  // Three more write and carry no enum to bind — `analytics report delete`,
+  // `analytics report run` and `agent workspace detach` — and a binding would
+  // only move them to `bound-but-mutates`, never into the sweep. The four reads
+  // among the ten arrived unbound and are bound by the entry below.
+  //
+  // 339 -> 335: those four reads were bound. `analytics report get` and `runs`
+  // take their `:id` from `analytics report list`, bound alongside them, and
+  // `agent workspace list` takes its `:agentId` from `agent list` — all three by
+  // the route-prefix rule, so all three are executable. `permissions
+  // list-accessible` is threadable but NOT executable: its `:resourceType` is a
+  // closed enum, declared `enum-not-an-id` in `id-graph.residue.ts` exactly as
+  // `permissions access` declares its own, so it leaves this ledger with a stated
+  // reason rather than an unprovable method.
+  //
+  // 335 -> 338 for three bound writes (NEX-8222), each `bound-but-mutates`:
   // `deployment avatar-session-end <deployment-id> <session-id>` binds
   // `DeploymentAvatarSessionEnd`, a POST; `vault set <provider>` binds
   // `VaultSecretPut`, a PUT; `vault delete <provider>` binds `VaultSecretDelete`,
@@ -219,7 +238,7 @@ const gate = shrinkOnlyLedger({
   // call, or replace or delete a provider key its whole organization runs on.
   // `deployment avatar-session` is not a fourth row because it is
   // `never-execute`, which is outside this population altogether.
-  ceiling: 332,
+  ceiling: 338,
   remedy:
     "Add a `bindCommand(...)` call to the leaf so its HTTP method is provable, or declare it " +
     "in `id-graph.leaf-residue.ts` with the refusal verbatim. Regenerating the ledger " +

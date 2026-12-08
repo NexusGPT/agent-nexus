@@ -4,6 +4,7 @@ import type {
   ConnectToolOAuthResponse,
   CreatePipedreamCredentialBody,
   CreatePipedreamCredentialResponse,
+  DeleteToolCredentialResponse,
   HandshakeStatusResponse
 } from "../types/tool-connection";
 import { BaseResource } from "./base-resource";
@@ -114,8 +115,16 @@ export class ToolConnectionResource extends BaseResource {
    *
    * @param toolId - Marketplace tool ID.
    * @param credentialId - Credential UUID to delete.
+   * @returns `{ deleted: true }` — a credential that does not exist, or is filed
+   *   under another tool, is refused rather than answered.
    */
-  async deleteCredential(toolId: string, credentialId: string): Promise<void> {
-    await this.http.request("DELETE", `/tools/${toolId}/credentials/${credentialId}`);
+  async deleteCredential(
+    toolId: string,
+    credentialId: string
+  ): Promise<DeleteToolCredentialResponse> {
+    return this.http.request<DeleteToolCredentialResponse>(
+      "DELETE",
+      `/tools/${toolId}/credentials/${credentialId}`
+    );
   }
 }

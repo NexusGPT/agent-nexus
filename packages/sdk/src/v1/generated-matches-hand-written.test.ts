@@ -107,17 +107,7 @@ export type PhoneNumbersParity = [
   Expect<
     Equals<PhoneNumbersResource["searchAvailable"], V1PhoneNumbers["phoneNumberSearchAvailable"]>
   >,
-  // DIVERGENCE, AND CONTRACT DRIFT — `release(id)`: the route is `noResponse` in
-  // the contract, so the generated method returns `unknown`, while the
-  // hand-written one promises `ReleasePhoneNumberResponse`. Nothing the server
-  // validates backs that promise. NOT caller-safe: switching would take a typed
-  // result away from every caller. The cure is a `Response` on the descriptor.
-  Expect<
-    Equals<Equals<PhoneNumbersResource["release"], V1PhoneNumbers["phoneNumberRelease"]>, false>
-  >,
-  Expect<
-    Equals<CallerSafe<PhoneNumbersResource["release"], V1PhoneNumbers["phoneNumberRelease"]>, false>
-  >
+  Expect<Equals<PhoneNumbersResource["release"], V1PhoneNumbers["phoneNumberRelease"]>>
 ];
 
 // ─── assets — a multipart upload ────────────────────────────────────────────

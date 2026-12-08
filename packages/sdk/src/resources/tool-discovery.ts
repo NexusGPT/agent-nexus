@@ -222,7 +222,8 @@ export class ToolDiscoveryResource extends BaseResource {
    *
    * @param toolId - Marketplace tool ID.
    * @param body - Action, input parameters, and optional credential.
-   * @returns Execution result with success status, tool/action info, and result data.
+   * @returns The tool and action that ran, and the third party's own output as
+   *   `result`. A failed action rejects with an error; it is never returned.
    *
    * @example
    * ```ts
@@ -231,9 +232,7 @@ export class ToolDiscoveryResource extends BaseResource {
    *   input: { title: "My Spreadsheet" },
    *   credentialId: "cred-uuid"  // optional
    * });
-   * if (result.success) {
-   *   console.log(`Executed ${result.action} on ${result.toolId}`, result.result);
-   * }
+   * console.log(`Executed ${result.action} on ${result.toolId}`, result.result);
    * ```
    */
   async execute(toolId: string, body: ExecuteToolDirectBody): Promise<ExecuteToolDirectResponse> {

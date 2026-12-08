@@ -124,6 +124,7 @@ export const CONVERSATION_GET_CONTRACT = {
   name: "ConversationGet",
   method: "GET",
   route: "/public/v1/conversations/:conversationId",
+  responseListKey: "assignedUserIds",
   fields: [
     { path: "PathVars.conversationId", slot: "PathVars", type: "unknown", required: true, depth: 0 },
     { path: "Params.satisfaction", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["latest", "all", "summary"] }

@@ -21,6 +21,7 @@ export const KNOWN_ISSUES_FOR_ROUTE_CONTRACT = {
   name: "KnownIssuesForRoute",
   method: "GET",
   route: "/public/v1/known-issues",
+  responseListKey: "issues",
   fields: [
     { path: "Params.route", slot: "Params", type: "string", required: true, depth: 0 }
   ]

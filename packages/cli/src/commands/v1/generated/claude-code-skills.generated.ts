@@ -12,6 +12,6 @@ import type { V1RouteCommand } from "../route-command";
 
 /** `client.v1.claudeCodeSkills` — `contract/claude-code-skills.ts`, 2 route(s). */
 export const CLAUDE_CODE_SKILLS_ROUTES: readonly V1RouteCommand[] = [
-  { route: "ClaudeCodeSkillExists", domain: "claude-code-skills", operation: "exists", sdkResource: "claudeCodeSkills" satisfies keyof V1Api, sdkMethod: "claudeCodeSkillExists" satisfies keyof V1Api["claudeCodeSkills"], method: "GET", path: "/claude-code/skills/exists", pathParams: [], query: null, body: null, upload: null, result: "unknown", example: "nexus v1 claude-code-skills exists" },
+  { route: "ClaudeCodeSkillExists", domain: "claude-code-skills", operation: "exists", sdkResource: "claudeCodeSkills" satisfies keyof V1Api, sdkMethod: "claudeCodeSkillExists" satisfies keyof V1Api["claudeCodeSkills"], method: "GET", path: "/claude-code/skills/exists", pathParams: [], query: null, body: null, upload: null, result: "json", example: "nexus v1 claude-code-skills exists" },
   { route: "ClaudeCodeSkillDownload", domain: "claude-code-skills", operation: "download", sdkResource: "claudeCodeSkills" satisfies keyof V1Api, sdkMethod: "claudeCodeSkillDownload" satisfies keyof V1Api["claudeCodeSkills"], method: "GET", path: "/claude-code/skills", pathParams: [], query: null, body: null, upload: null, result: "raw", example: "nexus v1 claude-code-skills download" }
 ];

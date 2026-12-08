@@ -154,6 +154,7 @@ export const TRACING_ANALYTICS_TIMELINE_CONTRACT = {
   name: "TracingAnalyticsTimeline",
   method: "GET",
   route: "/public/v1/tracing/analytics/timeline",
+  responseListKey: "points",
   fields: [
     { path: "Params.startDate", slot: "Params", type: "string", required: false, depth: 0 },
     { path: "Params.endDate", slot: "Params", type: "string", required: false, depth: 0 },

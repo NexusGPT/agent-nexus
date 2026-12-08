@@ -112,7 +112,7 @@ export function raceVerdict(
         why: `re-reading producer \`${entry.producer}\` did not succeed`
       };
     }
-    const rows = rowsFrom(body);
+    const rows = rowsFrom(body, entry.rows);
     if (rows === undefined) {
       // Parsed-and-empty proves absence; unparseable proves nothing. See the
       // header, and `rowsFrom`'s own docblock for why the two are split there.

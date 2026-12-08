@@ -1,3 +1,6 @@
+import type { CueMessageContentType } from "./cue-transcripts";
+import type { DeploymentType } from "./deployments";
+
 // ============================================================================
 // Emulator types
 // ============================================================================
@@ -9,19 +12,39 @@ export interface EmulatorParticipant {
   displayName?: string;
 }
 
-/** File attached to an emulator message. */
+/** File attached to an emulator message. `url` is signed for your organization. */
 export interface EmulatorMessageFile {
   id: string;
-  url: string;
-  name?: string;
+  name: string;
+  url?: string;
+  size?: number;
+  type: string;
   mimeType?: string;
+}
+
+/**
+ * One tool invocation an emulator message asked for. `arguments` is the raw
+ * JSON string the model produced — parse it yourself; models do emit
+ * malformed JSON.
+ */
+export interface EmulatorMessageToolCall {
+  id: string | null;
+  name: string | null;
+  arguments: string | null;
 }
 
 /** A message within an emulator session. */
 export interface EmulatorMessage {
   id: string;
   content: string | null;
-  type: string | null;
+  /**
+   * The tool invocations this message asked for. On a channel tool such as
+   * `send_message` this is the only record of what the customer would have
+   * received — `content` on the tool's own row is its RESULT.
+   */
+  toolCalls: EmulatorMessageToolCall[];
+  /** The row kind, e.g. `HUMAN` for a participant message, `AI` for an agent reply. */
+  type: CueMessageContentType | null;
   createdAt: string;
   participantId?: string;
   /**
@@ -30,19 +53,21 @@ export interface EmulatorMessage {
    * every one but the last requests a tool, so a turn has produced its answer
    * only once an `AI` message with `hasToolCalls: false` appears — polling for
    * any `AI` message after a `status: "processing"` send reports completion
-   * mid-turn. Optional because servers predating this field omit it.
+   * mid-turn.
    */
-  hasToolCalls?: boolean;
+  hasToolCalls: boolean;
   files?: EmulatorMessageFile[];
 }
 
 /** Summary of an emulator session (returned by list). */
 export interface EmulatorSession {
   id: string;
-  deploymentId: string;
+  /** `null` once the deployment the session was created on has been deleted. */
+  deploymentId: string | null;
+  /** `null` until the first message creates the session's chat. */
   chatId: string | null;
   participants: EmulatorParticipant[];
-  emulatedChannelType: string;
+  emulatedChannelType: DeploymentType;
   createdAt: string;
 }
 
@@ -74,10 +99,8 @@ export interface EmulatorSendMessageResult {
    * sync wait window and continues in the background; fetch the session
    * (getSession) to read the answer once it lands. "failed" — the turn
    * settled but the agent errored (the error is recorded on the chat).
-   * Optional because servers predating this field omit it (their responses
-   * are always settled turns).
    */
-  status?: "completed" | "processing" | "failed";
+  status: "completed" | "processing" | "failed";
   debug?: EmulatorDebugInfo;
 }
 
@@ -134,7 +157,8 @@ export interface EmulatorScenario {
   id: string;
   name: string;
   description: string | null;
-  deploymentId: string;
+  /** `null` once the deployment the scenario was recorded on has been deleted. */
+  deploymentId: string | null;
   messageCount: number;
   createdAt: string;
 }
@@ -200,8 +224,9 @@ export interface ListEmulatorScenariosParams {
  * this returns as soon as the session exists rather than when the replay ends.
  */
 export interface ReplayScenarioResponse {
-  /** UUID of the new session the replay runs in. */
+  /**
+   * UUID of the new session the replay runs in. Its chat is created by the
+   * first replayed message, so read `chatId` from `getSession()` afterwards.
+   */
   sessionId: string;
-  /** UUID of the chat backing the session, or `null` before one exists. */
-  chatId: string | null;
 }

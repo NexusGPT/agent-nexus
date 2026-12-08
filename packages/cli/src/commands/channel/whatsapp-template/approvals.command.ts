@@ -3,7 +3,15 @@ import type { Command } from "commander";
 import { createClient } from "../../../client";
 import { handleError } from "../../../errors";
 import { printTable } from "../../../output";
-import { type TemplateApprovalRow } from "../template-approval.read-verdict";
+
+/**
+ * One string field of Twilio's approval request. The server passes that object
+ * through untyped, so a field that is absent or not a string prints as blank.
+ */
+function approvalField(request: Record<string, unknown>, key: string): string {
+  const value = request[key];
+  return typeof value === "string" ? value : "";
+}
 
 /** `nexus channel whatsapp-template approvals` */
 export function registerChannelWhatsappTemplateApprovalsCommand(
@@ -42,12 +50,12 @@ Notes:
         const items = Array.isArray(data) ? data : [data];
 
         // Flatten approvalRequests for table display
-        const rows = items.map((item: TemplateApprovalRow) => ({
+        const rows = items.map((item) => ({
           sid: item.sid,
-          name: item.approvalRequests?.name ?? "",
-          category: item.approvalRequests?.category ?? "",
-          status: item.approvalRequests?.status ?? "",
-          rejection_reason: item.approvalRequests?.rejection_reason ?? ""
+          name: approvalField(item.approvalRequests, "name"),
+          category: approvalField(item.approvalRequests, "category"),
+          status: approvalField(item.approvalRequests, "status"),
+          rejection_reason: approvalField(item.approvalRequests, "rejection_reason")
         }));
 
         printTable(rows, [

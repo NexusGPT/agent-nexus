@@ -22,7 +22,8 @@ export interface CustomerSummary {
 export interface CustomerIdentity {
   id: string;
   identifier: string;
-  service: string;
+  /** The channel this identity belongs to. */
+  service: DeploymentType;
   isPrimary: boolean;
   verifiedAt: string | null;
   createdAt: string;
@@ -30,9 +31,13 @@ export interface CustomerIdentity {
 
 export interface CustomerSession {
   id: string;
-  deploymentId: string;
+  /**
+   * `null` once the session's deployment is deleted — the foreign key is
+   * `ON DELETE SET NULL`, so the session stays attributed to the customer.
+   */
+  deploymentId: string | null;
   deploymentName: string | null;
-  deploymentType: string | null;
+  deploymentType: DeploymentType | null;
   createdAt: string;
   messageCount: number;
   chatNanoId: string | null;
@@ -97,6 +102,12 @@ export interface AddCustomerNoteBody {
 }
 
 export type ListCustomersResponse = PageResponse<CustomerSummary>;
+
+/** Response from `client.customers.delete()`. */
+export interface DeleteCustomerResponse {
+  /** Always `true` on success. */
+  deleted: true;
+}
 
 /**
  * Response from `client.customers.addNote()`.

@@ -14,9 +14,10 @@ export class MeResource extends BaseResource {
   }
 
   /**
-   * Get organization info for the current API key.
+   * Get the identity of the current API key.
    *
-   * @returns Organization ID and name.
+   * @returns The selected organization and the key's owning user, with the
+   *   caller's role in that organization.
    */
   async get(): Promise<MeResponse> {
     return this.http.request<MeResponse>("GET", "/me");

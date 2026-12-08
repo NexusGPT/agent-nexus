@@ -300,8 +300,9 @@ function refusalMessage(namespace: string, complaints: readonly string[]): strin
  *   Error: Cannot find module './analytics.contract.generated'
  *   Require stack: src/commands/analytics.ts, src/commands/contract-help.namespaces.ts
  *
- * `contract-help.ledger` is the same list with no registrars and no imports at
- * all, so it is safe above the write and is imported statically. NOTHING ELSE
+ * `contract-help.ledger` is the same list with no registrars, importing only its
+ * own data parts, which import nothing — so it is safe above the write and is
+ * imported statically. NOTHING ELSE
  * MAY JOIN IT THERE: every phase-1 import must be reachable with the whole
  * `src/commands/*.contract.generated.ts` set deleted.
  *

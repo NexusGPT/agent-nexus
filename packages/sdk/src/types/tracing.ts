@@ -259,6 +259,11 @@ export interface Timeline {
 
 // ── Export ──
 
+/** What `client.tracing.deleteTrace()` returns: the deleted trace's id, and nothing else. */
+export interface DeleteTraceResponse {
+  id: string;
+}
+
 export interface TraceExport {
   content: string;
   contentType: string;

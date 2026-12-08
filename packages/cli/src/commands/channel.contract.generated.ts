@@ -138,6 +138,7 @@ export const CHANNEL_WHATSAPP_TEMPLATE_CREATE_CONTRACT = {
     { path: "Body.types.twilio/quick-reply.actions", slot: "Body", type: "array", required: true, depth: 2 },
     { path: "Body.types.twilio/quick-reply.actions[].title", slot: "Body", type: "string", required: true, depth: 3 },
     { path: "Body.types.twilio/quick-reply.actions[].id", slot: "Body", type: "string", required: false, depth: 3 },
+    { path: "Body.types.twilio/quick-reply.actions[].type", slot: "Body", type: "string", required: false, depth: 3 },
     { path: "Body.types.twilio/call-to-action", slot: "Body", type: "object", required: false, depth: 1 },
     { path: "Body.types.twilio/call-to-action.body", slot: "Body", type: "string", required: true, depth: 2 },
     { path: "Body.types.twilio/call-to-action.actions", slot: "Body", type: "array", required: true, depth: 2 },

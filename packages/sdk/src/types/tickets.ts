@@ -166,7 +166,21 @@ export interface ListTicketsAcrossOrganizationsParams {
 }
 
 /**
- * Result of `client.tickets.listAcrossOrganizations()`.
+ * What `GET /tickets/across-organizations` sends as the envelope's `data`:
+ * the page's tickets beside two aggregation facts. The pagination rides the
+ * envelope's `meta`, which {@link CrossOrgTicketsResult} folds back in.
+ */
+export interface CrossOrgTicketsPage {
+  tickets: CrossOrgTicketSummary[];
+  /** How many organizations the caller belongs to. */
+  organizationCount: number;
+  /** Orgs whose ticket fetch failed and were skipped (best-effort aggregation). */
+  skippedOrganizationIds: string[];
+}
+
+/**
+ * Result of `client.tickets.listAcrossOrganizations()`: the route's
+ * {@link CrossOrgTicketsPage} plus the envelope's pagination.
  *
  * The pagination fields carry what the SERVER published, in the same
  * {@link PaginationMeta} shape every other list uses — absent where it said
@@ -174,14 +188,9 @@ export interface ListTicketsAcrossOrganizationsParams {
  * fetch failed, so a count derived from the merged rows would be a floor on a
  * floor.
  */
-export interface CrossOrgTicketsResult {
-  tickets: CrossOrgTicketSummary[];
+export interface CrossOrgTicketsResult extends CrossOrgTicketsPage {
   /** Pagination as published by the server; see {@link PaginationMeta}. */
   meta: PaginationMeta;
-  /** How many organizations the caller belongs to. */
-  organizationCount: number;
-  /** Orgs whose ticket fetch failed and were skipped (best-effort aggregation). */
-  skippedOrganizationIds: string[];
 }
 
 // ============================================================================

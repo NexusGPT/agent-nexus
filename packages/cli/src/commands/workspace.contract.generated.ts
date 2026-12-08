@@ -48,6 +48,7 @@ export const WORKSPACE_FILE_HISTORY_CONTRACT = {
   name: "WorkspaceFileHistory",
   method: "GET",
   route: "/public/v1/workspaces/:slug/history",
+  responseListKey: "versions",
   fields: [
     { path: "PathVars.slug", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "Params.workspaceId", slot: "Params", type: "string", required: false, depth: 0 },
@@ -70,6 +71,7 @@ export const WORKSPACE_LIST_CONTRACT = {
   name: "WorkspaceList",
   method: "GET",
   route: "/public/v1/workspaces",
+  responseListKey: "workspaces",
   fields: [
     { path: "Params.include", slot: "Params", type: "string", required: false, depth: 0 }
   ]
@@ -123,6 +125,7 @@ export const WORKSPACE_SEARCH_CONTRACT = {
   name: "WorkspaceSearch",
   method: "GET",
   route: "/public/v1/workspaces/:slug/search",
+  responseListKey: "results",
   fields: [
     { path: "PathVars.slug", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "Params.workspaceId", slot: "Params", type: "string", required: false, depth: 0 },

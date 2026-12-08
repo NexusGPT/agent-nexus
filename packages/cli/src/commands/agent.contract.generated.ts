@@ -164,6 +164,14 @@ export const AGENT_UPDATE__BODY_MODEL_PROVIDER = {
   ]
 } as const satisfies ContractEnum;
 
+export const AGENT_WORKSPACE_ATTACH__BODY_WORKSPACES_ITEM_MODE = {
+  path: "AgentWorkspaceAttach.Body.workspaces[].mode",
+  contractValues: [
+    "READ",
+    "READ_WRITE"
+  ]
+} as const satisfies ContractEnum;
+
 export const AGENT_CREATE_CONTRACT = {
   name: "AgentCreate",
   method: "POST",
@@ -229,5 +237,27 @@ export const AGENT_UPDATE_CONTRACT = {
     { path: "Body.playgroundFirstMessage", slot: "Body", type: "string", required: false, depth: 0 },
     { path: "Body.prompt", slot: "Body", type: "string", required: false, depth: 0 },
     { path: "Body.autoPublish", slot: "Body", type: "boolean", required: false, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const AGENT_WORKSPACE_ATTACH_CONTRACT = {
+  name: "AgentWorkspaceAttach",
+  method: "POST",
+  route: "/public/v1/agents/:agentId/workspaces",
+  fields: [
+    { path: "PathVars.agentId", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "Body.workspaces", slot: "Body", type: "array", required: true, depth: 0 },
+    { path: "Body.workspaces[].workspaceId", slot: "Body", type: "string", required: true, depth: 1 },
+    { path: "Body.workspaces[].mode", slot: "Body", type: "string", required: false, depth: 1, enumValues: ["READ", "READ_WRITE"] }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const AGENT_WORKSPACE_LIST_CONTRACT = {
+  name: "AgentWorkspaceList",
+  method: "GET",
+  route: "/public/v1/agents/:agentId/workspaces",
+  responseListKey: "workspaces",
+  fields: [
+    { path: "PathVars.agentId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;

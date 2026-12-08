@@ -2,8 +2,9 @@ import { eachOrRefuse } from "@nexus/types-testing/each-or-refuse";
 import { describe, expect, it } from "vitest";
 
 import { collectionPrefix, deriveIdGraph, pluralsFor, residues, routeParams } from "./id-graph";
-import { idsFrom } from "./id-graph.ids";
+import { idsFrom, rowsFrom } from "./id-graph.ids";
 import { LEAF_RESIDUE } from "./id-graph.leaf-residue";
+import type { ListShape } from "./id-graph.model";
 import { RESIDUE } from "./id-graph.residue";
 import { walkLeaves } from "./id-graph.walk";
 
@@ -303,25 +304,48 @@ describe("route parsing", () => {
 });
 
 describe("reading ids out of a producer body", () => {
+  const DATA: ListShape = { kind: "data" };
+  const BARE: ListShape = { kind: "bare-array" };
+
   it("prefers the field named after the param", () => {
     const body = JSON.stringify({ data: [{ id: "uuid-1", slug: "my-workspace" }] });
-    expect(idsFrom(body, "slug")).toEqual(["my-workspace"]);
+    expect(idsFrom(body, "slug", DATA)).toEqual(["my-workspace"]);
   });
 
   it("falls back to id when the param has no matching field", () => {
     const body = JSON.stringify({ data: [{ id: "uuid-1" }] });
-    expect(idsFrom(body, "agentId")).toEqual(["uuid-1"]);
+    expect(idsFrom(body, "agentId", DATA)).toEqual(["uuid-1"]);
   });
 
   it("reads a bare array envelope too", () => {
-    expect(idsFrom(JSON.stringify([{ id: "a" }, { id: "b" }]), "id")).toEqual(["a", "b"]);
+    expect(idsFrom(JSON.stringify([{ id: "a" }, { id: "b" }]), "id", BARE)).toEqual(["a", "b"]);
+  });
+
+  // 🔴 THE CLASS THIS READER USED TO MISS. A producer printing the route's own
+  // document keeps its rows under the route's key, and before the shape was
+  // carried, `{ reports: [...] }` read as ZERO rows. The mutant that reds this
+  // arm: drop the `shape.key` branch from `rowsFrom` and read `data` only.
+  it("reads the rows under the producer's own key", () => {
+    const body = JSON.stringify({ reports: [{ id: "r-1" }], total: 1 });
+    expect(idsFrom(body, "id", { kind: "key", key: "reports" })).toEqual(["r-1"]);
+  });
+
+  // The other direction, so the key arm cannot pass by reading ANY array: a body
+  // holding the rows under a DIFFERENT key than the producer's is not its list.
+  it("refuses rows under a key that is not the producer's", () => {
+    const body = JSON.stringify({ data: [{ id: "d-1" }] });
+    expect(rowsFrom(body, { kind: "key", key: "reports" })).toBeUndefined();
+  });
+
+  it("refuses a bare array from a producer that prints { data }", () => {
+    expect(rowsFrom(JSON.stringify([{ id: "a" }]), DATA)).toBeUndefined();
   });
 
   it("returns nothing for an empty collection, so the caller can SKIP rather than pass", () => {
-    expect(idsFrom(JSON.stringify({ data: [] }), "agentId")).toEqual([]);
+    expect(idsFrom(JSON.stringify({ data: [] }), "agentId", DATA)).toEqual([]);
   });
 
   it("returns nothing for a body that is not JSON", () => {
-    expect(idsFrom("<html>gateway timeout</html>", "agentId")).toEqual([]);
+    expect(idsFrom("<html>gateway timeout</html>", "agentId", DATA)).toEqual([]);
   });
 });

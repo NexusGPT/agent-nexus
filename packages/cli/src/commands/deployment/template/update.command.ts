@@ -53,7 +53,12 @@ export function registerDeploymentTemplateUpdateCommand(
           templateId,
           asRequestBody<UpdateDeploymentTemplateBody>(body)
         );
-        const data = result;
+        // A card comes back as every read returns one — `type` and `name` only —
+        // so its id is the one this command was given.
+        const data =
+          result.type === "card"
+            ? { templateId, name: result.name, description: "" }
+            : { templateId: result.templateId, name: result.name, description: result.description };
         printRecord(data, [
           { key: "templateId", label: "Template ID" },
           { key: "name", label: "Name" },

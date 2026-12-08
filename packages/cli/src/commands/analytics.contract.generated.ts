@@ -105,6 +105,148 @@ export const ANALYTICS_QUERY_STRUCTURED__BODY_ORDER = {
   ]
 } as const satisfies ContractEnum;
 
+export const ANALYTICS_REPORT_CREATE__BODY_QUERY_VIEW = {
+  path: "AnalyticsReportCreate.Body.query.view",
+  contractValues: [
+    "generations",
+    "traces",
+    "conversations",
+    "messages",
+    "executions",
+    "node_runs",
+    "scores",
+    "score_events"
+  ]
+} as const satisfies ContractEnum;
+
+export const ANALYTICS_REPORT_CREATE__BODY_QUERY_FILTERS_ITEM_OP = {
+  path: "AnalyticsReportCreate.Body.query.filters[].op",
+  contractValues: [
+    "eq",
+    "neq",
+    "in",
+    "gt",
+    "gte",
+    "lt",
+    "lte"
+  ]
+} as const satisfies ContractEnum;
+
+export const ANALYTICS_REPORT_CREATE__BODY_QUERY_GRANULARITY = {
+  path: "AnalyticsReportCreate.Body.query.granularity",
+  contractValues: [
+    "hour",
+    "day",
+    "week",
+    "month"
+  ]
+} as const satisfies ContractEnum;
+
+export const ANALYTICS_REPORT_CREATE__BODY_QUERY_PERIOD = {
+  path: "AnalyticsReportCreate.Body.query.period",
+  contractValues: [
+    "last_24_hours",
+    "last_7_days",
+    "last_30_days",
+    "last_90_days",
+    "last_12_months",
+    "all_time"
+  ]
+} as const satisfies ContractEnum;
+
+export const ANALYTICS_REPORT_CREATE__BODY_QUERY_ORDER = {
+  path: "AnalyticsReportCreate.Body.query.order",
+  contractValues: [
+    "asc",
+    "desc"
+  ]
+} as const satisfies ContractEnum;
+
+export const ANALYTICS_REPORT_CREATE__BODY_FORMAT = {
+  path: "AnalyticsReportCreate.Body.format",
+  contractValues: [
+    "CSV",
+    "JSON",
+    "XLSX",
+    "PDF"
+  ]
+} as const satisfies ContractEnum;
+
+export const ANALYTICS_REPORT_UPDATE__BODY_QUERY_VIEW = {
+  path: "AnalyticsReportUpdate.Body.query.view",
+  contractValues: [
+    "generations",
+    "traces",
+    "conversations",
+    "messages",
+    "executions",
+    "node_runs",
+    "scores",
+    "score_events"
+  ]
+} as const satisfies ContractEnum;
+
+export const ANALYTICS_REPORT_UPDATE__BODY_QUERY_FILTERS_ITEM_OP = {
+  path: "AnalyticsReportUpdate.Body.query.filters[].op",
+  contractValues: [
+    "eq",
+    "neq",
+    "in",
+    "gt",
+    "gte",
+    "lt",
+    "lte"
+  ]
+} as const satisfies ContractEnum;
+
+export const ANALYTICS_REPORT_UPDATE__BODY_QUERY_GRANULARITY = {
+  path: "AnalyticsReportUpdate.Body.query.granularity",
+  contractValues: [
+    "hour",
+    "day",
+    "week",
+    "month"
+  ]
+} as const satisfies ContractEnum;
+
+export const ANALYTICS_REPORT_UPDATE__BODY_QUERY_PERIOD = {
+  path: "AnalyticsReportUpdate.Body.query.period",
+  contractValues: [
+    "last_24_hours",
+    "last_7_days",
+    "last_30_days",
+    "last_90_days",
+    "last_12_months",
+    "all_time"
+  ]
+} as const satisfies ContractEnum;
+
+export const ANALYTICS_REPORT_UPDATE__BODY_QUERY_ORDER = {
+  path: "AnalyticsReportUpdate.Body.query.order",
+  contractValues: [
+    "asc",
+    "desc"
+  ]
+} as const satisfies ContractEnum;
+
+export const ANALYTICS_REPORT_UPDATE__BODY_FORMAT = {
+  path: "AnalyticsReportUpdate.Body.format",
+  contractValues: [
+    "CSV",
+    "JSON",
+    "XLSX",
+    "PDF"
+  ]
+} as const satisfies ContractEnum;
+
+export const ANALYTICS_REPORT_UPDATE__BODY_STATUS = {
+  path: "AnalyticsReportUpdate.Body.status",
+  contractValues: [
+    "ACTIVE",
+    "PAUSED"
+  ]
+} as const satisfies ContractEnum;
+
 export const ANALYTICS_EXPORT_CONTRACT = {
   name: "AnalyticsExport",
   method: "GET",
@@ -165,5 +307,101 @@ export const ANALYTICS_QUERY_STRUCTURED_CONTRACT = {
     { path: "Body.limit", slot: "Body", type: "integer", required: false, depth: 0 },
     { path: "Body.orderBy", slot: "Body", type: "string", required: false, depth: 0 },
     { path: "Body.order", slot: "Body", type: "string", required: false, depth: 0, enumValues: ["asc", "desc"] }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const ANALYTICS_REPORT_CREATE_CONTRACT = {
+  name: "AnalyticsReportCreate",
+  method: "POST",
+  route: "/public/v1/analytics/reports",
+  fields: [
+    { path: "Body.name", slot: "Body", type: "string", required: true, depth: 0 },
+    { path: "Body.query", slot: "Body", type: "object", required: true, depth: 0 },
+    { path: "Body.query.view", slot: "Body", type: "string", required: true, depth: 1, enumValues: ["generations", "traces", "conversations", "messages", "executions", "node_runs", "scores", "score_events"] },
+    { path: "Body.query.metrics", slot: "Body", type: "array", required: true, depth: 1 },
+    { path: "Body.query.groupBy", slot: "Body", type: "array", required: false, depth: 1 },
+    { path: "Body.query.filters", slot: "Body", type: "array", required: false, depth: 1 },
+    { path: "Body.query.filters[].field", slot: "Body", type: "string", required: true, depth: 2 },
+    { path: "Body.query.filters[].op", slot: "Body", type: "string", required: true, depth: 2, enumValues: ["eq", "neq", "in", "gt", "gte", "lt", "lte"] },
+    { path: "Body.query.filters[].value", slot: "Body", type: "unknown", required: true, depth: 2 },
+    { path: "Body.query.granularity", slot: "Body", type: "string", required: false, depth: 1, enumValues: ["hour", "day", "week", "month"] },
+    { path: "Body.query.period", slot: "Body", type: "string", required: false, depth: 1, enumValues: ["last_24_hours", "last_7_days", "last_30_days", "last_90_days", "last_12_months", "all_time"] },
+    { path: "Body.query.limit", slot: "Body", type: "integer", required: false, depth: 1 },
+    { path: "Body.query.orderBy", slot: "Body", type: "string", required: false, depth: 1 },
+    { path: "Body.query.order", slot: "Body", type: "string", required: false, depth: 1, enumValues: ["asc", "desc"] },
+    { path: "Body.cronExpression", slot: "Body", type: "string", required: true, depth: 0 },
+    { path: "Body.timezone", slot: "Body", type: "string", required: false, depth: 0 },
+    { path: "Body.recipients", slot: "Body", type: "array", required: false, depth: 0 },
+    { path: "Body.slack", slot: "Body", type: "object", required: false, depth: 0 },
+    { path: "Body.slack.deploymentId", slot: "Body", type: "string", required: true, depth: 1 },
+    { path: "Body.slack.channelId", slot: "Body", type: "string", required: true, depth: 1 },
+    { path: "Body.webhook", slot: "Body", type: "object", required: false, depth: 0 },
+    { path: "Body.webhook.url", slot: "Body", type: "string", required: true, depth: 1 },
+    { path: "Body.webhook.secret", slot: "Body", type: "string", required: false, depth: 1 },
+    { path: "Body.format", slot: "Body", type: "string", required: false, depth: 0, enumValues: ["CSV", "JSON", "XLSX", "PDF"] }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const ANALYTICS_REPORT_GET_CONTRACT = {
+  name: "AnalyticsReportGet",
+  method: "GET",
+  route: "/public/v1/analytics/reports/:id",
+  responseListKey: "recipients",
+  fields: [
+    { path: "PathVars.id", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const ANALYTICS_REPORT_LIST_CONTRACT = {
+  name: "AnalyticsReportList",
+  method: "GET",
+  route: "/public/v1/analytics/reports",
+  responseListKey: "reports",
+  fields: [
+
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const ANALYTICS_REPORT_LIST_RUNS_CONTRACT = {
+  name: "AnalyticsReportListRuns",
+  method: "GET",
+  route: "/public/v1/analytics/reports/:id/runs",
+  responseListKey: "runs",
+  fields: [
+    { path: "PathVars.id", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const ANALYTICS_REPORT_UPDATE_CONTRACT = {
+  name: "AnalyticsReportUpdate",
+  method: "PATCH",
+  route: "/public/v1/analytics/reports/:id",
+  fields: [
+    { path: "PathVars.id", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "Body.name", slot: "Body", type: "string", required: false, depth: 0 },
+    { path: "Body.query", slot: "Body", type: "object", required: false, depth: 0 },
+    { path: "Body.query.view", slot: "Body", type: "string", required: true, depth: 1, enumValues: ["generations", "traces", "conversations", "messages", "executions", "node_runs", "scores", "score_events"] },
+    { path: "Body.query.metrics", slot: "Body", type: "array", required: true, depth: 1 },
+    { path: "Body.query.groupBy", slot: "Body", type: "array", required: false, depth: 1 },
+    { path: "Body.query.filters", slot: "Body", type: "array", required: false, depth: 1 },
+    { path: "Body.query.filters[].field", slot: "Body", type: "string", required: true, depth: 2 },
+    { path: "Body.query.filters[].op", slot: "Body", type: "string", required: true, depth: 2, enumValues: ["eq", "neq", "in", "gt", "gte", "lt", "lte"] },
+    { path: "Body.query.filters[].value", slot: "Body", type: "unknown", required: true, depth: 2 },
+    { path: "Body.query.granularity", slot: "Body", type: "string", required: false, depth: 1, enumValues: ["hour", "day", "week", "month"] },
+    { path: "Body.query.period", slot: "Body", type: "string", required: false, depth: 1, enumValues: ["last_24_hours", "last_7_days", "last_30_days", "last_90_days", "last_12_months", "all_time"] },
+    { path: "Body.query.limit", slot: "Body", type: "integer", required: false, depth: 1 },
+    { path: "Body.query.orderBy", slot: "Body", type: "string", required: false, depth: 1 },
+    { path: "Body.query.order", slot: "Body", type: "string", required: false, depth: 1, enumValues: ["asc", "desc"] },
+    { path: "Body.cronExpression", slot: "Body", type: "string", required: false, depth: 0 },
+    { path: "Body.timezone", slot: "Body", type: "string", required: false, depth: 0 },
+    { path: "Body.recipients", slot: "Body", type: "array", required: false, depth: 0 },
+    { path: "Body.slack", slot: "Body", type: "object", required: false, depth: 0 },
+    { path: "Body.slack.deploymentId", slot: "Body", type: "string", required: true, depth: 1 },
+    { path: "Body.slack.channelId", slot: "Body", type: "string", required: true, depth: 1 },
+    { path: "Body.webhook", slot: "Body", type: "object", required: false, depth: 0 },
+    { path: "Body.webhook.url", slot: "Body", type: "string", required: true, depth: 1 },
+    { path: "Body.webhook.secret", slot: "Body", type: "string", required: false, depth: 1 },
+    { path: "Body.format", slot: "Body", type: "string", required: false, depth: 0, enumValues: ["CSV", "JSON", "XLSX", "PDF"] },
+    { path: "Body.status", slot: "Body", type: "string", required: false, depth: 0, enumValues: ["ACTIVE", "PAUSED"] }
   ]
 } as const satisfies ProjectedDescriptor;

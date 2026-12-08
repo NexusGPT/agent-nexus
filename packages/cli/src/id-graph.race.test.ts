@@ -18,7 +18,12 @@ import { isNotFound, raceVerdict, type ThreadedId } from "./id-graph.race";
  * are the safety property.
  */
 
-const AGENT: ThreadedId = { param: "agentId", producer: "agent list", id: "a-1" };
+const AGENT: ThreadedId = {
+  param: "agentId",
+  producer: "agent list",
+  id: "a-1",
+  rows: { kind: "data" }
+};
 
 const body = (rows: readonly unknown[]): string => JSON.stringify({ success: true, data: rows });
 
@@ -61,7 +66,12 @@ describe("raceVerdict", () => {
   it("prefers the param-named field over `id`, exactly as the threading does", () => {
     // `idsFrom` threads `record[param] ?? record.id`. If this asked a different
     // question it could call an id gone that the next attempt would thread again.
-    const bySlug: ThreadedId = { param: "slug", producer: "workspace list", id: "mine" };
+    const bySlug: ThreadedId = {
+      param: "slug",
+      producer: "workspace list",
+      id: "mine",
+      rows: { kind: "data" }
+    };
     const rows = body([{ id: "not-this", slug: "mine" }]);
     expect(raceVerdict([bySlug], new Map([["workspace list", rows]])).kind).toBe("still-listed");
   });
@@ -97,7 +107,12 @@ describe("raceVerdict", () => {
     // A leaf can thread more than one id. One unreadable producer means absence
     // was never established for that id, and a partial proof is not a proof -
     // even when the other producer is loudly missing its row.
-    const other: ThreadedId = { param: "toolId", producer: "tool list", id: "t-1" };
+    const other: ThreadedId = {
+      param: "toolId",
+      producer: "tool list",
+      id: "t-1",
+      rows: { kind: "data" }
+    };
     const verdict = raceVerdict(
       [AGENT, other],
       new Map([
@@ -109,7 +124,12 @@ describe("raceVerdict", () => {
   });
 
   it("names every id that vanished when several did", () => {
-    const other: ThreadedId = { param: "toolId", producer: "tool list", id: "t-1" };
+    const other: ThreadedId = {
+      param: "toolId",
+      producer: "tool list",
+      id: "t-1",
+      rows: { kind: "data" }
+    };
     const verdict = raceVerdict(
       [AGENT, other],
       new Map([
@@ -121,5 +141,42 @@ describe("raceVerdict", () => {
       "a-1",
       "t-1"
     ]);
+  });
+});
+
+/**
+ * A PRODUCER THAT PRINTS THE ROUTE'S OWN DOCUMENT, `{ reports: [...] }`.
+ *
+ * Before the re-read carried the producer's shape, every such re-read was
+ * `unmeasured` whatever it held — the reader only knew `{ data }` — so a race on
+ * one of these producers could never be recognised and a real raced not-found
+ * stayed FAILED. These two arms pin both directions of the fix: the shape is
+ * READ, and a body in someone else's shape is still evidence of nothing.
+ */
+describe("raceVerdict, for a producer keyed by the route", () => {
+  const REPORT: ThreadedId = {
+    param: "id",
+    producer: "analytics report list",
+    id: "r-1",
+    rows: { kind: "key", key: "reports" }
+  };
+
+  // The mutant that reds this: `rowsFrom` ignoring its shape and reading `data`
+  // only — the re-read then has no rows and the verdict falls to `unmeasured`.
+  it("says VANISHED when the producer's own key is now empty", () => {
+    const reread = JSON.stringify({ reports: [], total: 0 });
+    expect(raceVerdict([REPORT], new Map([["analytics report list", reread]])).kind).toBe(
+      "vanished"
+    );
+  });
+
+  // 🚨 A RED, per this file's header. The mutant that reds this: `rowsFrom`
+  // accepting `data` as a fallback for every shape — an empty `data` would then
+  // PROVE a report gone that this body never mentioned.
+  it("stays UNMEASURED when the body holds an empty list under another key", () => {
+    const reread = JSON.stringify({ data: [] });
+    expect(raceVerdict([REPORT], new Map([["analytics report list", reread]])).kind).toBe(
+      "unmeasured"
+    );
   });
 });

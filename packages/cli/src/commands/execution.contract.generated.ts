@@ -58,6 +58,7 @@ export const WORKFLOW_EXECUTION_DIAGNOSE_CONTRACT = {
   name: "WorkflowExecutionDiagnose",
   method: "GET",
   route: "/public/v1/workflows/executions/:executionId/diagnose",
+  responseListKey: "nodes",
   fields: [
     { path: "PathVars.executionId", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "Params.verbose", slot: "Params", type: "unknown", required: false, depth: 0 }

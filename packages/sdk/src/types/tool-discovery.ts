@@ -1,3 +1,5 @@
+import type { ToolCredentialsType } from "./credentials";
+
 // ============================================================================
 // Marketplace Tool Search
 // ============================================================================
@@ -169,8 +171,8 @@ export interface ToolCredential {
   id: string;
   /** Display name of the credential (e.g. "john@company.com"). */
   name: string | null;
-  /** Credential/auth type. */
-  type: string | null;
+  /** Credential/auth type — `ToolCredentials.type`, never null. */
+  type: ToolCredentialsType;
   /** ISO 8601 creation timestamp. */
   createdAt: string;
 }
@@ -318,8 +320,8 @@ export interface ExecuteToolDirectBody {
 
 /** Response from `client.tools.execute()`. */
 export interface ExecuteToolDirectResponse {
-  /** Whether the execution succeeded. */
-  success: boolean;
+  /** Always `true`: a failed action is thrown as an error response, never returned. */
+  success: true;
   /** The tool ID that was executed. */
   toolId: string;
   /** The action that was executed. */

@@ -1,9 +1,10 @@
-import type { DeleteResponse, PageResponse } from "../types/common";
+import type { PageResponse } from "../types/common";
 import type {
   AnalyticsSummaryParams,
   BulkExportParams,
   CostBreakdown,
   CostBreakdownParams,
+  DeleteTraceResponse,
   ExportTraceParams,
   GenerationDetail,
   GenerationSummary,
@@ -31,8 +32,8 @@ export class TracingResource extends BaseResource {
     return this.http.request<TraceDetail>("GET", `/tracing/traces/${traceId}`);
   }
 
-  async deleteTrace(traceId: string): Promise<DeleteResponse> {
-    return this.http.request<DeleteResponse>("DELETE", `/tracing/traces/${traceId}`);
+  async deleteTrace(traceId: string): Promise<DeleteTraceResponse> {
+    return this.http.request<DeleteTraceResponse>("DELETE", `/tracing/traces/${traceId}`);
   }
 
   // ── Generations ─────────────────────────────────────────────────────────

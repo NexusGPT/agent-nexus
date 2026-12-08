@@ -97,7 +97,7 @@ import type { CommandDisposition } from "./disposition";
  */
 export const COMMAND_CLASSIFICATION: Readonly<Record<string, CommandDisposition>> =
   assembleClassification([
-    // `access-card available-actions` … `api` — 62 leaves
+    // `access-card available-actions` … `api` — 72 leaves
     { file: "command-classification.access-card-api.ts", entries: ACCESS_CARD_TO_API },
     // `apps approvals decide` … `channel whatsapp-template test-send` — 71 leaves
     { file: "command-classification.apps-channel.ts", entries: APPS_TO_CHANNEL },
@@ -108,7 +108,7 @@ export const COMMAND_CLASSIFICATION: Readonly<Record<string, CommandDisposition>
       file: "command-classification.customer-html-template.ts",
       entries: CUSTOMER_TO_HTML_TEMPLATE
     },
-    // `known-issues` … `prompt graph` — 45 leaves
+    // `known-issues` … `prompt graph` — 50 leaves
     { file: "command-classification.known-issues-prompt.ts", entries: KNOWN_ISSUES_TO_PROMPT },
     // `eval conv list` … `role workspace-grants` — 73 leaves
     { file: "command-classification.eval-role.ts", entries: EVAL_TO_ROLE },

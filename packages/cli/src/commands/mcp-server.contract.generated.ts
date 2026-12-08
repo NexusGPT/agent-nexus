@@ -21,6 +21,7 @@ export const MCP_SERVER_GET_CONTRACT = {
   name: "McpServerGet",
   method: "GET",
   route: "/public/v1/mcp-servers/:serverId",
+  responseListKey: "tools",
   fields: [
     { path: "PathVars.serverId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]
@@ -30,6 +31,7 @@ export const MCP_SERVER_LIST_CONTRACT = {
   name: "McpServerList",
   method: "GET",
   route: "/public/v1/mcp-servers",
+  responseListKey: "servers",
   fields: [
 
   ]

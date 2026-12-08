@@ -1,3 +1,5 @@
+import type { ListShape } from "./id-graph.model";
+
 /**
  * READING IDS OUT OF A PRODUCER'S `--json` BODY. Pure, so it can be tested
  * without a network or a binary.
@@ -20,9 +22,12 @@
  *
  * ── The envelope ─────────────────────────────────────────────────────────────
  *
- * A list response is either a bare array or `{ data: [...] }`. Anything else
- * yields NO ids, which the caller reports as SKIPPED rather than as a pass —
- * see the runner's outcomes.
+ * Where the rows sit is the PRODUCER's {@link ListShape}, derived in
+ * `id-graph.list-shape.ts` and carried on every `producer-leaf` source: `{ data }`
+ * for `printList`, a bare array, or the route's own key (`{ reports }`,
+ * `{ tracks, … }`). A body that does not match ITS producer's shape yields NO
+ * ids, which the caller reports as SKIPPED rather than as a pass — see the
+ * runner's outcomes.
  */
 /**
  * The ROWS a producer's body carries, or `undefined` when it is not a list at
@@ -42,7 +47,7 @@
  * So the envelope rule lives here once and answers both. Re-implementing it in
  * the race module would be a second copy of a rule that decides a verdict.
  */
-export function rowsFrom(body: string): unknown[] | undefined {
+export function rowsFrom(body: string, shape: ListShape): unknown[] | undefined {
   let parsed: unknown;
   try {
     parsed = JSON.parse(body);
@@ -50,15 +55,19 @@ export function rowsFrom(body: string): unknown[] | undefined {
     return undefined;
   }
 
-  if (Array.isArray(parsed)) return parsed;
-  if (typeof parsed !== "object" || parsed === null) return undefined;
+  // 🚨 STRICT PER SHAPE. A bare array from a producer that prints `{ data }` is
+  // not that producer's list, and accepting "any list-looking thing" is how a
+  // second array in a document gets read as the rows.
+  if (shape.kind === "bare-array") return Array.isArray(parsed) ? parsed : undefined;
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return undefined;
 
-  const data = (parsed as { data?: unknown }).data;
-  return Array.isArray(data) ? data : undefined;
+  const key = shape.kind === "data" ? "data" : shape.key;
+  const rows = (parsed as Readonly<Record<string, unknown>>)[key];
+  return Array.isArray(rows) ? rows : undefined;
 }
 
-export function idsFrom(body: string, param: string): string[] {
-  const rows = rowsFrom(body);
+export function idsFrom(body: string, param: string, shape: ListShape): string[] {
+  const rows = rowsFrom(body, shape);
   if (rows === undefined) return [];
 
   const out: string[] = [];

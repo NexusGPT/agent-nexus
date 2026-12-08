@@ -7,7 +7,7 @@ import type { JsonShapeId } from "./json-shape-help";
  * reaches. `commands/json-shape.scan.ts` holds the derivation and what it refuses to answer;
  * `json-shape-help.ts` holds the sentence each shape renders into `--help`.
  *
- * 457 of 1076 leaves are answered here. The
+ * 472 of 1091 leaves are answered here. The
  * rest carry NO shape line, which is the honest output rather than a gap:
  *
  *    510  no-registration
@@ -57,6 +57,9 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "agent list": "list",
   "agent update": "success",
   "agent upload-profile-picture": "success",
+  "agent workspace attach": "envelope",
+  "agent workspace detach": "envelope",
+  "agent workspace list": "envelope",
   "agent-collection list": "array",
   "agent-skill create": "success",
   "agent-skill delete": "success",
@@ -74,6 +77,13 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "analytics metrics": "envelope",
   "analytics overview": "record",
   "analytics query": "envelope",
+  "analytics report create": "record",
+  "analytics report delete": "envelope",
+  "analytics report get": "record",
+  "analytics report list": "envelope",
+  "analytics report run": "envelope",
+  "analytics report runs": "envelope",
+  "analytics report update": "record",
   "asset delete": "success",
   "asset get": "record",
   "asset list": "list",
@@ -249,10 +259,15 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "mcp-server sync": "envelope",
   "model list": "list",
   "permissions access": "envelope",
+  "permissions check": "record",
   "permissions grant": "success",
+  "permissions list-accessible": "envelope",
   "permissions org-settings": "record",
   "permissions revoke": "success",
+  "permissions revoke-impact": "envelope",
   "permissions set-visibility": "success",
+  "permissions update-org-settings": "envelope",
+  "permissions update-relation": "envelope",
   "phone-number get": "record",
   "phone-number list": "list",
   "phone-number release": "success",

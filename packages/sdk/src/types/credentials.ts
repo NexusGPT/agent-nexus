@@ -1,4 +1,5 @@
 import type { DeploymentType } from "./deployments";
+import type { ToolCredentialStatus } from "./tool-connection";
 
 // ============================================================================
 // Credential types
@@ -174,7 +175,8 @@ export interface ConnectCredentialApiKeyResult {
   toolCredentialId: string;
   name: string | null;
   type: ToolCredentialsType;
-  status: string;
+  /** A just-created credential is `"ACTIVE"`. */
+  status: ToolCredentialStatus;
   createdAt: string;
 }
 

@@ -33,13 +33,19 @@ Notes:
         const result = await client.deployments.listDeploymentTemplates(deploymentId);
         const data = result;
         const items = Array.isArray(data) ? data : [data];
-        const rows = items.map((t) => ({
-          templateId: t.templateId,
-          name: t.name,
-          type: t.type ?? "template",
-          variables: Object.keys(t.variables ?? {}).length,
-          multiLang: t.enableMultiLanguage ? "yes" : "no"
-        }));
+        // A card read back from the server carries only `type` and `name`: the
+        // settings parse drops its id, description and variables.
+        const rows = items.map((t) =>
+          t.type === "card"
+            ? { templateId: "", name: t.name, type: t.type, variables: 0, multiLang: "no" }
+            : {
+                templateId: t.templateId,
+                name: t.name,
+                type: t.type ?? "template",
+                variables: Object.keys(t.variables).length,
+                multiLang: t.enableMultiLanguage ? "yes" : "no"
+              }
+        );
         printTable(rows, [
           { key: "templateId", label: "TEMPLATE ID", width: 38 },
           { key: "name", label: "NAME", width: 20 },

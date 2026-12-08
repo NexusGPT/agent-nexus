@@ -50,6 +50,12 @@
  * for, so it cannot produce a run that reaches something AND is thin. See the
  * block that reads it.
  *
+ * FAKE_LIST_SHAPES is REQUIRED for any producer call: a JSON object mapping each
+ * producer leaf to the shape its `--json` keeps its rows in — `{ data, meta }`, a
+ * bare array, or the route's own key. A producer answers in THAT shape, never a
+ * universal `{ data: [...] }`, because a universal envelope is exactly what hid
+ * a reader that could not see `{ reports }` or `{ tracks }`. See `sayRows`.
+ *
  * FAKE_UNREADABLE_REREAD (+ FAKE_STATE_DIR) is the fifth: a producer whose first
  * read is a good list and whose every later read answers EXIT 0 with a body that
  * is not a list at all. It composes with FAKE_VANISH_PRODUCERS, and it is the
@@ -207,12 +213,34 @@ function firstReadOf(producer: string): boolean {
 
 const DOOMED = /-doomed$/;
 
+// A producer's rows, in the shape THAT producer prints.
+//
+// 🚨 NO DEFAULT. A producer missing from FAKE_LIST_SHAPES is refused, loudly,
+// rather than answered `{ data: [...] }`: a default here is the universal
+// envelope this knob was added to remove, and a spec that forgot a producer
+// would go green over the very reader defect it exists to catch.
+interface FakeListShape {
+  kind: string;
+  key?: string;
+}
+function sayRows(rows: unknown[]): never {
+  const raw = process.env.FAKE_LIST_SHAPES;
+  if (raw === undefined || raw === "")
+    die("FAKE_LIST_SHAPES is required - a producer must answer in its own shape\n", 1);
+  const shape = (JSON.parse(raw ?? "{}") as Record<string, FakeListShape | undefined>)[leaf];
+  if (shape?.kind === "bare-array") say(rows);
+  if (shape?.kind === "data") say({ data: rows, meta: {} });
+  if (shape?.kind === "key" && shape.key !== undefined)
+    say({ [shape.key]: rows, total: rows.length });
+  return die(`FAKE_LIST_SHAPES names no usable shape for producer ${JSON.stringify(leaf)}\n`, 1);
+}
+
 if (isProducer) {
-  if (mode === "empty") say({ success: true, data: [] });
+  if (mode === "empty") sayRows([]);
   // The same shape as `empty`, for NAMED producers only. Placed with it rather
   // than further down so the two live side by side: they differ in POPULATION,
   // never in what a producer answers.
-  if (emptyProducers.includes(leaf)) say({ success: true, data: [] });
+  if (emptyProducers.includes(leaf)) sayRows([]);
 
   const slug = leaf.replace(/\s+/g, "-");
   const survivor = { id: `fake-${slug}-1`, slug: `fake-slug-1` };
@@ -239,13 +267,13 @@ if (isProducer) {
     // untouched producer that simply has nothing — which is why it needs its own
     // knob rather than falling out of the case above.
     if (process.env.FAKE_VANISH_LEAVES_NOTHING === "1") {
-      say({ success: true, data: isFirstRead ? [doomed] : [] });
+      sayRows(isFirstRead ? [doomed] : []);
     }
-    if (isFirstRead) say({ success: true, data: [doomed, survivor] });
+    if (isFirstRead) sayRows([doomed, survivor]);
   }
   // One row is enough - the harness threads the first id it finds. `slug` is
   // carried so the param-named-field rule is exercised rather than assumed.
-  say({ success: true, data: [survivor] });
+  sayRows([survivor]);
 }
 
 // A consumer handed the doomed id answers exactly what the real API answers for

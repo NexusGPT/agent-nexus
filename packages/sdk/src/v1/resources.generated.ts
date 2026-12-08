@@ -344,11 +344,9 @@ export class V1Agents extends V1Resource {
 
   /**
    * `POST /public/v1/agents/:agentId/generate-profile-picture` — contract route `AgentGenerateProfilePicture`.
-   *
-   * The contract publishes no response schema: `GenerateProfilePictureUseCase.execute()` returns `{ profilePicture, sizes }` and no schema in schemas/ describes that shape. `UploadProfilePictureResponseSchema` (used by the sibling route above) is a different route's payload — `{ profilePicture }` only, no `sizes` — so reusing it here would silently strip a real field on parse.
    */
-  async agentGenerateProfilePicture(agentId: string, body?: T.AgentGenerateProfilePictureBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/agents/${encodeURIComponent(agentId)}/generate-profile-picture`, this.with({ body }));
+  async agentGenerateProfilePicture(agentId: string, body?: T.AgentGenerateProfilePictureBody): Promise<T.AgentGenerateProfilePictureResponse> {
+    return this.http.request<T.AgentGenerateProfilePictureResponse>("POST", `/agents/${encodeURIComponent(agentId)}/generate-profile-picture`, this.with({ body }));
   }
 }
 
@@ -523,29 +521,23 @@ export class V1Channels extends V1Resource {
 
   /**
    * `GET /public/v1/channels/connections` — contract route `ChannelConnectionList`.
-   *
-   * The contract publishes no response schema: the handler ships a `V1ConnectionResponse[]` (`{ id, name, description, accountSid, region, status, createdAt, updatedAt }`, credentials redacted) and no v1 schema describes that shape. `ApiKeyConnectionSchema` is a different projection of a different record.
    */
-  async channelConnectionList(): Promise<unknown> {
-    return this.http.request<unknown>("GET", "/channels/connections", this.with());
+  async channelConnectionList(): Promise<T.ChannelConnectionListResponse> {
+    return this.http.request<T.ChannelConnectionListResponse>("GET", "/channels/connections", this.with());
   }
 
   /**
    * `POST /public/v1/channels/connections` — contract route `ChannelConnectionCreate`.
-   *
-   * The contract publishes no response schema: same unmodelled `V1ConnectionResponse` as `ChannelConnectionList`.
    */
-  async channelConnectionCreate(body?: T.ChannelConnectionCreateBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", "/channels/connections", this.with({ body }));
+  async channelConnectionCreate(body?: T.ChannelConnectionCreateBody): Promise<T.ChannelConnectionCreateResponse> {
+    return this.http.request<T.ChannelConnectionCreateResponse>("POST", "/channels/connections", this.with({ body }));
   }
 
   /**
    * `GET /public/v1/channels/connections/:connectionId` — contract route `ChannelConnectionGet`.
-   *
-   * The contract publishes no response schema: same unmodelled `V1ConnectionResponse` as `ChannelConnectionList`.
    */
-  async channelConnectionGet(connectionId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/channels/connections/${encodeURIComponent(connectionId)}`, this.with());
+  async channelConnectionGet(connectionId: string): Promise<T.ChannelConnectionGetResponse> {
+    return this.http.request<T.ChannelConnectionGetResponse>("GET", `/channels/connections/${encodeURIComponent(connectionId)}`, this.with());
   }
 
   /**
@@ -578,101 +570,79 @@ export class V1Channels extends V1Resource {
 
   /**
    * `GET /public/v1/channels/whatsapp-senders` — contract route `ChannelWhatsappSenderList`.
-   *
-   * The contract publishes no response schema: the payload is the deployments-module `WhatsappSenderOutput[]`, which has no v1 schema.
    */
-  async channelWhatsappSenderList(): Promise<unknown> {
-    return this.http.request<unknown>("GET", "/channels/whatsapp-senders", this.with());
+  async channelWhatsappSenderList(): Promise<T.ChannelWhatsappSenderListResponse> {
+    return this.http.request<T.ChannelWhatsappSenderListResponse>("GET", "/channels/whatsapp-senders", this.with());
   }
 
   /**
    * `POST /public/v1/channels/whatsapp-senders` — contract route `ChannelWhatsappSenderCreate`.
-   *
-   * The contract publishes no response schema: the payload is `CreateWhatsappSenderOutput`, which has no v1 schema.
    */
-  async channelWhatsappSenderCreate(body: T.ChannelWhatsappSenderCreateBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", "/channels/whatsapp-senders", this.with({ body }));
+  async channelWhatsappSenderCreate(body: T.ChannelWhatsappSenderCreateBody): Promise<T.ChannelWhatsappSenderCreateResponse> {
+    return this.http.request<T.ChannelWhatsappSenderCreateResponse>("POST", "/channels/whatsapp-senders", this.with({ body }));
   }
 
   /**
    * `GET /public/v1/channels/whatsapp-senders/:senderId` — contract route `ChannelWhatsappSenderGet`.
-   *
-   * The contract publishes no response schema: the payload is the deployments-module sender record, which has no v1 schema.
    */
-  async channelWhatsappSenderGet(senderId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/channels/whatsapp-senders/${encodeURIComponent(senderId)}`, this.with());
+  async channelWhatsappSenderGet(senderId: string): Promise<T.ChannelWhatsappSenderGetResponse> {
+    return this.http.request<T.ChannelWhatsappSenderGetResponse>("GET", `/channels/whatsapp-senders/${encodeURIComponent(senderId)}`, this.with());
   }
 
   /**
    * `GET /public/v1/channels/whatsapp-templates` — contract route `ChannelWhatsappTemplateList`.
-   *
-   * The contract publishes no response schema: the payload is a bare `WhatsappTemplateOutput[]`, which has no v1 schema.
    */
-  async channelWhatsappTemplateList(params?: T.ChannelWhatsappTemplateListParams): Promise<unknown> {
-    return this.http.request<unknown>("GET", "/channels/whatsapp-templates", this.with({ query: toQuery(params) }));
+  async channelWhatsappTemplateList(params?: T.ChannelWhatsappTemplateListParams): Promise<T.ChannelWhatsappTemplateListResponse> {
+    return this.http.request<T.ChannelWhatsappTemplateListResponse>("GET", "/channels/whatsapp-templates", this.with({ query: toQuery(params) }));
   }
 
   /**
    * `POST /public/v1/channels/whatsapp-templates` — contract route `ChannelWhatsappTemplateCreate`.
-   *
-   * The contract publishes no response schema: the payload is `CreateWhatsappTemplateOutput`, which has no v1 schema.
    */
-  async channelWhatsappTemplateCreate(body: T.ChannelWhatsappTemplateCreateBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", "/channels/whatsapp-templates", this.with({ body }));
+  async channelWhatsappTemplateCreate(body: T.ChannelWhatsappTemplateCreateBody): Promise<T.ChannelWhatsappTemplateCreateResponse> {
+    return this.http.request<T.ChannelWhatsappTemplateCreateResponse>("POST", "/channels/whatsapp-templates", this.with({ body }));
   }
 
   /**
    * `GET /public/v1/channels/whatsapp-templates/approvals` — contract route `ChannelWhatsappTemplateApprovalList`.
-   *
-   * The contract publishes no response schema: the payload is a bare `TemplateApprovalOutput[]`, which has no v1 schema.
    */
-  async channelWhatsappTemplateApprovalList(params?: T.ChannelWhatsappTemplateApprovalListParams): Promise<unknown> {
-    return this.http.request<unknown>("GET", "/channels/whatsapp-templates/approvals", this.with({ query: toQuery(params) }));
+  async channelWhatsappTemplateApprovalList(params?: T.ChannelWhatsappTemplateApprovalListParams): Promise<T.ChannelWhatsappTemplateApprovalListResponse> {
+    return this.http.request<T.ChannelWhatsappTemplateApprovalListResponse>("GET", "/channels/whatsapp-templates/approvals", this.with({ query: toQuery(params) }));
   }
 
   /**
    * `POST /public/v1/channels/whatsapp-templates/approvals` — contract route `ChannelWhatsappTemplateApprovalSubmit`.
-   *
-   * The contract publishes no response schema: the payload is `SubmitTemplateApprovalOutput`, which has no v1 schema.
    */
-  async channelWhatsappTemplateApprovalSubmit(body: T.ChannelWhatsappTemplateApprovalSubmitBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", "/channels/whatsapp-templates/approvals", this.with({ body }));
+  async channelWhatsappTemplateApprovalSubmit(body: T.ChannelWhatsappTemplateApprovalSubmitBody): Promise<T.ChannelWhatsappTemplateApprovalSubmitResponse> {
+    return this.http.request<T.ChannelWhatsappTemplateApprovalSubmitResponse>("POST", "/channels/whatsapp-templates/approvals", this.with({ body }));
   }
 
   /**
    * `POST /public/v1/channels/whatsapp-templates/:templateId/test-send` — contract route `ChannelWhatsappTemplateTestSend`.
-   *
-   * The contract publishes no response schema: the payload is `TestSendWhatsappTemplateOutput`, which has no v1 schema.
    */
-  async channelWhatsappTemplateTestSend(templateId: string, body: T.ChannelWhatsappTemplateTestSendBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/channels/whatsapp-templates/${encodeURIComponent(templateId)}/test-send`, this.with({ body }));
+  async channelWhatsappTemplateTestSend(templateId: string, body: T.ChannelWhatsappTemplateTestSendBody): Promise<T.ChannelWhatsappTemplateTestSendResponse> {
+    return this.http.request<T.ChannelWhatsappTemplateTestSendResponse>("POST", `/channels/whatsapp-templates/${encodeURIComponent(templateId)}/test-send`, this.with({ body }));
   }
 
   /**
    * `GET /public/v1/channels/whatsapp-templates/test-send/:messageSid/status` — contract route `ChannelWhatsappTemplateTestSendStatus`.
-   *
-   * The contract publishes no response schema: the payload is `GetTestSendStatusOutput`, which has no v1 schema.
    */
-  async channelWhatsappTemplateTestSendStatus(messageSid: string, params: T.ChannelWhatsappTemplateTestSendStatusParams): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/channels/whatsapp-templates/test-send/${encodeURIComponent(messageSid)}/status`, this.with({ query: toQuery(params) }));
+  async channelWhatsappTemplateTestSendStatus(messageSid: string, params: T.ChannelWhatsappTemplateTestSendStatusParams): Promise<T.ChannelWhatsappTemplateTestSendStatusResponse> {
+    return this.http.request<T.ChannelWhatsappTemplateTestSendStatusResponse>("GET", `/channels/whatsapp-templates/test-send/${encodeURIComponent(messageSid)}/status`, this.with({ query: toQuery(params) }));
   }
 
   /**
    * `GET /public/v1/channels/whatsapp-templates/:templateId` — contract route `ChannelWhatsappTemplateGet`.
-   *
-   * The contract publishes no response schema: the payload is `GetWhatsappTemplateOutput`, which has no v1 schema.
    */
-  async channelWhatsappTemplateGet(templateId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/channels/whatsapp-templates/${encodeURIComponent(templateId)}`, this.with());
+  async channelWhatsappTemplateGet(templateId: string): Promise<T.ChannelWhatsappTemplateGetResponse> {
+    return this.http.request<T.ChannelWhatsappTemplateGetResponse>("GET", `/channels/whatsapp-templates/${encodeURIComponent(templateId)}`, this.with());
   }
 
   /**
    * `DELETE /public/v1/channels/whatsapp-templates/:templateId` — contract route `ChannelWhatsappTemplateDelete`.
-   *
-   * The contract publishes no response schema: the payload is `{ deleted: boolean }`, built as `result.value?.success ?? true`. The `deleted: z.literal(true)` schemas other resources export forbid the `false` this route can emit.
    */
-  async channelWhatsappTemplateDelete(templateId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/channels/whatsapp-templates/${encodeURIComponent(templateId)}`, this.with());
+  async channelWhatsappTemplateDelete(templateId: string): Promise<T.ChannelWhatsappTemplateDeleteResponse> {
+    return this.http.request<T.ChannelWhatsappTemplateDeleteResponse>("DELETE", `/channels/whatsapp-templates/${encodeURIComponent(templateId)}`, this.with());
   }
 }
 
@@ -729,11 +699,9 @@ export class V1Chat extends V1Resource {
 export class V1ClaudeCodeSkills extends V1Resource {
   /**
    * `GET /public/v1/claude-code/skills/exists` — contract route `ClaudeCodeSkillExists`.
-   *
-   * The contract publishes no response schema: `exists()` parses nothing and returns a plain `{ hasSkills: boolean }` literal built inline in `CueSkillsUseCase.exists()` — no schema in `schemas/` describes that shape, so `Response` is omitted rather than authored fresh.
    */
-  async claudeCodeSkillExists(): Promise<unknown> {
-    return this.http.request<unknown>("GET", "/claude-code/skills/exists", this.with());
+  async claudeCodeSkillExists(): Promise<T.ClaudeCodeSkillExistsResponse> {
+    return this.http.request<T.ClaudeCodeSkillExistsResponse>("GET", "/claude-code/skills/exists", this.with());
   }
 
   /**
@@ -872,11 +840,9 @@ export class V1Conversations extends V1Resource {
 
   /**
    * `POST /public/v1/conversations/:conversationId/whatsapp-template` — contract route `ConversationSendWhatsappTemplate`.
-   *
-   * The contract publishes no response schema: the reply is the shared chats-module send result, which has no v1 schema.
    */
-  async conversationSendWhatsappTemplate(conversationId: string, body: T.ConversationSendWhatsappTemplateBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/conversations/${encodeURIComponent(conversationId)}/whatsapp-template`, this.with({ body }));
+  async conversationSendWhatsappTemplate(conversationId: string, body: T.ConversationSendWhatsappTemplateBody): Promise<T.ConversationSendWhatsappTemplateResponse> {
+    return this.http.request<T.ConversationSendWhatsappTemplateResponse>("POST", `/conversations/${encodeURIComponent(conversationId)}/whatsapp-template`, this.with({ body }));
   }
 
   /**
@@ -997,11 +963,9 @@ export class V1CustomModels extends V1Resource {
 
   /**
    * `DELETE /public/v1/custom-models/:customModelId` — contract route `CustomModelDelete`.
-   *
-   * The contract publishes no response schema: the payload is `{ id: string }` (`repository.delete` returns `{ id }`, forwarded verbatim by `createApiSuccess(result)`). No exported schema matches this shape; the `deleted: z.literal(true)` schemas other resources use for delete responses describe a different field entirely.
    */
-  async customModelDelete(customModelId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/custom-models/${encodeURIComponent(customModelId)}`, this.with());
+  async customModelDelete(customModelId: string): Promise<T.CustomModelDeleteResponse> {
+    return this.http.request<T.CustomModelDeleteResponse>("DELETE", `/custom-models/${encodeURIComponent(customModelId)}`, this.with());
   }
 }
 
@@ -1023,11 +987,9 @@ export class V1Customers extends V1Resource {
 
   /**
    * `GET /public/v1/customers/:id` — contract route `CustomerGet`.
-   *
-   * The contract publishes no response schema: returns the private `serializeCustomerDetail` shape. See the file header.
    */
-  async customerGet(id: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/customers/${encodeURIComponent(id)}`, this.with());
+  async customerGet(id: string): Promise<T.CustomerGetResponse> {
+    return this.http.request<T.CustomerGetResponse>("GET", `/customers/${encodeURIComponent(id)}`, this.with());
   }
 
   /**
@@ -1046,20 +1008,16 @@ export class V1Customers extends V1Resource {
 
   /**
    * `DELETE /public/v1/customers/:id` — contract route `CustomerDelete`.
-   *
-   * The contract publishes no response schema: `data` is `{ deleted: true }`, which exists only inline inside `ApiSuccessSchema(...)` in the domain schemas and has no standalone exported symbol to reference.
    */
-  async customerDelete(id: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/customers/${encodeURIComponent(id)}`, this.with());
+  async customerDelete(id: string): Promise<T.CustomerDeleteResponse> {
+    return this.http.request<T.CustomerDeleteResponse>("DELETE", `/customers/${encodeURIComponent(id)}`, this.with());
   }
 
   /**
    * `GET /public/v1/customers/by-external-id/:externalUserId` — contract route `CustomerGetByExternalId`.
-   *
-   * The contract publishes no response schema: returns the private `serializeCustomerDetail` shape, or `null` when no customer matches.
    */
-  async customerGetByExternalId(externalUserId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/customers/by-external-id/${encodeURIComponent(externalUserId)}`, this.with());
+  async customerGetByExternalId(externalUserId: string): Promise<T.CustomerGetByExternalIdResponse> {
+    return this.http.request<T.CustomerGetByExternalIdResponse>("GET", `/customers/by-external-id/${encodeURIComponent(externalUserId)}`, this.with());
   }
 }
 
@@ -1133,11 +1091,9 @@ export class V1Deployments extends V1Resource {
 
   /**
    * `DELETE /public/v1/deployments/:deploymentId` — contract route `DeploymentDelete`.
-   *
-   * The contract publishes no response schema: the reply is a bare `{ id }` acknowledgement with no v1 schema.
    */
-  async deploymentDelete(deploymentId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/deployments/${encodeURIComponent(deploymentId)}`, this.with());
+  async deploymentDelete(deploymentId: string): Promise<T.DeploymentDeleteResponse> {
+    return this.http.request<T.DeploymentDeleteResponse>("DELETE", `/deployments/${encodeURIComponent(deploymentId)}`, this.with());
   }
 
   /**
@@ -1205,47 +1161,37 @@ export class V1Deployments extends V1Resource {
 
   /**
    * `GET /public/v1/deployments/:deploymentId/whatsapp-templates` — contract route `DeploymentWhatsappTemplateList`.
-   *
-   * The contract publishes no response schema: the reply is a bare `WhatsAppTemplateMessage[]` read out of `deploymentSettings`; that union lives in the Deployment settings schemas, not in the v1 surface.
    */
-  async deploymentWhatsappTemplateList(deploymentId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/deployments/${encodeURIComponent(deploymentId)}/whatsapp-templates`, this.with());
+  async deploymentWhatsappTemplateList(deploymentId: string): Promise<T.DeploymentWhatsappTemplateListResponse> {
+    return this.http.request<T.DeploymentWhatsappTemplateListResponse>("GET", `/deployments/${encodeURIComponent(deploymentId)}/whatsapp-templates`, this.with());
   }
 
   /**
    * `POST /public/v1/deployments/:deploymentId/whatsapp-templates` — contract route `DeploymentWhatsappTemplateAttach`.
-   *
-   * The contract publishes no response schema: the handler remaps the request body into an internal `WhatsAppTemplateMessage` (notably `carouselTemplateGroup` → `templateGroup`) and echoes THAT back, so the body schema is not the response shape.
    */
-  async deploymentWhatsappTemplateAttach(deploymentId: string, body: T.DeploymentWhatsappTemplateAttachBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/deployments/${encodeURIComponent(deploymentId)}/whatsapp-templates`, this.with({ body }));
+  async deploymentWhatsappTemplateAttach(deploymentId: string, body: T.DeploymentWhatsappTemplateAttachBody): Promise<T.DeploymentWhatsappTemplateAttachResponse> {
+    return this.http.request<T.DeploymentWhatsappTemplateAttachResponse>("POST", `/deployments/${encodeURIComponent(deploymentId)}/whatsapp-templates`, this.with({ body }));
   }
 
   /**
    * `PATCH /public/v1/deployments/:deploymentId/whatsapp-templates/settings` — contract route `DeploymentWhatsappTemplateSettingsUpdate`.
-   *
-   * The contract publishes no response schema: the reply is a bare `{ updated }` acknowledgement with no v1 schema.
    */
-  async deploymentWhatsappTemplateSettingsUpdate(deploymentId: string, body?: T.DeploymentWhatsappTemplateSettingsUpdateBody): Promise<unknown> {
-    return this.http.request<unknown>("PATCH", `/deployments/${encodeURIComponent(deploymentId)}/whatsapp-templates/settings`, this.with({ body }));
+  async deploymentWhatsappTemplateSettingsUpdate(deploymentId: string, body?: T.DeploymentWhatsappTemplateSettingsUpdateBody): Promise<T.DeploymentWhatsappTemplateSettingsUpdateResponse> {
+    return this.http.request<T.DeploymentWhatsappTemplateSettingsUpdateResponse>("PATCH", `/deployments/${encodeURIComponent(deploymentId)}/whatsapp-templates/settings`, this.with({ body }));
   }
 
   /**
    * `PATCH /public/v1/deployments/:deploymentId/whatsapp-templates/:templateId` — contract route `DeploymentWhatsappTemplateUpdate`.
-   *
-   * The contract publishes no response schema: the reply is the merged internal `WhatsAppTemplateMessage`, which has no v1 schema.
    */
-  async deploymentWhatsappTemplateUpdate(deploymentId: string, templateId: string, body?: T.DeploymentWhatsappTemplateUpdateBody): Promise<unknown> {
-    return this.http.request<unknown>("PATCH", `/deployments/${encodeURIComponent(deploymentId)}/whatsapp-templates/${encodeURIComponent(templateId)}`, this.with({ body }));
+  async deploymentWhatsappTemplateUpdate(deploymentId: string, templateId: string, body?: T.DeploymentWhatsappTemplateUpdateBody): Promise<T.DeploymentWhatsappTemplateUpdateResponse> {
+    return this.http.request<T.DeploymentWhatsappTemplateUpdateResponse>("PATCH", `/deployments/${encodeURIComponent(deploymentId)}/whatsapp-templates/${encodeURIComponent(templateId)}`, this.with({ body }));
   }
 
   /**
    * `DELETE /public/v1/deployments/:deploymentId/whatsapp-templates/:templateId` — contract route `DeploymentWhatsappTemplateDetach`.
-   *
-   * The contract publishes no response schema: the reply is a bare `{ detached }` acknowledgement with no v1 schema.
    */
-  async deploymentWhatsappTemplateDetach(deploymentId: string, templateId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/deployments/${encodeURIComponent(deploymentId)}/whatsapp-templates/${encodeURIComponent(templateId)}`, this.with());
+  async deploymentWhatsappTemplateDetach(deploymentId: string, templateId: string): Promise<T.DeploymentWhatsappTemplateDetachResponse> {
+    return this.http.request<T.DeploymentWhatsappTemplateDetachResponse>("DELETE", `/deployments/${encodeURIComponent(deploymentId)}/whatsapp-templates/${encodeURIComponent(templateId)}`, this.with());
   }
 }
 
@@ -1378,11 +1324,9 @@ export class V1Documents extends V1Resource {
 
   /**
    * `DELETE /public/v1/documents/:documentId` — contract route `DocumentDelete`.
-   *
-   * The contract publishes no response schema: `V1DeleteDocumentUseCase.execute()` returns `{ id, deleted: true }` and the handler forwards it verbatim through `createApiSuccess(result)`. No schema in `documents.schemas.ts` describes that shape.
    */
-  async documentDelete(documentId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/documents/${encodeURIComponent(documentId)}`, this.with());
+  async documentDelete(documentId: string): Promise<T.DocumentDeleteResponse> {
+    return this.http.request<T.DocumentDeleteResponse>("DELETE", `/documents/${encodeURIComponent(documentId)}`, this.with());
   }
 
   /**
@@ -1397,38 +1341,30 @@ export class V1Documents extends V1Resource {
 export class V1Emulator extends V1Resource {
   /**
    * `POST /public/v1/emulator/:deploymentId/sessions` — contract route `EmulatorCreateSession`.
-   *
-   * The contract publishes no response schema: the payload is the deployments-module `EmulatorSessionOutput` returned by `EmulatorSessionUseCase.createSession`, which has no v1 schema.
    */
-  async emulatorCreateSession(deploymentId: string, body?: T.EmulatorCreateSessionBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/emulator/${encodeURIComponent(deploymentId)}/sessions`, this.with({ body }));
+  async emulatorCreateSession(deploymentId: string, body?: T.EmulatorCreateSessionBody): Promise<T.EmulatorCreateSessionResponse> {
+    return this.http.request<T.EmulatorCreateSessionResponse>("POST", `/emulator/${encodeURIComponent(deploymentId)}/sessions`, this.with({ body }));
   }
 
   /**
    * `GET /public/v1/emulator/:deploymentId/sessions` — contract route `EmulatorListSessions`.
-   *
-   * The contract publishes no response schema: the handler returns `EmulatorSessionUseCase.listSessions`, so `data` on the wire is a bare deployments-module `EmulatorSessionOutput[]`, which has no v1 schema.
    */
-  async emulatorListSessions(deploymentId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/emulator/${encodeURIComponent(deploymentId)}/sessions`, this.with());
+  async emulatorListSessions(deploymentId: string): Promise<T.EmulatorListSessionsResponse> {
+    return this.http.request<T.EmulatorListSessionsResponse>("GET", `/emulator/${encodeURIComponent(deploymentId)}/sessions`, this.with());
   }
 
   /**
    * `GET /public/v1/emulator/:deploymentId/sessions/:sessionId` — contract route `EmulatorGetSession`.
-   *
-   * The contract publishes no response schema: the payload is the deployments-module `EmulatorSessionDetailOutput` — the session plus its windowed message list — which has no v1 schema.
    */
-  async emulatorGetSession(deploymentId: string, sessionId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/emulator/${encodeURIComponent(deploymentId)}/sessions/${encodeURIComponent(sessionId)}`, this.with());
+  async emulatorGetSession(deploymentId: string, sessionId: string): Promise<T.EmulatorGetSessionResponse> {
+    return this.http.request<T.EmulatorGetSessionResponse>("GET", `/emulator/${encodeURIComponent(deploymentId)}/sessions/${encodeURIComponent(sessionId)}`, this.with());
   }
 
   /**
    * `POST /public/v1/emulator/:deploymentId/sessions/:sessionId/messages` — contract route `EmulatorSendMessage`.
-   *
-   * The contract publishes no response schema: the payload is the deployments-module `EmulatorSendMessageOutput` returned by `EmulatorSendMessageUseCase.execute`, which has no v1 schema.
    */
-  async emulatorSendMessage(deploymentId: string, sessionId: string, body: T.EmulatorSendMessageBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/emulator/${encodeURIComponent(deploymentId)}/sessions/${encodeURIComponent(sessionId)}/messages`, this.with({ body }));
+  async emulatorSendMessage(deploymentId: string, sessionId: string, body: T.EmulatorSendMessageBody): Promise<T.EmulatorSendMessageResponse> {
+    return this.http.request<T.EmulatorSendMessageResponse>("POST", `/emulator/${encodeURIComponent(deploymentId)}/sessions/${encodeURIComponent(sessionId)}/messages`, this.with({ body }));
   }
 
   /**
@@ -1451,38 +1387,30 @@ export class V1Emulator extends V1Resource {
 
   /**
    * `POST /public/v1/emulator/scenarios` — contract route `EmulatorSaveScenario`.
-   *
-   * The contract publishes no response schema: the payload is the deployments-module `ScenarioOutput` returned by `EmulatorScenarioUseCase.saveScenario`, which has no v1 schema.
    */
-  async emulatorSaveScenario(body: T.EmulatorSaveScenarioBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", "/emulator/scenarios", this.with({ body }));
+  async emulatorSaveScenario(body: T.EmulatorSaveScenarioBody): Promise<T.EmulatorSaveScenarioResponse> {
+    return this.http.request<T.EmulatorSaveScenarioResponse>("POST", "/emulator/scenarios", this.with({ body }));
   }
 
   /**
    * `GET /public/v1/emulator/scenarios` — contract route `EmulatorListScenarios`.
-   *
-   * The contract publishes no response schema: the handler returns `EmulatorScenarioUseCase.listScenarios`, so `data` on the wire is a bare deployments-module `ScenarioOutput[]`, which has no v1 schema.
    */
-  async emulatorListScenarios(params?: T.EmulatorListScenariosParams): Promise<unknown> {
-    return this.http.request<unknown>("GET", "/emulator/scenarios", this.with({ query: toQuery(params) }));
+  async emulatorListScenarios(params?: T.EmulatorListScenariosParams): Promise<T.EmulatorListScenariosResponse> {
+    return this.http.request<T.EmulatorListScenariosResponse>("GET", "/emulator/scenarios", this.with({ query: toQuery(params) }));
   }
 
   /**
    * `GET /public/v1/emulator/scenarios/:scenarioId` — contract route `EmulatorGetScenario`.
-   *
-   * The contract publishes no response schema: the payload is the deployments-module `ScenarioDetailOutput` — the scenario plus its recorded messages — which has no v1 schema.
    */
-  async emulatorGetScenario(scenarioId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/emulator/scenarios/${encodeURIComponent(scenarioId)}`, this.with());
+  async emulatorGetScenario(scenarioId: string): Promise<T.EmulatorGetScenarioResponse> {
+    return this.http.request<T.EmulatorGetScenarioResponse>("GET", `/emulator/scenarios/${encodeURIComponent(scenarioId)}`, this.with());
   }
 
   /**
    * `POST /public/v1/emulator/scenarios/:scenarioId/replay` — contract route `EmulatorReplayScenario`.
-   *
-   * The contract publishes no response schema: `EmulatorScenarioUseCase.replayScenario` returns `{ sessionId, chatId }`, an inline shape declared on the use case and described by no schema.
    */
-  async emulatorReplayScenario(scenarioId: string, body: T.EmulatorReplayScenarioBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/emulator/scenarios/${encodeURIComponent(scenarioId)}/replay`, this.with({ body }));
+  async emulatorReplayScenario(scenarioId: string, body: T.EmulatorReplayScenarioBody): Promise<T.EmulatorReplayScenarioResponse> {
+    return this.http.request<T.EmulatorReplayScenarioResponse>("POST", `/emulator/scenarios/${encodeURIComponent(scenarioId)}/replay`, this.with({ body }));
   }
 
   /**
@@ -1520,11 +1448,9 @@ export class V1Evaluations extends V1Resource {
 
   /**
    * `DELETE /public/v1/skills/tasks/:taskId/evaluations/:sessionId` — contract route `EvaluationDelete`.
-   *
-   * The contract publishes no response schema: the handler deletes the session and returns the acknowledgement `{ id, deleted: true }`, which has no schema of its own.
    */
-  async evaluationDelete(taskId: string, sessionId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/skills/tasks/${encodeURIComponent(taskId)}/evaluations/${encodeURIComponent(sessionId)}`, this.with());
+  async evaluationDelete(taskId: string, sessionId: string): Promise<T.EvaluationDeleteResponse> {
+    return this.http.request<T.EvaluationDeleteResponse>("DELETE", `/skills/tasks/${encodeURIComponent(taskId)}/evaluations/${encodeURIComponent(sessionId)}`, this.with());
   }
 
   /**
@@ -1809,11 +1735,9 @@ export class V1Mcp extends V1Resource {
 export class V1Me extends V1Resource {
   /**
    * `GET /public/v1/me` — contract route `MeGet`.
-   *
-   * The contract publishes no response schema: it returns `GetIdentityUseCase`'s `IdentityResult` (`{ orgId, orgName, userId, userEmail, userName, role }`), which has no corresponding schema in `schemas/` — `IdentityRefSchema` in `tracing.schemas.ts` is a different, unrelated shape (`{ id, name, email }`) used for trace attribution, not this payload.
    */
-  async meGet(): Promise<unknown> {
-    return this.http.request<unknown>("GET", "/me", this.with());
+  async meGet(): Promise<T.MeGetResponse> {
+    return this.http.request<T.MeGetResponse>("GET", "/me", this.with());
   }
 
   /**
@@ -1939,11 +1863,9 @@ export class V1PhoneNumbers extends V1Resource {
 
   /**
    * `DELETE /public/v1/phone-numbers/:phoneNumberId` — contract route `PhoneNumberRelease`.
-   *
-   * The contract publishes no response schema: the handler replies with the bare `{ id }` the repository returns after releasing the number, and no schema for that shape exists in `schemas/`.
    */
-  async phoneNumberRelease(phoneNumberId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/phone-numbers/${encodeURIComponent(phoneNumberId)}`, this.with());
+  async phoneNumberRelease(phoneNumberId: string): Promise<T.PhoneNumberReleaseResponse> {
+    return this.http.request<T.PhoneNumberReleaseResponse>("DELETE", `/phone-numbers/${encodeURIComponent(phoneNumberId)}`, this.with());
   }
 }
 
@@ -1979,11 +1901,9 @@ export class V1PromptAssistant extends V1Resource {
 
   /**
    * `DELETE /public/v1/prompt-assistant/threads/:threadId` — contract route `PromptAssistantDeleteThread`.
-   *
-   * The contract publishes no response schema: no schema exists for the returned `{ deleted: true }` shape.
    */
-  async promptAssistantDeleteThread(threadId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/prompt-assistant/threads/${encodeURIComponent(threadId)}`, this.with());
+  async promptAssistantDeleteThread(threadId: string): Promise<T.PromptAssistantDeleteThreadResponse> {
+    return this.http.request<T.PromptAssistantDeleteThreadResponse>("DELETE", `/prompt-assistant/threads/${encodeURIComponent(threadId)}`, this.with());
   }
 }
 
@@ -2762,20 +2682,16 @@ export class V1Skills extends V1Resource {
 
   /**
    * `GET /public/v1/skills/collections/:collectionId/documents` — contract route `SkillsListCollectionDocuments`.
-   *
-   * The contract publishes no response schema: The use case wraps the page as `{ data, meta }` and passes it as the single argument to createApiSuccess, so the payload is that envelope-shaped object rather than a bare array. No schema describes it, so no Response.
    */
-  async skillsListCollectionDocuments(collectionId: string, params?: T.SkillsListCollectionDocumentsParams): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/skills/collections/${encodeURIComponent(collectionId)}/documents`, this.with({ query: toQuery(params) }));
+  async skillsListCollectionDocuments(collectionId: string, params?: T.SkillsListCollectionDocumentsParams): Promise<T.SkillsListCollectionDocumentsResponse> {
+    return this.http.request<T.SkillsListCollectionDocumentsResponse>("GET", `/skills/collections/${encodeURIComponent(collectionId)}/documents`, this.with({ query: toQuery(params) }));
   }
 
   /**
    * `DELETE /public/v1/skills/collections/:collectionId/documents/:documentId` — contract route `SkillsRemoveCollectionDocument`.
-   *
-   * The contract publishes no response schema: Payload is `{ collectionId, documentId, removed: true }` — no schema exists.
    */
-  async skillsRemoveCollectionDocument(collectionId: string, documentId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/skills/collections/${encodeURIComponent(collectionId)}/documents/${encodeURIComponent(documentId)}`, this.with());
+  async skillsRemoveCollectionDocument(collectionId: string, documentId: string): Promise<T.SkillsRemoveCollectionDocumentResponse> {
+    return this.http.request<T.SkillsRemoveCollectionDocumentResponse>("DELETE", `/skills/collections/${encodeURIComponent(collectionId)}/documents/${encodeURIComponent(documentId)}`, this.with());
   }
 
   /**
@@ -2815,11 +2731,9 @@ export class V1Skills extends V1Resource {
 
   /**
    * `DELETE /public/v1/skills/collections/:collectionId` — contract route `SkillsDeleteCollection`.
-   *
-   * The contract publishes no response schema: Payload is `{ id, deleted: true }`. Shape-identical to DeleteTaskResponseSchema, but that schema names the task route; no collection-scoped equivalent exists, so no Response is declared.
    */
-  async skillsDeleteCollection(collectionId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/skills/collections/${encodeURIComponent(collectionId)}`, this.with());
+  async skillsDeleteCollection(collectionId: string): Promise<T.SkillsDeleteCollectionResponse> {
+    return this.http.request<T.SkillsDeleteCollectionResponse>("DELETE", `/skills/collections/${encodeURIComponent(collectionId)}`, this.with());
   }
 }
 
@@ -2883,11 +2797,9 @@ export class V1Tickets extends V1Resource {
 
   /**
    * `GET /public/v1/tickets/across-organizations` — contract route `TicketListAcrossOrganizations`.
-   *
-   * The contract publishes no response schema: the handler sends `createApiSuccess({tickets, organizationCount, skippedOrganizationIds}, {...})`. No schema in schemas/ describes this shape. The `tickets` here are `CrossOrgTicketDto[]` (TicketSummaryDto extended with organizationId/organizationName) — not `TicketSummarySchema` — and `ListTicketsResponseSchema` describes the single-org use case's `{tickets, meta}` return, a shape this route never puts on the wire.
    */
-  async ticketListAcrossOrganizations(params?: T.TicketListAcrossOrganizationsParams): Promise<unknown> {
-    return this.http.request<unknown>("GET", "/tickets/across-organizations", this.with({ query: toQuery(params) }));
+  async ticketListAcrossOrganizations(params?: T.TicketListAcrossOrganizationsParams): Promise<T.TicketListAcrossOrganizationsResponse> {
+    return this.http.request<T.TicketListAcrossOrganizationsResponse>("GET", "/tickets/across-organizations", this.with({ query: toQuery(params) }));
   }
 }
 
@@ -2895,11 +2807,9 @@ export class V1Tickets extends V1Resource {
 export class V1ToolConnection extends V1Resource {
   /**
    * `POST /public/v1/tools/:toolId/connect` — contract route `ToolConnectionConnect`.
-   *
-   * The contract publishes no response schema: `connect` branches on `data.authType` and returns one of two disjoint repository shapes — `OAuthFlowResult` (`{ authorizationUrl, handshakeId, expiresAt }`) for the oauth branch or `HttpCredentialResult` (`{ id, name, type, status, createdAt }`) for the http branch (see `tool-connection.repository.port.ts`). Neither has a matching exported schema, and the two shapes share no common supertype worth authoring.
    */
-  async toolConnectionConnect(toolId: string, body: T.ToolConnectionConnectBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/tools/${encodeURIComponent(toolId)}/connect`, this.with({ body }));
+  async toolConnectionConnect(toolId: string, body: T.ToolConnectionConnectBody): Promise<T.ToolConnectionConnectResponse> {
+    return this.http.request<T.ToolConnectionConnectResponse>("POST", `/tools/${encodeURIComponent(toolId)}/connect`, this.with({ body }));
   }
 
   /**
@@ -2911,29 +2821,23 @@ export class V1ToolConnection extends V1Resource {
 
   /**
    * `POST /public/v1/tools/:toolId/credentials` — contract route `ToolConnectionCreatePipedreamCredential`.
-   *
-   * The contract publishes no response schema: returns the repository's `HttpCredentialResult` (`{ id, name, type, status, createdAt }`), which has no matching exported schema.
    */
-  async toolConnectionCreatePipedreamCredential(toolId: string, body: T.ToolConnectionCreatePipedreamCredentialBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/tools/${encodeURIComponent(toolId)}/credentials`, this.with({ body }));
+  async toolConnectionCreatePipedreamCredential(toolId: string, body: T.ToolConnectionCreatePipedreamCredentialBody): Promise<T.ToolConnectionCreatePipedreamCredentialResponse> {
+    return this.http.request<T.ToolConnectionCreatePipedreamCredentialResponse>("POST", `/tools/${encodeURIComponent(toolId)}/credentials`, this.with({ body }));
   }
 
   /**
    * `DELETE /public/v1/tools/:toolId/credentials/:credentialId` — contract route `ToolConnectionDeleteCredential`.
-   *
-   * The contract publishes no response schema: the handler returns an inline `{ deleted: true }` literal with no backing schema.
    */
-  async toolConnectionDeleteCredential(toolId: string, credentialId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/tools/${encodeURIComponent(toolId)}/credentials/${encodeURIComponent(credentialId)}`, this.with());
+  async toolConnectionDeleteCredential(toolId: string, credentialId: string): Promise<T.ToolConnectionDeleteCredentialResponse> {
+    return this.http.request<T.ToolConnectionDeleteCredentialResponse>("DELETE", `/tools/${encodeURIComponent(toolId)}/credentials/${encodeURIComponent(credentialId)}`, this.with());
   }
 
   /**
    * `POST /public/v1/tools/:toolId/initiate-client-credentials` — contract route `ToolConnectionInitiateClientCredentials`.
-   *
-   * The contract publishes no response schema: `toolsService.initiateClientCredentials` returns an inline `{ success: true, credentialId }` object with no backing schema.
    */
-  async toolConnectionInitiateClientCredentials(toolId: string, params?: T.ToolConnectionInitiateClientCredentialsParams): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/tools/${encodeURIComponent(toolId)}/initiate-client-credentials`, this.with({ query: toQuery(params) }));
+  async toolConnectionInitiateClientCredentials(toolId: string, params?: T.ToolConnectionInitiateClientCredentialsParams): Promise<T.ToolConnectionInitiateClientCredentialsResponse> {
+    return this.http.request<T.ToolConnectionInitiateClientCredentialsResponse>("POST", `/tools/${encodeURIComponent(toolId)}/initiate-client-credentials`, this.with({ query: toQuery(params) }));
   }
 }
 
@@ -2983,11 +2887,9 @@ export class V1ToolDiscovery extends V1Resource {
 
   /**
    * `POST /public/v1/tools/:toolId/execute` — contract route `ToolDiscoveryExecute`.
-   *
-   * The contract publishes no response schema: `ExecuteToolDirectUseCase.execute()` returns whatever `ToolsService.executeToolDirect()` yields and no schema in schemas/ describes that payload.
    */
-  async toolDiscoveryExecute(toolId: string, body: T.ToolDiscoveryExecuteBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/tools/${encodeURIComponent(toolId)}/execute`, this.with({ body }));
+  async toolDiscoveryExecute(toolId: string, body: T.ToolDiscoveryExecuteBody): Promise<T.ToolDiscoveryExecuteResponse> {
+    return this.http.request<T.ToolDiscoveryExecuteResponse>("POST", `/tools/${encodeURIComponent(toolId)}/execute`, this.with({ body }));
   }
 }
 
@@ -3009,11 +2911,9 @@ export class V1Tracing extends V1Resource {
 
   /**
    * `DELETE /public/v1/tracing/traces/:traceId` — contract route `TracingDeleteTrace`.
-   *
-   * The contract publishes no response schema: the payload is `{ id }` from the repository, which has no schema.
    */
-  async tracingDeleteTrace(traceId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/tracing/traces/${encodeURIComponent(traceId)}`, this.with());
+  async tracingDeleteTrace(traceId: string): Promise<T.TracingDeleteTraceResponse> {
+    return this.http.request<T.TracingDeleteTraceResponse>("DELETE", `/tracing/traces/${encodeURIComponent(traceId)}`, this.with());
   }
 
   /**
@@ -3413,11 +3313,9 @@ export class V1Vibe extends V1Resource {
 export class V1WorkflowBatch extends V1Resource {
   /**
    * `POST /public/v1/workflows/:workflowId/batch` — contract route `WorkflowBatchExecute`.
-   *
-   * The contract publishes no response schema: the handler returns `WorkflowBatchService.executeBatch`, whose result is typed by the service-local TypeScript interface `BatchResult` (`{ created: { nodes, edges, branches } }`). No Zod schema for that payload exists anywhere in the v1 schemas, and authoring one here would be inventing a contract rather than referencing the one in force.
    */
-  async workflowBatchExecute(workflowId: string, body?: T.WorkflowBatchExecuteBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/workflows/${encodeURIComponent(workflowId)}/batch`, this.with({ body }));
+  async workflowBatchExecute(workflowId: string, body?: T.WorkflowBatchExecuteBody): Promise<T.WorkflowBatchExecuteResponse> {
+    return this.http.request<T.WorkflowBatchExecuteResponse>("POST", `/workflows/${encodeURIComponent(workflowId)}/batch`, this.with({ body }));
   }
 }
 
@@ -3576,47 +3474,37 @@ export class V1WorkflowNodes extends V1Resource {
 
   /**
    * `POST /public/v1/workflows/:workflowId/nodes/:nodeId/reload-props` — contract route `WorkflowNodeReloadProps`.
-   *
-   * The contract publishes no response schema: the handler returns `{ parametersSetup, dynamicPropsId, errors }` assembled inline in `WorkflowNodeService.reloadProps`; no v1 schema describes it.
    */
-  async workflowNodeReloadProps(workflowId: string, nodeId: string, body?: T.WorkflowNodeReloadPropsBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/reload-props`, this.with({ body }));
+  async workflowNodeReloadProps(workflowId: string, nodeId: string, body?: T.WorkflowNodeReloadPropsBody): Promise<T.WorkflowNodeReloadPropsResponse> {
+    return this.http.request<T.WorkflowNodeReloadPropsResponse>("POST", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/reload-props`, this.with({ body }));
   }
 
   /**
    * `PUT /public/v1/workflows/:workflowId/trigger` — contract route `WorkflowNodeReplaceTrigger`.
-   *
-   * The contract publishes no response schema: the handler returns `{ node, reconnectedEdges }`, a composite with no v1 schema.
    */
-  async workflowNodeReplaceTrigger(workflowId: string, body: T.WorkflowNodeReplaceTriggerBody): Promise<unknown> {
-    return this.http.request<unknown>("PUT", `/workflows/${encodeURIComponent(workflowId)}/trigger`, this.with({ body }));
+  async workflowNodeReplaceTrigger(workflowId: string, body: T.WorkflowNodeReplaceTriggerBody): Promise<T.WorkflowNodeReplaceTriggerResponse> {
+    return this.http.request<T.WorkflowNodeReplaceTriggerResponse>("PUT", `/workflows/${encodeURIComponent(workflowId)}/trigger`, this.with({ body }));
   }
 
   /**
    * `GET /public/v1/workflows/:workflowId/nodes/:nodeId/branches` — contract route `WorkflowNodeListBranches`.
-   *
-   * The contract publishes no response schema: the handler returns `{ branches, availableHandles: { outputs } }` read straight off `node.data.branches`; no v1 schema describes a branch.
    */
-  async workflowNodeListBranches(workflowId: string, nodeId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/branches`, this.with());
+  async workflowNodeListBranches(workflowId: string, nodeId: string): Promise<T.WorkflowNodeListBranchesResponse> {
+    return this.http.request<T.WorkflowNodeListBranchesResponse>("GET", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/branches`, this.with());
   }
 
   /**
    * `POST /public/v1/workflows/:workflowId/nodes/:nodeId/branches` — contract route `WorkflowNodeCreateBranch`.
-   *
-   * The contract publishes no response schema: returns a bare branch object, which has no v1 schema.
    */
-  async workflowNodeCreateBranch(workflowId: string, nodeId: string, body: T.WorkflowNodeCreateBranchBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/branches`, this.with({ body }));
+  async workflowNodeCreateBranch(workflowId: string, nodeId: string, body: T.WorkflowNodeCreateBranchBody): Promise<T.WorkflowNodeCreateBranchResponse> {
+    return this.http.request<T.WorkflowNodeCreateBranchResponse>("POST", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/branches`, this.with({ body }));
   }
 
   /**
    * `PATCH /public/v1/workflows/:workflowId/nodes/:nodeId/branches/:branchId` — contract route `WorkflowNodeUpdateBranch`.
-   *
-   * The contract publishes no response schema: returns a bare branch object, which has no v1 schema.
    */
-  async workflowNodeUpdateBranch(workflowId: string, nodeId: string, branchId: string, body?: T.WorkflowNodeUpdateBranchBody): Promise<unknown> {
-    return this.http.request<unknown>("PATCH", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/branches/${encodeURIComponent(branchId)}`, this.with({ body }));
+  async workflowNodeUpdateBranch(workflowId: string, nodeId: string, branchId: string, body?: T.WorkflowNodeUpdateBranchBody): Promise<T.WorkflowNodeUpdateBranchResponse> {
+    return this.http.request<T.WorkflowNodeUpdateBranchResponse>("PATCH", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/branches/${encodeURIComponent(branchId)}`, this.with({ body }));
   }
 
   /**
@@ -3633,56 +3521,44 @@ export class V1WorkflowNodes extends V1Resource {
 export class V1WorkflowOverview extends V1Resource {
   /**
    * `GET /public/v1/workflows/:workflowId/overview` — contract route `WorkflowOverviewGet`.
-   *
-   * The contract publishes no response schema: no v1 schema describes the overview payload.
    */
-  async workflowOverviewGet(workflowId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/workflows/${encodeURIComponent(workflowId)}/overview`, this.with());
+  async workflowOverviewGet(workflowId: string): Promise<T.WorkflowOverviewGetResponse> {
+    return this.http.request<T.WorkflowOverviewGetResponse>("GET", `/workflows/${encodeURIComponent(workflowId)}/overview`, this.with());
   }
 
   /**
    * `POST /public/v1/workflows/:workflowId/layout` — contract route `WorkflowOverviewLayout`.
-   *
-   * The contract publishes no response schema: it replies with the same unschema'd overview payload as `WorkflowOverviewGet`.
    */
-  async workflowOverviewLayout(workflowId: string): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/workflows/${encodeURIComponent(workflowId)}/layout`, this.with());
+  async workflowOverviewLayout(workflowId: string): Promise<T.WorkflowOverviewLayoutResponse> {
+    return this.http.request<T.WorkflowOverviewLayoutResponse>("POST", `/workflows/${encodeURIComponent(workflowId)}/layout`, this.with());
   }
 
   /**
    * `GET /public/v1/workflows/:workflowId/nodes/:nodeId/available-variables` — contract route `WorkflowOverviewGetAvailableVariables`.
-   *
-   * The contract publishes no response schema: no v1 schema describes the available-variables payload.
    */
-  async workflowOverviewGetAvailableVariables(workflowId: string, nodeId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/available-variables`, this.with());
+  async workflowOverviewGetAvailableVariables(workflowId: string, nodeId: string): Promise<T.WorkflowOverviewGetAvailableVariablesResponse> {
+    return this.http.request<T.WorkflowOverviewGetAvailableVariablesResponse>("GET", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/available-variables`, this.with());
   }
 
   /**
    * `GET /public/v1/workflows/:workflowId/nodes/:nodeId/output-format` — contract route `WorkflowOverviewGetOutputFormat`.
-   *
-   * The contract publishes no response schema: no v1 schema describes the node output-format payload.
    */
-  async workflowOverviewGetOutputFormat(workflowId: string, nodeId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/output-format`, this.with());
+  async workflowOverviewGetOutputFormat(workflowId: string, nodeId: string): Promise<T.WorkflowOverviewGetOutputFormatResponse> {
+    return this.http.request<T.WorkflowOverviewGetOutputFormatResponse>("GET", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/output-format`, this.with());
   }
 
   /**
    * `GET /public/v1/workflows/:workflowId/nodes/:nodeId/validate-variables` — contract route `WorkflowOverviewValidateNodeVariables`.
-   *
-   * The contract publishes no response schema: no v1 schema describes the variable validation result.
    */
-  async workflowOverviewValidateNodeVariables(workflowId: string, nodeId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/validate-variables`, this.with());
+  async workflowOverviewValidateNodeVariables(workflowId: string, nodeId: string): Promise<T.WorkflowOverviewValidateNodeVariablesResponse> {
+    return this.http.request<T.WorkflowOverviewValidateNodeVariablesResponse>("GET", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/validate-variables`, this.with());
   }
 
   /**
    * `GET /public/v1/workflows/:workflowId/validate` — contract route `WorkflowOverviewValidate`.
-   *
-   * The contract publishes no response schema: no v1 schema describes the workflow validation report.
    */
-  async workflowOverviewValidate(workflowId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/workflows/${encodeURIComponent(workflowId)}/validate`, this.with());
+  async workflowOverviewValidate(workflowId: string): Promise<T.WorkflowOverviewValidateResponse> {
+    return this.http.request<T.WorkflowOverviewValidateResponse>("GET", `/workflows/${encodeURIComponent(workflowId)}/validate`, this.with());
   }
 }
 
@@ -3690,47 +3566,37 @@ export class V1WorkflowOverview extends V1Resource {
 export class V1WorkflowTesting extends V1Resource {
   /**
    * `POST /public/v1/workflows/:workflowId/nodes/:nodeId/test` — contract route `WorkflowTestingTestNode`.
-   *
-   * The contract publishes no response schema: the handler returns `createApiSuccess(result)` where `result` is an inline object literal built by `WorkflowTestingService`, and no schema in `packages/types/src/api/public/v1/schemas/` describes that shape.
    */
-  async workflowTestingTestNode(workflowId: string, nodeId: string, body?: T.WorkflowTestingTestNodeBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/test`, this.with({ body }));
+  async workflowTestingTestNode(workflowId: string, nodeId: string, body?: T.WorkflowTestingTestNodeBody): Promise<T.WorkflowTestingTestNodeResponse> {
+    return this.http.request<T.WorkflowTestingTestNodeResponse>("POST", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/test`, this.with({ body }));
   }
 
   /**
    * `GET /public/v1/workflows/:workflowId/nodes/:nodeId/test-payload` — contract route `WorkflowTestingGetWebhookTestPayload`.
-   *
-   * The contract publishes no response schema: the handler returns `createApiSuccess(result)` where `result` is an inline object literal built by `WorkflowTestingService`, and no schema in `packages/types/src/api/public/v1/schemas/` describes that shape.
    */
-  async workflowTestingGetWebhookTestPayload(workflowId: string, nodeId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/test-payload`, this.with());
+  async workflowTestingGetWebhookTestPayload(workflowId: string, nodeId: string): Promise<T.WorkflowTestingGetWebhookTestPayloadResponse> {
+    return this.http.request<T.WorkflowTestingGetWebhookTestPayloadResponse>("GET", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/test-payload`, this.with());
   }
 
   /**
    * `POST /public/v1/workflows/:workflowId/test` — contract route `WorkflowTestingTestWorkflow`.
-   *
-   * The contract publishes no response schema: the handler returns `createApiSuccess(result)` where `result` is an inline object literal built by `WorkflowTestingService`, and no schema in `packages/types/src/api/public/v1/schemas/` describes that shape.
    */
-  async workflowTestingTestWorkflow(workflowId: string, body?: T.WorkflowTestingTestWorkflowBody): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/workflows/${encodeURIComponent(workflowId)}/test`, this.with({ body }));
+  async workflowTestingTestWorkflow(workflowId: string, body?: T.WorkflowTestingTestWorkflowBody): Promise<T.WorkflowTestingTestWorkflowResponse> {
+    return this.http.request<T.WorkflowTestingTestWorkflowResponse>("POST", `/workflows/${encodeURIComponent(workflowId)}/test`, this.with({ body }));
   }
 
   /**
    * `GET /public/v1/workflows/:workflowId/executions/:executionId` — contract route `WorkflowTestingGetExecutionStatus`.
-   *
-   * The contract publishes no response schema: the handler returns `createApiSuccess(result)` where `result` is an inline object literal built by `WorkflowTestingService`, and no schema in `packages/types/src/api/public/v1/schemas/` describes that shape.
    */
-  async workflowTestingGetExecutionStatus(workflowId: string, executionId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/workflows/${encodeURIComponent(workflowId)}/executions/${encodeURIComponent(executionId)}`, this.with());
+  async workflowTestingGetExecutionStatus(workflowId: string, executionId: string): Promise<T.WorkflowTestingGetExecutionStatusResponse> {
+    return this.http.request<T.WorkflowTestingGetExecutionStatusResponse>("GET", `/workflows/${encodeURIComponent(workflowId)}/executions/${encodeURIComponent(executionId)}`, this.with());
   }
 
   /**
    * `GET /public/v1/workflows/:workflowId/executions/:executionId/nodes/:nodeId` — contract route `WorkflowTestingGetNodeExecutionResult`.
-   *
-   * The contract publishes no response schema: the handler returns `createApiSuccess(result)` where `result` is an inline object literal built by `WorkflowTestingService`, and no schema in `packages/types/src/api/public/v1/schemas/` describes that shape. `ExecutionNodeResultSchema` (workflow-execution.schemas.ts) is a near-miss but is demonstrably a different shape: it carries `nodeType` (the testing service never emits it) and types `error` as `string | null` where the service returns `{ message: string } | null`. Referencing it would encode a lie.
    */
-  async workflowTestingGetNodeExecutionResult(workflowId: string, executionId: string, nodeId: string): Promise<unknown> {
-    return this.http.request<unknown>("GET", `/workflows/${encodeURIComponent(workflowId)}/executions/${encodeURIComponent(executionId)}/nodes/${encodeURIComponent(nodeId)}`, this.with());
+  async workflowTestingGetNodeExecutionResult(workflowId: string, executionId: string, nodeId: string): Promise<T.WorkflowTestingGetNodeExecutionResultResponse> {
+    return this.http.request<T.WorkflowTestingGetNodeExecutionResultResponse>("GET", `/workflows/${encodeURIComponent(workflowId)}/executions/${encodeURIComponent(executionId)}/nodes/${encodeURIComponent(nodeId)}`, this.with());
   }
 
   /**
@@ -3773,38 +3639,30 @@ export class V1Workflows extends V1Resource {
 
   /**
    * `DELETE /public/v1/workflows/:workflowId` — contract route `WorkflowDelete`.
-   *
-   * The contract publishes no response schema: returns `WorkflowArchiveResultDto`, which has no v1 schema.
    */
-  async workflowDelete(workflowId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/workflows/${encodeURIComponent(workflowId)}`, this.with());
+  async workflowDelete(workflowId: string): Promise<T.WorkflowDeleteResponse> {
+    return this.http.request<T.WorkflowDeleteResponse>("DELETE", `/workflows/${encodeURIComponent(workflowId)}`, this.with());
   }
 
   /**
    * `POST /public/v1/workflows/:workflowId/icon` — contract route `WorkflowUploadIcon`.
-   *
-   * The contract publishes no response schema: returns `WorkflowIconResultDto` (`{ iconUrl }`), which has no v1 schema.
    */
-  async workflowUploadIcon(workflowId: string, file: Blob, fileName?: string): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/workflows/${encodeURIComponent(workflowId)}/icon`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+  async workflowUploadIcon(workflowId: string, file: Blob, fileName?: string): Promise<T.WorkflowUploadIconResponse> {
+    return this.http.request<T.WorkflowUploadIconResponse>("POST", `/workflows/${encodeURIComponent(workflowId)}/icon`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
   }
 
   /**
    * `POST /public/v1/workflows/:workflowId/publish` — contract route `WorkflowPublish`.
-   *
-   * The contract publishes no response schema: returns `WorkflowPublishResultDto`, which has no v1 schema.
    */
-  async workflowPublish(workflowId: string): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/workflows/${encodeURIComponent(workflowId)}/publish`, this.with());
+  async workflowPublish(workflowId: string): Promise<T.WorkflowPublishResponse> {
+    return this.http.request<T.WorkflowPublishResponse>("POST", `/workflows/${encodeURIComponent(workflowId)}/publish`, this.with());
   }
 
   /**
    * `POST /public/v1/workflows/:workflowId/unpublish` — contract route `WorkflowUnpublish`.
-   *
-   * The contract publishes no response schema: returns `{ message: string }`, which has no v1 schema.
    */
-  async workflowUnpublish(workflowId: string): Promise<unknown> {
-    return this.http.request<unknown>("POST", `/workflows/${encodeURIComponent(workflowId)}/unpublish`, this.with());
+  async workflowUnpublish(workflowId: string): Promise<T.WorkflowUnpublishResponse> {
+    return this.http.request<T.WorkflowUnpublishResponse>("POST", `/workflows/${encodeURIComponent(workflowId)}/unpublish`, this.with());
   }
 
   /**
@@ -3847,11 +3705,9 @@ export class V1Workspaces extends V1Resource {
 
   /**
    * `DELETE /public/v1/workspaces/:slug` — contract route `WorkspaceDelete`.
-   *
-   * The contract publishes no response schema: `data` is `{ deleted: true }`, whose schema (`DeletedAckSchema`) is a module-local `const` inside the internal `zworkspaces.ts` with no standalone exported symbol to reference.
    */
-  async workspaceDelete(slug: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/workspaces/${encodeURIComponent(slug)}`, this.with());
+  async workspaceDelete(slug: string): Promise<T.WorkspaceDeleteResponse> {
+    return this.http.request<T.WorkspaceDeleteResponse>("DELETE", `/workspaces/${encodeURIComponent(slug)}`, this.with());
   }
 
   /**

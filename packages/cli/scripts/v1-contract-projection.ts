@@ -9,6 +9,7 @@ import { z } from "zod";
 
 import { ZPublicApiV1 } from "../../types/src/api/public/v1/index";
 import { WORKSPACE_SOURCE_ALIASES } from "../vitest.aliases";
+import { responseListKeyOf } from "./response-list-key";
 
 /** `packages/cli`, this script's package. */
 const CLI_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -432,10 +433,14 @@ export function projectDescriptor(name: string): ProjectedDescriptor {
     walk(convert(schema), slot, "", 0, fields);
   }
 
+  const method = String(descriptor.method);
+  const responseListKey = method === "GET" ? responseListKeyOf(descriptor.Response) : undefined;
+
   return {
     name,
-    method: String(descriptor.method),
+    method,
     route: String(descriptor.path),
+    ...(responseListKey !== undefined && { responseListKey }),
     fields
   };
 }

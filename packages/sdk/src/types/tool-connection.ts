@@ -1,3 +1,5 @@
+import type { ToolCredentialsType } from "./credentials";
+
 // ============================================================================
 // Connect tool bodies
 // ============================================================================
@@ -33,12 +35,19 @@ export interface ConnectToolOAuthResponse {
   expiresAt: string;
 }
 
-/** Response when creating an HTTP credential directly. */
+/** `ToolCredentials.status`, restated from the Postgres enum. */
+export type ToolCredentialStatus = "PENDING" | "ACTIVE" | "INACTIVE" | "NEEDS_REAUTH";
+
+/**
+ * Response when creating an HTTP credential directly. The Pipedream create
+ * (`createPipedreamCredential()`) answers the same shape. A just-created
+ * credential's `status` is `"ACTIVE"`.
+ */
 export interface ConnectToolHttpResponse {
   id: string;
   name: string | null;
-  type: string;
-  status: string;
+  type: ToolCredentialsType;
+  status: ToolCredentialStatus;
   createdAt: string;
 }
 
@@ -77,11 +86,14 @@ export interface CreatePipedreamCredentialBody {
   name?: string;
 }
 
-/** Response when a Pipedream credential is created. */
-export interface CreatePipedreamCredentialResponse {
-  id: string;
-  name: string | null;
-  type: string;
-  status: string;
-  createdAt: string;
+/** Response when a Pipedream credential is created — the same shape `connect()` answers for an API key. */
+export type CreatePipedreamCredentialResponse = ConnectToolHttpResponse;
+
+// ============================================================================
+// Delete credential
+// ============================================================================
+
+/** Response from `toolConnection.deleteCredential()`. */
+export interface DeleteToolCredentialResponse {
+  deleted: true;
 }

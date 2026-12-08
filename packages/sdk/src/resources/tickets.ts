@@ -3,6 +3,7 @@ import { appendFilePart } from "../multipart";
 import type {
   CreateTicketBody,
   CreateTicketCommentBody,
+  CrossOrgTicketsPage,
   CrossOrgTicketsResult,
   ListTicketsAcrossOrganizationsParams,
   ListTicketsParams,
@@ -48,7 +49,7 @@ export class TicketsResource extends BaseResource {
     // normalized, never synthesized: this route aggregates across orgs and skips
     // the ones that failed, so `data.tickets.length` is a floor on a floor and
     // naming it `total` would be the page size wearing a population's name.
-    const { data, meta } = await this.http.requestWithMeta<Omit<CrossOrgTicketsResult, "meta">>(
+    const { data, meta } = await this.http.requestWithMeta<CrossOrgTicketsPage>(
       "GET",
       "/tickets/across-organizations",
       { query: params as Record<string, string | number | undefined> }

@@ -57,6 +57,7 @@ export const TOOL_DISCOVERY_SKILLS_CONTRACT = {
   name: "ToolDiscoverySkills",
   method: "GET",
   route: "/public/v1/tools/skills",
+  responseListKey: "skills",
   fields: [
     { path: "Params.type", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["TASK", "WORKFLOW", "COLLECTION"] },
     { path: "Params.search", slot: "Params", type: "string", required: false, depth: 0 },

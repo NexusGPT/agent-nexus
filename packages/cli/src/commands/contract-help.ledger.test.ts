@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest";
 import { GENERATED_NAMESPACE_LEDGER } from "./contract-help.ledger";
 
 /**
- * THE LEDGER MUST STAY IMPORT-FREE, and this is the only thing that can say so.
+ * THE LEDGER MUST IMPORT NOTHING BUT ITS DATA PARTS, AND THE PARTS NOTHING AT ALL —
+ * and this is the only thing that can say so.
  *
  * `scripts/generate-contract-help.ts` reads the ledger BEFORE it writes, and
  * `scripts/generated-drift.mjs` deletes every `*.contract.generated.ts` before
@@ -34,20 +35,65 @@ import { GENERATED_NAMESPACE_LEDGER } from "./contract-help.ledger";
 describe("contract-help.ledger", () => {
   const source = readFileSync(join(__dirname, "contract-help.ledger.ts"), "utf-8");
 
-  it("declares no imports at all, so phase 1 loads with the generated tree wiped", () => {
-    const offenders = source
+  /** An import or re-export statement, by its first token, as the file declares it. */
+  const importLines = (text: string): string[] =>
+    text
       .split("\n")
-      .map((line, index) => ({ line: line.trim(), number: index + 1 }))
-      .filter(({ line }) => /^import\b/.test(line) || /^export\s+.*\bfrom\b/.test(line));
+      .map((line) => line.trim())
+      .filter((line) => /^import\b/.test(line) || /^export\s+.*\bfrom\b/.test(line));
 
-    expect(offenders, `contract-help.ledger.ts must import nothing`).toEqual([]);
+  /**
+   * The data parts, enumerated from the directory rather than from the ledger's own
+   * imports — so a part the ledger forgot to concatenate is still found, and still
+   * judged import-free, instead of dropping its namespaces in silence.
+   */
+  const PART = /^contract-help\.ledger\.part-(\d+)\.ts$/;
+  const partFiles = readdirSync(__dirname)
+    .filter((name) => PART.test(name))
+    .sort();
+
+  /** The ONE import shape the ledger may declare: a named data part, by its own name. */
+  const PART_IMPORT =
+    /^import \{ CONTRACT_HELP_LEDGER_PART_(\d+) \} from "\.\/contract-help\.ledger\.part-(\d+)";$/;
+
+  it("imports nothing but its own data parts, so phase 1 loads with the generated tree wiped", () => {
+    const offenders = importLines(source).filter((line) => {
+      const match = PART_IMPORT.exec(line);
+      return match === null || match[1] !== match[2];
+    });
+
+    expect(offenders, "contract-help.ledger.ts may import its data parts and nothing else").toEqual(
+      []
+    );
   });
 
-  it("CONTROL: the source really was read, and it is the ledger", () => {
+  it("concatenates every data part on disk, and imports none that is not there", () => {
+    const imported = importLines(source)
+      .map((line) => PART_IMPORT.exec(line)?.[2])
+      .filter((n): n is string => n !== undefined)
+      .map((n) => `contract-help.ledger.part-${n}.ts`)
+      .sort();
+
+    expect(imported).toEqual(partFiles);
+  });
+
+  it("declares no imports at all inside any data part", () => {
+    const offenders = partFiles.flatMap((name) =>
+      importLines(readFileSync(join(__dirname, name), "utf-8")).map((line) => `${name}: ${line}`)
+    );
+
+    expect(offenders, "a contract-help ledger part must import nothing").toEqual([]);
+  });
+
+  it("CONTROL: the sources really were read, and they are the ledger and its parts", () => {
     // Without this, a path typo yields an empty string, no import lines, and a
-    // green test that read nothing at all.
+    // green test that read nothing at all; an empty directory listing does the
+    // same to the two part arms above.
     expect(source).toContain("GENERATED_NAMESPACE_LEDGER");
-    expect(source.length).toBeGreaterThan(1000);
+    expect(partFiles.length).toBeGreaterThan(0);
+    for (const name of partFiles) {
+      expect(readFileSync(join(__dirname, name), "utf-8")).toContain("namespace:");
+    }
   });
 
   it("holds one entry per committed generated module", () => {

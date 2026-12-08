@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 
 import type { DbEntity } from "@nexus/types";
 import {
+  CancelExecutionResponseSchema,
   CreateBranchBodySchema,
   CreateEdgeBodySchema,
   CreateNodeBodySchema,
@@ -10,47 +11,86 @@ import {
   FilterFieldDefSchema,
   ListWorkflowsParamsSchema,
   NodeDeleteResultSchema,
+  NodeOutputFormatResponseSchema,
   NodeResponseSchema,
   NodeTypeSchemaResponseSchema,
   NodeTypeSummarySchema,
   PlatformListenerEventSchema,
   ReloadPropsBodySchema,
+  ReloadPropsResponseSchema,
   ReplaceTriggerBodySchema,
+  ReplaceTriggerResponseSchema,
+  TestExecutionStatusResponseSchema,
+  TestNodeExecutionResultResponseSchema,
+  TestNodeResponseSchema,
+  TestWorkflowResponseSchema,
   UpdateBranchBodySchema,
   UpdateNodeBodySchema,
   UpdateWorkflowBodySchema,
+  WebhookTestPayloadResponseSchema,
+  WorkflowArchiveResponseSchema,
+  WorkflowAvailableVariableSchema,
+  WorkflowAvailableVariablesResponseSchema,
+  WorkflowBatchResponseSchema,
+  WorkflowBranchListResponseSchema,
+  WorkflowBranchResponseSchema,
   WorkflowDetailResponseSchema,
   WorkflowGraphEdgeSchema,
   WorkflowGraphNodeSchema,
+  WorkflowIconResponseSchema,
+  WorkflowOverviewResponseSchema,
+  WorkflowPublishResponseSchema,
   WorkflowSummaryResponseSchema,
+  WorkflowUnpublishResponseSchema,
+  WorkflowValidationReportResponseSchema,
   WorkflowWebhookSecretResponseSchema
 } from "@nexus/types/public-api-v1";
 import { describe, expect, it } from "vitest";
 
 import type { Equals, Expect, Received, Sent } from "../v1-contract-equality";
 import type {
+  AvailableVariable,
+  AvailableVariables,
+  BatchResult,
+  Branch,
+  BranchList,
   CreateBranchBody,
   CreateEdgeBody,
   CreateNodeBody,
   CreateWorkflowBody,
+  ExecutionStatus,
+  IconResult,
   ListWorkflowsParams,
   NexusApiCategory,
   NodeDeleteResult,
+  NodeExecutionResult,
   NodeResponse,
   NodeTypeSchema,
   NodeTypeSummary,
+  OutputFormat,
   PlatformListenerEvent,
   PlatformListenerFilterFieldDef,
+  PublishResult,
   ReloadPropsBody,
+  ReloadPropsResponse,
   ReplaceTriggerBody,
+  ReplaceTriggerResult,
+  StopExecutionResult,
+  TestNodeResult,
+  TestWorkflowResult,
+  UnpublishResult,
   UpdateBranchBody,
   UpdateNodeBody,
   UpdateWorkflowBody,
+  ValidationReport,
   WebhookSecret,
+  WebhookTestPayload,
   WfSummary,
+  WorkflowArchiveResult,
   WorkflowDetail,
   WorkflowEdge,
   WorkflowNode,
+  WorkflowOverview,
   WorkflowStatus
 } from "./workflows";
 
@@ -72,10 +112,10 @@ import type {
  *
  * Only routes with a declared v1 `Response` schema can be gated here, because
  * only those have a second description to compare against. That is workflow list
- * and detail, the three node routes, and the builder's node-type and
- * platform-listener routes. Validate, overview, testing, branches, publish and
- * batch have no v1 schema at all; those declarations in `workflows.ts` name the
- * backend service they were read off, in their doc comments, and are listed in
+ * and detail, the archive / publish / unpublish / icon lifecycle, the node routes
+ * including reload-props, trigger replacement and branches, batch, and the
+ * builder's node-type and platform-listener routes, the overview and validation
+ * routes, and the testing routes. What cannot be gated is listed in
  * {@link UNGATED_WITH_REASON} below rather than left silently uncovered.
  */
 
@@ -121,6 +161,13 @@ export type WorkflowContractAssertions = [
   // longer reads.
   Expect<Equals<WebhookSecret, Received<typeof WorkflowWebhookSecretResponseSchema>>>,
 
+  // ── lifecycle ── delete (archive), publish, unpublish, icon
+  Expect<Equals<WorkflowArchiveResult, Received<typeof WorkflowArchiveResponseSchema>>>,
+  Expect<Equals<PublishResult, Received<typeof WorkflowPublishResponseSchema>>>,
+  Expect<Equals<UnpublishResult, Received<typeof WorkflowUnpublishResponseSchema>>>,
+  Expect<Equals<IconResult, Received<typeof WorkflowIconResponseSchema>>>,
+  Expect<Equals<BatchResult, Received<typeof WorkflowBatchResponseSchema>>>,
+
   // ── the graph shapes the detail payload embeds ──
   Expect<Equals<WorkflowNode, Received<typeof WorkflowGraphNodeSchema>>>,
   Expect<Equals<WorkflowEdge, Received<typeof WorkflowGraphEdgeSchema>>>,
@@ -128,6 +175,10 @@ export type WorkflowContractAssertions = [
   // ── nodes ── /public/v1/workflows/:id/nodes
   Expect<Equals<NodeResponse, Received<typeof NodeResponseSchema>>>,
   Expect<Equals<NodeDeleteResult, Received<typeof NodeDeleteResultSchema>>>,
+  Expect<Equals<ReloadPropsResponse, Received<typeof ReloadPropsResponseSchema>>>,
+  Expect<Equals<ReplaceTriggerResult, Received<typeof ReplaceTriggerResponseSchema>>>,
+  Expect<Equals<Branch, Received<typeof WorkflowBranchResponseSchema>>>,
+  Expect<Equals<BranchList, Received<typeof WorkflowBranchListResponseSchema>>>,
   Expect<Equals<CreateNodeBody, Sent<typeof CreateNodeBodySchema>>>,
   Expect<Equals<UpdateNodeBody, Sent<typeof UpdateNodeBodySchema>>>,
   Expect<Equals<ReplaceTriggerBody, Sent<typeof ReplaceTriggerBodySchema>>>,
@@ -142,7 +193,22 @@ export type WorkflowContractAssertions = [
   Expect<Equals<NodeTypeSummary, Received<typeof NodeTypeSummarySchema>>>,
   Expect<Equals<NodeTypeSchema, Received<typeof NodeTypeSchemaResponseSchema>>>,
   Expect<Equals<PlatformListenerEvent, Received<typeof PlatformListenerEventSchema>>>,
-  Expect<Equals<PlatformListenerFilterFieldDef, Received<typeof FilterFieldDefSchema>>>
+  Expect<Equals<PlatformListenerFilterFieldDef, Received<typeof FilterFieldDefSchema>>>,
+
+  // ── overview ── /public/v1/workflows/:id/{overview,layout,validate}, nodes/:nodeId/…
+  Expect<Equals<WorkflowOverview, Received<typeof WorkflowOverviewResponseSchema>>>,
+  Expect<Equals<AvailableVariable, Received<typeof WorkflowAvailableVariableSchema>>>,
+  Expect<Equals<AvailableVariables, Received<typeof WorkflowAvailableVariablesResponseSchema>>>,
+  Expect<Equals<OutputFormat, Received<typeof NodeOutputFormatResponseSchema>>>,
+  Expect<Equals<ValidationReport, Received<typeof WorkflowValidationReportResponseSchema>>>,
+
+  // ── testing ── /public/v1/workflows/:id/{test,nodes/:nodeId/test,executions/…}
+  Expect<Equals<TestNodeResult, Received<typeof TestNodeResponseSchema>>>,
+  Expect<Equals<TestWorkflowResult, Received<typeof TestWorkflowResponseSchema>>>,
+  Expect<Equals<WebhookTestPayload, Received<typeof WebhookTestPayloadResponseSchema>>>,
+  Expect<Equals<ExecutionStatus, Received<typeof TestExecutionStatusResponseSchema>>>,
+  Expect<Equals<NodeExecutionResult, Received<typeof TestNodeExecutionResultResponseSchema>>>,
+  Expect<Equals<StopExecutionResult, Received<typeof CancelExecutionResponseSchema>>>
 ];
 
 /**
@@ -216,10 +282,19 @@ const GATED_PAIRS = [
   "UpdateWorkflowBody ↔ UpdateWorkflowBodySchema",
   "ListWorkflowsParams (filters only) ↔ ListWorkflowsParamsSchema",
   "WebhookSecret ↔ WorkflowWebhookSecretResponseSchema",
+  "WorkflowArchiveResult ↔ WorkflowArchiveResponseSchema",
+  "PublishResult ↔ WorkflowPublishResponseSchema",
+  "UnpublishResult ↔ WorkflowUnpublishResponseSchema",
+  "IconResult ↔ WorkflowIconResponseSchema",
+  "BatchResult ↔ WorkflowBatchResponseSchema",
   "WorkflowNode ↔ WorkflowGraphNodeSchema",
   "WorkflowEdge ↔ WorkflowGraphEdgeSchema",
   "NodeResponse ↔ NodeResponseSchema",
   "NodeDeleteResult ↔ NodeDeleteResultSchema",
+  "ReloadPropsResponse ↔ ReloadPropsResponseSchema",
+  "ReplaceTriggerResult ↔ ReplaceTriggerResponseSchema",
+  "Branch ↔ WorkflowBranchResponseSchema",
+  "BranchList ↔ WorkflowBranchListResponseSchema",
   "CreateNodeBody ↔ CreateNodeBodySchema",
   "UpdateNodeBody ↔ UpdateNodeBodySchema",
   "ReplaceTriggerBody ↔ ReplaceTriggerBodySchema",
@@ -231,6 +306,17 @@ const GATED_PAIRS = [
   "NodeTypeSchema ↔ NodeTypeSchemaResponseSchema",
   "PlatformListenerEvent ↔ PlatformListenerEventSchema",
   "PlatformListenerFilterFieldDef ↔ FilterFieldDefSchema",
+  "WorkflowOverview ↔ WorkflowOverviewResponseSchema",
+  "AvailableVariable ↔ WorkflowAvailableVariableSchema",
+  "AvailableVariables ↔ WorkflowAvailableVariablesResponseSchema",
+  "OutputFormat ↔ NodeOutputFormatResponseSchema",
+  "ValidationReport ↔ WorkflowValidationReportResponseSchema",
+  "TestNodeResult ↔ TestNodeResponseSchema",
+  "TestWorkflowResult ↔ TestWorkflowResponseSchema",
+  "WebhookTestPayload ↔ WebhookTestPayloadResponseSchema",
+  "ExecutionStatus ↔ TestExecutionStatusResponseSchema",
+  "NodeExecutionResult ↔ TestNodeExecutionResultResponseSchema",
+  "StopExecutionResult ↔ CancelExecutionResponseSchema",
   "WorkflowStatus ↔ DbEntity.WorkflowStatus (the generated Prisma enum)",
   "NexusApiCategory ↔ NodeTypeSchemaResponseSchema.actionCatalog.categories[].category"
 ] as const;
@@ -250,55 +336,22 @@ const GATED_PAIRS = [
  * 🚨 AN UPPER BOUND, NEVER A FLOOR. `toBeGreaterThanOrEqual(8)` stood here, and
  * a floor on a DEBT list is the exact-pin defect wearing a friendlier matcher:
  * it refuses the cure from one direction only, which makes it quieter and no
- * less wrong. Every entry is a route the v1 contract declares with no `Response`
- * schema; when one gains a schema the type becomes gatable and its row goes, and
- * draining the list to zero is the goal. `GATED_PAIRS` above keeps its floor —
- * it bounds the opposite population, which only grows.
+ * less wrong. Every entry but the pagination row is a route group the v1
+ * contract declares with no `Response` schema; when one gains a schema the type
+ * becomes gatable and its row goes, and draining the list to zero is the goal.
+ * `GATED_PAIRS` above keeps its floor — it bounds the opposite population, which
+ * only grows.
  *
- * ⚠️ 9, MEASURED, NOT THE 8 THE OLD FLOOR NAMED. A floor and a ceiling are read
- * off opposite ends: `>= 8` was satisfied by a list of any size at or above 8
- * and said nothing about the live figure, so carrying the 8 across gave a
- * ceiling one under the tree and a permanent red. Take a ceiling from a count,
- * never from the number the floor happened to hold.
+ * ⚠️ The value is the list's measured length, lowered in the commit that drops a
+ * row. A floor and a ceiling are read off opposite ends, so a number carried
+ * across from a floor leaves the ceiling out of step with the tree.
  */
-const UNGATED_CEILING = 9;
+const UNGATED_CEILING = 1;
 
 const UNGATED_WITH_REASON: ReadonlyArray<readonly [string, string]> = [
   [
-    "WorkflowArchiveResult",
-    "DELETE /workflows/:id declares no Response schema; read off WorkflowRepository.archive"
-  ],
-  [
-    "PublishResult / UnpublishResult / IconResult",
-    "the three lifecycle routes declare no Response schema; read off WorkflowRepository"
-  ],
-  [
-    "ReplaceTriggerResult",
-    "PUT /workflows/:id/trigger declares no Response schema; read off WorkflowNodeService.replaceTrigger"
-  ],
-  [
-    "Branch / BranchList / UpdatedBranch",
-    "the branch routes declare no Response schema, and the elements are unschema'd node JSON"
-  ],
-  [
-    "WorkflowOverview / AvailableVariables / OutputFormat / ValidationReport",
-    "all six overview routes declare no Response schema; read off WorkflowOverviewService"
-  ],
-  [
-    "TestNodeResult / TestWorkflowResult / ExecutionStatus / NodeExecutionResult / StopExecutionResult / WebhookTestPayload",
-    "all six testing routes declare no Response schema; read off WorkflowTestingService"
-  ],
-  [
-    "BatchResult",
-    "POST /workflows/:id/batch declares no Response schema; BatchResult is a private interface inside ExecuteWorkflowBatchUseCase"
-  ],
-  [
     "ListWorkflowsParams.page / .limit",
     "z.coerce.number().default(...) makes the schema INPUT `unknown`, so there is nothing meaningful to compare a `number` against; the filter params beside them are gated"
-  ],
-  [
-    "ReloadPropsResponse",
-    "the reload-props handler has no declared return type at all; its shape is inferred from two return statements"
   ]
 ];
 
@@ -307,7 +360,7 @@ describe("workflow types match the v1 contract", () => {
     // The floor is a literal. Deleting an assertion above without deleting its
     // name here leaves this green; deleting BOTH takes it red, which is the
     // point — a shrinking gate has to be a deliberate act.
-    expect(GATED_PAIRS.length).toBeGreaterThanOrEqual(23);
+    expect(GATED_PAIRS.length).toBeGreaterThanOrEqual(43);
     expect(new Set(GATED_PAIRS).size).toBe(GATED_PAIRS.length);
   });
 

@@ -367,6 +367,7 @@ export const TRACK_LIST_CONTRACT = {
   name: "TrackList",
   method: "GET",
   route: "/public/v1/tracks",
+  responseListKey: "tracks",
   fields: [
     { path: "Params.limit", slot: "Params", type: "integer", required: false, depth: 0 },
     { path: "Params.cursor", slot: "Params", type: "string", required: false, depth: 0 },
@@ -380,6 +381,7 @@ export const TRACK_LIST_AGENTS_CONTRACT = {
   name: "TrackListAgents",
   method: "GET",
   route: "/public/v1/tracks/:trackId/agents",
+  responseListKey: "agents",
   fields: [
     { path: "PathVars.trackId", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "Params.state", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["OPEN", "CLOSED", "DEAD", "RETIRED"] }
@@ -390,6 +392,7 @@ export const TRACK_LIST_DIARY_ENTRIES_CONTRACT = {
   name: "TrackListDiaryEntries",
   method: "GET",
   route: "/public/v1/tracks/:trackId/diary",
+  responseListKey: "entries",
   fields: [
     { path: "PathVars.trackId", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "Params.kind", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["PROGRESS", "FINDING", "DECISION", "PROOF", "BLOCKER", "QUESTION", "KILLED", "NOTE"] },
@@ -401,6 +404,7 @@ export const TRACK_LIST_EVENTS_CONTRACT = {
   name: "TrackListEvents",
   method: "GET",
   route: "/public/v1/tracks/:trackId/events",
+  responseListKey: "events",
   fields: [
     { path: "PathVars.trackId", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "Params.limit", slot: "Params", type: "integer", required: false, depth: 0 }
@@ -411,6 +415,7 @@ export const TRACK_LIST_MEMORY_ENTRIES_CONTRACT = {
   name: "TrackListMemoryEntries",
   method: "GET",
   route: "/public/v1/tracks/:trackId/memory",
+  responseListKey: "entries",
   fields: [
     { path: "PathVars.trackId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]
@@ -420,6 +425,7 @@ export const TRACK_LIST_ORGANIZATION_EVENTS_CONTRACT = {
   name: "TrackListOrganizationEvents",
   method: "GET",
   route: "/public/v1/track-events",
+  responseListKey: "events",
   fields: [
     { path: "Params.limit", slot: "Params", type: "integer", required: false, depth: 0 },
     { path: "Params.cursor", slot: "Params", type: "string", required: false, depth: 0 },
@@ -432,6 +438,7 @@ export const TRACK_LIST_READY_CONTRACT = {
   name: "TrackListReady",
   method: "GET",
   route: "/public/v1/tracks/ready",
+  responseListKey: "tracks",
   fields: [
     { path: "Params.limit", slot: "Params", type: "integer", required: false, depth: 0 }
   ]
@@ -451,6 +458,7 @@ export const TRACK_LIST_SECTIONS_CONTRACT = {
   name: "TrackListSections",
   method: "GET",
   route: "/public/v1/tracks/:trackId/sections",
+  responseListKey: "sections",
   fields: [
     { path: "PathVars.trackId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]
@@ -460,6 +468,7 @@ export const TRACK_LIST_TASK_EDGES_CONTRACT = {
   name: "TrackListTaskEdges",
   method: "GET",
   route: "/public/v1/tracks/:trackId/task-edges",
+  responseListKey: "edges",
   fields: [
     { path: "PathVars.trackId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]
@@ -469,6 +478,7 @@ export const TRACK_LIST_TASKS_CONTRACT = {
   name: "TrackListTasks",
   method: "GET",
   route: "/public/v1/tracks/:trackId/tasks",
+  responseListKey: "tasks",
   fields: [
     { path: "PathVars.trackId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]

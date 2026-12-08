@@ -37,9 +37,8 @@ import type { WorkflowExecutionStatus } from "./workflow-executions";
  * lands on when its configuration is disabled — handle it in any exhaustive
  * switch.
  *
- * The `status` FILTER accepted by {@link ListWorkflowsParams} is a different,
- * narrower set — see {@link WorkflowStatusFilter}. The API treats them
- * separately, so collapsing them into one type would make one of the two wrong.
+ * The `status` FILTER accepted by {@link ListWorkflowsParams} takes every one of
+ * these — see {@link WorkflowStatusFilter}.
  */
 export type WorkflowStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED" | "PAUSED";
 
@@ -51,8 +50,11 @@ export type WorkflowStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED" | "PAUSED";
  */
 export type WorkflowTriggerType = "UNDETERMINED" | "SCHEDULE" | "WEBHOOK" | "AGENT" | "MANUAL";
 
-/** The subset of {@link WorkflowStatus} `GET /workflows` accepts as a filter. */
-export type WorkflowStatusFilter = "DRAFT" | "PUBLISHED" | "ARCHIVED";
+/**
+ * The `status` filter `GET /workflows` accepts — every {@link WorkflowStatus}.
+ * Omitting it lists every status except `ARCHIVED`.
+ */
+export type WorkflowStatusFilter = WorkflowStatus;
 
 /**
  * Folder a resource belongs to, surfaced on list responses. `null` when the
@@ -225,7 +227,7 @@ export type ListWorkflowsParams = {
  * SDK's generic `DeleteResponse`: there is no `deleted` field on this payload,
  * so branch on `status` instead.
  *
- * Producer: `WorkflowRepository.archive` (no v1 response schema).
+ * Contract: `WorkflowArchiveResponseSchema` (route `WorkflowDelete`).
  */
 export interface WorkflowArchiveResult {
   id: string;
@@ -318,7 +320,7 @@ export interface ReplaceTriggerBody {
  * edges that were rewired onto it. Re-read the workflow with `get()` if you
  * need the whole graph afterwards.
  *
- * Producer: `WorkflowNodeService.replaceTrigger` (no v1 response schema).
+ * Contract: `ReplaceTriggerResponseSchema` (route `WorkflowNodeReplaceTrigger`).
  */
 export interface ReplaceTriggerResult {
   node: NodeResponse;
@@ -339,7 +341,7 @@ export interface ReloadPropsBody {
  * comes verbatim from the Pipedream SDK and has no shape the backend enforces,
  * so its elements are `unknown` rather than strings.
  *
- * Producer: `WorkflowNodeService.reloadDynamicProps` (no v1 response schema).
+ * Contract: `ReloadPropsResponseSchema` (route `WorkflowNodeReloadProps`).
  */
 export interface ReloadPropsResponse {
   parametersSetup: Record<string, unknown>;
@@ -352,34 +354,27 @@ export interface ReloadPropsResponse {
 // ============================================================================
 
 /**
- * A branch within a conditional or router node.
+ * A branch of a `branching` node — what `listBranches`, `createBranch` and
+ * `updateBranch` return, field for field the v1 contract's
+ * `WorkflowBranchResponseSchema`.
  *
- * This is the STORED branch shape, which is what three call sites return:
- * `listBranches` reads the branches straight out of the node's Json column,
- * `updateBranch` returns the stored object with the patched keys written over
- * it, and `createBranch` returns one this API just built.
- *
- * ⚠️ The nullability is set by the loosest of those, not the strictest. Branches
- * live in `Workflow.nodes`, which no schema enforces, so a branch the canvas
- * wrote carries whatever the canvas put there. `createBranch` is the narrow
- * case — it coalesces a missing description to `""` and always sets
- * `nextStep: null` — but narrowing this type to match it would promise, for
- * every stored branch, a guarantee only the create path makes.
- *
- * Producers: `WorkflowNodeService.createBranch` / `updateBranch` /
- * `listBranches` (no v1 response schema).
+ * Branches live in the `Workflow.nodes` Json column. Every writer — this API's
+ * create and batch routes and the dashboard canvas — stores this shape, but
+ * `updateNode` writes a node's `data` without validating its `branches`, so a
+ * branch written that way is not guaranteed to match.
  */
 export interface Branch {
   id: string;
   name: string;
-  description: string | null;
+  description: string;
   /**
-   * Id of the node this branch hands control to, or `null` while unwired.
-   *
-   * Optional because branches live in the `Workflow.nodes` Json column, which
-   * no schema enforces — a branch written before this field existed has none.
+   * The dashboard's step marker for this branch: `"next"`, `"previous"`, or
+   * `null` when none is set. The API creates every branch with `null`.
    */
-  nextStep?: string | null;
+  nextStep: "next" | "previous" | null;
+  /** The dashboard's per-branch setting for a `"previous"` step. Opaque to the API. */
+  overrideConfig?: unknown;
+  privateName?: string;
 }
 
 /**
@@ -429,7 +424,7 @@ export interface CreateEdgeBody {
  * computes one and deliberately drops it here. Call `validate()` for the full
  * error set.
  *
- * Producer: `WorkflowOverviewService.getOverview` (no v1 response schema).
+ * Mirrors `WorkflowOverviewResponseSchema`.
  * `POST /workflows/:id/layout` replies with this same payload.
  */
 export interface WorkflowOverview {
@@ -457,15 +452,20 @@ export interface WorkflowOverview {
  * Recursive: `children` is the same shape and is always an array, possibly
  * empty.
  *
- * Producer: `WorkflowOverviewService.getAvailableVariables` (no v1 schema).
+ * Mirrors `WorkflowAvailableVariableSchema`.
  */
 export interface AvailableVariable {
   /** Dotted path within the source node's output. */
   path: string;
   /** The `{{...}}` reference to paste into a field. */
   reference: string;
-  /** JSON type of the value, defaulting to `"object"`. */
-  type: string;
+  /**
+   * JSON-schema `type` of the value, copied from the node's stored output
+   * schema and defaulting to `"object"`. Usually a string, but a stored schema
+   * can carry a union such as `["string", "null"]`, which arrives as written —
+   * so narrow before treating it as one.
+   */
+  type: unknown;
   label: string;
   /** Id of the node the variable comes from. */
   source: string;
@@ -478,24 +478,20 @@ export interface AvailableVariables {
 }
 
 /**
- * Output format definition for a node.
+ * Output format definition for a node, discriminated on `source`.
  *
- * `source` says where the shape came from: `"manual"` when the node declares its
- * own `outputFormat`, `"nodeType"` when it falls back to the type's default.
+ * - `"manual"`: the node's own stored `outputFormat`, forwarded verbatim. Only a
+ *   JSON object counts; a stored value that cannot be a schema falls through to
+ *   `"nodeType"`.
+ * - `"nodeType"`: the node type's declared shape — an object, or `null` for a
+ *   type that declares none (an output node). `typeof null === "object"`, so
+ *   test for `null` explicitly.
  *
- * ⚠️ `schema` is `null` for an output node, which has no default shape — the type
- * says so now rather than only the prose. `unknown` was not unsound (`null`
- * inhabits it) but it let a consumer discover the null by crashing:
- * `typeof null === "object"`, so the obvious guard admits it.
- *
- * Producer: `WorkflowOverviewService.getOutputFormat` — the manual arm is
- * truthy-guarded and forwards the node's stored JSON Schema verbatim; the
- * nodeType arm returns an object for every node type except `outputNode`.
+ * Mirrors `NodeOutputFormatResponseSchema`.
  */
-export interface OutputFormat {
-  schema: Record<string, unknown> | null;
-  source: "manual" | "nodeType";
-}
+export type OutputFormat =
+  | { source: "manual"; schema: Record<string, unknown> }
+  | { source: "nodeType"; schema: Record<string, unknown> | null };
 
 /** One entry in {@link ValidationReport.errors}. */
 export interface ValidationError {
@@ -540,7 +536,7 @@ export interface ValidationNodeStatus {
  * covers connectivity, and `variableIssues` covers unresolvable `{{...}}`
  * references.
  *
- * Producer: `WorkflowOverviewService.validateWorkflow` (no v1 schema).
+ * Mirrors `WorkflowValidationReportResponseSchema`.
  */
 export interface ValidationReport {
   isValid: boolean;
@@ -562,12 +558,20 @@ export interface ValidationReport {
     nodeId: string;
     message: string;
   }>;
-  variableIssues: Array<{
-    nodeId: string;
-    nodeType: string;
-    nodeLabel: string;
-    invalidReferences: Array<{ reference: string; reason: string }>;
-  }>;
+  variableIssues: ValidationVariableIssue[];
+  /**
+   * The same check under the editor's stricter reference rule — a superset of
+   * `variableIssues`. Reported only: `readyToPublish` reads `variableIssues`.
+   */
+  strictVariableIssues: ValidationVariableIssue[];
+}
+
+/** One node's unresolvable `{{...}}` references, in {@link ValidationReport}. */
+export interface ValidationVariableIssue {
+  nodeId: string;
+  nodeType: string;
+  nodeLabel: string;
+  invalidReferences: Array<{ reference: string; reason: string }>;
 }
 
 // ============================================================================
@@ -828,13 +832,15 @@ export interface TestWorkflowBody {
  * timestamp}`), and `"PENDING"` when the run went asynchronous and `data` is
  * `null`. A `"FAILED"` run leaves the node's stored `outputFormat` and
  * `runOutput` untouched — only `testExecutionId` moves — so the node keeps
- * whatever contract its last successful test published (NEX-4066).
+ * whatever contract its last successful test published (NEX-4066). A run that
+ * another writer ended while the node ran reports that run's ending
+ * (`FAILED`, `CANCELLED`).
  *
- * Producer: `WorkflowTestingService.testNode` (no v1 response schema).
+ * Mirrors `TestNodeResponseSchema`.
  */
 export interface TestNodeResult {
   executionId: string;
-  status: string;
+  status: WorkflowExecutionStatus;
   data: unknown;
   /**
    * What the node reported ABOUT the run, beside `data` rather than inside it
@@ -842,14 +848,14 @@ export interface TestNodeResult {
    * `chosenAction`. `null` on the async arm, and for every node type that
    * records nothing about a run.
    */
-  metadata: unknown;
+  metadata: Record<string, unknown> | null;
 }
 
 /**
  * Result of starting a whole-workflow test. `status` is always `"RUNNING"`;
  * every other outcome is thrown as an error.
  *
- * Producer: `WorkflowTestingService.testWorkflow` (no v1 response schema).
+ * Mirrors `TestWorkflowResponseSchema`.
  */
 export interface TestWorkflowResult {
   executionId: string;
@@ -862,6 +868,8 @@ export interface TestWorkflowResult {
  *
  * A discriminated union on `received`: check that flag first, and `payload`,
  * `source` and `message` all narrow to what the server actually sent.
+ *
+ * Mirrors `WebhookTestPayloadResponseSchema`.
  */
 export type WebhookTestPayload =
   | {
@@ -872,8 +880,13 @@ export type WebhookTestPayload =
       received: true;
       /** Where the payload came from. */
       source: "test_event" | "example_data";
-      payload: Record<string, unknown>;
-      message?: never;
+      /**
+       * The received body, or the trigger's stored example. Either is caller
+       * JSON, and a JSON array body arrives as an array.
+       */
+      payload: Record<string, unknown> | unknown[];
+      /** Never sent on this arm. */
+      message?: undefined;
     }
   | {
       webhookUrl: string;
@@ -923,7 +936,7 @@ export interface WebhookSecret {
  * ⚠️ Per-node state arrives as `nodeResults`, a MAP KEYED BY NODE ID — not an
  * array. Use `Object.entries(status.nodeResults)` to walk it.
  *
- * Producer: `WorkflowTestingService.getExecutionStatus` (no v1 schema).
+ * Mirrors `TestExecutionStatusResponseSchema`.
  */
 export interface ExecutionStatus {
   id: string;
@@ -948,10 +961,10 @@ export interface ExecutionStatus {
 /**
  * Execution result for a single node.
  *
- * `duration` is milliseconds. ⚠️ `logs` is always empty — the handler hardcodes
- * it, so it is never a source of node output; read `output` and `error`.
+ * `duration` is milliseconds. There is no `logs` field: nothing stores per-node
+ * logs, and a node that captures console output folds it into `output`.
  *
- * Producer: `WorkflowTestingService.getNodeExecutionResult` (no v1 schema).
+ * Mirrors `TestNodeExecutionResultResponseSchema`.
  */
 export interface NodeExecutionResult {
   nodeId: string;
@@ -965,8 +978,6 @@ export interface NodeExecutionResult {
    */
   metadata: unknown;
   error: { message: string } | null;
-  /** Always empty — the handler does not collect node logs. */
-  logs: string[];
   duration: number | null;
   startedAt: string | null;
   completedAt: string | null;
@@ -976,7 +987,7 @@ export interface NodeExecutionResult {
  * Result of cancelling a running execution. Poll {@link ExecutionStatus} if you
  * need the execution's state afterwards.
  *
- * Producer: `WorkflowExecutionService.cancelWorkflowExecution` (no v1 schema).
+ * Mirrors `CancelExecutionResponseSchema`.
  */
 export interface StopExecutionResult {
   success: boolean;
@@ -991,7 +1002,7 @@ export interface StopExecutionResult {
 /**
  * Result of publishing a workflow, carrying the snapshot that was published.
  *
- * Producer: `WorkflowRepository.publish` (no v1 response schema).
+ * Contract: `WorkflowPublishResponseSchema` (route `WorkflowPublish`).
  */
 export interface PublishResult {
   id: string;
@@ -1005,13 +1016,18 @@ export interface PublishResult {
  * Result of unpublishing a workflow: a bare message. ⚠️ There is no `id` and no
  * `status` on this payload — re-read the workflow if you need its new state.
  *
- * Producer: `WorkflowRepository.unpublish` (no v1 response schema).
+ * Contract: `WorkflowUnpublishResponseSchema` (route `WorkflowUnpublish`).
  */
 export interface UnpublishResult {
   message: string;
 }
 
-/** Result of uploading a workflow icon. */
+/**
+ * Result of uploading a workflow icon. `iconUrl` is the empty string when the
+ * store returned no URL.
+ *
+ * Contract: `WorkflowIconResponseSchema` (route `WorkflowUploadIcon`).
+ */
 export interface IconResult {
   iconUrl: string;
 }
@@ -1054,7 +1070,12 @@ export interface BatchRequestBody {
   triggerType?: ApiTriggerType;
 }
 
-/** Result of a batch operation, mapping refs to created UUIDs. */
+/**
+ * Result of a batch operation, mapping the caller's refs to ids. `nodes` also
+ * carries `<ref>Start` for the start node a `loop` / `doWhile` creates.
+ *
+ * Contract: `WorkflowBatchResponseSchema` (route `WorkflowBatchExecute`).
+ */
 export interface BatchResult {
   created: {
     nodes: Record<string, string>;

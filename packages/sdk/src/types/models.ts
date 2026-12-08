@@ -1,3 +1,5 @@
+import type { ModelProvider } from "./common";
+
 // ============================================================================
 // Model Summary (list endpoint)
 // ============================================================================
@@ -16,14 +18,20 @@ export type ThinkingDialect =
   | "gemini-level"
   | "kimi-effort";
 
+/** The provider label a custom model is listed under, one per `CustomModel.protocol`. */
+export type CustomModelProvider = "CUSTOM_OPENAI" | "CUSTOM_ANTHROPIC" | "CUSTOM_GOOGLE";
+
 /** Model summary returned by `client.models.list()`. */
 export interface ModelSummary {
   /** Unique model UUID. */
   id: string;
   /** Model identifier used in agent create/update (e.g. "GPT_4_1"). */
   modelId: string;
-  /** Model provider (e.g. "OPEN_AI", "ANTHROPIC", "GOOGLE_AI", "CUSTOM_OPENAI"). */
-  provider: string;
+  /**
+   * A platform model's provider, or `CUSTOM_<PROTOCOL>` for one of your own
+   * custom models.
+   */
+  provider: ModelProvider | CustomModelProvider;
   /** Human-readable display name (e.g. "GPT-4.1"). */
   displayName: string;
   /** API model name sent to the provider. */

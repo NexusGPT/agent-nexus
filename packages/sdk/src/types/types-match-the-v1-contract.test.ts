@@ -68,6 +68,7 @@ import {
   PhoneNumberSummarySchema,
   PublicPermissionGrantSchema,
   PublicUserGroupSchema,
+  ReleasePhoneNumberResponseSchema,
   RevokePermissionV1BodySchema,
   RevokePermissionV1ResponseSchema,
   RoleAccessRequestsV1ResponseSchema,
@@ -170,7 +171,12 @@ import type {
   RevokePermissionResponse,
   UpdateResourceTypeVisibilityBody
 } from "./permissions";
-import type { AvailablePhoneNumber, BuyPhoneNumberBody, PhoneNumber } from "./phone-numbers";
+import type {
+  AvailablePhoneNumber,
+  BuyPhoneNumberBody,
+  PhoneNumber,
+  ReleasePhoneNumberResponse
+} from "./phone-numbers";
 import type {
   ReviewRoleManagementRequestBody,
   RoleAccessRequestResponse,
@@ -363,6 +369,7 @@ export type V1ContractAssertions = [
   Expect<Equals<PhoneNumber, Received<typeof PhoneNumberSummarySchema>>>,
   Expect<Equals<AvailablePhoneNumber, Received<typeof AvailablePhoneNumberItemSchema>>>,
   Expect<Equals<BuyPhoneNumberBody, Sent<typeof BuyPhoneNumberBodySchema>>>,
+  Expect<Equals<ReleasePhoneNumberResponse, Received<typeof ReleasePhoneNumberResponseSchema>>>,
 
   // ── permissions ── /public/v1/permissions
   Expect<Equals<PermissionGrant, Received<typeof PublicPermissionGrantSchema>>>,
@@ -845,6 +852,7 @@ const GATED_PAIRS = [
   "PhoneNumber ↔ PhoneNumberSummarySchema",
   "AvailablePhoneNumber ↔ AvailablePhoneNumberItemSchema",
   "BuyPhoneNumberBody ↔ BuyPhoneNumberBodySchema",
+  "ReleasePhoneNumberResponse ↔ ReleasePhoneNumberResponseSchema",
   "PermissionGrant ↔ PublicPermissionGrantSchema",
   "ListResourceAccessResponse ↔ ListResourceAccessV1ResponseSchema",
   "GrantPermissionBody ↔ GrantPermissionV1BodySchema",
@@ -961,12 +969,12 @@ const GATED_PAIRS = [
  *
  * 🚨 AN UPPER BOUND, NEVER AN EQUALITY. This is a DEBT list — every entry is a
  * type the gate cannot compare against its schema — so removing one is the whole
- * point, and `toBe(7)` reds until the number is edited too. It also reds in the
- * other direction, over a tree that is strictly better than the one the 7 was
+ * point, and `toBe(6)` reds until the number is edited too. It also reds in the
+ * other direction, over a tree that is strictly better than the one the 6 was
  * written against. `GATED_PAIR_FLOOR` below is a floor because it bounds the
  * OPPOSITE population, the pairs actually gated, which only grows.
  */
-const UNGATED_CEILING = 7;
+const UNGATED_CEILING = 6;
 
 const UNGATED_WITH_REASON: ReadonlyArray<readonly [string, string]> = [
   [
@@ -982,13 +990,6 @@ const UNGATED_WITH_REASON: ReadonlyArray<readonly [string, string]> = [
     "Same shape, worse: sms/mms/voice are z.preprocess(...), whose input type is `unknown` by " +
       'construction so a query string can carry the literal text "true". The SDK\'s boolean is ' +
       "deliberately NARROWER than the schema accepts, which is correct for a typed client."
-  ],
-  [
-    "ReleasePhoneNumberResponse",
-    "ZPhoneNumbers.PhoneNumberRelease declares no Response at all, so there is no schema to " +
-      "compare against. Its contract comment also describes a bare `{ id }`, which the handler " +
-      "has not returned for some time — V1ReleasePhoneNumberUseCase returns eight fields. Until " +
-      "packages/types grows the schema, this type is checked by reading and nothing else."
   ],
   [
     "CreateRolePermissionSetBody",
@@ -1032,7 +1033,7 @@ const UNGATED_WITH_REASON: ReadonlyArray<readonly [string, string]> = [
 /**
  * A ratchet, not a target. Raise it when pairs are added; never lower it.
  *
- * 98 pairs are covered. Most of the contract is not, and this file does not
+ * `GATED_PAIRS` is what is covered. Most of the contract is not, and this file does not
  * pretend otherwise — see the coverage test's message.
  *
  * ## What a sweep of the WHOLE surface measured, so the gap has a denominator
@@ -1142,12 +1143,18 @@ const UNGATED_WITH_REASON: ReadonlyArray<readonly [string, string]> = [
 // +2: the chat send body's `metadata` and `visitor` — the host-page context and
 // the visitor naming the dedicated embed sends on a conversation's first turn.
 //
+// +1: `ReleasePhoneNumberResponse ↔ ReleasePhoneNumberResponseSchema` — the
+// release route now declares the eight-field response its handler returns.
+//
 // +4: the live video avatar and the vault (NEX-8222) — the `avatarSettings`
 // group a caller writes through `deployments.update`, the `error.details` of the
 // avatar list's 424, the vault's one request body, and its refusal codes. None
 // of the four is a route RESPONSE, which is why they are here and not only in
 // the route-keyed gate beside this file.
-const GATED_PAIR_FLOOR = 121;
+//
+// COUNTED after merging the two, not taken from either side: 118 and 121 were
+// each one side's +1 and +4 over the same 117, so the merged tuple holds 122.
+const GATED_PAIR_FLOOR = 122;
 
 /**
  * The COMPILE-TIME half of the ratchet.

@@ -50,6 +50,7 @@ export const USER_GROUPS_LIST_CONTRACT = {
   name: "UserGroupsList",
   method: "GET",
   route: "/public/v1/user-groups",
+  responseListKey: "userGroups",
   fields: [
 
   ]

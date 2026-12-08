@@ -372,7 +372,7 @@ function refreshProducers(
   for (const entry of threaded) {
     if (refreshed.has(entry.producer)) continue;
     const res = run([...entry.producer.split(" "), "--json"]);
-    if (res.code === 0 && rowsFrom(res.body) !== undefined) {
+    if (res.code === 0 && rowsFrom(res.body, entry.rows) !== undefined) {
       bodyOf.set(entry.producer, res.body);
       refreshed.set(entry.producer, res.body);
     } else {

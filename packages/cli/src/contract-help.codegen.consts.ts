@@ -44,10 +44,15 @@ export function renderShapeConst(descriptor: ProjectedDescriptor): string {
     })
     .join(",\n");
 
+  const listKey =
+    descriptor.responseListKey === undefined
+      ? ""
+      : `\n  responseListKey: ${literal(descriptor.responseListKey)},`;
+
   return `export const ${shapeConstNameFor(descriptor.name)} = {
   name: ${literal(descriptor.name)},
   method: ${literal(descriptor.method)},
-  route: ${literal(descriptor.route)},
+  route: ${literal(descriptor.route)},${listKey}
   fields: [
 ${fields}
   ]

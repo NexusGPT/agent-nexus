@@ -28,7 +28,8 @@ Notes:
   delete now addresses a different branch, and every command accepts it happily.
   Track branches by NAME through this command and look the id up each time you
   need one. An edge's --source-handle must equal an id this command reports.
-  NEXT STEP is the branch's own pointer and is null until an edge leaves the branch.`
+  NEXT STEP is the dashboard's step marker — next, previous, or null when none is
+  set. It names no node: the edge leaving the branch is what the run follows.`
     )
     .action(async (wfId: string, nodeId: string) => {
       try {
@@ -38,7 +39,7 @@ Notes:
           { key: "id", label: "ID", width: 36 },
           { key: "name", label: "NAME", width: 30 },
           { key: "description", label: "DESCRIPTION", width: 40 },
-          { key: "nextStep", label: "NEXT STEP", width: 36 }
+          { key: "nextStep", label: "NEXT STEP", width: 10 }
         ]);
       } catch (err) {
         process.exitCode = handleError(err);

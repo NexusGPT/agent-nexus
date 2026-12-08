@@ -38,6 +38,12 @@ export interface ProjectedDescriptor {
   readonly name: string;
   readonly method: string;
   readonly route: string;
+  /**
+   * For a `GET` whose `Response` is an object holding exactly ONE array, that
+   * array's key — where a command printing the route's own document keeps its
+   * rows. Absent otherwise. `scripts/response-list-key.ts` derives it.
+   */
+  readonly responseListKey?: string;
   /** Every field, depth-first, in contract declaration order. */
   readonly fields: readonly ProjectedField[];
 }

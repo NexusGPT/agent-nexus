@@ -76,14 +76,14 @@ export function planThread(
     }
 
     const lostHere = vanishedBy.get(source.leaf) ?? EMPTY;
-    const offered = idsFrom(bodyOf.get(source.leaf) ?? "", source.param);
+    const offered = idsFrom(bodyOf.get(source.leaf) ?? "", source.param, source.rows);
     const usable = offered.filter((id) => !lostHere.has(id));
     if (usable.length === 0) {
       return blockedByNoUsableId(source, lostHere.size, offered.length);
     }
 
     args.push(usable[0]);
-    threaded.push({ param: source.param, producer: source.leaf, id: usable[0] });
+    threaded.push({ param: source.param, producer: source.leaf, id: usable[0], rows: source.rows });
   }
 
   return { kind: "ready", args, threaded };

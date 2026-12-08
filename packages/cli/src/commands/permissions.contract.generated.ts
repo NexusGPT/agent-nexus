@@ -18,6 +18,31 @@
 import type { ContractEnum } from "../contract-binding";
 import type { ProjectedDescriptor } from "../contract-help.render";
 
+export const PERMISSIONS_CHECK__BODY_RESOURCE_TYPE = {
+  path: "PermissionsCheck.Body.resourceType",
+  contractValues: [
+    "agent",
+    "workflow",
+    "credential",
+    "access_card",
+    "template",
+    "document",
+    "deployment",
+    "feature",
+    "vibe_app",
+    "track"
+  ]
+} as const satisfies ContractEnum;
+
+export const PERMISSIONS_CHECK__BODY_REQUIRED_RELATION = {
+  path: "PermissionsCheck.Body.requiredRelation",
+  contractValues: [
+    "owner",
+    "editor",
+    "viewer"
+  ]
+} as const satisfies ContractEnum;
+
 export const PERMISSIONS_GRANT__BODY_RESOURCE_TYPE = {
   path: "PermissionsGrant.Body.resourceType",
   contractValues: [
@@ -51,6 +76,22 @@ export const PERMISSIONS_GRANT__BODY_RELATION = {
     "owner",
     "editor",
     "viewer"
+  ]
+} as const satisfies ContractEnum;
+
+export const PERMISSIONS_LIST_ACCESSIBLE__PATH_VARS_RESOURCE_TYPE = {
+  path: "PermissionsListAccessible.PathVars.resourceType",
+  contractValues: [
+    "agent",
+    "workflow",
+    "credential",
+    "access_card",
+    "template",
+    "document",
+    "deployment",
+    "feature",
+    "vibe_app",
+    "track"
   ]
 } as const satisfies ContractEnum;
 
@@ -97,6 +138,77 @@ export const PERMISSIONS_REVOKE__BODY_SUBJECT_TYPE = {
   ]
 } as const satisfies ContractEnum;
 
+export const PERMISSIONS_REVOKE_IMPACT__BODY_RESOURCE_TYPE = {
+  path: "PermissionsRevokeImpact.Body.resourceType",
+  contractValues: [
+    "agent",
+    "workflow",
+    "credential",
+    "access_card",
+    "template",
+    "document",
+    "deployment",
+    "feature",
+    "vibe_app",
+    "track"
+  ]
+} as const satisfies ContractEnum;
+
+export const PERMISSIONS_REVOKE_IMPACT__BODY_SUBJECT_TYPE = {
+  path: "PermissionsRevokeImpact.Body.subjectType",
+  contractValues: [
+    "user",
+    "group",
+    "organization",
+    "api_key",
+    "role"
+  ]
+} as const satisfies ContractEnum;
+
+export const PERMISSIONS_UPDATE_ORG_SETTINGS__BODY_DEFAULT_RESOURCE_VISIBILITY = {
+  path: "PermissionsUpdateOrgSettings.Body.defaultResourceVisibility",
+  contractValues: [
+    "open",
+    "closed"
+  ]
+} as const satisfies ContractEnum;
+
+export const PERMISSIONS_UPDATE_RELATION__PATH_VARS_RESOURCE_TYPE = {
+  path: "PermissionsUpdateRelation.PathVars.resourceType",
+  contractValues: [
+    "agent",
+    "workflow",
+    "credential",
+    "access_card",
+    "template",
+    "document",
+    "deployment",
+    "feature",
+    "vibe_app",
+    "track"
+  ]
+} as const satisfies ContractEnum;
+
+export const PERMISSIONS_UPDATE_RELATION__BODY_SUBJECT_TYPE = {
+  path: "PermissionsUpdateRelation.Body.subjectType",
+  contractValues: [
+    "user",
+    "group",
+    "organization",
+    "api_key",
+    "role"
+  ]
+} as const satisfies ContractEnum;
+
+export const PERMISSIONS_UPDATE_RELATION__BODY_RELATION = {
+  path: "PermissionsUpdateRelation.Body.relation",
+  contractValues: [
+    "owner",
+    "editor",
+    "viewer"
+  ]
+} as const satisfies ContractEnum;
+
 export const PERMISSIONS_UPDATE_RESOURCE_TYPE_VISIBILITY__BODY_RESOURCE_TYPE = {
   path: "PermissionsUpdateResourceTypeVisibility.Body.resourceType",
   contractValues: [
@@ -120,6 +232,17 @@ export const PERMISSIONS_UPDATE_RESOURCE_TYPE_VISIBILITY__BODY_VISIBILITY = {
   ]
 } as const satisfies ContractEnum;
 
+export const PERMISSIONS_CHECK_CONTRACT = {
+  name: "PermissionsCheck",
+  method: "POST",
+  route: "/public/v1/permissions/check",
+  fields: [
+    { path: "Body.resourceType", slot: "Body", type: "string", required: true, depth: 0, enumValues: ["agent", "workflow", "credential", "access_card", "template", "document", "deployment", "feature", "vibe_app", "track"] },
+    { path: "Body.resourceId", slot: "Body", type: "string", required: true, depth: 0 },
+    { path: "Body.requiredRelation", slot: "Body", type: "string", required: false, depth: 0, enumValues: ["owner", "editor", "viewer"] }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const PERMISSIONS_GRANT_CONTRACT = {
   name: "PermissionsGrant",
   method: "POST",
@@ -133,10 +256,21 @@ export const PERMISSIONS_GRANT_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const PERMISSIONS_LIST_ACCESSIBLE_CONTRACT = {
+  name: "PermissionsListAccessible",
+  method: "GET",
+  route: "/public/v1/permissions/accessible/:resourceType",
+  responseListKey: "resourceIds",
+  fields: [
+    { path: "PathVars.resourceType", slot: "PathVars", type: "string", required: true, depth: 0, enumValues: ["agent", "workflow", "credential", "access_card", "template", "document", "deployment", "feature", "vibe_app", "track"] }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const PERMISSIONS_LIST_RESOURCE_ACCESS_CONTRACT = {
   name: "PermissionsListResourceAccess",
   method: "GET",
   route: "/public/v1/permissions/:resourceType/:resourceId/access",
+  responseListKey: "permissions",
   fields: [
     { path: "PathVars.resourceType", slot: "PathVars", type: "string", required: true, depth: 0, enumValues: ["agent", "workflow", "credential", "access_card", "template", "document", "deployment", "feature", "vibe_app", "track"] },
     { path: "PathVars.resourceId", slot: "PathVars", type: "string", required: true, depth: 0 }
@@ -153,6 +287,40 @@ export const PERMISSIONS_REVOKE_CONTRACT = {
     { path: "Body.subjectType", slot: "Body", type: "string", required: true, depth: 0, enumValues: ["user", "group", "organization", "api_key", "role"] },
     { path: "Body.subjectId", slot: "Body", type: "string", required: true, depth: 0 },
     { path: "Body.cascadeSubjectIds", slot: "Body", type: "array", required: false, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const PERMISSIONS_REVOKE_IMPACT_CONTRACT = {
+  name: "PermissionsRevokeImpact",
+  method: "POST",
+  route: "/public/v1/permissions/revoke-impact",
+  fields: [
+    { path: "Body.resourceType", slot: "Body", type: "string", required: true, depth: 0, enumValues: ["agent", "workflow", "credential", "access_card", "template", "document", "deployment", "feature", "vibe_app", "track"] },
+    { path: "Body.resourceId", slot: "Body", type: "unknown", required: true, depth: 0 },
+    { path: "Body.subjectType", slot: "Body", type: "string", required: true, depth: 0, enumValues: ["user", "group", "organization", "api_key", "role"] },
+    { path: "Body.subjectId", slot: "Body", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const PERMISSIONS_UPDATE_ORG_SETTINGS_CONTRACT = {
+  name: "PermissionsUpdateOrgSettings",
+  method: "PATCH",
+  route: "/public/v1/permissions/org-settings",
+  fields: [
+    { path: "Body.defaultResourceVisibility", slot: "Body", type: "string", required: true, depth: 0, enumValues: ["open", "closed"] }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const PERMISSIONS_UPDATE_RELATION_CONTRACT = {
+  name: "PermissionsUpdateRelation",
+  method: "PATCH",
+  route: "/public/v1/permissions/:resourceType/:resourceId/access",
+  fields: [
+    { path: "PathVars.resourceType", slot: "PathVars", type: "string", required: true, depth: 0, enumValues: ["agent", "workflow", "credential", "access_card", "template", "document", "deployment", "feature", "vibe_app", "track"] },
+    { path: "PathVars.resourceId", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "Body.subjectType", slot: "Body", type: "string", required: true, depth: 0, enumValues: ["user", "group", "organization", "api_key", "role"] },
+    { path: "Body.subjectId", slot: "Body", type: "string", required: true, depth: 0 },
+    { path: "Body.relation", slot: "Body", type: "string", required: true, depth: 0, enumValues: ["owner", "editor", "viewer"] }
   ]
 } as const satisfies ProjectedDescriptor;
 

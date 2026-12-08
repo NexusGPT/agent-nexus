@@ -145,6 +145,19 @@ test("the real tree: no command is reported as missing a descriptor it HAS", () 
   );
 });
 
+test("CONTROL: the generated `client.v1` surface resolves to its own contract route", () => {
+  // Hand-written commands call `client.v1.<contract>.<route>()` — the SDK surface
+  // generated from the contract — as well as the `*Resource` classes. A route index
+  // that reads only the resource files reports every such command as having NO
+  // DESCRIPTOR, which is the tree-level arm above going red over fifteen commands
+  // whose routes were declared all along. This arm names the case directly, so
+  // dropping the v1 pass from `sdkRouteIndex` reds HERE with the reason, and
+  // resolving a key to the WRONG route reds on the descriptor name.
+  const route = sdkRouteIndex().get("v1.analyticsReports.analyticsReportList");
+  assert.ok(route, "`sdkRouteIndex` no longer reads the generated `client.v1` surface");
+  assert.equal(descriptorFor(descriptorIndex(), route)?.name, "AnalyticsReportList");
+});
+
 test("CONTROL: the indexes the match runs against are not empty", () => {
   // Every case above is vacuous if either index is empty — `descriptorFor` would
   // simply find nothing and the `matches: false` cases would pass for the wrong

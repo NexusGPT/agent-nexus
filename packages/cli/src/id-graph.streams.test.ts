@@ -175,7 +175,7 @@ describe("both sweeps are WIRED to the body — an unwired split reads exactly l
     const written = readFileSync(ID_THREAD, "utf8");
     const source = sourceCode(ID_THREAD);
     expect(includesInCode(written, "bodyOf.set(producer, res.body)")).toBe(true);
-    expect(includesInCode(written, "rowsFrom(res.body)")).toBe(true);
+    expect(includesInCode(written, "rowsFrom(res.body, entry.rows)")).toBe(true);
     expect(source).not.toContain("bodyOf.set(producer, res.out)");
   });
 

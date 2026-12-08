@@ -1,3 +1,4 @@
+import { listShapeOf } from "./id-graph.list-shape";
 import type { ParamSource } from "./id-graph.model";
 import { residueFor } from "./id-graph.residue";
 import { collectionPrefix, pluralsFor } from "./id-graph.route-params";
@@ -69,15 +70,36 @@ export function sourceFor(
   collections: readonly RawLeaf[]
 ): ParamSource {
   const producer = resolveProducer(route, param, getByRoute, collections);
+  const declared = residueFor(leaf.path, param);
+  const collectionRoute = collectionPrefix(route, param) ?? "";
+
   if (producer?.route !== undefined) {
-    return { kind: "producer-leaf", param, leaf: producer.path, route: producer.route };
+    const rows = listShapeOf(producer.path, producer.responseListKey);
+    if (rows.ok) {
+      return {
+        kind: "producer-leaf",
+        param,
+        leaf: producer.path,
+        route: producer.route,
+        rows: rows.shape
+      };
+    }
+    // A producer whose rows cannot be located is not a producer this run can
+    // read. Undeclared, it reaches the gate with an EMPTY `because` and reds by
+    // name — never threaded with a guessed shape.
+    return {
+      kind: "residue",
+      param,
+      collectionRoute,
+      reason: declared?.reason ?? "producer-list-unreadable",
+      because: declared?.because ?? ""
+    };
   }
 
-  const declared = residueFor(leaf.path, param);
   return {
     kind: "residue",
     param,
-    collectionRoute: collectionPrefix(route, param) ?? "",
+    collectionRoute,
     // An UNDECLARED residue keeps a reason-shaped value but an EMPTY `because`,
     // which is what the gate refuses on. It is never silently dropped.
     reason: declared?.reason ?? "producer-unbound",

@@ -78,10 +78,15 @@ export const KNOWN_ISSUES_TO_PROMPT: Readonly<Record<string, CommandDisposition>
 
   // ── permissions ────────────────────────────────────────────────────────────
   "permissions access": "registration-only",
+  "permissions check": "registration-only",
   "permissions grant": "registration-only",
+  "permissions list-accessible": "registration-only",
   "permissions org-settings": "safe",
   "permissions revoke": "registration-only",
+  "permissions revoke-impact": "registration-only",
   "permissions set-visibility": "registration-only",
+  "permissions update-org-settings": "registration-only",
+  "permissions update-relation": "registration-only",
 
   // ── phone-number ───────────────────────────────────────────────────────────
   "phone-number buy": "registration-only",

@@ -52,6 +52,7 @@ export const EMULATOR_GET_SCENARIO_CONTRACT = {
   name: "EmulatorGetScenario",
   method: "GET",
   route: "/public/v1/emulator/scenarios/:scenarioId",
+  responseListKey: "messages",
   fields: [
     { path: "PathVars.scenarioId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]

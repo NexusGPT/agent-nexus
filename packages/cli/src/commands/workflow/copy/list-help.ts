@@ -9,7 +9,7 @@ Examples:
 Notes:
   --page defaults to 1 and --limit to 20. A --limit above 100 is REFUSED with a
   400 rather than clamped.
-  --status takes DRAFT, PUBLISHED or ARCHIVED. THE UNFILTERED LIST HIDES ARCHIVED
+  --status takes DRAFT, PUBLISHED, ARCHIVED or PAUSED. THE UNFILTERED LIST HIDES ARCHIVED
   — that is where "workflow delete" puts things, so a deleted workflow is still
   readable, but only with --status ARCHIVED.
   --folder accepts a folder id or its name, matched case-insensitively. A folder

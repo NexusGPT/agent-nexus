@@ -12,6 +12,6 @@ import type { V1RouteCommand } from "../route-command";
 
 /** `client.v1.me` — `contract/me.ts`, 2 route(s). */
 export const ME_ROUTES: readonly V1RouteCommand[] = [
-  { route: "MeGet", domain: "me", operation: "get", sdkResource: "me" satisfies keyof V1Api, sdkMethod: "meGet" satisfies keyof V1Api["me"], method: "GET", path: "/me", pathParams: [], query: null, body: null, upload: null, result: "unknown", example: "nexus v1 me get" },
+  { route: "MeGet", domain: "me", operation: "get", sdkResource: "me" satisfies keyof V1Api, sdkMethod: "meGet" satisfies keyof V1Api["me"], method: "GET", path: "/me", pathParams: [], query: null, body: null, upload: null, result: "json", example: "nexus v1 me get" },
   { route: "MeListOrganizations", domain: "me", operation: "list-organizations", sdkResource: "me" satisfies keyof V1Api, sdkMethod: "meListOrganizations" satisfies keyof V1Api["me"], method: "GET", path: "/me/organizations", pathParams: [], query: null, body: null, upload: null, result: "json", example: "nexus v1 me list-organizations" }
 ];

@@ -21,6 +21,7 @@ export const CLOUD_IMPORT_BROWSE_CONTRACT = {
   name: "CloudImportBrowse",
   method: "GET",
   route: "/public/v1/documents/imports/:provider/items",
+  responseListKey: "items",
   fields: [
     { path: "PathVars.provider", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "Params.connectionId", slot: "Params", type: "string", required: true, depth: 0 },
@@ -47,6 +48,7 @@ export const CLOUD_IMPORT_LIST_PROVIDERS_CONTRACT = {
   name: "CloudImportListProviders",
   method: "GET",
   route: "/public/v1/documents/imports/providers",
+  responseListKey: "providers",
   fields: [
 
   ]
@@ -56,6 +58,7 @@ export const CLOUD_IMPORT_SEARCH_CONTRACT = {
   name: "CloudImportSearch",
   method: "GET",
   route: "/public/v1/documents/imports/:provider/search",
+  responseListKey: "items",
   fields: [
     { path: "PathVars.provider", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "Params.connectionId", slot: "Params", type: "string", required: true, depth: 0 },

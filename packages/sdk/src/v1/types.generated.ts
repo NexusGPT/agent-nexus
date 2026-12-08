@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1097 aliases; 17 hold a part whose inferred type is not derivable from
+// 1169 aliases; 18 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -102,6 +102,16 @@ export type V1RecursiveOutput3 = {
     status: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED" | "UNKNOWN";
     nodes: V1RecursiveOutput3[];
   }[] | null;
+};
+
+/** A recursive contract schema, named so it can refer to itself. */
+export type V1RecursiveOutput4 = {
+  path: string;
+  reference: string;
+  type: unknown;
+  label: string;
+  source: string;
+  children: V1RecursiveOutput4[];
 };
 
 /** `AccessCardListByCredential` — path parameters. */
@@ -991,6 +1001,12 @@ export type AgentGenerateProfilePictureBody = {
   customPrompt?: string | undefined;
 };
 
+/** `AgentGenerateProfilePicture` — response `data`. */
+export type AgentGenerateProfilePictureResponse = {
+  profilePicture: string;
+  sizes: { [key: string]: string };
+};
+
 /** `AnalyticsReportCreate` — request body. */
 export type AnalyticsReportCreateBody = {
   name: string;
@@ -1482,15 +1498,42 @@ export type ChannelSetupAutoProvisionResponse = {
   connectionId: string | null;
 };
 
+/** `ChannelConnectionList` — response `data`. */
+export type ChannelConnectionListResponse = {
+  id: string;
+  name: string;
+  description: string | null;
+  accountSid: string;
+  region: "us1" | "ie1" | null;
+  status: "CONNECTED" | "EXPIRING_SOON" | "NEEDS_REAUTH" | "DISCONNECTED";
+  createdAt: string;
+  updatedAt: string;
+}[];
+
 /** `ChannelConnectionCreate` — request body. */
 export type ChannelConnectionCreateBody = {
   region?: "us1" | "ie1" | undefined;
+};
+
+/** `ChannelConnectionCreate` — response `data`. */
+export type ChannelConnectionCreateResponse = {
+  id: string;
+  name: string;
+  description: string | null;
+  accountSid: string;
+  region: "us1" | "ie1" | null;
+  status: "CONNECTED" | "EXPIRING_SOON" | "NEEDS_REAUTH" | "DISCONNECTED";
+  createdAt: string;
+  updatedAt: string;
 };
 
 /** `ChannelConnectionGet` — path parameters. */
 export type ChannelConnectionGetPathVars = {
   connectionId: string;
 };
+
+/** `ChannelConnectionGet` — response `data`. */
+export type ChannelConnectionGetResponse = ChannelConnectionCreateResponse;
 
 /** `ChannelPhoneNumberSearchAvailable` — query parameters.
  *
@@ -1575,6 +1618,39 @@ export type ChannelPhoneNumberGetPathVars = {
 /** `ChannelPhoneNumberGet` — response `data`. */
 export type ChannelPhoneNumberGetResponse = ChannelPhoneNumberBuyResponse;
 
+/** `ChannelWhatsappSenderList` — response `data`. */
+export type ChannelWhatsappSenderListResponse = {
+  id: string;
+  senderId: string;
+  name: string;
+  wabaId: string;
+  phoneNumberId: string;
+  apiKeyConnectionId: string;
+  phoneNumber?: {
+    id: string;
+    number: string;
+    friendlyName: string | null;
+    current_price: string | null;
+    startingPeriod: string;
+    countryCode: string;
+    sid: string;
+    createdAt: string;
+    updatedAt: string;
+    apiKeyConnectionId: string | null;
+    currentOrganizationId: string | null;
+    region: string;
+    status: "ACTIVE" | "PENDING_RELEASE" | "RELEASING" | "RELEASED" | "DELETED";
+    releasedAt: string | null;
+    releasedBy: string | null;
+  } | undefined;
+  status?: "OFFLINE" | "ONLINE" | undefined;
+  offline_reasons?: {
+    code: string;
+    message: string;
+    more_info: string;
+  }[] | undefined;
+}[];
+
 /** `ChannelWhatsappSenderCreate` — request body. */
 export type ChannelWhatsappSenderCreateBody = {
   connectionId: string;
@@ -1583,9 +1659,57 @@ export type ChannelWhatsappSenderCreateBody = {
   wabaId?: string | undefined;
 };
 
+/** `ChannelWhatsappSenderCreate` — response `data`. */
+export type ChannelWhatsappSenderCreateResponse = {
+  id: string;
+  senderId: string;
+  name: string;
+  wabaId: string;
+  phoneNumberId: string;
+  phoneNumber?: {
+    id: string;
+    number: string;
+    friendlyName: string | null;
+    countryCode: string;
+  } | undefined;
+};
+
 /** `ChannelWhatsappSenderGet` — path parameters. */
 export type ChannelWhatsappSenderGetPathVars = {
   senderId: string;
+};
+
+/** `ChannelWhatsappSenderGet` — response `data`. */
+export type ChannelWhatsappSenderGetResponse = {
+  id: string;
+  senderId: string;
+  name: string;
+  wabaId: string;
+  phoneNumberId: string;
+  apiKeyConnectionId: string;
+  phoneNumber?: {
+    id: string;
+    number: string;
+    friendlyName: string | null;
+    current_price: string | null;
+    startingPeriod: string;
+    countryCode: string;
+    sid: string;
+    createdAt: string;
+    updatedAt: string;
+    apiKeyConnectionId: string | null;
+    currentOrganizationId: string | null;
+    region: string;
+    status: "ACTIVE" | "PENDING_RELEASE" | "RELEASING" | "RELEASED" | "DELETED";
+    releasedAt: string | null;
+    releasedBy: string | null;
+  } | undefined;
+  status?: "OFFLINE" | "ONLINE" | undefined;
+  offline_reasons?: {
+    code: string;
+    message: string;
+    more_info: string;
+  }[] | undefined;
 };
 
 /** `ChannelWhatsappTemplateList` — query parameters.
@@ -1595,6 +1719,16 @@ export type ChannelWhatsappSenderGetPathVars = {
 export type ChannelWhatsappTemplateListParams = {
   connectionId?: string | undefined;
 };
+
+/** `ChannelWhatsappTemplateList` — response `data`. */
+export type ChannelWhatsappTemplateListResponse = {
+  id: string;
+  friendly_name: string | null;
+  language: string;
+  types: { [key: string]: unknown };
+  created_at?: string | undefined;
+  updated_at?: string | undefined;
+}[];
 
 /** `ChannelWhatsappTemplateCreate` — request body. */
 export type ChannelWhatsappTemplateCreateBody = {
@@ -1614,6 +1748,7 @@ export type ChannelWhatsappTemplateCreateBody = {
       actions: {
         title: string;
         id?: string | undefined;
+        type?: "QUICK_REPLY" | undefined;
       }[];
     } | undefined;
     "twilio/call-to-action"?: {
@@ -1632,6 +1767,7 @@ export type ChannelWhatsappTemplateCreateBody = {
       actions?: ({
         title: string;
         id?: string | undefined;
+        type?: "QUICK_REPLY" | undefined;
       } | {
         title: string;
         type: "URL" | "PHONE_NUMBER";
@@ -1658,6 +1794,16 @@ export type ChannelWhatsappTemplateCreateBody = {
   variables?: { [key: string]: string } | undefined;
 };
 
+/** `ChannelWhatsappTemplateCreate` — response `data`. */
+export type ChannelWhatsappTemplateCreateResponse = {
+  id: string;
+  friendly_name: string;
+  language: string;
+  types: { [key: string]: unknown };
+  created_at?: string | undefined;
+  updated_at?: string | undefined;
+};
+
 /** `ChannelWhatsappTemplateApprovalList` — query parameters.
  *
  * Narrower than the contract's inference at `$.connectionId` (z.preprocess() — zod infers its input as unknown): the type it parses to.
@@ -1666,12 +1812,25 @@ export type ChannelWhatsappTemplateApprovalListParams = {
   connectionId?: string | undefined;
 };
 
+/** `ChannelWhatsappTemplateApprovalList` — response `data`. */
+export type ChannelWhatsappTemplateApprovalListResponse = {
+  sid: string;
+  approvalRequests: { [key: string]: unknown };
+}[];
+
 /** `ChannelWhatsappTemplateApprovalSubmit` — request body. */
 export type ChannelWhatsappTemplateApprovalSubmitBody = {
   connectionId: string;
   templateId: string;
   name: string;
   category: "UTILITY" | "MARKETING" | "AUTHENTICATION";
+};
+
+/** `ChannelWhatsappTemplateApprovalSubmit` — response `data`. */
+export type ChannelWhatsappTemplateApprovalSubmitResponse = {
+  sid: string;
+  status: string;
+  alreadySubmitted: boolean;
 };
 
 /** `ChannelWhatsappTemplateTestSend` — path parameters. */
@@ -1686,6 +1845,15 @@ export type ChannelWhatsappTemplateTestSendBody = {
   variables?: { [key: string]: string } | undefined;
 };
 
+/** `ChannelWhatsappTemplateTestSend` — response `data`. */
+export type ChannelWhatsappTemplateTestSendResponse = {
+  messageSid: string;
+  status: string;
+  to: string;
+  from: string;
+  sentAt: string;
+};
+
 /** `ChannelWhatsappTemplateTestSendStatus` — path parameters. */
 export type ChannelWhatsappTemplateTestSendStatusPathVars = {
   messageSid: string;
@@ -1696,11 +1864,35 @@ export type ChannelWhatsappTemplateTestSendStatusParams = {
   connectionId: string;
 };
 
+/** `ChannelWhatsappTemplateTestSendStatus` — response `data`. */
+export type ChannelWhatsappTemplateTestSendStatusResponse = {
+  messageSid: string;
+  status: string;
+  errorCode?: number | undefined;
+  errorMessage?: string | undefined;
+};
+
 /** `ChannelWhatsappTemplateGet` — path parameters. */
 export type ChannelWhatsappTemplateGetPathVars = ChannelWhatsappTemplateTestSendPathVars;
 
+/** `ChannelWhatsappTemplateGet` — response `data`. */
+export type ChannelWhatsappTemplateGetResponse = {
+  id: string;
+  friendly_name: string | null;
+  language: string;
+  types: { [key: string]: unknown };
+  created_at?: string | undefined;
+  updated_at?: string | undefined;
+  variables?: { [key: string]: string } | undefined;
+};
+
 /** `ChannelWhatsappTemplateDelete` — path parameters. */
 export type ChannelWhatsappTemplateDeletePathVars = ChannelWhatsappTemplateTestSendPathVars;
+
+/** `ChannelWhatsappTemplateDelete` — response `data`. */
+export type ChannelWhatsappTemplateDeleteResponse = {
+  deleted: true;
+};
 
 /** `ChatSendMessageStream` — path parameters. */
 export type ChatSendMessageStreamPathVars = {
@@ -1841,6 +2033,11 @@ export type ChatUploadAttachmentsResponse = {
     succeeded: number;
     failed: number;
   };
+};
+
+/** `ClaudeCodeSkillExists` — response `data`. */
+export type ClaudeCodeSkillExistsResponse = {
+  hasSkills: boolean;
 };
 
 /** `CloudImportListProviders` — response `data`. */
@@ -2251,6 +2448,13 @@ export type ConversationSendWhatsappTemplateBody = {
   templateData?: { [key: string]: string } | undefined;
 };
 
+/** `ConversationSendWhatsappTemplate` — response `data`. */
+export type ConversationSendWhatsappTemplateResponse = {
+  success: boolean;
+  messageId: string;
+  status?: string | undefined;
+};
+
 /** `ConversationMarkAsRead` — path parameters. */
 export type ConversationMarkAsReadPathVars = ConversationGetPathVars;
 
@@ -2367,7 +2571,7 @@ export type CredentialConnectResponse = {
   toolCredentialId: string;
   name: string | null;
   type: "oauth" | "user_oauth" | "service_http" | "user_http" | "none" | "pipedream";
-  status: string;
+  status: "PENDING" | "ACTIVE" | "INACTIVE" | "NEEDS_REAUTH";
   createdAt: string;
 };
 
@@ -2605,6 +2809,11 @@ export type CustomModelUpdateResponse = CustomModelCreateResponse;
 /** `CustomModelDelete` — path parameters. */
 export type CustomModelDeletePathVars = CustomModelGetPathVars;
 
+/** `CustomModelDelete` — response `data`. */
+export type CustomModelDeleteResponse = {
+  id: string;
+};
+
 /** `CustomerList` — query parameters.
  *
  * Narrower than the contract's inference at `$.page` (z.coerce.number() — zod infers its input as unknown): the type it parses to.
@@ -2678,6 +2887,41 @@ export type CustomerGetPathVars = {
   id: string;
 };
 
+/** `CustomerGet` — response `data`. */
+export type CustomerGetResponse = {
+  id: string;
+  organizationId: string;
+  externalUserId: string | null;
+  displayName: string | null;
+  primaryEmail: string | null;
+  primaryPhone: string | null;
+  avatarUrl: string | null;
+  tags: string[];
+  customFields: { [key: string]: unknown };
+  totalSessions: number;
+  totalMessages: number;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  createdAt: string;
+  identities: {
+    id: string;
+    identifier: string;
+    service: "GMAIL" | "OUTLOOK" | "IMAP" | "SMTP" | "SLACK" | "TEAMS" | "TELEGRAM" | "FB_MESSENGER" | "INSTAGRAM" | "WHATSAPP" | "TWILIO_SMS" | "TWILIO_VOICE" | "GOOGLE_SHEETS" | "EXCEL_ADDIN" | "OUTLOOK_ADDIN" | "POWERPOINT_ADDIN" | "WORD_ADDIN" | "AIRTABLE" | "GOOGLE_MEET" | "ZOOM" | "EMBED" | "API";
+    isPrimary: boolean;
+    verifiedAt: string | null;
+    createdAt: string;
+  }[];
+  recentSessions: {
+    id: string;
+    deploymentId: string | null;
+    deploymentName: string | null;
+    deploymentType: "GMAIL" | "OUTLOOK" | "IMAP" | "SMTP" | "SLACK" | "TEAMS" | "TELEGRAM" | "FB_MESSENGER" | "INSTAGRAM" | "WHATSAPP" | "TWILIO_SMS" | "TWILIO_VOICE" | "GOOGLE_SHEETS" | "EXCEL_ADDIN" | "OUTLOOK_ADDIN" | "POWERPOINT_ADDIN" | "WORD_ADDIN" | "AIRTABLE" | "GOOGLE_MEET" | "ZOOM" | "EMBED" | "API" | null;
+    createdAt: string;
+    messageCount: number;
+    chatNanoId: string | null;
+  }[];
+};
+
 /** `CustomerUpdate` — path parameters. */
 export type CustomerUpdatePathVars = CustomerGetPathVars;
 
@@ -2715,10 +2959,48 @@ export type CustomerAddNoteResponse = {
 /** `CustomerDelete` — path parameters. */
 export type CustomerDeletePathVars = CustomerGetPathVars;
 
+/** `CustomerDelete` — response `data`. */
+export type CustomerDeleteResponse = ChannelWhatsappTemplateDeleteResponse;
+
 /** `CustomerGetByExternalId` — path parameters. */
 export type CustomerGetByExternalIdPathVars = {
   externalUserId: string;
 };
+
+/** `CustomerGetByExternalId` — response `data`. */
+export type CustomerGetByExternalIdResponse = {
+  id: string;
+  organizationId: string;
+  externalUserId: string | null;
+  displayName: string | null;
+  primaryEmail: string | null;
+  primaryPhone: string | null;
+  avatarUrl: string | null;
+  tags: string[];
+  customFields: { [key: string]: unknown };
+  totalSessions: number;
+  totalMessages: number;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  createdAt: string;
+  identities: {
+    id: string;
+    identifier: string;
+    service: "GMAIL" | "OUTLOOK" | "IMAP" | "SMTP" | "SLACK" | "TEAMS" | "TELEGRAM" | "FB_MESSENGER" | "INSTAGRAM" | "WHATSAPP" | "TWILIO_SMS" | "TWILIO_VOICE" | "GOOGLE_SHEETS" | "EXCEL_ADDIN" | "OUTLOOK_ADDIN" | "POWERPOINT_ADDIN" | "WORD_ADDIN" | "AIRTABLE" | "GOOGLE_MEET" | "ZOOM" | "EMBED" | "API";
+    isPrimary: boolean;
+    verifiedAt: string | null;
+    createdAt: string;
+  }[];
+  recentSessions: {
+    id: string;
+    deploymentId: string | null;
+    deploymentName: string | null;
+    deploymentType: "GMAIL" | "OUTLOOK" | "IMAP" | "SMTP" | "SLACK" | "TEAMS" | "TELEGRAM" | "FB_MESSENGER" | "INSTAGRAM" | "WHATSAPP" | "TWILIO_SMS" | "TWILIO_VOICE" | "GOOGLE_SHEETS" | "EXCEL_ADDIN" | "OUTLOOK_ADDIN" | "POWERPOINT_ADDIN" | "WORD_ADDIN" | "AIRTABLE" | "GOOGLE_MEET" | "ZOOM" | "EMBED" | "API" | null;
+    createdAt: string;
+    messageCount: number;
+    chatNanoId: string | null;
+  }[];
+} | null;
 
 /** `DeploymentFolderList` — response `data`. */
 export type DeploymentFolderListResponse = {
@@ -2865,7 +3147,7 @@ export type DeploymentCreateResponse = {
   createdAt: string;
   updatedAt: string | null;
   settings: unknown;
-  connectionStatus: string | null;
+  connectionStatus: "CONNECTED" | "EXPIRING_SOON" | "NEEDS_REAUTH" | "DISCONNECTED" | null;
   inboundWebhook?: {
     status: "ACTIVE" | "EXPIRED" | "NOT_CONFIGURED";
     expiresAt: string | null;
@@ -2901,6 +3183,9 @@ export type DeploymentUpdateResponse = DeploymentCreateResponse;
 
 /** `DeploymentDelete` — path parameters. */
 export type DeploymentDeletePathVars = ChatSendMessageStreamPathVars;
+
+/** `DeploymentDelete` — response `data`. */
+export type DeploymentDeleteResponse = CustomModelDeleteResponse;
 
 /** `DeploymentVoiceSessionCreate` — path parameters. */
 export type DeploymentVoiceSessionCreatePathVars = ChatSendMessageStreamPathVars;
@@ -3211,6 +3496,63 @@ export type DeploymentUpdateEmbedConfigResponse = DeploymentGetEmbedConfigRespon
 /** `DeploymentWhatsappTemplateList` — path parameters. */
 export type DeploymentWhatsappTemplateListPathVars = ChatSendMessageStreamPathVars;
 
+/** `DeploymentWhatsappTemplateList` — response `data`. */
+export type DeploymentWhatsappTemplateListResponse = ({
+  templateId: string;
+  name: string;
+  description: string;
+  variables: { [key: string]: {
+    description: string;
+    displayName?: string | undefined;
+    isBodyVariable?: boolean | undefined;
+    cardIndex?: number | undefined;
+  } };
+  type?: "template" | undefined;
+  enableMultiLanguage?: boolean | undefined;
+  templateGroup?: {
+    baseName: string;
+    availableLanguages: {
+      language: string;
+      templateId: string;
+    }[];
+    defaultLanguage?: string | undefined;
+  } | undefined;
+} | {
+  type: "card";
+  name: string;
+} | {
+  type: "carousel";
+  templateId: string;
+  name: string;
+  description: string;
+  variables: { [key: string]: {
+    description: string;
+    displayName?: string | undefined;
+    isBodyVariable?: boolean | undefined;
+    cardIndex?: number | undefined;
+  } };
+  enableMultiLanguage?: boolean | undefined;
+  enableDynamicSize?: boolean | undefined;
+  templateGroup?: {
+    baseName: string;
+    availableTemplates: {
+      language: string;
+      carouselSize: number;
+      templateId: string;
+    }[];
+    defaultLanguage?: string | undefined;
+    minCarouselSize?: number | undefined;
+    maxCarouselSize?: number | undefined;
+  } | undefined;
+  singleItemCardTemplateId?: string | undefined;
+  singleItemCardTemplateGroup?: {
+    availableTemplates: {
+      language: string;
+      templateId: string;
+    }[];
+  } | undefined;
+})[];
+
 /** `DeploymentWhatsappTemplateAttach` — path parameters. */
 export type DeploymentWhatsappTemplateAttachPathVars = ChatSendMessageStreamPathVars;
 
@@ -3256,12 +3598,91 @@ export type DeploymentWhatsappTemplateAttachBody = {
   } | undefined;
 };
 
+/** `DeploymentWhatsappTemplateAttach` — response `data`. */
+export type DeploymentWhatsappTemplateAttachResponse = {
+  templateId: string;
+  name: string;
+  description: string;
+  variables: { [key: string]: {
+    description: string;
+    displayName?: string | undefined;
+    isBodyVariable?: boolean | undefined;
+    cardIndex?: number | undefined;
+  } };
+  type?: "template" | undefined;
+  enableMultiLanguage?: boolean | undefined;
+  templateGroup?: {
+    baseName: string;
+    availableLanguages: {
+      language: string;
+      templateId: string;
+    }[];
+    defaultLanguage?: string | undefined;
+  } | undefined;
+} | {
+  type: "card";
+  name: string;
+  templateId: string;
+  description: string;
+  variables: { [key: string]: {
+    description: string;
+    displayName?: string | undefined;
+    isBodyVariable?: boolean | undefined;
+    cardIndex?: number | undefined;
+  } };
+  enableMultiLanguage?: boolean | undefined;
+  templateGroup?: {
+    baseName: string;
+    availableLanguages: {
+      language: string;
+      templateId: string;
+    }[];
+    defaultLanguage?: string | undefined;
+  } | undefined;
+} | {
+  type: "carousel";
+  templateId: string;
+  name: string;
+  description: string;
+  variables: { [key: string]: {
+    description: string;
+    displayName?: string | undefined;
+    isBodyVariable?: boolean | undefined;
+    cardIndex?: number | undefined;
+  } };
+  enableMultiLanguage?: boolean | undefined;
+  enableDynamicSize?: boolean | undefined;
+  templateGroup?: {
+    baseName: string;
+    availableTemplates: {
+      language: string;
+      carouselSize: number;
+      templateId: string;
+    }[];
+    defaultLanguage?: string | undefined;
+    minCarouselSize?: number | undefined;
+    maxCarouselSize?: number | undefined;
+  } | undefined;
+  singleItemCardTemplateId?: string | undefined;
+  singleItemCardTemplateGroup?: {
+    availableTemplates: {
+      language: string;
+      templateId: string;
+    }[];
+  } | undefined;
+};
+
 /** `DeploymentWhatsappTemplateSettingsUpdate` — path parameters. */
 export type DeploymentWhatsappTemplateSettingsUpdatePathVars = ChatSendMessageStreamPathVars;
 
 /** `DeploymentWhatsappTemplateSettingsUpdate` — request body. */
 export type DeploymentWhatsappTemplateSettingsUpdateBody = {
   allowAgentToCreateAndSendTemplates?: boolean | undefined;
+};
+
+/** `DeploymentWhatsappTemplateSettingsUpdate` — response `data`. */
+export type DeploymentWhatsappTemplateSettingsUpdateResponse = {
+  updated: boolean;
 };
 
 /** `DeploymentWhatsappTemplateUpdate` — path parameters. */
@@ -3310,8 +3731,70 @@ export type DeploymentWhatsappTemplateUpdateBody = {
   } | undefined;
 };
 
+/** `DeploymentWhatsappTemplateUpdate` — response `data`. */
+export type DeploymentWhatsappTemplateUpdateResponse = {
+  templateId: string;
+  name: string;
+  description: string;
+  variables: { [key: string]: {
+    description: string;
+    displayName?: string | undefined;
+    isBodyVariable?: boolean | undefined;
+    cardIndex?: number | undefined;
+  } };
+  type?: "template" | undefined;
+  enableMultiLanguage?: boolean | undefined;
+  templateGroup?: {
+    baseName: string;
+    availableLanguages: {
+      language: string;
+      templateId: string;
+    }[];
+    defaultLanguage?: string | undefined;
+  } | undefined;
+} | {
+  type: "card";
+  name: string;
+} | {
+  type: "carousel";
+  templateId: string;
+  name: string;
+  description: string;
+  variables: { [key: string]: {
+    description: string;
+    displayName?: string | undefined;
+    isBodyVariable?: boolean | undefined;
+    cardIndex?: number | undefined;
+  } };
+  enableMultiLanguage?: boolean | undefined;
+  enableDynamicSize?: boolean | undefined;
+  templateGroup?: {
+    baseName: string;
+    availableTemplates: {
+      language: string;
+      carouselSize: number;
+      templateId: string;
+    }[];
+    defaultLanguage?: string | undefined;
+    minCarouselSize?: number | undefined;
+    maxCarouselSize?: number | undefined;
+  } | undefined;
+  singleItemCardTemplateId?: string | undefined;
+  singleItemCardTemplateGroup?: {
+    availableTemplates: {
+      language: string;
+      templateId: string;
+    }[];
+  } | undefined;
+};
+
 /** `DeploymentWhatsappTemplateDetach` — path parameters. */
 export type DeploymentWhatsappTemplateDetachPathVars = DeploymentWhatsappTemplateUpdatePathVars;
+
+/** `DeploymentWhatsappTemplateDetach` — response `data`. */
+export type DeploymentWhatsappTemplateDetachResponse = {
+  detached: boolean;
+};
 
 /** `DocsSearch` — request body.
  *
@@ -3627,6 +4110,12 @@ export type DocumentUpdateResponse = DocumentGetResponse;
 /** `DocumentDelete` — path parameters. */
 export type DocumentDeletePathVars = DocumentGetPathVars;
 
+/** `DocumentDelete` — response `data`. */
+export type DocumentDeleteResponse = {
+  id: string;
+  deleted: true;
+};
+
 /** `DocumentReprocess` — path parameters. */
 export type DocumentReprocessPathVars = DocumentGetPathVars;
 
@@ -3647,13 +4136,76 @@ export type EmulatorCreateSessionBody = {
   }[] | undefined;
 };
 
+/** `EmulatorCreateSession` — response `data`. */
+export type EmulatorCreateSessionResponse = {
+  id: string;
+  deploymentId: string | null;
+  chatId: string | null;
+  participants: {
+    id: string;
+    identifier: string;
+    displayName?: string | undefined;
+  }[];
+  emulatedChannelType: "GMAIL" | "OUTLOOK" | "IMAP" | "SMTP" | "SLACK" | "TEAMS" | "TELEGRAM" | "FB_MESSENGER" | "INSTAGRAM" | "WHATSAPP" | "TWILIO_SMS" | "TWILIO_VOICE" | "GOOGLE_SHEETS" | "EXCEL_ADDIN" | "OUTLOOK_ADDIN" | "POWERPOINT_ADDIN" | "WORD_ADDIN" | "AIRTABLE" | "GOOGLE_MEET" | "ZOOM" | "EMBED" | "API";
+  createdAt: string;
+};
+
 /** `EmulatorListSessions` — path parameters. */
 export type EmulatorListSessionsPathVars = ChatSendMessageStreamPathVars;
+
+/** `EmulatorListSessions` — response `data`. */
+export type EmulatorListSessionsResponse = {
+  id: string;
+  deploymentId: string | null;
+  chatId: string | null;
+  participants: {
+    id: string;
+    identifier: string;
+    displayName?: string | undefined;
+  }[];
+  emulatedChannelType: "GMAIL" | "OUTLOOK" | "IMAP" | "SMTP" | "SLACK" | "TEAMS" | "TELEGRAM" | "FB_MESSENGER" | "INSTAGRAM" | "WHATSAPP" | "TWILIO_SMS" | "TWILIO_VOICE" | "GOOGLE_SHEETS" | "EXCEL_ADDIN" | "OUTLOOK_ADDIN" | "POWERPOINT_ADDIN" | "WORD_ADDIN" | "AIRTABLE" | "GOOGLE_MEET" | "ZOOM" | "EMBED" | "API";
+  createdAt: string;
+}[];
 
 /** `EmulatorGetSession` — path parameters. */
 export type EmulatorGetSessionPathVars = {
   deploymentId: string;
   sessionId: string;
+};
+
+/** `EmulatorGetSession` — response `data`. */
+export type EmulatorGetSessionResponse = {
+  id: string;
+  deploymentId: string | null;
+  chatId: string | null;
+  participants: {
+    id: string;
+    identifier: string;
+    displayName?: string | undefined;
+  }[];
+  emulatedChannelType: "GMAIL" | "OUTLOOK" | "IMAP" | "SMTP" | "SLACK" | "TEAMS" | "TELEGRAM" | "FB_MESSENGER" | "INSTAGRAM" | "WHATSAPP" | "TWILIO_SMS" | "TWILIO_VOICE" | "GOOGLE_SHEETS" | "EXCEL_ADDIN" | "OUTLOOK_ADDIN" | "POWERPOINT_ADDIN" | "WORD_ADDIN" | "AIRTABLE" | "GOOGLE_MEET" | "ZOOM" | "EMBED" | "API";
+  createdAt: string;
+  messages: {
+    id: string;
+    content: string | null;
+    toolCalls: {
+      id: string | null;
+      name: string | null;
+      arguments: string | null;
+    }[];
+    type: "SYSTEM" | "HUMAN" | "AI" | "FUNCTION" | "TOOL" | null;
+    createdAt: string;
+    participantId?: string | undefined;
+    hasToolCalls: boolean;
+    files?: {
+      id: string;
+      name: string;
+      url?: string | undefined;
+      size?: number | undefined;
+      type: string;
+      mimeType?: string | undefined;
+    }[] | undefined;
+  }[];
 };
 
 /** `EmulatorSendMessage` — path parameters. */
@@ -3667,6 +4219,28 @@ export type EmulatorSendMessageBody = {
   images?: string[] | undefined;
   externalUserId?: string | undefined;
   customerId?: string | undefined;
+};
+
+/** `EmulatorSendMessage` — response `data`. */
+export type EmulatorSendMessageResponse = {
+  chatId: string;
+  messageId: string;
+  sessionId: string;
+  status: "completed" | "processing" | "failed";
+  debug?: {
+    agentId: string | null;
+    modelUsed: string | null;
+    tokensUsed: {
+      input: number;
+      output: number;
+      total: number;
+    };
+    latencyMs: number;
+    toolsInvoked: string[];
+    traceId?: string | undefined;
+    runId?: string | undefined;
+    runStatus?: string | undefined;
+  } | undefined;
 };
 
 /** `EmulatorStreamMessage` — path parameters. */
@@ -3686,6 +4260,16 @@ export type EmulatorSaveScenarioBody = {
   deploymentId: string;
 };
 
+/** `EmulatorSaveScenario` — response `data`. */
+export type EmulatorSaveScenarioResponse = {
+  id: string;
+  name: string;
+  description: string | null;
+  deploymentId: string | null;
+  messageCount: number;
+  createdAt: string;
+};
+
 /** `EmulatorListScenarios` — query parameters.
  *
  * Narrower than the contract's inference at `$.deploymentId` (z.preprocess() — zod infers its input as unknown): the type it parses to.
@@ -3694,9 +4278,38 @@ export type EmulatorListScenariosParams = {
   deploymentId?: string | undefined;
 };
 
+/** `EmulatorListScenarios` — response `data`. */
+export type EmulatorListScenariosResponse = {
+  id: string;
+  name: string;
+  description: string | null;
+  deploymentId: string | null;
+  messageCount: number;
+  createdAt: string;
+}[];
+
 /** `EmulatorGetScenario` — path parameters. */
 export type EmulatorGetScenarioPathVars = {
   scenarioId: string;
+};
+
+/** `EmulatorGetScenario` — response `data`. */
+export type EmulatorGetScenarioResponse = {
+  id: string;
+  name: string;
+  description: string | null;
+  deploymentId: string | null;
+  messageCount: number;
+  createdAt: string;
+  messages: {
+    id: string;
+    sequenceOrder: number;
+    participantId: string;
+    participantName: string | null;
+    content: string;
+    attachments: unknown;
+    delayMs: number;
+  }[];
 };
 
 /** `EmulatorReplayScenario` — path parameters. */
@@ -3705,6 +4318,11 @@ export type EmulatorReplayScenarioPathVars = EmulatorGetScenarioPathVars;
 /** `EmulatorReplayScenario` — request body. */
 export type EmulatorReplayScenarioBody = {
   deploymentId: string;
+};
+
+/** `EmulatorReplayScenario` — response `data`. */
+export type EmulatorReplayScenarioResponse = {
+  sessionId: string;
 };
 
 /** `EmulatorDeleteScenario` — path parameters. */
@@ -3790,6 +4408,9 @@ export type EvaluationGetResponse = {
 
 /** `EvaluationDelete` — path parameters. */
 export type EvaluationDeletePathVars = EvaluationGetPathVars;
+
+/** `EvaluationDelete` — response `data`. */
+export type EvaluationDeleteResponse = DocumentDeleteResponse;
 
 /** `EvaluationDatasetUpload` — path parameters. */
 export type EvaluationDatasetUploadPathVars = EvaluationGetPathVars;
@@ -4586,6 +5207,16 @@ export type McpRpcResponse = {
   } | undefined;
 };
 
+/** `MeGet` — response `data`. */
+export type MeGetResponse = {
+  orgId: string | null;
+  orgName: string | null;
+  userId: string | null;
+  userEmail: string | null;
+  userName: string | null;
+  role: string | null;
+};
+
 /** `MeListOrganizations` — response `data`. */
 export type MeListOrganizationsResponse = {
   organizationId: string;
@@ -4597,7 +5228,7 @@ export type MeListOrganizationsResponse = {
 export type ModelListResponse = {
   id: string;
   modelId: string;
-  provider: string;
+  provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "CUSTOM_OPENAI" | "CUSTOM_ANTHROPIC" | "CUSTOM_GOOGLE";
   displayName: string;
   modelName: string;
   contextSize: number | null;
@@ -4798,6 +5429,18 @@ export type PhoneNumberGetResponse = ChannelPhoneNumberBuyResponse;
 /** `PhoneNumberRelease` — path parameters. */
 export type PhoneNumberReleasePathVars = ChannelPhoneNumberGetPathVars;
 
+/** `PhoneNumberRelease` — response `data`. */
+export type PhoneNumberReleaseResponse = {
+  id: string;
+  number: string;
+  status: "ACTIVE" | "PENDING_RELEASE" | "RELEASING" | "RELEASED" | "DELETED";
+  releasedAt: string | null;
+  releasedBy: string | null;
+  detachedDeployments: number;
+  removedWhatsappSenders: number;
+  twilioReleased: boolean;
+};
+
 /** `PromptAssistantChat` — request body. */
 export type PromptAssistantChatBody = {
   message: string;
@@ -4935,6 +5578,9 @@ export type PromptAssistantWaitForThreadResponse = {
 
 /** `PromptAssistantDeleteThread` — path parameters. */
 export type PromptAssistantDeleteThreadPathVars = PromptAssistantGetThreadPathVars;
+
+/** `PromptAssistantDeleteThread` — response `data`. */
+export type PromptAssistantDeleteThreadResponse = ChannelWhatsappTemplateDeleteResponse;
 
 /** `PromptEvalRunCreate` — request body. */
 export type PromptEvalRunCreateBody = {
@@ -7563,10 +8209,36 @@ export type SkillsListCollectionDocumentsParams = {
   limit?: number | undefined;
 };
 
+/** `SkillsListCollectionDocuments` — response `data`. */
+export type SkillsListCollectionDocumentsResponse = {
+  data: {
+    id: string;
+    name: string;
+    type: "PDF" | "CSV" | "TEXT" | "IMAGE" | "AUDIO" | "WEBSITE_FOLDER" | "WEBSITE_PAGE" | "NOTION_PAGE" | "NOTION_DATABASE" | "GOOGLE_DOC" | "GOOGLE_SHEET" | "GOOGLE_DRIVE" | "SHAREPOINT" | "AIRTABLE_BASE" | "AIRTABLE_TABLE" | "FOLDER" | "UNKNOWN";
+    status: "PENDING" | "PROCESSING" | "READY" | "ERROR" | "SYNCING";
+    sourceType: "FILE" | "WEBSITE" | "DEPLOYMENT" | "TEXT" | "API" | "GOOGLE_SHEET" | "GOOGLE_DRIVE" | "SHAREPOINT" | "NOTION";
+    createdAt: string;
+  }[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasMore: boolean;
+  };
+};
+
 /** `SkillsRemoveCollectionDocument` — path parameters. */
 export type SkillsRemoveCollectionDocumentPathVars = {
   collectionId: string;
   documentId: string;
+};
+
+/** `SkillsRemoveCollectionDocument` — response `data`. */
+export type SkillsRemoveCollectionDocumentResponse = {
+  collectionId: string;
+  documentId: string;
+  removed: true;
 };
 
 /** `SkillsGetCollectionStatistics` — path parameters. */
@@ -7661,6 +8333,9 @@ export type SkillsUpdateCollectionResponse = SkillsGetCollectionResponse;
 
 /** `SkillsDeleteCollection` — path parameters. */
 export type SkillsDeleteCollectionPathVars = SkillsGetCollectionPathVars;
+
+/** `SkillsDeleteCollection` — response `data`. */
+export type SkillsDeleteCollectionResponse = DocumentDeleteResponse;
 
 /** `TicketCreate` — request body. */
 export type TicketCreateBody = {
@@ -7855,6 +8530,26 @@ export type TicketListAttachmentsResponse = {
  */
 export type TicketListAcrossOrganizationsParams = TicketListParams;
 
+/** `TicketListAcrossOrganizations` — response `data`. */
+export type TicketListAcrossOrganizationsResponse = {
+  tickets: {
+    id: string;
+    identifier: string;
+    title: string;
+    type: "BUG" | "FEATURE_REQUEST" | "IMPROVEMENT" | null;
+    priority: "NONE" | "URGENT" | "HIGH" | "MEDIUM" | "LOW";
+    status: string;
+    url: string;
+    labels: string[];
+    createdAt: string;
+    updatedAt: string | null;
+    organizationId: string;
+    organizationName: string | null;
+  }[];
+  organizationCount: number;
+  skippedOrganizationIds: string[];
+};
+
 /** `ToolConnectionConnect` — path parameters. */
 export type ToolConnectionConnectPathVars = {
   toolId: string;
@@ -7868,6 +8563,19 @@ export type ToolConnectionConnectBody = {
   authType: "http";
   apiKey: string;
   name?: string | undefined;
+};
+
+/** `ToolConnectionConnect` — response `data`. */
+export type ToolConnectionConnectResponse = {
+  authorizationUrl: string;
+  handshakeId: string;
+  expiresAt: string;
+} | {
+  id: string;
+  name: string | null;
+  type: "oauth" | "user_oauth" | "service_http" | "user_http" | "none" | "pipedream";
+  status: "PENDING" | "ACTIVE" | "INACTIVE" | "NEEDS_REAUTH";
+  createdAt: string;
 };
 
 /** `ToolConnectionGetHandshakeStatus` — path parameters. */
@@ -7887,11 +8595,23 @@ export type ToolConnectionCreatePipedreamCredentialBody = {
   name?: string | undefined;
 };
 
+/** `ToolConnectionCreatePipedreamCredential` — response `data`. */
+export type ToolConnectionCreatePipedreamCredentialResponse = {
+  id: string;
+  name: string | null;
+  type: "oauth" | "user_oauth" | "service_http" | "user_http" | "none" | "pipedream";
+  status: "PENDING" | "ACTIVE" | "INACTIVE" | "NEEDS_REAUTH";
+  createdAt: string;
+};
+
 /** `ToolConnectionDeleteCredential` — path parameters. */
 export type ToolConnectionDeleteCredentialPathVars = {
   toolId: string;
   credentialId: string;
 };
+
+/** `ToolConnectionDeleteCredential` — response `data`. */
+export type ToolConnectionDeleteCredentialResponse = ChannelWhatsappTemplateDeleteResponse;
 
 /** `ToolConnectionInitiateClientCredentials` — path parameters. */
 export type ToolConnectionInitiateClientCredentialsPathVars = ToolConnectionConnectPathVars;
@@ -7902,6 +8622,12 @@ export type ToolConnectionInitiateClientCredentialsPathVars = ToolConnectionConn
  */
 export type ToolConnectionInitiateClientCredentialsParams = {
   name?: string | undefined;
+};
+
+/** `ToolConnectionInitiateClientCredentials` — response `data`. */
+export type ToolConnectionInitiateClientCredentialsResponse = {
+  success: true;
+  credentialId: string;
 };
 
 /** `ToolDiscoverySearch` — query parameters.
@@ -7988,7 +8714,7 @@ export type ToolDiscoveryCredentialsResponse = {
   credentials: {
     id: string;
     name: string | null;
-    type: string | null;
+    type: "oauth" | "user_oauth" | "service_http" | "user_http" | "none" | "pipedream";
     createdAt: string;
   }[];
 };
@@ -8069,6 +8795,14 @@ export type ToolDiscoveryExecuteBody = {
   input?: { [key: string]: unknown } | undefined;
   credentialId?: string | undefined;
   accessCardId?: string | undefined;
+};
+
+/** `ToolDiscoveryExecute` — response `data`. */
+export type ToolDiscoveryExecuteResponse = {
+  success: true;
+  toolId: string;
+  action: string;
+  result: unknown;
 };
 
 /** `TracingListTraces` — query parameters.
@@ -8211,6 +8945,9 @@ export type TracingGetTraceResponse = {
 
 /** `TracingDeleteTrace` — path parameters. */
 export type TracingDeleteTracePathVars = TracingGetTracePathVars;
+
+/** `TracingDeleteTrace` — response `data`. */
+export type TracingDeleteTraceResponse = CustomModelDeleteResponse;
 
 /** `TracingListGenerations` — query parameters.
  *
@@ -9381,6 +10118,15 @@ export type WorkflowBatchExecuteBody = {
   triggerType?: "webhookTrigger" | "agentInputTrigger" | "scheduleTrigger" | "pluginTrigger" | "manualTrigger" | "platformListenerTrigger" | undefined;
 };
 
+/** `WorkflowBatchExecute` — response `data`. */
+export type WorkflowBatchExecuteResponse = {
+  created: {
+    nodes: { [key: string]: string };
+    edges: string[];
+    branches: { [key: string]: string };
+  };
+};
+
 /** `WorkflowBuilderListNodeTypes` — response `data`. */
 export type WorkflowBuilderListNodeTypesResponse = {
   type: string;
@@ -9872,6 +10618,13 @@ export type WorkflowNodeReloadPropsBody = {
   dynamicPropsId?: string | undefined;
 };
 
+/** `WorkflowNodeReloadProps` — response `data`. */
+export type WorkflowNodeReloadPropsResponse = {
+  parametersSetup: { [key: string]: unknown };
+  dynamicPropsId: string | null;
+  errors: unknown[];
+};
+
 /** `WorkflowNodeReplaceTrigger` — path parameters. */
 export type WorkflowNodeReplaceTriggerPathVars = SkillsGetWorkflowPathVars;
 
@@ -9880,8 +10633,48 @@ export type WorkflowNodeReplaceTriggerBody = {
   type: "webhookTrigger" | "agentInputTrigger" | "scheduleTrigger" | "pluginTrigger" | "manualTrigger" | "platformListenerTrigger";
 };
 
+/** `WorkflowNodeReplaceTrigger` — response `data`. */
+export type WorkflowNodeReplaceTriggerResponse = {
+  node: {
+    id: string;
+    type: string;
+    data: { [key: string]: unknown };
+    deletable?: boolean | undefined;
+    parentId?: string | undefined;
+    configStatus: "complete" | "incomplete" | "error";
+    missingFields: string[];
+    errors: string[];
+    children?: {
+      id: string;
+      type: string;
+      data: { [key: string]: unknown };
+      parentId: string;
+    }[] | undefined;
+  };
+  reconnectedEdges: {
+    id: string;
+    source: string;
+    target: string;
+  }[];
+};
+
 /** `WorkflowNodeListBranches` — path parameters. */
 export type WorkflowNodeListBranchesPathVars = WorkflowNodeGetPathVars;
+
+/** `WorkflowNodeListBranches` — response `data`. */
+export type WorkflowNodeListBranchesResponse = {
+  branches: {
+    id: string;
+    name: string;
+    description: string;
+    nextStep: "next" | "previous" | null;
+    overrideConfig?: unknown;
+    privateName?: string | undefined;
+  }[];
+  availableHandles: {
+    outputs: string[];
+  };
+};
 
 /** `WorkflowNodeCreateBranch` — path parameters. */
 export type WorkflowNodeCreateBranchPathVars = WorkflowNodeGetPathVars;
@@ -9890,6 +10683,16 @@ export type WorkflowNodeCreateBranchPathVars = WorkflowNodeGetPathVars;
 export type WorkflowNodeCreateBranchBody = {
   name: string;
   description?: string | undefined;
+};
+
+/** `WorkflowNodeCreateBranch` — response `data`. */
+export type WorkflowNodeCreateBranchResponse = {
+  id: string;
+  name: string;
+  description: string;
+  nextStep: "next" | "previous" | null;
+  overrideConfig?: unknown;
+  privateName?: string | undefined;
 };
 
 /** `WorkflowNodeUpdateBranch` — path parameters. */
@@ -9905,26 +10708,155 @@ export type WorkflowNodeUpdateBranchBody = {
   description?: string | undefined;
 };
 
+/** `WorkflowNodeUpdateBranch` — response `data`. */
+export type WorkflowNodeUpdateBranchResponse = WorkflowNodeCreateBranchResponse;
+
 /** `WorkflowNodeDeleteBranch` — path parameters. */
 export type WorkflowNodeDeleteBranchPathVars = WorkflowNodeUpdateBranchPathVars;
 
 /** `WorkflowOverviewGet` — path parameters. */
 export type WorkflowOverviewGetPathVars = SkillsGetWorkflowPathVars;
 
+/** `WorkflowOverviewGet` — response `data`. */
+export type WorkflowOverviewGetResponse = {
+  id: string;
+  name: string;
+  status: "DRAFT" | "PUBLISHED" | "ARCHIVED" | "PAUSED";
+  nodeCount: number;
+  edgeCount: number;
+  nodes: {
+    id: string;
+    type: string;
+    label: string;
+    configStatus: "complete" | "incomplete" | "error";
+    missingFields: string[];
+  }[];
+  edges: {
+    id: string;
+    source: string;
+    target: string;
+    type: string;
+    sourceHandle?: string | undefined;
+    targetHandle?: string | undefined;
+  }[];
+  readyToTest: boolean;
+  readyToPublish: boolean;
+};
+
 /** `WorkflowOverviewLayout` — path parameters. */
 export type WorkflowOverviewLayoutPathVars = SkillsGetWorkflowPathVars;
+
+/** `WorkflowOverviewLayout` — response `data`. */
+export type WorkflowOverviewLayoutResponse = WorkflowOverviewGetResponse;
 
 /** `WorkflowOverviewGetAvailableVariables` — path parameters. */
 export type WorkflowOverviewGetAvailableVariablesPathVars = WorkflowNodeGetPathVars;
 
+/** `WorkflowOverviewGetAvailableVariables` — response `data`.
+ *
+ * Not asserted equal to the contract at `$.variables[]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ *
+ * Not asserted equal to the contract at `$.variables[].children[]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ */
+export type WorkflowOverviewGetAvailableVariablesResponse = {
+  variables: V1RecursiveOutput4[];
+};
+
 /** `WorkflowOverviewGetOutputFormat` — path parameters. */
 export type WorkflowOverviewGetOutputFormatPathVars = WorkflowNodeGetPathVars;
+
+/** `WorkflowOverviewGetOutputFormat` — response `data`. */
+export type WorkflowOverviewGetOutputFormatResponse = {
+  source: "manual";
+  schema: { [key: string]: unknown };
+} | {
+  source: "nodeType";
+  schema: { [key: string]: unknown } | null;
+};
 
 /** `WorkflowOverviewValidateNodeVariables` — path parameters. */
 export type WorkflowOverviewValidateNodeVariablesPathVars = WorkflowNodeGetPathVars;
 
+/** `WorkflowOverviewValidateNodeVariables` — response `data`. */
+export type WorkflowOverviewValidateNodeVariablesResponse = {
+  nodeId: string;
+  valid: boolean;
+  references: {
+    reference: string;
+    valid: boolean;
+    strictValid: boolean;
+    reason?: string | undefined;
+  }[];
+  invalidReferences: {
+    reference: string;
+    valid: boolean;
+    strictValid: boolean;
+    reason?: string | undefined;
+  }[];
+  strictInvalidReferences: {
+    reference: string;
+    valid: boolean;
+    strictValid: boolean;
+    reason?: string | undefined;
+  }[];
+};
+
 /** `WorkflowOverviewValidate` — path parameters. */
 export type WorkflowOverviewValidatePathVars = SkillsGetWorkflowPathVars;
+
+/** `WorkflowOverviewValidate` — response `data`. */
+export type WorkflowOverviewValidateResponse = {
+  isValid: boolean;
+  readyToTest: boolean;
+  readyToPublish: boolean;
+  hasCriticalErrors: boolean;
+  errors: {
+    nodeId: string;
+    nodeType: string;
+    nodeLabel: string;
+    field: string;
+    message: string;
+    severity: "critical" | "error";
+  }[];
+  warnings: {
+    nodeId: string;
+    nodeType: string;
+    nodeLabel?: string | undefined;
+    message: string;
+  }[];
+  nodeStatuses: { [key: string]: {
+    status: "ok" | "warning" | "error";
+    errors?: string[] | undefined;
+    warnings?: string[] | undefined;
+    variableErrors?: {
+      reference: string;
+      reason: string;
+    }[] | undefined;
+  } };
+  graphIssues: {
+    type: "MULTIPLE_TRIGGERS" | "DISCONNECTED_NODE" | "ORPHANED_NODE" | "INVALID_EDGE";
+    nodeId: string;
+    message: string;
+  }[];
+  variableIssues: {
+    nodeId: string;
+    nodeType: string;
+    nodeLabel: string;
+    invalidReferences: {
+      reference: string;
+      reason: string;
+    }[];
+  }[];
+  strictVariableIssues: {
+    nodeId: string;
+    nodeType: string;
+    nodeLabel: string;
+    invalidReferences: {
+      reference: string;
+      reason: string;
+    }[];
+  }[];
+};
 
 /** `WorkflowTestingTestNode` — path parameters. */
 export type WorkflowTestingTestNodePathVars = WorkflowNodeGetPathVars;
@@ -9934,8 +10866,33 @@ export type WorkflowTestingTestNodeBody = {
   input?: { [key: string]: unknown } | undefined;
 } | undefined;
 
+/** `WorkflowTestingTestNode` — response `data`. */
+export type WorkflowTestingTestNodeResponse = {
+  executionId: string;
+  status: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+  data: unknown;
+  metadata: { [key: string]: unknown } | null;
+};
+
 /** `WorkflowTestingGetWebhookTestPayload` — path parameters. */
 export type WorkflowTestingGetWebhookTestPayloadPathVars = WorkflowNodeGetPathVars;
+
+/** `WorkflowTestingGetWebhookTestPayload` — response `data`. */
+export type WorkflowTestingGetWebhookTestPayloadResponse = {
+  webhookUrl: string;
+  testWebhookUrl: string;
+  received: true;
+  source: "test_event" | "example_data";
+  payload: { [key: string]: unknown } | unknown[];
+  message?: undefined;
+} | {
+  webhookUrl: string;
+  testWebhookUrl: string;
+  received: false;
+  source: null;
+  payload: null;
+  message: string;
+};
 
 /** `WorkflowTestingTestWorkflow` — path parameters. */
 export type WorkflowTestingTestWorkflowPathVars = SkillsGetWorkflowPathVars;
@@ -9946,10 +10903,29 @@ export type WorkflowTestingTestWorkflowBody = {
   sampleConfig?: { [key: string]: number } | undefined;
 } | undefined;
 
+/** `WorkflowTestingTestWorkflow` — response `data`. */
+export type WorkflowTestingTestWorkflowResponse = {
+  executionId: string;
+  status: "RUNNING";
+};
+
 /** `WorkflowTestingGetExecutionStatus` — path parameters. */
 export type WorkflowTestingGetExecutionStatusPathVars = {
   workflowId: string;
   executionId: string;
+};
+
+/** `WorkflowTestingGetExecutionStatus` — response `data`. */
+export type WorkflowTestingGetExecutionStatusResponse = {
+  id: string;
+  status: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED";
+  startedAt: string;
+  completedAt: string | null;
+  nodeResults: { [key: string]: {
+    status: string;
+    startedAt: string | null;
+    completedAt: string | null;
+  } };
 };
 
 /** `WorkflowTestingGetNodeExecutionResult` — path parameters. */
@@ -9957,6 +10933,21 @@ export type WorkflowTestingGetNodeExecutionResultPathVars = {
   workflowId: string;
   executionId: string;
   nodeId: string;
+};
+
+/** `WorkflowTestingGetNodeExecutionResult` — response `data`. */
+export type WorkflowTestingGetNodeExecutionResultResponse = {
+  nodeId: string;
+  status: string;
+  input: unknown;
+  output: unknown;
+  metadata: unknown;
+  duration: number | null;
+  startedAt: string | null;
+  completedAt: string | null;
+  error: {
+    message: string;
+  } | null;
 };
 
 /** `WorkflowTestingStopExecution` — path parameters. */
@@ -9974,7 +10965,7 @@ export type WorkflowTestingStopExecutionResponse = WorkflowExecutionCancelRespon
 export type WorkflowListParams = {
   page?: number | undefined;
   limit?: number | undefined;
-  status?: "DRAFT" | "PUBLISHED" | "ARCHIVED" | undefined;
+  status?: "DRAFT" | "PUBLISHED" | "ARCHIVED" | "PAUSED" | undefined;
   search?: string | undefined;
   folder?: string | undefined;
 };
@@ -10084,14 +11075,53 @@ export type WorkflowUpdateResponse = WorkflowCreateResponse;
 /** `WorkflowDelete` — path parameters. */
 export type WorkflowDeletePathVars = SkillsGetWorkflowPathVars;
 
+/** `WorkflowDelete` — response `data`. */
+export type WorkflowDeleteResponse = {
+  id: string;
+  status: "ARCHIVED";
+  archivedAt: string;
+};
+
 /** `WorkflowUploadIcon` — path parameters. */
 export type WorkflowUploadIconPathVars = SkillsGetWorkflowPathVars;
+
+/** `WorkflowUploadIcon` — response `data`. */
+export type WorkflowUploadIconResponse = {
+  iconUrl: string;
+};
 
 /** `WorkflowPublish` — path parameters. */
 export type WorkflowPublishPathVars = SkillsGetWorkflowPathVars;
 
+/** `WorkflowPublish` — response `data`. */
+export type WorkflowPublishResponse = {
+  id: string;
+  status: "PUBLISHED";
+  publishedNodes: {
+    id: string;
+    type: string;
+    data: { [key: string]: unknown };
+    deletable?: boolean | undefined;
+    parentId?: string | undefined;
+  }[];
+  publishedEdges: {
+    id: string;
+    source: string;
+    target: string;
+    type: string;
+    sourceHandle?: string | undefined;
+    targetHandle?: string | undefined;
+  }[];
+  updatedAt: string;
+};
+
 /** `WorkflowUnpublish` — path parameters. */
 export type WorkflowUnpublishPathVars = SkillsGetWorkflowPathVars;
+
+/** `WorkflowUnpublish` — response `data`. */
+export type WorkflowUnpublishResponse = {
+  message: string;
+};
 
 /** `WorkflowDuplicate` — path parameters. */
 export type WorkflowDuplicatePathVars = SkillsGetWorkflowPathVars;
@@ -10174,6 +11204,9 @@ export type WorkspaceRenameResponse = WorkspaceCreateResponse;
 
 /** `WorkspaceDelete` — path parameters. */
 export type WorkspaceDeletePathVars = WorkspaceRenamePathVars;
+
+/** `WorkspaceDelete` — response `data`. */
+export type WorkspaceDeleteResponse = ChannelWhatsappTemplateDeleteResponse;
 
 /** `WorkspaceListFolder` — path parameters. */
 export type WorkspaceListFolderPathVars = WorkspaceRenamePathVars;

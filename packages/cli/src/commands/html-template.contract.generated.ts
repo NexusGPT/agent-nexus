@@ -44,6 +44,7 @@ export const HTML_MESSAGE_TEMPLATE_LIST_CONTRACT = {
   name: "HtmlMessageTemplateList",
   method: "GET",
   route: "/public/v1/html-message-templates",
+  responseListKey: "items",
   fields: [
     { path: "Params.search", slot: "Params", type: "string", required: false, depth: 0 },
     { path: "Params.limit", slot: "Params", type: "integer", required: false, depth: 0 },

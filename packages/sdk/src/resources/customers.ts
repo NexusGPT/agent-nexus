@@ -4,6 +4,7 @@ import type {
   CustomerDetail,
   CustomerNote,
   CustomerSummary,
+  DeleteCustomerResponse,
   ListCustomersParams,
   ListCustomersResponse,
   UpdateCustomerBody
@@ -36,8 +37,8 @@ export class CustomersResource extends BaseResource {
     return this.http.request<CustomerSummary>("PATCH", `/customers/${customerId}`, { body });
   }
 
-  async delete(customerId: string): Promise<{ deleted: boolean }> {
-    return this.http.request<{ deleted: boolean }>("DELETE", `/customers/${customerId}`);
+  async delete(customerId: string): Promise<DeleteCustomerResponse> {
+    return this.http.request<DeleteCustomerResponse>("DELETE", `/customers/${customerId}`);
   }
 
   async addNote(customerId: string, body: AddCustomerNoteBody): Promise<CustomerNote> {

@@ -44,6 +44,7 @@ export const SKILLS_LIST_DOCUMENT_TEMPLATES_CONTRACT = {
   name: "SkillsListDocumentTemplates",
   method: "GET",
   route: "/public/v1/skills/document-templates",
+  responseListKey: "items",
   fields: [
     { path: "Params.search", slot: "Params", type: "string", required: false, depth: 0 },
     { path: "Params.limit", slot: "Params", type: "integer", required: false, depth: 0 },

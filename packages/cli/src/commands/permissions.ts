@@ -1,15 +1,22 @@
 import { Command } from "commander";
 
 import { registerPermissionsAccessCommand } from "./permissions/access.command";
+import { registerPermissionsCheckCommand } from "./permissions/check.command";
 import { registerPermissionsGrantCommand } from "./permissions/grant.command";
+import { registerPermissionsListAccessibleCommand } from "./permissions/list-accessible.command";
 import { registerPermissionsOrgSettingsCommand } from "./permissions/org-settings.command";
 import { registerPermissionsRevokeCommand } from "./permissions/revoke.command";
+import { registerPermissionsRevokeImpactCommand } from "./permissions/revoke-impact.command";
 import { registerPermissionsSetVisibilityCommand } from "./permissions/set-visibility.command";
+import { registerPermissionsUpdateOrgSettingsCommand } from "./permissions/update-org-settings.command";
+import { registerPermissionsUpdateRelationCommand } from "./permissions/update-relation.command";
 
 export function registerPermissionsCommands(program: Command): void {
   const permissions = program
     .command("permissions")
-    .description("Share resources: read access lists, grant and revoke, read org visibility");
+    .description(
+      "Share resources: check and list your own reach, read access lists, grant, change and revoke, set org visibility"
+    );
 
   permissions.addHelpText(
     "after",
@@ -36,10 +43,12 @@ hand-written 8-4-4-4-12 string with tidy digits is refused as an invalid UUID
 even though it looks right — copy the id from the resource's own list command.
 
 GRANTS ARE INDEXED BY RESOURCE, AND ONLY BY RESOURCE. Every read here starts
-from a resource you already name — "permissions access <type> <id>". There is
-no subject-side read, so "what does this user, group or API key reach?" has no
-answer in this namespace and is not a command you have failed to find. Answering
-it means walking the resources yourself, one "permissions access" per id.
+from a resource you already name — "permissions access <type> <id>". The one
+subject-side read is YOUR OWN: "permissions check" and "permissions
+list-accessible" answer for the credential making the call and for nobody else.
+So "what does this OTHER user, group or API key reach?" has no answer in this
+namespace and is not a command you have failed to find. Answering it means
+walking the resources yourself, one "permissions access" per id.
 The nearest thing that does exist is scoped to roles rather than to grants:
 "nexus role systems" and "nexus role coverage" read outward from a role.
 
@@ -57,8 +66,13 @@ roles and reading each one's grants.`
   );
 
   registerPermissionsAccessCommand(permissions, program);
+  registerPermissionsCheckCommand(permissions, program);
+  registerPermissionsListAccessibleCommand(permissions, program);
   registerPermissionsGrantCommand(permissions, program);
+  registerPermissionsUpdateRelationCommand(permissions, program);
+  registerPermissionsRevokeImpactCommand(permissions, program);
   registerPermissionsRevokeCommand(permissions, program);
   registerPermissionsOrgSettingsCommand(permissions, program);
   registerPermissionsSetVisibilityCommand(permissions, program);
+  registerPermissionsUpdateOrgSettingsCommand(permissions, program);
 }

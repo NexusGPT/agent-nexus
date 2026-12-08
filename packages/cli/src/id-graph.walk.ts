@@ -37,6 +37,8 @@ export interface RawLeaf {
   /** From the Public API v1 contract binding. Absent when the leaf has none. */
   readonly method?: string;
   readonly route?: string;
+  /** Its bound descriptor's `responseListKey`, which `id-graph.list-shape.ts` reads. */
+  readonly responseListKey?: string;
 }
 
 /**
@@ -98,7 +100,8 @@ export function walkLeaves(): RawLeaf[] {
         .map((argument) => argument.name()),
       mandatoryOptions: mandatory,
       method: bound?.shape.method,
-      route: bound?.shape.route
+      route: bound?.shape.route,
+      responseListKey: bound?.shape.responseListKey
     });
   };
 

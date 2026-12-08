@@ -68,6 +68,17 @@ import type { NodeTestVerdict } from "./node-test-verdict.types";
 export { reportNodeTestRefusal } from "./node-test-verdict.report";
 export type { FailedNodeTestVerdict, NodeTestVerdict } from "./node-test-verdict.types";
 
+/**
+ * A node-test response as this module reads it: the SDK's {@link TestNodeResult}
+ * with `status` widened back to `string`.
+ *
+ * The SDK types `status` as today's `WorkflowExecutionStatus` enum, and an
+ * installed CLI keeps running after the server's enum gains a member. The verdict
+ * below must still judge a status it has never heard of, as `not-finished`, so it
+ * accepts any string and every `TestNodeResult` is assignable to it.
+ */
+export type NodeTestReading = Omit<TestNodeResult, "status"> & { readonly status: string };
+
 /** The run status the platform stamps on a test that produced an answer inline. */
 const FINISHED_STATUS = "COMPLETED";
 
@@ -78,7 +89,7 @@ const FINISHED_STATUS = "COMPLETED";
  * error payload is `not-finished`, because "the platform said something this
  * CLI does not know" is an absence of measurement, not a pass.
  */
-export function judgeNodeTest(result: TestNodeResult): NodeTestVerdict {
+export function judgeNodeTest(result: NodeTestReading): NodeTestVerdict {
   const message = errorMessageIn(result.data);
   if (message !== null) return { outcome: "node-failed", message };
 

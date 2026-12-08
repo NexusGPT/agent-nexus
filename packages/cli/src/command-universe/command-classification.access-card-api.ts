@@ -67,6 +67,9 @@ export const ACCESS_CARD_TO_API: Readonly<Record<string, CommandDisposition>> = 
   "agent list": "safe",
   "agent update": "registration-only",
   "agent upload-profile-picture": "registration-only",
+  "agent workspace attach": "registration-only",
+  "agent workspace detach": "registration-only",
+  "agent workspace list": "registration-only",
 
   // ── agent-collection ───────────────────────────────────────────────────────
   "agent-collection attach": "registration-only",
@@ -98,6 +101,13 @@ export const ACCESS_CARD_TO_API: Readonly<Record<string, CommandDisposition>> = 
   "analytics metrics": "registration-only",
   "analytics overview": "safe",
   "analytics query": "registration-only",
+  "analytics report create": "registration-only",
+  "analytics report delete": "registration-only",
+  "analytics report get": "registration-only",
+  "analytics report list": "registration-only",
+  "analytics report run": "registration-only",
+  "analytics report runs": "registration-only",
+  "analytics report update": "registration-only",
 
   // ── api ────────────────────────────────────────────────────────────────────
   api: "never-execute" // accepts any HTTP verb against any path — unbounded by construction

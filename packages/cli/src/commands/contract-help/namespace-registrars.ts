@@ -56,9 +56,10 @@ import { registerWorkspaceCommands } from "../workspace";
  * ELSE FOR THAT REASON. A registrar is a VALUE, so naming one pulls in its
  * command file and the `*.contract.generated.ts` that file imports — which the
  * generator has not written yet during the one check that proves its output is
- * current. `contract-help.ledger.ts` is the list, imports nothing, and owns that
- * argument in full; `contract-help.namespaces.ts` is the barrel and owns why the
- * registrars are NAMED here rather than discovered from the directory.
+ * current. `contract-help.ledger.ts` is the list, imports only its import-free
+ * data parts, and owns that argument in full; `contract-help.namespaces.ts` is the
+ * barrel and owns why the registrars are NAMED here rather than discovered from
+ * the directory.
  *
  * Keyed by `GeneratedNamespaceName`, so this map is exhaustive BY COMPILATION: a
  * namespace added to the ledger with no registrar does not build, and a

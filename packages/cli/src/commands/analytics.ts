@@ -6,6 +6,7 @@ import { registerAnalyticsFeedbackCommand } from "./analytics/feedback.command";
 import { registerAnalyticsMetricsCommand } from "./analytics/metrics.command";
 import { registerAnalyticsOverviewCommand } from "./analytics/overview.command";
 import { registerAnalyticsQueryCommand } from "./analytics/query.command";
+import { registerAnalyticsReportCommands } from "./analytics/report/report.commands";
 
 /**
  * `nexus analytics` — three read surfaces over one dataset.
@@ -17,7 +18,9 @@ import { registerAnalyticsQueryCommand } from "./analytics/query.command";
  * `contract-help.test.ts` asserts that ordering rather than trusting it.
  */
 export function registerAnalyticsCommands(program: Command): void {
-  const analytics = program.command("analytics").description("View analytics and metrics");
+  const analytics = program
+    .command("analytics")
+    .description("View analytics and metrics, and schedule reports");
 
   analytics.addHelpText(
     "after",
@@ -35,7 +38,10 @@ as a database error. Drop to "query" only for what the structured form cannot
 express — a join, a window function, a min()/max() over the window.
 
 "feedback" and "export" are separate reads and share neither surface: they take
-no view, no metric and no group-by.`
+no view, no metric and no group-by.
+
+"report" SCHEDULES a "metrics" query and delivers each run by email, Slack or
+webhook — see "nexus analytics report --help".`
   );
 
   // Registration ORDER is the published surface: commander renders subcommands
@@ -45,4 +51,5 @@ no view, no metric and no group-by.`
   registerAnalyticsExportCommand(analytics, program);
   registerAnalyticsQueryCommand(analytics, program);
   registerAnalyticsMetricsCommand(analytics, program);
+  registerAnalyticsReportCommands(analytics, program);
 }

@@ -12,5 +12,5 @@ import type { V1RouteCommand } from "../route-command";
 
 /** `client.v1.workflowBatch` — `contract/workflow-batch.ts`, 1 route(s). */
 export const WORKFLOW_BATCH_ROUTES: readonly V1RouteCommand[] = [
-  { route: "WorkflowBatchExecute", domain: "workflow-batch", operation: "execute", sdkResource: "workflowBatch" satisfies keyof V1Api, sdkMethod: "workflowBatchExecute" satisfies keyof V1Api["workflowBatch"], method: "POST", path: "/workflows/:workflowId/batch", pathParams: ["workflowId"], query: null, body: { required: false }, upload: null, result: "unknown", example: "nexus v1 workflow-batch execute 11111111-1111-4111-8111-111111111111" }
+  { route: "WorkflowBatchExecute", domain: "workflow-batch", operation: "execute", sdkResource: "workflowBatch" satisfies keyof V1Api, sdkMethod: "workflowBatchExecute" satisfies keyof V1Api["workflowBatch"], method: "POST", path: "/workflows/:workflowId/batch", pathParams: ["workflowId"], query: null, body: { required: false }, upload: null, result: "json", example: "nexus v1 workflow-batch execute 11111111-1111-4111-8111-111111111111" }
 ];

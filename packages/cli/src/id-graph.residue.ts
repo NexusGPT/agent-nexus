@@ -1,4 +1,4 @@
-import type { ResidueReason } from "./id-graph.model";
+import type { ResidueEntry } from "./id-graph.residue.types";
 
 /**
  * THE PARAMS NO DERIVATION RULE CAN RESOLVE, AND WHY EACH ONE CANNOT.
@@ -14,7 +14,7 @@ import type { ResidueReason } from "./id-graph.model";
  * one driven by a complete map.
  *
  * So this file holds only the residue — the params where BOTH derived rules
- * decline — and every row states which of four things is true. The reason is the
+ * decline — and every row states which kind of residue it is. The reason is the
  * whole value of a row: "unresolved" as a single bucket would put a param that
  * needs a fixture next to one that needs nothing but a `bindCommand` call, and
  * those have opposite remedies.
@@ -31,16 +31,6 @@ import type { ResidueReason } from "./id-graph.model";
  * read. Land the binding and the derivation resolves the param with no edit
  * here; the test then reports the row as stale.
  */
-export interface ResidueEntry {
-  /** The leaf whose param cannot be produced. */
-  readonly leaf: string;
-  /** The `:param` name as it appears in the route. */
-  readonly param: string;
-  readonly reason: ResidueReason;
-  /** Prose a reader can act on. Never "TODO", never "unsupported". */
-  readonly because: string;
-}
-
 export const RESIDUE: readonly ResidueEntry[] = [
   {
     leaf: "execution node-result",
@@ -103,6 +93,16 @@ export const RESIDUE: readonly ResidueEntry[] = [
       "depends on which enum value was chosen. A single producer route cannot express that, " +
       "and picking one arbitrarily would exercise one resource kind while reporting coverage " +
       "of the leaf."
+  },
+  {
+    leaf: "permissions list-accessible",
+    param: "resourceType",
+    reason: "enum-not-an-id",
+    because:
+      "The same closed set of resource kinds as `permissions access`, spelled as a path " +
+      "segment. No list route can produce one, and the positional already refuses anything " +
+      "outside the contract's values at parse time. Sweeping it would mean choosing which " +
+      "kind to ask about, which is a fixture decision rather than a producer."
   },
   {
     leaf: "role access-requests",

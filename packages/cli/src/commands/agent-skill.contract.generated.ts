@@ -32,6 +32,7 @@ export const AGENT_SKILL_LIST_CONTRACT = {
   name: "AgentSkillList",
   method: "GET",
   route: "/public/v1/agents/:agentId/skills",
+  responseListKey: "skills",
   fields: [
     { path: "PathVars.agentId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]

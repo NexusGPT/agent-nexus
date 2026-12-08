@@ -21,6 +21,7 @@ export const VAULT_PROVIDER_LIST_CONTRACT = {
   name: "VaultProviderList",
   method: "GET",
   route: "/public/v1/vault/providers",
+  responseListKey: "providers",
   fields: [
 
   ]
@@ -39,6 +40,7 @@ export const VAULT_SECRET_LIST_CONTRACT = {
   name: "VaultSecretList",
   method: "GET",
   route: "/public/v1/vault/secrets",
+  responseListKey: "secrets",
   fields: [
 
   ]

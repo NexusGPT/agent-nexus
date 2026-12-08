@@ -16,6 +16,7 @@ import { registerAgentListCommand } from "./agent/list.command";
 import { MODEL_CONFIG_TUNING } from "./agent/model-config-tuning";
 import { registerAgentUpdateCommand } from "./agent/update.command";
 import { registerAgentUploadProfilePictureCommand } from "./agent/upload-profile-picture.command";
+import { registerAgentWorkspaceCommands } from "./agent/workspace/workspace.commands";
 
 export function registerAgentCommands(program: Command): void {
   const agent = program.command("agent").description("Manage AI agents");
@@ -30,6 +31,7 @@ export function registerAgentCommands(program: Command): void {
   registerAgentDuplicateCommand(agent, program);
   registerAgentUploadProfilePictureCommand(agent, program);
   registerAgentGenerateProfilePictureCommand(agent, program);
+  registerAgentWorkspaceCommands(agent, program);
 
   // Bound LAST, after every option exists. `MODEL_CONFIG_TUNING` carries the
   // body-only declarations and the argument for each.

@@ -89,6 +89,7 @@ export const DOCUMENT_GET_CONTRACT = {
   name: "DocumentGet",
   method: "GET",
   route: "/public/v1/documents/:documentId",
+  responseListKey: "tags",
   fields: [
     { path: "PathVars.documentId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]

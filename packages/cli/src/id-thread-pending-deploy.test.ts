@@ -79,7 +79,8 @@ function consumer(path: string, producer: string, param = "serverId"): Threadabl
         // fixture three times for missing a field, and each refusal was a true
         // statement: a cast would have asserted this object IS what the subject
         // receives while it demonstrably was not.
-        route: `/public/v1/${producer.split(" ")[0]}s`
+        route: `/public/v1/${producer.split(" ")[0]}s`,
+        rows: { kind: "data" }
       }
     ],
     fullyResolved: true

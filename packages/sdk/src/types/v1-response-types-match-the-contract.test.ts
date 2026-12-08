@@ -2115,6 +2115,436 @@ export type V1ResponseAssertions = [
       ResponseOf<"EvaluationResults">,
       PageItems<MethodResult<NexusClient["evaluations"]["getResults"]>>
     >
+  >,
+  // ── the 72 routes that published their response schema in one pass ──
+  // AgentGenerateProfilePicture  POST /public/v1/agents/:agentId/generate-profile-picture  ->  client.agents.generateProfilePicture()
+  Expect<
+    Equals<
+      ResponseOf<"AgentGenerateProfilePicture">,
+      MethodResult<NexusClient["agents"]["generateProfilePicture"]>
+    >
+  >,
+  // ChannelConnectionCreate  POST /public/v1/channels/connections  ->  client.channels.createConnection()
+  Expect<
+    Equals<
+      ResponseOf<"ChannelConnectionCreate">,
+      MethodResult<NexusClient["channels"]["createConnection"]>
+    >
+  >,
+  // ChannelConnectionGet  GET /public/v1/channels/connections/:connectionId  ->  client.channels.getConnection()
+  Expect<
+    Equals<
+      ResponseOf<"ChannelConnectionGet">,
+      MethodResult<NexusClient["channels"]["getConnection"]>
+    >
+  >,
+  // ChannelConnectionList  GET /public/v1/channels/connections  ->  client.channels.listConnections()
+  Expect<
+    Equals<
+      ResponseOf<"ChannelConnectionList">,
+      MethodResult<NexusClient["channels"]["listConnections"]>
+    >
+  >,
+  // ChannelWhatsappSenderCreate  POST /public/v1/channels/whatsapp-senders  ->  client.channels.createWhatsAppSender()
+  Expect<
+    Equals<
+      ResponseOf<"ChannelWhatsappSenderCreate">,
+      MethodResult<NexusClient["channels"]["createWhatsAppSender"]>
+    >
+  >,
+  // ChannelWhatsappSenderGet  GET /public/v1/channels/whatsapp-senders/:senderId  ->  client.channels.getWhatsAppSender()
+  Expect<
+    Equals<
+      ResponseOf<"ChannelWhatsappSenderGet">,
+      MethodResult<NexusClient["channels"]["getWhatsAppSender"]>
+    >
+  >,
+  // ChannelWhatsappSenderList  GET /public/v1/channels/whatsapp-senders  ->  client.channels.listWhatsAppSenders()
+  Expect<
+    Equals<
+      ResponseOf<"ChannelWhatsappSenderList">,
+      MethodResult<NexusClient["channels"]["listWhatsAppSenders"]>
+    >
+  >,
+  // ChannelWhatsappTemplateApprovalList  GET /public/v1/channels/whatsapp-templates/approvals  ->  client.channels.listTemplateApprovals()
+  Expect<
+    Equals<
+      ResponseOf<"ChannelWhatsappTemplateApprovalList">,
+      MethodResult<NexusClient["channels"]["listTemplateApprovals"]>
+    >
+  >,
+  // ChannelWhatsappTemplateApprovalSubmit  POST /public/v1/channels/whatsapp-templates/approvals  ->  client.channels.submitTemplateApproval()
+  Expect<
+    Equals<
+      ResponseOf<"ChannelWhatsappTemplateApprovalSubmit">,
+      MethodResult<NexusClient["channels"]["submitTemplateApproval"]>
+    >
+  >,
+  // ChannelWhatsappTemplateCreate  POST /public/v1/channels/whatsapp-templates  ->  client.channels.createWhatsAppTemplate()
+  Expect<
+    Equals<
+      ResponseOf<"ChannelWhatsappTemplateCreate">,
+      MethodResult<NexusClient["channels"]["createWhatsAppTemplate"]>
+    >
+  >,
+  // ChannelWhatsappTemplateDelete  DELETE /public/v1/channels/whatsapp-templates/:templateId  ->  client.channels.deleteWhatsAppTemplate()
+  Expect<
+    Equals<
+      ResponseOf<"ChannelWhatsappTemplateDelete">,
+      MethodResult<NexusClient["channels"]["deleteWhatsAppTemplate"]>
+    >
+  >,
+  // ChannelWhatsappTemplateGet  GET /public/v1/channels/whatsapp-templates/:templateId  ->  client.channels.getWhatsAppTemplate()
+  Expect<
+    Equals<
+      ResponseOf<"ChannelWhatsappTemplateGet">,
+      MethodResult<NexusClient["channels"]["getWhatsAppTemplate"]>
+    >
+  >,
+  // ChannelWhatsappTemplateList  GET /public/v1/channels/whatsapp-templates  ->  client.channels.listWhatsAppTemplates()
+  Expect<
+    Equals<
+      ResponseOf<"ChannelWhatsappTemplateList">,
+      MethodResult<NexusClient["channels"]["listWhatsAppTemplates"]>
+    >
+  >,
+  // ChannelWhatsappTemplateTestSend  POST /public/v1/channels/whatsapp-templates/:templateId/test-send  ->  client.channels.testSendWhatsAppTemplate()
+  Expect<
+    Equals<
+      ResponseOf<"ChannelWhatsappTemplateTestSend">,
+      MethodResult<NexusClient["channels"]["testSendWhatsAppTemplate"]>
+    >
+  >,
+  // ChannelWhatsappTemplateTestSendStatus  GET /public/v1/channels/whatsapp-templates/test-send/:messageSid/status  ->  client.channels.getTestSendStatus()
+  Expect<
+    Equals<
+      ResponseOf<"ChannelWhatsappTemplateTestSendStatus">,
+      MethodResult<NexusClient["channels"]["getTestSendStatus"]>
+    >
+  >,
+  // ConversationSendWhatsappTemplate  POST /public/v1/conversations/:conversationId/whatsapp-template  ->  client.conversations.sendWhatsappTemplate()
+  Expect<
+    Equals<
+      ResponseOf<"ConversationSendWhatsappTemplate">,
+      MethodResult<NexusClient["conversations"]["sendWhatsappTemplate"]>
+    >
+  >,
+  // CustomModelDelete  DELETE /public/v1/custom-models/:customModelId  ->  client.customModels.delete()
+  Expect<
+    Equals<ResponseOf<"CustomModelDelete">, MethodResult<NexusClient["customModels"]["delete"]>>
+  >,
+  // CustomerDelete  DELETE /public/v1/customers/:id  ->  client.customers.delete()
+  Expect<Equals<ResponseOf<"CustomerDelete">, MethodResult<NexusClient["customers"]["delete"]>>>,
+  // CustomerGet  GET /public/v1/customers/:id  ->  client.customers.get()
+  Expect<Equals<ResponseOf<"CustomerGet">, MethodResult<NexusClient["customers"]["get"]>>>,
+  // CustomerGetByExternalId  GET /public/v1/customers/by-external-id/:externalUserId  ->  client.customers.getByExternalId()
+  Expect<
+    Equals<
+      ResponseOf<"CustomerGetByExternalId">,
+      MethodResult<NexusClient["customers"]["getByExternalId"]>
+    >
+  >,
+  // DeploymentDelete  DELETE /public/v1/deployments/:deploymentId  ->  client.deployments.delete()
+  Expect<
+    Equals<ResponseOf<"DeploymentDelete">, MethodResult<NexusClient["deployments"]["delete"]>>
+  >,
+  // DeploymentWhatsappTemplateAttach  POST /public/v1/deployments/:deploymentId/whatsapp-templates  ->  client.deployments.attachDeploymentTemplate()
+  Expect<
+    Equals<
+      ResponseOf<"DeploymentWhatsappTemplateAttach">,
+      MethodResult<NexusClient["deployments"]["attachDeploymentTemplate"]>
+    >
+  >,
+  // DeploymentWhatsappTemplateDetach  DELETE /public/v1/deployments/:deploymentId/whatsapp-templates/:templateId  ->  client.deployments.detachDeploymentTemplate()
+  Expect<
+    Equals<
+      ResponseOf<"DeploymentWhatsappTemplateDetach">,
+      MethodResult<NexusClient["deployments"]["detachDeploymentTemplate"]>
+    >
+  >,
+  // DeploymentWhatsappTemplateList  GET /public/v1/deployments/:deploymentId/whatsapp-templates  ->  client.deployments.listDeploymentTemplates()
+  Expect<
+    Equals<
+      ResponseOf<"DeploymentWhatsappTemplateList">,
+      MethodResult<NexusClient["deployments"]["listDeploymentTemplates"]>
+    >
+  >,
+  // DeploymentWhatsappTemplateSettingsUpdate  PATCH /public/v1/deployments/:deploymentId/whatsapp-templates/settings  ->  client.deployments.updateDeploymentTemplateSettings()
+  Expect<
+    Equals<
+      ResponseOf<"DeploymentWhatsappTemplateSettingsUpdate">,
+      MethodResult<NexusClient["deployments"]["updateDeploymentTemplateSettings"]>
+    >
+  >,
+  // DeploymentWhatsappTemplateUpdate  PATCH /public/v1/deployments/:deploymentId/whatsapp-templates/:templateId  ->  client.deployments.updateDeploymentTemplate()
+  Expect<
+    Equals<
+      ResponseOf<"DeploymentWhatsappTemplateUpdate">,
+      MethodResult<NexusClient["deployments"]["updateDeploymentTemplate"]>
+    >
+  >,
+  // DocumentDelete  DELETE /public/v1/documents/:documentId  ->  client.documents.delete()
+  Expect<Equals<ResponseOf<"DocumentDelete">, MethodResult<NexusClient["documents"]["delete"]>>>,
+  // EmulatorCreateSession  POST /public/v1/emulator/:deploymentId/sessions  ->  client.emulator.createSession()
+  Expect<
+    Equals<
+      ResponseOf<"EmulatorCreateSession">,
+      MethodResult<NexusClient["emulator"]["createSession"]>
+    >
+  >,
+  // EmulatorGetScenario  GET /public/v1/emulator/scenarios/:scenarioId  ->  client.emulator.getScenario()
+  Expect<
+    Equals<ResponseOf<"EmulatorGetScenario">, MethodResult<NexusClient["emulator"]["getScenario"]>>
+  >,
+  // EmulatorGetSession  GET /public/v1/emulator/:deploymentId/sessions/:sessionId  ->  client.emulator.getSession()
+  Expect<
+    Equals<ResponseOf<"EmulatorGetSession">, MethodResult<NexusClient["emulator"]["getSession"]>>
+  >,
+  // EmulatorListScenarios  GET /public/v1/emulator/scenarios  ->  client.emulator.listScenarios()
+  Expect<
+    Equals<
+      ResponseOf<"EmulatorListScenarios">,
+      MethodResult<NexusClient["emulator"]["listScenarios"]>
+    >
+  >,
+  // EmulatorListSessions  GET /public/v1/emulator/:deploymentId/sessions  ->  client.emulator.listSessions()
+  Expect<
+    Equals<
+      ResponseOf<"EmulatorListSessions">,
+      MethodResult<NexusClient["emulator"]["listSessions"]>
+    >
+  >,
+  // EmulatorReplayScenario  POST /public/v1/emulator/scenarios/:scenarioId/replay  ->  client.emulator.replayScenario()
+  Expect<
+    Equals<
+      ResponseOf<"EmulatorReplayScenario">,
+      MethodResult<NexusClient["emulator"]["replayScenario"]>
+    >
+  >,
+  // EmulatorSaveScenario  POST /public/v1/emulator/scenarios  ->  client.emulator.saveScenario()
+  Expect<
+    Equals<
+      ResponseOf<"EmulatorSaveScenario">,
+      MethodResult<NexusClient["emulator"]["saveScenario"]>
+    >
+  >,
+  // EmulatorSendMessage  POST /public/v1/emulator/:deploymentId/sessions/:sessionId/messages  ->  client.emulator.sendMessage()
+  Expect<
+    Equals<ResponseOf<"EmulatorSendMessage">, MethodResult<NexusClient["emulator"]["sendMessage"]>>
+  >,
+  // EvaluationDelete  DELETE /public/v1/skills/tasks/:taskId/evaluations/:sessionId  ->  client.evaluations.deleteSession()
+  Expect<
+    Equals<
+      ResponseOf<"EvaluationDelete">,
+      MethodResult<NexusClient["evaluations"]["deleteSession"]>
+    >
+  >,
+  // MeGet  GET /public/v1/me  ->  client.me.get()
+  Expect<Equals<ResponseOf<"MeGet">, MethodResult<NexusClient["me"]["get"]>>>,
+  // PhoneNumberRelease  DELETE /public/v1/phone-numbers/:phoneNumberId  ->  client.phoneNumbers.release()
+  Expect<
+    Equals<ResponseOf<"PhoneNumberRelease">, MethodResult<NexusClient["phoneNumbers"]["release"]>>
+  >,
+  // PromptAssistantDeleteThread  DELETE /public/v1/prompt-assistant/threads/:threadId  ->  client.promptAssistant.deleteThread()
+  Expect<
+    Equals<
+      ResponseOf<"PromptAssistantDeleteThread">,
+      MethodResult<NexusClient["promptAssistant"]["deleteThread"]>
+    >
+  >,
+  // SkillsDeleteCollection  DELETE /public/v1/skills/collections/:collectionId  ->  client.skills.deleteCollection()
+  Expect<
+    Equals<
+      ResponseOf<"SkillsDeleteCollection">,
+      MethodResult<NexusClient["skills"]["deleteCollection"]>
+    >
+  >,
+  // SkillsListCollectionDocuments  GET /public/v1/skills/collections/:collectionId/documents  ->  client.skills.listCollectionDocuments()
+  Expect<
+    Equals<
+      ResponseOf<"SkillsListCollectionDocuments">,
+      MethodResult<NexusClient["skills"]["listCollectionDocuments"]>
+    >
+  >,
+  // SkillsRemoveCollectionDocument  DELETE /public/v1/skills/collections/:collectionId/documents/:documentId  ->  client.skills.removeCollectionDocument()
+  Expect<
+    Equals<
+      ResponseOf<"SkillsRemoveCollectionDocument">,
+      MethodResult<NexusClient["skills"]["removeCollectionDocument"]>
+    >
+  >,
+  // TicketListAcrossOrganizations  GET /public/v1/tickets/across-organizations  ->  client.tickets.listAcrossOrganizations()  [the envelope meta is folded in, so it is omitted]
+  Expect<
+    Equals<
+      ResponseOf<"TicketListAcrossOrganizations">,
+      Omit<MethodResult<NexusClient["tickets"]["listAcrossOrganizations"]>, "meta">
+    >
+  >,
+  // ToolConnectionConnect  POST /public/v1/tools/:toolId/connect  ->  client.toolConnection.connect()
+  Expect<
+    Equals<
+      ResponseOf<"ToolConnectionConnect">,
+      MethodResult<NexusClient["toolConnection"]["connect"]>
+    >
+  >,
+  // ToolConnectionCreatePipedreamCredential  POST /public/v1/tools/:toolId/credentials  ->  client.toolConnection.createPipedreamCredential()
+  Expect<
+    Equals<
+      ResponseOf<"ToolConnectionCreatePipedreamCredential">,
+      MethodResult<NexusClient["toolConnection"]["createPipedreamCredential"]>
+    >
+  >,
+  // ToolConnectionDeleteCredential  DELETE /public/v1/tools/:toolId/credentials/:credentialId  ->  client.toolConnection.deleteCredential()
+  Expect<
+    Equals<
+      ResponseOf<"ToolConnectionDeleteCredential">,
+      MethodResult<NexusClient["toolConnection"]["deleteCredential"]>
+    >
+  >,
+  // ToolConnectionInitiateClientCredentials  POST /public/v1/tools/:toolId/initiate-client-credentials  ->  client.skills.initiateClientCredentials()
+  Expect<
+    Equals<
+      ResponseOf<"ToolConnectionInitiateClientCredentials">,
+      MethodResult<NexusClient["skills"]["initiateClientCredentials"]>
+    >
+  >,
+  // ToolDiscoveryExecute  POST /public/v1/tools/:toolId/execute  ->  client.tools.execute()
+  Expect<Equals<ResponseOf<"ToolDiscoveryExecute">, MethodResult<NexusClient["tools"]["execute"]>>>,
+  // TracingDeleteTrace  DELETE /public/v1/tracing/traces/:traceId  ->  client.tracing.deleteTrace()
+  Expect<
+    Equals<ResponseOf<"TracingDeleteTrace">, MethodResult<NexusClient["tracing"]["deleteTrace"]>>
+  >,
+  // WorkflowBatchExecute  POST /public/v1/workflows/:workflowId/batch  ->  client.workflows.batch()
+  Expect<
+    Equals<ResponseOf<"WorkflowBatchExecute">, MethodResult<NexusClient["workflows"]["batch"]>>
+  >,
+  // WorkflowDelete  DELETE /public/v1/workflows/:workflowId  ->  client.workflows.delete()
+  Expect<Equals<ResponseOf<"WorkflowDelete">, MethodResult<NexusClient["workflows"]["delete"]>>>,
+  // WorkflowNodeCreateBranch  POST /public/v1/workflows/:workflowId/nodes/:nodeId/branches  ->  client.workflows.createBranch()
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowNodeCreateBranch">,
+      MethodResult<NexusClient["workflows"]["createBranch"]>
+    >
+  >,
+  // WorkflowNodeListBranches  GET /public/v1/workflows/:workflowId/nodes/:nodeId/branches  ->  client.workflows.listBranches()
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowNodeListBranches">,
+      MethodResult<NexusClient["workflows"]["listBranches"]>
+    >
+  >,
+  // WorkflowNodeReloadProps  POST /public/v1/workflows/:workflowId/nodes/:nodeId/reload-props  ->  client.workflows.reloadProps()
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowNodeReloadProps">,
+      MethodResult<NexusClient["workflows"]["reloadProps"]>
+    >
+  >,
+  // WorkflowNodeReplaceTrigger  PUT /public/v1/workflows/:workflowId/trigger  ->  client.workflows.replaceTrigger()
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowNodeReplaceTrigger">,
+      MethodResult<NexusClient["workflows"]["replaceTrigger"]>
+    >
+  >,
+  // WorkflowNodeUpdateBranch  PATCH /public/v1/workflows/:workflowId/nodes/:nodeId/branches/:branchId  ->  client.workflows.updateBranch()
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowNodeUpdateBranch">,
+      MethodResult<NexusClient["workflows"]["updateBranch"]>
+    >
+  >,
+  // WorkflowOverviewGet  GET /public/v1/workflows/:workflowId/overview  ->  client.workflows.getOverview()
+  Expect<
+    Equals<ResponseOf<"WorkflowOverviewGet">, MethodResult<NexusClient["workflows"]["getOverview"]>>
+  >,
+  // WorkflowOverviewGetAvailableVariables  GET /public/v1/workflows/:workflowId/nodes/:nodeId/available-variables  ->  client.workflows.getAvailableVariables()
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowOverviewGetAvailableVariables">,
+      MethodResult<NexusClient["workflows"]["getAvailableVariables"]>
+    >
+  >,
+  // WorkflowOverviewGetOutputFormat  GET /public/v1/workflows/:workflowId/nodes/:nodeId/output-format  ->  client.workflows.getOutputFormat()
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowOverviewGetOutputFormat">,
+      MethodResult<NexusClient["workflows"]["getOutputFormat"]>
+    >
+  >,
+  // WorkflowOverviewLayout  POST /public/v1/workflows/:workflowId/layout  ->  client.workflows.layout()
+  Expect<
+    Equals<ResponseOf<"WorkflowOverviewLayout">, MethodResult<NexusClient["workflows"]["layout"]>>
+  >,
+  // WorkflowOverviewValidate  GET /public/v1/workflows/:workflowId/validate  ->  client.workflows.validate()
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowOverviewValidate">,
+      MethodResult<NexusClient["workflows"]["validate"]>
+    >
+  >,
+  // WorkflowPublish  POST /public/v1/workflows/:workflowId/publish  ->  client.workflows.publish()
+  Expect<Equals<ResponseOf<"WorkflowPublish">, MethodResult<NexusClient["workflows"]["publish"]>>>,
+  // WorkflowTestingGetExecutionStatus  GET /public/v1/workflows/:workflowId/executions/:executionId  ->  client.workflows.getExecutionStatus()
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowTestingGetExecutionStatus">,
+      MethodResult<NexusClient["workflows"]["getExecutionStatus"]>
+    >
+  >,
+  // WorkflowTestingGetNodeExecutionResult  GET /public/v1/workflows/:workflowId/executions/:executionId/nodes/:nodeId  ->  client.workflows.getNodeExecutionResult()
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowTestingGetNodeExecutionResult">,
+      MethodResult<NexusClient["workflows"]["getNodeExecutionResult"]>
+    >
+  >,
+  // WorkflowTestingGetWebhookTestPayload  GET /public/v1/workflows/:workflowId/nodes/:nodeId/test-payload  ->  client.workflows.getWebhookTestPayload()
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowTestingGetWebhookTestPayload">,
+      MethodResult<NexusClient["workflows"]["getWebhookTestPayload"]>
+    >
+  >,
+  // WorkflowTestingTestNode  POST /public/v1/workflows/:workflowId/nodes/:nodeId/test  ->  client.workflows.testNode()
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowTestingTestNode">,
+      MethodResult<NexusClient["workflows"]["testNode"]>
+    >
+  >,
+  // WorkflowTestingTestWorkflow  POST /public/v1/workflows/:workflowId/test  ->  client.workflows.testWorkflow()
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowTestingTestWorkflow">,
+      MethodResult<NexusClient["workflows"]["testWorkflow"]>
+    >
+  >,
+  // WorkflowUnpublish  POST /public/v1/workflows/:workflowId/unpublish  ->  client.workflows.unpublish()
+  Expect<
+    Equals<ResponseOf<"WorkflowUnpublish">, MethodResult<NexusClient["workflows"]["unpublish"]>>
+  >,
+  // WorkflowUploadIcon  POST /public/v1/workflows/:workflowId/icon  ->  client.workflows.uploadIcon()
+  Expect<
+    Equals<ResponseOf<"WorkflowUploadIcon">, MethodResult<NexusClient["workflows"]["uploadIcon"]>>
+  >,
+  // WorkspaceDelete  DELETE /public/v1/workspaces/:slug  ->  client.workspaces.delete()
+  Expect<Equals<ResponseOf<"WorkspaceDelete">, MethodResult<NexusClient["workspaces"]["delete"]>>>,
+  // Reached ONLY by the generated client (`client.v1`).
+  // ClaudeCodeSkillExists  GET /public/v1/claude-code/skills/exists  ->  client.v1.claudeCodeSkills.claudeCodeSkillExists()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"ClaudeCodeSkillExists">,
+      MethodResult<NexusClient["v1"]["claudeCodeSkills"]["claudeCodeSkillExists"]>
+    >
+  >,
+  // WorkflowOverviewValidateNodeVariables  GET /public/v1/workflows/:workflowId/nodes/:nodeId/validate-variables  ->  client.v1.workflowOverview.workflowOverviewValidateNodeVariables()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowOverviewValidateNodeVariables">,
+      MethodResult<NexusClient["v1"]["workflowOverview"]["workflowOverviewValidateNodeVariables"]>
+    >
   >
 ];
 
@@ -2532,7 +2962,80 @@ const GATED_ROUTES = [
   "WorkflowGet",
   "WorkflowUpdate",
   "WorkflowDuplicate",
-  "WorkflowExecutionDiagnose"
+  "WorkflowExecutionDiagnose",
+  // ── the 72 routes that published their response schema in one pass ──
+  "AgentGenerateProfilePicture",
+  "ChannelConnectionCreate",
+  "ChannelConnectionGet",
+  "ChannelConnectionList",
+  "ChannelWhatsappSenderCreate",
+  "ChannelWhatsappSenderGet",
+  "ChannelWhatsappSenderList",
+  "ChannelWhatsappTemplateApprovalList",
+  "ChannelWhatsappTemplateApprovalSubmit",
+  "ChannelWhatsappTemplateCreate",
+  "ChannelWhatsappTemplateDelete",
+  "ChannelWhatsappTemplateGet",
+  "ChannelWhatsappTemplateList",
+  "ChannelWhatsappTemplateTestSend",
+  "ChannelWhatsappTemplateTestSendStatus",
+  "ClaudeCodeSkillExists",
+  "ConversationSendWhatsappTemplate",
+  "CustomModelDelete",
+  "CustomerDelete",
+  "CustomerGet",
+  "CustomerGetByExternalId",
+  "DeploymentDelete",
+  "DeploymentWhatsappTemplateAttach",
+  "DeploymentWhatsappTemplateDetach",
+  "DeploymentWhatsappTemplateList",
+  "DeploymentWhatsappTemplateSettingsUpdate",
+  "DeploymentWhatsappTemplateUpdate",
+  "DocumentDelete",
+  "EmulatorCreateSession",
+  "EmulatorGetScenario",
+  "EmulatorGetSession",
+  "EmulatorListScenarios",
+  "EmulatorListSessions",
+  "EmulatorReplayScenario",
+  "EmulatorSaveScenario",
+  "EmulatorSendMessage",
+  "EvaluationDelete",
+  "MeGet",
+  "PhoneNumberRelease",
+  "PromptAssistantDeleteThread",
+  "SkillsDeleteCollection",
+  "SkillsListCollectionDocuments",
+  "SkillsRemoveCollectionDocument",
+  "TicketListAcrossOrganizations",
+  "ToolConnectionConnect",
+  "ToolConnectionCreatePipedreamCredential",
+  "ToolConnectionDeleteCredential",
+  "ToolConnectionInitiateClientCredentials",
+  "ToolDiscoveryExecute",
+  "TracingDeleteTrace",
+  "WorkflowBatchExecute",
+  "WorkflowDelete",
+  "WorkflowNodeCreateBranch",
+  "WorkflowNodeListBranches",
+  "WorkflowNodeReloadProps",
+  "WorkflowNodeReplaceTrigger",
+  "WorkflowNodeUpdateBranch",
+  "WorkflowOverviewGet",
+  "WorkflowOverviewGetAvailableVariables",
+  "WorkflowOverviewGetOutputFormat",
+  "WorkflowOverviewLayout",
+  "WorkflowOverviewValidate",
+  "WorkflowOverviewValidateNodeVariables",
+  "WorkflowPublish",
+  "WorkflowTestingGetExecutionStatus",
+  "WorkflowTestingGetNodeExecutionResult",
+  "WorkflowTestingGetWebhookTestPayload",
+  "WorkflowTestingTestNode",
+  "WorkflowTestingTestWorkflow",
+  "WorkflowUnpublish",
+  "WorkflowUploadIcon",
+  "WorkspaceDelete"
 ] as const;
 
 /**
@@ -3382,7 +3885,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 398;
+const GATED_ROUTE_COUNT = 470;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

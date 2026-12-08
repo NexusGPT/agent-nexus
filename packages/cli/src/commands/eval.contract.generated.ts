@@ -95,6 +95,7 @@ export const GOLDEN_CONVERSATION_GET_CONTRACT = {
   name: "GoldenConversationGet",
   method: "GET",
   route: "/public/v1/prompt-eval/golden-conversations/:conversationId",
+  responseListKey: "turns",
   fields: [
     { path: "PathVars.conversationId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]
@@ -213,6 +214,7 @@ export const PROMPT_EVAL_RUN_RESULTS_CONTRACT = {
   name: "PromptEvalRunResults",
   method: "GET",
   route: "/public/v1/prompt-eval/runs/:runId/results",
+  responseListKey: "cases",
   fields: [
     { path: "PathVars.runId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]

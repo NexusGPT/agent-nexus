@@ -92,6 +92,7 @@ export const SKILLS_LIST_COLLECTION_DOCUMENTS_CONTRACT = {
   name: "SkillsListCollectionDocuments",
   method: "GET",
   route: "/public/v1/skills/collections/:collectionId/documents",
+  responseListKey: "data",
   fields: [
     { path: "PathVars.collectionId", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "Params.page", slot: "Params", type: "integer", required: false, depth: 0 },
@@ -103,6 +104,7 @@ export const SKILLS_LIST_COLLECTIONS_CONTRACT = {
   name: "SkillsListCollections",
   method: "GET",
   route: "/public/v1/skills/collections",
+  responseListKey: "items",
   fields: [
     { path: "Params.search", slot: "Params", type: "string", required: false, depth: 0 },
     { path: "Params.limit", slot: "Params", type: "integer", required: false, depth: 0 },

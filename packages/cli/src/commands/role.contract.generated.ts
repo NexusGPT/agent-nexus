@@ -325,6 +325,7 @@ export const ROLE_CREATION_REQUESTS_LIST_CONTRACT = {
   name: "RoleCreationRequestsList",
   method: "GET",
   route: "/public/v1/role-creation-requests",
+  responseListKey: "requests",
   fields: [
     { path: "Params.status", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["PENDING", "APPROVED", "REJECTED"] }
   ]
@@ -344,6 +345,7 @@ export const ROLE_DELETION_REQUESTS_LIST_CONTRACT = {
   name: "RoleDeletionRequestsList",
   method: "GET",
   route: "/public/v1/role-deletion-requests",
+  responseListKey: "requests",
   fields: [
     { path: "Params.status", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["PENDING", "APPROVED", "REJECTED", "SUPERSEDED"] }
   ]
@@ -466,6 +468,7 @@ export const ROLES_LIST_ACCESS_REQUESTS_CONTRACT = {
   name: "RolesListAccessRequests",
   method: "GET",
   route: "/public/v1/roles/:roleId/access-requests",
+  responseListKey: "requests",
   fields: [
     { path: "PathVars.roleId", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "Params.status", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["PENDING", "APPROVED", "REJECTED"] }

@@ -4,8 +4,11 @@ import type {
   ChannelSetupResponse,
   Connection,
   CreateConnectionBody,
+  CreatedWhatsAppSender,
+  CreatedWhatsAppTemplate,
   CreateWhatsAppSenderBody,
   CreateWhatsAppTemplateBody,
+  DeleteWhatsAppTemplateResponse,
   GetTestSendStatusResponse,
   SubmitTemplateApprovalBody,
   SubmitTemplateApprovalResponse,
@@ -13,7 +16,8 @@ import type {
   TestSendWhatsAppTemplateBody,
   TestSendWhatsAppTemplateResponse,
   WhatsAppSender,
-  WhatsAppTemplate
+  WhatsAppTemplate,
+  WhatsAppTemplateDetail
 } from "../types/channels";
 import type { PageResponse } from "../types/common";
 import type {
@@ -97,8 +101,10 @@ export class ChannelsResource extends BaseResource {
     return this.http.request<WhatsAppSender[]>("GET", "/channels/whatsapp-senders");
   }
 
-  async createWhatsAppSender(body: CreateWhatsAppSenderBody): Promise<WhatsAppSender> {
-    return this.http.request<WhatsAppSender>("POST", "/channels/whatsapp-senders", { body });
+  async createWhatsAppSender(body: CreateWhatsAppSenderBody): Promise<CreatedWhatsAppSender> {
+    return this.http.request<CreatedWhatsAppSender>("POST", "/channels/whatsapp-senders", {
+      body
+    });
   }
 
   async getWhatsAppSender(senderId: string): Promise<WhatsAppSender> {
@@ -115,16 +121,21 @@ export class ChannelsResource extends BaseResource {
     });
   }
 
-  async createWhatsAppTemplate(body: CreateWhatsAppTemplateBody): Promise<WhatsAppTemplate> {
-    return this.http.request<WhatsAppTemplate>("POST", "/channels/whatsapp-templates", { body });
+  async createWhatsAppTemplate(body: CreateWhatsAppTemplateBody): Promise<CreatedWhatsAppTemplate> {
+    return this.http.request<CreatedWhatsAppTemplate>("POST", "/channels/whatsapp-templates", {
+      body
+    });
   }
 
-  async getWhatsAppTemplate(templateId: string): Promise<WhatsAppTemplate> {
-    return this.http.request<WhatsAppTemplate>("GET", `/channels/whatsapp-templates/${templateId}`);
+  async getWhatsAppTemplate(templateId: string): Promise<WhatsAppTemplateDetail> {
+    return this.http.request<WhatsAppTemplateDetail>(
+      "GET",
+      `/channels/whatsapp-templates/${templateId}`
+    );
   }
 
-  async deleteWhatsAppTemplate(templateId: string): Promise<{ deleted: boolean }> {
-    return this.http.request<{ deleted: boolean }>(
+  async deleteWhatsAppTemplate(templateId: string): Promise<DeleteWhatsAppTemplateResponse> {
+    return this.http.request<DeleteWhatsAppTemplateResponse>(
       "DELETE",
       `/channels/whatsapp-templates/${templateId}`
     );

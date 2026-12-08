@@ -1,5 +1,399 @@
 # @agent-nexus/cli
 
+## 2.6.0
+### Minor Changes
+
+- 59cd93e: A dashboard link opens in the organization the command acted on
+  
+  - **`dashboardUrl` now carries a query: `?org=<organization id>`.** For someone in
+    several organizations, a link used to open in whichever one the browser was signed in
+    to, and the page was not found. The dashboard now offers to switch, then opens the
+    same page. A script that appends to `dashboardUrl`, or reads the id off the end of it,
+    must stop: the id is the payload's own `id`.
+  - The organization is `NEXUS_ORGANIZATION_ID`, else the one saved on the stored profile.
+    A key passed with `--api-key` or `NEXUS_API_KEY` never borrows a profile's organization,
+    so without `NEXUS_ORGANIZATION_ID` its links carry no query.
+  - The page `nexus channel connect-waba` opens, and the `url` it prints under `--json`,
+    carry it too.
+- fa25316: Commands for connecting a channel by token and for fetching a call recording
+  
+  Two Public API v1 routes were reachable from the CLI only as `nexus v1` leaves (raw
+  JSON in, raw JSON out). Each now has a command with flags, help checked against the
+  backend, and a spec.
+  
+  - `nexus channel connect-api-key --service <service>` creates an API key connection
+    (`POST /public/v1/api-key-connections`): a Telegram bot, a Slack bot or your own
+    Twilio account. Credentials go in as repeatable `--credential key=value` pairs, or
+    inside `--body` (which reads stdin with `-`, so a token can stay out of argv); a
+    pair is merged over the body's own `credentials` key by key. `--name`,
+    `--description` and `--parent-connection-id` (sent as `apiKeyConnectionId`, for a
+    child connection) are optional. It prints the connection's `id` — the value
+    `nexus deployment create` takes as `apiKeyConnectionId`, which is not the id
+    `nexus credential list` shows for the same connection. Only TELEGRAM, SLACK_BOT and
+    TWILIO are checked with the provider before anything is stored; the help says so.
+    Needs `credentials:write`.
+  - `nexus conversation recording <call-sid>` returns a five-minute presigned download
+    URL for one call's recording (`GET /public/v1/calls/:callSid/recording`), as
+    `{url, expiresAt}`. The call id is the `call.callSid` the `call.ended` and
+    `call.recording_available` platform events carry. Every refusal — unknown call,
+    another organization's call, no stored recording — is the same 404. Needs
+    `conversations:read`.
+  
+  A JSON flag that fails to parse — `--body`, `--data`, `--input`, `--arguments`,
+  `--card-variables` — no longer quotes the document in its error. It used to print up
+  to 120 characters of it, so a mistyped body carrying a token (the way the help for
+  `connect-api-key`, `credential connect` and `custom-model create` invites) wrote that
+  token to stderr or a CI log. The refusal now names the document's length and, where
+  the parser reports one, the line and column; V8's own message is not passed through,
+  because it can quote the input too.
+  
+  Additive otherwise: no existing command, flag or `--json` shape changed. `COMPATIBILITY.md`
+  figures move with the two leaves (1263 nodes, 1099 leaves, 1092 driven, 478 of 1099
+  carrying a shape line).
+- 5ddb70b: Seven commands for the live video avatar and the organization's vault
+  
+  Two new command groups, `nexus avatar` and `nexus vault`, and two new `nexus deployment` verbs.
+  Nothing existing changes, apart from one more example on `nexus deployment update --help`.
+  
+  **Live video avatar** — a voice call from your own app, shown with a lip-synced face.
+  
+  - `nexus deployment avatar-session <deployment-id>` starts a session and prints the two
+    short-lived credentials your client needs: the voice relay token and the video room. It starts
+    a video session that is billed by the second to your organization's own video provider account
+    at once, and the output ends with the command that stops it. Needs `voice_sessions:execute`.
+  - `nexus deployment avatar-session-end <deployment-id> <session-id>` ends it. Idempotent, and it
+    answers the same for an id that names nothing.
+  - `nexus avatar list` lists the avatars in your organization's own Runway project. Until a Runway
+    key and a LiveKit key are stored it exits non-zero with `AVATAR_PROVIDER_NOT_CONFIGURED`, and
+    the message names which is missing. Needs `deployments:read`.
+  - `nexus deployment update --help` shows how to turn the avatar on through
+    `settings.avatarSettings`, and says voice has to be on as well.
+  
+  **Vault** — your organization's own provider keys.
+  
+  - `nexus vault providers` lists the providers a key can be stored for and the field names each
+    takes. `nexus vault list` lists what is stored: provider, source, label and dates. Both need
+    `vault:read`.
+  - `nexus vault set <provider> --body <json|file.json|->` stores or replaces a key.
+    `nexus vault delete <provider>` deletes one; it asks first, and off a terminal it refuses
+    without `--yes`. Both need `vault:write`.
+  - **A secret is never printed.** `vault set` prints the stored key's metadata only. A `--body`
+    that is not valid JSON is refused without being quoted back, where every other command quotes
+    the start of the document. Pass the body as a file or on stdin: a secret typed inline lands in
+    your shell history.
+  - `vault:read` and `vault:write` are new scopes that no existing scope implies, so an API key has
+    to be updated to name one. A key holding `vault:write` can replace or delete every provider key
+    the organization has stored.
+- cc1369d: Scheduled analytics reports, an agent's workspaces and four more permission verbs get
+  hand-written commands
+  
+  Fifteen Public API v1 routes were reachable from the terminal only as `nexus v1 …` leaves,
+  which print the route's raw JSON and take the request as `--body`. They now have commands
+  shaped like their siblings: tables, flags for each field, and a confirmation on the verbs
+  that remove something. Each one calls the generated `client.v1` method of
+  `@agent-nexus/sdk`, so no SDK method was added.
+  
+  - `nexus analytics report list | get | create | update | run | runs | delete` — scheduled
+    reports. `create` and `update` take the query with the same flags as
+    `nexus analytics metrics` (`--view`, `-m`, `-g`, `-f`, `--period` …), plus `--name`,
+    `--cron-expression`, `--timezone`, `--format`, `--recipients`, the Slack pair and the
+    webhook pair. `update` changes only the fields named, `--clear-slack` / `--clear-webhook`
+    remove a target, and `--status PAUSED|ACTIVE` pauses or resumes. `run` delivers once now
+    and reports that the run was queued; `runs` lists past runs with row counts and errors.
+    `delete` asks first (`--yes` in a script) and has `--dry-run`.
+  - `nexus agent workspace list | attach | detach` — the shared workspaces an agent mounts.
+    `attach --workspace-ids … --mode READ|READ_WRITE` merges into the list and re-sets the mode
+    of one already attached; `detach` asks first. All three print the agent's whole list read
+    back after the write.
+  - `nexus permissions check` — whether the calling credential holds a relation on a resource.
+    **The exit code is the verdict**: 0 when it does, non-zero with an error document when it
+    does not, so `nexus permissions check … && next-step` needs no parsing.
+  - `nexus permissions list-accessible <type>` — which resources of a type the calling
+    credential reaches. A credential that reaches all of them prints that, rather than an empty
+    table.
+  - `nexus permissions revoke-impact` — what `permissions revoke` would remove, delegated grants
+    included, without removing anything.
+  - `nexus permissions update-relation <type> <id>` — change the relation an existing grant
+    carries; a subject with no grant is a 404 rather than a new grant.
+  - `nexus permissions update-org-settings --visibility open|closed` — the organization-wide
+    default visibility. It asks first, because it changes every type without an override.
+  
+  **MINOR: commands are added and no existing invocation changes.** `COMPATIBILITY.md`'s figures
+  move with them — 1077 leaves, 112 commands declaring `--yes` — and `permissions revoke-impact`
+  joins `NOT_DESTRUCTIVE`, because its name carries a destructive verb and it removes nothing.
+- cfbfbe9: `nexus task-eval dataset upload` and `nexus chat attach` — two Public API v1 uploads gain a command
+  
+  - **`nexus task-eval dataset upload <task-id> <session-id> <file>`** replaces a session's
+    dataset with the rows of one `.json` (an array of objects) or `.csv` (with a header row)
+    file, and prints `{rowCount, columns, format}`. It REPLACES: every row the session held is
+    deleted in the same transaction — `dataset add` is the append — so it asks first, and
+    takes `--yes` like every other destructive command. With no terminal and no `--yes` it
+    refuses and exits non-zero before the file is read or anything is sent. The server picks
+    its parser from the file name alone and reads anything not ending in `.json` as CSV, so
+    any other name — `.jsonl` included, though `task-eval formats` lists it — is refused
+    before anything is sent, as is a file over 50 MB.
+  - **`nexus chat attach <deployment-id> <file...>`** uploads up to 10 files (50 MB a request)
+    for a chat and prints the id of each stored file — the value `chat send --knowledge-id`
+    takes. Like `chat send` it mints a session with the API key unless given
+    `--session-token`, and takes `--chat-id`, `--external-user-id` and `--identity-hash` for
+    the mint; the token is never printed. Each file reports its own outcome, so a partial
+    success exits 0, and the command exits non-zero only when no file stored. Each file is
+    sent with the media type its extension names, because the route refuses an untyped part
+    whatever it holds; an extension the route does not store, a bad path or an eleventh
+    file is refused before the session is minted.
+  
+  Help corrected alongside: `task-eval dataset add` no longer says it is the only way to fill
+  a dataset, and `task-eval formats` no longer says a file with the wrong suffix is refused —
+  the server parses it as CSV.
+- 6d1b0e5: Three Public API v1 reads gain a command, where they were reachable only as `nexus v1 …` leaves
+  
+  - **`nexus workflow node validate-variables <workflow-id> <node-id>`** — whether every `{{…}}`
+    reference one node holds resolves against what its upstream nodes expose. It exits
+    non-zero when one does not, so a script can branch on it; under `--json` a failing check
+    prints the error document alone, as `workflow validate` does. `strictValid` and
+    `strictInvalidReferences` are reported and never decide the exit code.
+  - **`nexus channel connection get <connection-id>`** — one messaging connection by the id
+    `channel connection list` prints. The auth token is never part of it.
+  - **`nexus workspace files <slug>`** — one folder of a workspace, one level deep: its
+    subfolders (with their subtree size and newest time), its git references and its files.
+    `--path` picks the folder, `--continuation-token` the next page, and `--shared` the
+    admin-shared workspace of that slug. `--json` prints the server's document.
+  
+  `channel connection list` and the three new commands gain `--print-contract` and the
+  contract block in their help.
+  
+  `channel connection list --help` no longer says a linked Meta account shows up as a
+  `wabaId` on the connection: the route redacts the connection to eight fields and `wabaId`
+  is not one of them. `channel setup --type WHATSAPP` is where that is reported.
+  `nexus api --help` and `workspace search --help` now point at `workspace files` rather than
+  saying a workspace's files can only be listed through `nexus api`.
+- 986b483: `nexus tracing export-attribution` streams one row per trace with every attribution dimension
+  
+  `GET /public/v1/tracing/analytics/export` was reachable from the terminal only as
+  `nexus v1 tracing analytics-export`. It now has a command beside `tracing export` and
+  `tracing export-bulk`: one row per trace carrying its deployment, customer, workflow
+  execution, workflow, agent, cost, tokens, duration and generation count, as CSV (the
+  default) or a bare JSON array.
+  
+  - Filters: `--start-date`, `--end-date`, `--deployment-id`, `--customer-id`, `--agent-id`,
+    `--workflow-execution-id`. `--format` takes `json` or `csv`, checked against the contract.
+  - The export is streamed and not capped — the server walks the whole window — so it writes
+    to stdout, or to a file with `--output <file>`. Under `--json` it needs `--output`, and
+    prints one document naming the file, its size and its content type.
+  - It shares one 5-calls-a-minute budget per organization with `tracing export-bulk`.
+  
+  It calls the generated `client.v1.tracing.tracingAnalyticsExport` method of
+  `@agent-nexus/sdk`, so no SDK method was added.
+  
+  `--json` without `--output` on a route that answers raw bytes is now refused BEFORE the request
+  is sent, on this command and on every raw `nexus v1` leaf. It used to be refused only once the
+  response was in hand, so the call had already been made — on the export routes, a slot of the
+  5-a-minute budget spent on a command that printed nothing.
+
+### Patch Changes
+
+- 6ea0b68: `nexus mcp install --apply` no longer quotes a config file it cannot parse
+  
+  When the target MCP client config is not valid JSON, the refusal now names the line and column (where the parser reports one) and says the content is not shown. It used to include the JSON parser's own message, which quotes a short window of the file — and an MCP client config holds API keys under `env`, so a half-edited file could print the start of a key to the terminal or a CI log. The file is still left untouched.
+- 87dedfb: Updating a deployment's WhatsApp template can no longer corrupt the deployment, and a card can be updated and detached
+  
+  Two fixes to `/public/v1/deployments/:deploymentId/whatsapp-templates/:templateId`:
+  
+  - **A cross-type field is refused with 400 instead of being written.** The update body has no `type`, and nothing checked its fields against the template they addressed, so `carouselTemplateGroup` sent for a plain template (or `templateGroup` for a carousel) was stored in a shape no template accepts. Every later template route on that deployment then answered 400. The update now applies the attach route's rule by the template's stored type — a carousel takes `carouselTemplateGroup`, `enableDynamicSize` and the single-item fields; a plain template or a card takes `templateGroup` — and refuses any update whose result would not fit, before anything is written.
+  - **A card attached through the API can be updated and detached.** Both routes looked the template up in the parsed settings, which drop a card's `templateId`, so a card's id always answered 404. They now look it up in the stored entries. Attaching the same card id twice is now refused with 409, as it already was for the other two types.
+  
+  ## `@nexus/types`
+  
+  `UpdateDeploymentWhatsappTemplateResponseSchema` gains the card member: an updated card is returned as every read returns one, `type` and `name`.
+  
+  ## `@agent-nexus/sdk`
+  
+  `UpdatedWhatsAppTemplateMessage`, the return type of `deployments.updateDeploymentTemplate()`, gains `DeploymentWhatsAppCardTemplate`. Code that reads `templateId` or `description` off the result without narrowing on `type` stops compiling; narrow on `type !== "card"` first.
+  
+  ## `@agent-nexus/cli`
+  
+  `nexus deployment template update` prints the id it was given when the updated template is a card.
+- 92515b3: A WhatsApp template's actions reach Twilio with their `type`
+  
+  `POST /api/public/v1/channels/whatsapp-templates` now sends every action to Twilio's
+  Content API with the `type` Twilio's shared action table requires: `QUICK_REPLY` on each
+  `twilio/quick-reply` action, and on each `twilio/card` action that is not a URL or
+  phone-number button. Callers keep sending quick-reply actions as `{ title, id }`, the
+  shape Twilio's own quick-reply examples use.
+  
+  A quick-reply action may now also carry `type: "QUICK_REPLY"`, which the SDK's
+  `ChannelWhatsappTemplateCreateBody` and the CLI's contract help both list.
+  
+  Two requests behave differently:
+  
+  - A `twilio/card` action written `{ type: "URL", title, url }` or
+    `{ type: "PHONE_NUMBER", title, phone }` keeps its `type`, `url` and `phone`. It used to be
+    accepted as an untyped quick reply and reach Twilio as a bare `{ title }`.
+  - A quick-reply action whose `type` is anything but `QUICK_REPLY`, and a card URL or
+    phone-number action missing its `url` or `phone`, are refused with a 400. They used to be
+    accepted, with `type` silently stripped.
+- 6ea0b68: `nexus channel connect-api-key` refuses an empty value instead of sending it
+  
+  An empty or whitespace-only `--parent-connection-id`, `--name` or `--description` — or an empty `apiKeyConnectionId` inside `--body` with no `--parent-connection-id` to override it — is now refused with exit code 5 (invalid input), the refusal names the flag, and nothing is sent. An empty value is what an unset shell variable expands to (`--parent-connection-id "$PARENT"`). The server reads a blank parent as no parent, so before this change such a call stored a top-level connection where a child was asked for and reported success; an empty `--name` or `--description` also overwrote the same field from `--body`. Omit the flag to send no value.
+- 040ccb7: `task-eval dataset upload` accepts a `.jsonl` file
+  
+  - The server now parses JSON Lines: one JSON object per line, blank lines
+    ignored, each line stored exactly as the same object would be as an element
+    of a `.json` array. A line that is not valid JSON refuses the whole file with
+    `INVALID_FORMAT`, naming its line number, and nothing is stored.
+  - `task-eval formats` has always listed `jsonl`, while the server read every
+    name not ending in `.json` as CSV, so a `.jsonl` file was stored as garbage
+    rows with no error. The CLI's refusal of `.jsonl`, which stood in for the
+    missing parser, is gone.
+  - The server picks its parser from the extension, matched exactly as
+    `task-eval formats` spells it, and refuses any other extension with
+    `UNSUPPORTED_FORMAT`, listing the supported ones — it no longer reads an
+    unknown name as CSV. The formats list and the parser dispatch are one list.
+  - The CLI still refuses, before sending, any name ending in none of `.csv`,
+    `.json`, `.jsonl` (lowercase); its refusal now names all three.
+  - SDK: `uploadDataset()` and `UploadDatasetResult.format` document the third
+    format and the two refusals. No method signature changes.
+- a799560: `COMPATIBILITY.md` and the README count the commands this release adds
+  
+  The stability contract now states the tree as it ships: 1261 command nodes and 1097
+  invocable leaves, 115 commands declaring `--yes` (all confirming through `confirmable()`),
+  140 destructive candidates by verb, 87 leaves building their own `--json` document, the
+  one-document gate driving 1090 of the leaves, and 477 leaves carrying a derived shape line
+  with 620 carrying none. The README's subcommand count is 1097.
+- d3f7b8b: The cross-organization ticket list pages and counts truthfully, and both credential creates agree on a status
+  
+  **`GET /tickets/across-organizations` reports `hasMore: true` when more tickets exist.** Each organization was asked for exactly `page × limit` tickets. A user whose tickets sit in one organization therefore got a pool exactly the size of the page, and `hasMore` read `false` with more tickets waiting. The route now uses what each organization's own fetch reports. `hasMore` is reachability, as on `GET /tickets`: past the per-organization gathering cap of 200, a deeper page reaches nothing new, so it goes `false` there.
+  
+  **Its `meta.total` is present only when it is exact.** It used to be the size of the gathered pool, a lower bound published as a total. It is now the sum of every organization's matches, sent only when every organization was read and each one's count is exact. Otherwise it is absent, which is the contract `GET /tickets` already has. `@agent-nexus/sdk` already types it optional on this route (`CrossOrgTicketsResult.meta.total?: number`). A caller that read it unconditionally was reading a floor; it now gets `undefined` where it used to get a wrong number.
+  
+  **Both credential creates answer `status: "ACTIVE"` for a new credential.** The API-key arm of `POST /tools/:toolId/connect` sent `""` for a null status, while the Pipedream create, `POST /tools/:toolId/credentials`, sent `"ACTIVE"` for the same condition. Both creates stamp `ACTIVE` on the row they return, so `"ACTIVE"` is the truthful value. Both now map through one function, and `""` is gone from the response schema. `ConnectToolHttpResponse.status` narrows from `ToolCredentialStatus | ""` to `ToolCredentialStatus`.
+- e33d983: The emulator reports what is stored instead of a default, and replay drops a field that was always `null`
+  
+  **A replayed scenario names its participants.** Saving a scenario recorded each message's participant ID (`participant_1`) as its `participantName`, because the message row holds only the id. Replaying it then named the new session's participants `participant_1`, `participant_2`. A save now records the display name from the session's participants. A replay reads a recorded name equal to the participant id as no name, and falls back to `User <n>`, so scenarios saved before this change replay correctly too.
+  
+  **An emulator session whose metadata cannot be read reports its real channel.** `GET .../emulator/:deploymentId/sessions` and `GET .../sessions/:sessionId` fell back to `emulatedChannelType: "SLACK"`, so a WhatsApp session with unreadable metadata read as a Slack one. They now fall back to the session's deployment type, which is what a session is created with. A session with neither — its deployment hard-deleted and its metadata unreadable — answers 422 on get rather than a made-up channel.
+  
+  **A zero-byte file keeps its size.** A transcript file of 0 bytes was reported with no `size`, the same as one whose size was never recorded. It is now `0`.
+  
+  **`POST /emulator/scenarios/:scenarioId/replay` no longer carries `chatId`.** A session's chat is created by its first message, which the replay sends in the background after this route answers, so the field was `null` on every request. Read the chat from `GET .../sessions/:sessionId` once the replay has sent a message.
+  
+  🔴 BREAKING for anyone reading the key: `"chatId" in result` was `true` and is now `false`, and `ReplayScenarioResponse.chatId` is gone from `@agent-nexus/sdk` (a TypeScript compile error). No caller can be relying on a value, because there has never been one.
+  
+  The replay docs also no longer promise a `results` array the route never sent. They state that `deploymentId` must be the scenario's own deployment; any other is refused with 403.
+- 95176ba: Four v1 response fields, on six routes, name the values the server can send, and the workflow list accepts every status as a filter
+  
+  **Response fields, each read off a Postgres enum column that the contract published as a free string.** Nothing the server sends changes. A reader's type gets narrower, which is safe to read. TypeScript code that compares one of these fields against a string outside the union now reports that the comparison can never be true.
+  
+  - `connectionStatus` on `POST /deployments`, `GET /deployments/:id` and `PATCH /deployments/:id` is `"CONNECTED" | "EXPIRING_SOON" | "NEEDS_REAUTH" | "DISCONNECTED" | null`. It is the bound OAuth or API-key connection's `status` column, and both columns are that enum. `@agent-nexus/sdk` exports the union as `OAuthConnectionStatus`, and `Connection.status` on the channels types now reuses it.
+  - `status` on the API-key arm of `POST /credentials/connect` is `"PENDING" | "ACTIVE" | "INACTIVE" | "NEEDS_REAUTH"`. It answers through the same mapper as `POST /tools/:toolId/connect`, so a new credential reads `"ACTIVE"`. `ConnectCredentialApiKeyResult.status` is `ToolCredentialStatus`.
+  - `credentials[].type` on `GET /tools/:toolId/credentials` is `ToolCredentialsType`, and it is never `null`: the column is NOT NULL, so the `null` the type allowed was never sent.
+  - `provider` on `GET /models` is a platform model's `ModelProvider`, or `"CUSTOM_OPENAI" | "CUSTOM_ANTHROPIC" | "CUSTOM_GOOGLE"` for one of your own custom models. The custom labels come from one map keyed by `CustomModel.protocol`, so a protocol added to the database is a compile error until it has a label. `@agent-nexus/sdk` exports `CustomModelProvider`.
+  
+  **Request field, widened.** `status` on `GET /workflows` accepts `PAUSED` as well as `DRAFT`, `PUBLISHED` and `ARCHIVED`. A paused workflow was already listed by the unfiltered request, but filtering on its status was refused with a 400. No value that was accepted before is refused now. `WorkflowStatusFilter` in `@agent-nexus/sdk` is now `WorkflowStatus`, so an exhaustive `switch` over it gains a `PAUSED` case. `nexus workflow list --status` offers `PAUSED`.
+- 84e12aa: 72 more Public API v1 routes publish the response they send
+  
+  72 routes used to declare `noResponse`, so nothing described or validated their payloads. Each of them now declares a `Response` schema written from its handler's actual output. Four routes are left without one, each a `204` with no body: `EmulatorDeleteSession`, `EmulatorDeleteScenario`, `WorkflowEdgeDelete` and `WorkflowNodeDeleteBranch`.
+  
+  The affected areas: channel connections, WhatsApp senders, templates and approvals; deployment WhatsApp templates; deletes (deployment, custom model, trace, workspace, customer, document, evaluation, prompt-assistant thread, collection, tool credential); the emulator; workflow overview, testing, nodes, branches, publish, icon and batch; tool connect and execute; `MeGet`, `PhoneNumberRelease`, `ConversationSendWhatsappTemplate`, `TicketListAcrossOrganizations`, `AgentGenerateProfilePicture` and `ClaudeCodeSkillExists`.
+  
+  ## `@nexus/types`
+  
+  Additive only. New response schemas for every route above, plus `MessagingRegionSchema` and three small shared acknowledgements: `IdAckResponseSchema`, `DeletedAckResponseSchema` and `IdDeletedAckResponseSchema`. No existing exported schema changed shape. `SendWhatsappTemplateBodySchema` moved to its own file and is still exported from the same entry point.
+  
+  ## `@agent-nexus/sdk`
+  
+  ⚠️ **Breaking for TypeScript consumers.** Every change below makes a type say what the server already sends; nothing changes at runtime. Code that reads these fields keeps compiling unless noted. Code that BUILDS one of these objects, or relies on a field the server never sent, does not. This follows the same reasoning as the `tickets.list()` `meta.total` change: the type is catching up with the wire.
+  
+  **Deployment WhatsApp templates**
+  
+  - `WhatsAppTemplateMessage` is now a union of a plain template, a card and a carousel. A card read back from the server carries only `type` and `name`, so narrow on `type` before reading `templateId`, `description` or `variables`.
+  - `carouselTemplateGroup` is gone from the read type: the server never sent it. A carousel's group comes back as `templateGroup`.
+  - `attachDeploymentTemplate()` returns `AttachedWhatsAppTemplateMessage`, and `updateDeploymentTemplate()` returns `UpdatedWhatsAppTemplateMessage`.
+  
+  **Channels**
+  
+  - `Connection.region` narrows to `"us1" | "ie1" | null`, and `Connection.status` narrows to the OAuth connection status values.
+  - `WhatsAppSender` gains `apiKeyConnectionId`, `offline_reasons` and the full phone-number row. `createWhatsAppSender()` returns `CreatedWhatsAppSender`.
+  - `WhatsAppTemplate` drops `variables` and `approval_fetch`, which no response ever carried. `variables` stays on `WhatsAppTemplateDetail`, which `getWhatsAppTemplate()` returns.
+  - `createWhatsAppTemplate()` returns `CreatedWhatsAppTemplate`, and `deleteWhatsAppTemplate()` returns `{ deleted: true }`.
+  - `TemplateApproval.approvalRequests` is `Record<string, unknown>`. The server passes Twilio's object through untouched and guarantees none of the six fields the old type promised.
+  - `SubmitTemplateApprovalResponse` gains `alreadySubmitted`.
+  
+  **Emulator**
+  
+  - `EmulatorSession.deploymentId` and `EmulatorScenario.deploymentId` are now `string | null`. The column is nullable, and deleting a deployment sets it to null.
+  - `EmulatorSession.emulatedChannelType` is now `DeploymentType`.
+  - `EmulatorMessage` gains `toolCalls: EmulatorMessageToolCall[]`, which the server always sent. Its `type` is the message content-type union, and its `hasToolCalls` is now required.
+  - `EmulatorSendMessageResult.status` is now required.
+  - `EmulatorMessageFile.url` becomes optional and `name` becomes required. `size` and `type` are added.
+  
+  **Workflows**
+  
+  - `Branch.description` is `string`, no longer nullable.
+  - `Branch.nextStep` is required and is `"next" | "previous" | null`. It is the dashboard's step marker, not a node id. `overrideConfig` and `privateName` are added as optional fields.
+  - `OutputFormat` is a union split on `source`; the `manual` arm's `schema` is `unknown`.
+  - `AvailableVariable.type` is `unknown`: a stored union such as `["string", "null"]` arrives as written.
+  - `TestNodeResult.status` narrows to `WorkflowExecutionStatus`, and `metadata` is `Record<string, unknown> | null`.
+  - `WebhookTestPayload.payload` may also be an array.
+  - `ValidationReport` gains `strictVariableIssues`.
+  
+  **Tools and credentials**
+  
+  - `ConnectToolHttpResponse.type` is `ToolCredentialsType`, and its `status` is `ToolCredentialStatus | ""`. `CreatePipedreamCredentialResponse` is an alias of it.
+  - `toolConnection.deleteCredential()` resolves to `{ deleted: true }` instead of `void`.
+  - `InitiateClientCredentialsResponse.success` and `ExecuteToolDirectResponse.success` are `true` instead of `boolean`.
+  
+  **Customers, tracing, collections and identity**
+  
+  - `customers.delete()` and `promptAssistant.deleteThread()` return `{ deleted: true }`.
+  - `CustomerIdentity.service` and `CustomerSession.deploymentType` are `DeploymentType`.
+  - `CustomerSession.deploymentId` widens to `string | null`. It was already null on the wire for sessions whose deployment was deleted.
+  - `CollectionDocument.type`, `status` and `sourceType` are the document enums, and `sourceType` is no longer nullable.
+  - `deleteTrace()` returns `DeleteTraceResponse` (`{ id }`) and no longer claims a `deleted` field that was always `undefined`.
+  - `MeResponse` gains four nullable fields: `userId`, `userEmail`, `userName` and `role`.
+  
+  **New exported types**
+  
+  - `EmulatorMessageToolCall`, `ToolCredentialStatus`, `DeleteToolCredentialResponse` and `DeleteTraceResponse`.
+  - `CrossOrgTicketsPage`, which `CrossOrgTicketsResult` now extends; its shape is unchanged.
+  - The deployment-template member and result types named above.
+  
+  On `client.v1`, these 72 routes now return typed results instead of `unknown`.
+  
+  ## `@agent-nexus/cli`
+  
+  - `nexus deployment template list` prints card templates, which carry no id or variables, as rows with an empty id instead of reading fields the server never sends.
+  - `nexus channel whatsapp-template approvals` reads each approval field as a string and prints a blank for any field that is absent or not a string.
+  - `nexus workflow-builder branch list --help` describes `NEXT STEP` as the dashboard's step marker rather than a pointer to a node.
+- f7cf897: Five read commands print their API contract, and list-accessible refuses a bad type at parse time
+  
+  - `nexus analytics report list`, `analytics report get`, `analytics report runs`,
+    `agent workspace list` and `permissions list-accessible` accept `--print-contract`,
+    which prints every field of the API contract the command calls. The four that take an
+    id or a type also show that route's path parameters in `--help`, under a
+    `Contract (GET …)` block.
+  - `nexus permissions list-accessible <resource-type>` now checks the type against the
+    contract's values while parsing the command line, so a wrong type is refused before any
+    request is sent, and `--help` lists the accepted values as choices.
+- cdb732c: The package README counts the scheduled-report, agent-workspace and permission commands, and their help shows runnable examples
+  
+  - The README's headline figure read 1062 invocable subcommands after fifteen hand-written commands landed for `analytics report`, `agent workspace` and the `permissions` verbs. It now reads 1077, the number the live command tree derives.
+  - `nexus agent workspace --help` now carries an Examples block for `list`, `attach` and `detach`.
+  - `nexus analytics report create --help`'s raw-body example passed `--body ./report.json`, a file that does not exist where the example is run; it now passes the query inline.
+- 8f41227: Four workflow routes now answer one truthful shape, and node writes validate `data.branches`
+  
+  **`GET /workflows/:workflowId/executions/:executionId/nodes/:nodeId` no longer carries `logs`.** Nothing in the platform stores per-node logs, so the field answered `[]` on every request since it shipped. It is removed the same way `ExecutionNodeResult.logs` was removed from the executions endpoint. A node that captures console output folds those lines into its own result payload, which this endpoint already serves as `output`.
+  
+  🔴 BREAKING for anyone reading the key: the JSON response loses it, so `"logs" in result` was `true` and is now `false`, and `NodeExecutionResult.logs` is gone from `@agent-nexus/sdk`. That is a TypeScript compile error, which is the good direction. No caller can be relying on a value, because there has never been one.
+  
+  **`GET /workflows/:workflowId/nodes/:nodeId/validate-variables` always sends `strictInvalidReferences`.** For a node holding no variable reference it used to omit the key, which every other reply carries. It is now `[]` there, and the schema declares it required.
+  
+  **`GET /workflows/:workflowId/nodes/:nodeId/output-format` and `GET .../available-variables` agree about a malformed stored `outputFormat`.** `output-format` used to report any truthy stored value as the node's manual schema — a string, a number, an array. The available-variables listing and the variable check took only an object. All three now read through one predicate: a JSON object is a declaration, and anything else falls through to the node type's own declaration. So `OutputFormat`'s `manual` arm now carries `Record<string, unknown>` rather than `unknown`.
+  
+  **`PATCH /workflows/:workflowId/nodes/:nodeId` validates `data.branches` on a branching node.** It used to store the merged list unread. Each branch must now be `{ id, name, description, nextStep }`, with `nextStep` one of `next`, `previous` or `null`, ids distinct, names distinct, and at most 100 branches. A refusal is a 400 `VALIDATION_ERROR` naming the offending element. The node create and batch doors share the same check. A list identical to the one already stored is carried back unjudged, so a read-modify-write client returning a legacy branch list untouched is not refused.
+  
+  The documentation for the node-result endpoint now lists `metadata`, `startedAt` and `completedAt`. It also gives `error` its real shape, `{ message: string } | null`; it was documented as a string.
+
 ## 2.5.1
 ### Patch Changes
 

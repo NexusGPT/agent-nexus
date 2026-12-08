@@ -74,8 +74,8 @@ runtime dependency.
 ### Command names and required arguments
 
 The CLI registers **57 top-level commands**, of which **57 are visible** and 0 are
-hidden — there are none at all (see INTERNAL). Under them sit **1255 command nodes**
-and **1091 invocable leaves**. Derive these yourself with `deriveCommandNodes()` and
+hidden — there are none at all (see INTERNAL). Under them sit **1263 command nodes**
+and **1099 invocable leaves**. Derive these yourself with `deriveCommandNodes()` and
 `deriveCommandLeaves()` in `src/command-universe.ts`; they walk the real commander
 tree rather than a list somebody maintains.
 
@@ -222,12 +222,12 @@ with what it does about `--json`, so the next one cannot arrive in silence.
 
 `emitDocument` in `src/output-json-mode.ts` enforces first-wins for the printers: the first
 document is the payload and goes to stdout; anything after it is diverted to
-stderr. **86 leaves build their own document with a bare `console.log`** rather
+stderr. **87 leaves build their own document with a bare `console.log`** rather
 than going through a printer — the `writes-its-own-json` count in the generated
 `src/json-shape.generated.ts`, which is the only derived reading of that number.
 A module-level flag cannot see a write it was not asked to make, so that half is
 covered by gates rather than by construction: the `json-one-document.test.ts`
-gate, which drives **1084 of the 1091 leaves** and parses each one's stdout, and
+gate, which drives **1092 of the 1099 leaves** and parses each one's stdout, and
 `json-contract-is-total.test.ts`, which drives every node's `--help`, the root's
 `--version`, an unknown command on every namespace, `--print-contract` on every
 command that declares it, and the one command that is invocable AND a namespace
@@ -265,7 +265,7 @@ this table, not the per-command help, is the authority on which leaves are
 exempt.
 
 **You may rely on:** `nexus --json <cmd> | jq .` never choking on a banner — on
-the 1084 leaves the gate drives. And on every terminal path — `--help`,
+the 1092 leaves the gate drives. And on every terminal path — `--help`,
 `--version`, `--print-contract`, an unknown command, a refusal — one parseable
 document on stdout whether the command succeeded or not.
 
@@ -330,7 +330,7 @@ category a particular failure falls into is EVOLVING — see below.
 
 ### A destructive command with no terminal refuses
 
-**114 commands declare `--yes`**, and every one of them behaves identically:
+**115 commands declare `--yes`**, and every one of them behaves identically:
 
 - `--yes` (or `--force`) → proceed.
 - No `--yes`, and the question can be both asked and answered → prompt, and treat
@@ -352,11 +352,11 @@ either moves the question to a stream you can still see, or it stops the command
 eight-row truth table in a single arm, beside a control proving the refusal's own
 deadline fires.
 
-All 114 declare the flag through `confirmable()` and ask through
+All 115 declare the flag through `confirmable()` and ask through
 `confirmDestructive()`, both in `src/util/confirm.ts`; the refusal lives in that
 one helper, and no command parses `--yes` for itself.
 
-**All 114 refuse, and that is DRIVEN rather than asserted from the source.**
+**All 115 refuse, and that is DRIVEN rather than asserted from the source.**
 `destructive-confirmation.driven.test.ts` runs each one with `stdin.isTTY` forced
 false and no `--yes`, in a sandboxed `HOME` and working directory with the network
 seams stubbed, and requires the refusal. Its spy calls THROUGH to the real helper
@@ -373,13 +373,13 @@ Refusing costs one retry; proceeding costs the data.
 
 🚨 **DECLARING `--yes` IS NOT THE SAME AS BEING DESTRUCTIVE, AND 20 DESTRUCTIVE
 COMMANDS DO NOT CONFIRM.** `destructiveCandidates()` in
-`destructive-confirmation.scan.ts` derives **139** candidates by verb —
+`destructive-confirmation.scan.ts` derives **140** candidates by verb —
 `delete`, `purge`, `revoke`, `rotate`, `wipe` and 19 more — and every one must
 appear in exactly one of three declared sets:
 
 | Set                       | Count | What it means                                             |
 | ------------------------- | ----- | --------------------------------------------------------- |
-| `CONFIRMS_BEFORE_ACTING`  | 114   | destroys, and confirms. The promise above covers these.   |
+| `CONFIRMS_BEFORE_ACTING`  | 115   | destroys, and confirms. The promise above covers these.   |
 | `NOT_DESTRUCTIVE`         | 5     | carries a destructive-sounding verb and destroys nothing. |
 | `UNCONFIRMED_DESTRUCTIVE` | 20    | **destroys and does NOT confirm.** Named debt.            |
 
@@ -433,14 +433,14 @@ flat. Six envelope shapes exist, named in `src/json-shape-help.ts`:
 
 `record` · `list` · `array` · `success` · `dryRun` · `envelope`
 
-**472 of the 1091 leaves** carry a derived shape line on their `--help`, generated
+**478 of the 1099 leaves** carry a derived shape line on their `--help`, generated
 into `src/json-shape.generated.ts` from the printer each action actually reaches.
 `json-shape.codegen.test.ts` recomputes the file and fails on any difference, so a
 command whose printer changes turns the build red rather than shipping a `--help`
 line describing the old shape.
 
-The remaining 619 carry **no** shape line, and that is the honest output rather
-than a gap: 86 write their own document, 17 branch to two shapes, 510 have no
+The remaining 621 carry **no** shape line, and that is the honest output rather
+than a gap: 87 write their own document, 18 branch to two shapes, 510 have no
 registration the scan can read, 6 reach no printer, and 0 is ambiguous. Of the
 510, 507 are the `nexus v1` leaves, registered from generated data rather than a
 `.command()` literal; every one of them emits `{ data, meta? }`. A default
@@ -574,7 +574,7 @@ Every leaf is classified in `COMMAND_CLASSIFICATION` as `safe`,
 `safe-with-fixture`, `registration-only` or `never-execute`.
 `classifyCommandUniverse()` diffs the declaration against the derived tree; an
 unclassified leaf fails the build, so a command cannot be added silently. Today:
-1091 leaves, **0 unclassified, 0 stale**, 61 classified `safe`.
+1099 leaves, **0 unclassified, 0 stale**, 61 classified `safe`.
 
 `safe-with-fixture` is executed exactly like `safe`, and additionally its
 response must not be empty. The sweep runs both, so the count above is the
@@ -622,6 +622,20 @@ JSON.
 inside the payload. Read defensively, and prefer `nexus api GET <path>` when you
 want the untouched response and want to be honest with yourself that that is what
 you are getting.
+
+### `dashboardUrl` — open it, do not take it apart
+
+The `dashboardUrl` in a payload is built by this CLI. Its path follows the
+dashboard's routes, and **it carries a `?org=<organization id>` query when the CLI
+knows which organization the request acted on** — `NEXUS_ORGANIZATION_ID`, else the
+organization saved on the stored profile. With a key from `--api-key` or
+`NEXUS_API_KEY` and no `NEXUS_ORGANIZATION_ID`, only the server knows, and the query
+is absent.
+
+**You may rely on:** the value being a URL a person can open.
+
+**You may NOT rely on:** its path, the query being there or not, or the URL ending
+in the resource id. Append nothing to it; read the id from the payload's `id`.
 
 ### Table output
 
@@ -788,7 +802,7 @@ A source search answers where a variable is USED, which is a different question
 from where it is DOCUMENTED, and neither location predicts the other:
 `NEXUS_BASE_URL` is read inside the bundled SDK's HTTP client and is named on
 `nexus docs --help`. `captureHelp()` over `deriveCommandNodes()` in
-`src/command-universe.ts` renders all 1255 nodes, and the root program is a 1256th
+`src/command-universe.ts` renders all 1263 nodes, and the root program is a 1264th
 screen that walk does not include.
 
 **`NEXUS_NO_PROMPTS` is read by the CLI and named on no help screen.** Treat it as

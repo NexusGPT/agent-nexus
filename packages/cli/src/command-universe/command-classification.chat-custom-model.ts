@@ -1,5 +1,5 @@
 /**
- * DECLARED DISPOSITIONS, `chat history` … `custom-model update`.
+ * DECLARED DISPOSITIONS, `chat attach` … `custom-model update`.
  *
  * ONE SLICE of the single table `./command-classification.ts` assembles. DATA,
  * and nothing else: one `"<path>": "<disposition>"` line per leaf, held in the
@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 60 leaves, `chat history` … `custom-model update`. */
+/** 62 leaves, `chat attach` … `custom-model update`. */
 export const CHAT_TO_CUSTOM_MODEL: Readonly<Record<string, CommandDisposition>> = {
   // ── chat ───────────────────────────────────────────────────────────────────
   // `chat send` runs the REAL agent on a REAL deployment: a model call, real
@@ -37,6 +37,7 @@ export const CHAT_TO_CUSTOM_MODEL: Readonly<Record<string, CommandDisposition>> 
   // `never-execute`, and the distinction is the declared one: each needs a required option (the
   // conversation, by token or by id), and `stop` mutates a live turn. None of the four PRINTS a
   // credential, which is what put the two above out of reach of a sweep whose output is a CI log.
+  "chat attach": "registration-only",
   "chat history": "registration-only",
   "chat resume": "registration-only",
   "chat send": "never-execute",
@@ -85,6 +86,7 @@ export const CHAT_TO_CUSTOM_MODEL: Readonly<Record<string, CommandDisposition>> 
   "conversation list": "safe",
   "conversation mark-as-read": "registration-only",
   "conversation messages": "registration-only",
+  "conversation recording": "registration-only",
   "conversation search": "registration-only",
   "conversation send-message": "registration-only",
   "conversation send-template": "registration-only",

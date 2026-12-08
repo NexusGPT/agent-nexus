@@ -8,6 +8,7 @@ import { registerWorkflowNodeReloadPropsCommand } from "./reload-props.command";
 import { registerWorkflowNodeTestCommand } from "./test.command";
 import { registerWorkflowNodeTestPayloadCommand } from "./test-payload.command";
 import { registerWorkflowNodeUpdateCommand } from "./update.command";
+import { registerWorkflowNodeValidateVariablesCommand } from "./validate-variables.command";
 import { registerWorkflowNodeVariablesCommand } from "./variables.command";
 import { registerWorkflowNodeWebhookSecretCommand } from "./webhook-secret.command";
 
@@ -22,6 +23,7 @@ export function registerWorkflowNodeCommands(workflow: Command, program: Command
   registerWorkflowNodeTestCommand(node, program);
   registerWorkflowNodeVariablesCommand(node, program);
   registerWorkflowNodeOutputFormatCommand(node, program);
+  registerWorkflowNodeValidateVariablesCommand(node, program);
   registerWorkflowNodeTestPayloadCommand(node, program);
   registerWorkflowNodeWebhookSecretCommand(node, program);
   registerWorkflowNodeReloadPropsCommand(node, program);

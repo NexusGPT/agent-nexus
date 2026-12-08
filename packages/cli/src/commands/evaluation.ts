@@ -11,8 +11,8 @@ import { registerEvaluationSessionCommands } from "./evaluation/session/session.
 const TASK_EVAL_HELP = `
 THE ORDER IS FIXED AND A SESSION WALKS IT ONCE:
 
-  session create  →  dataset add (one call per row)  →  execute  →  judge  →  results
-  DRAFT           →  ...still DRAFT...               →  EXECUTING → EXECUTED → JUDGING → COMPLETED
+  session create  →  dataset add / upload  →  execute  →  judge  →  results
+  DRAFT           →  ...still DRAFT...     →  EXECUTING → EXECUTED → JUDGING → COMPLETED
 
 EXECUTE AND JUDGE ARE EACH USABLE ONCE PER SESSION, and the session's status is
 what refuses a second one — "execute" needs DRAFT, "judge" needs EXECUTED, and

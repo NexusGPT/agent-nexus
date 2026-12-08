@@ -1,4 +1,5 @@
 import { type DashboardUrlContext, resolveDashboardHost } from "./dashboard-host";
+import { withDashboardOrganization } from "./dashboard-organization";
 
 /**
  * THE DASHBOARD LINK FOR A RESOURCE THIS CLI JUST TOUCHED.
@@ -97,6 +98,9 @@ export const DASHBOARD_PATHS = PATHS;
  * makes the key vanish from the JSON document, which is a shape a consumer can
  * test.
  *
+ * Carries `?org=` when the organization the request acted on is known, so the
+ * link opens in that organization whichever one the browser is in.
+ *
  * @param resource which page to link to
  * @param id the resource's identifier; ignored by id-less resources
  * @param context the command's resolved globals — pass `optsWithGlobals()` whole
@@ -109,8 +113,9 @@ export function dashboardUrlFor(
   const pattern = PATHS[resource];
   const base = resolveDashboardHost(context);
 
-  if (!pattern.includes("{id}")) return `${base}${pattern}`;
+  if (!pattern.includes("{id}")) return withDashboardOrganization(`${base}${pattern}`, context);
   if (typeof id !== "string" || id === "") return undefined;
 
-  return `${base}${pattern.replace("{id}", encodeURIComponent(id))}`;
+  const path = pattern.replace("{id}", encodeURIComponent(id));
+  return withDashboardOrganization(`${base}${path}`, context);
 }

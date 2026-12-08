@@ -30,6 +30,15 @@
  *
  * ⚠️ DELETING A LINE IS NEVER HOW A RED BUILD IS FIXED. A red says a command
  * moved: fix the command, or — if it was renamed — rename the key.
+ *
+ * ── EVERY NUMBER IN THIS FILE COUNTS SOMETHING WRONG ────────────────────────
+ *
+ * Which is the one property that makes the rule above safe to apply uniformly:
+ * each ceiling here bounds VIOLATIONS, so it may only go down and raising one
+ * admits another broken command. The harness's own COVERAGE figures — how many
+ * runs it could not judge, and how many reached a real payload — ratchet the
+ * other way, and live in `json-one-document.coverage.ledger.ts` so that neither
+ * can be read as the other. `json-one-document.test.ts` consumes both.
  */
 
 /**
@@ -104,47 +113,3 @@ export const MISCODED_LEDGER: Readonly<Record<string, string>> = {};
 
 /** Clause 2b's violation count as measured. Raising it is a visible edit. */
 export const MISCODED_CEILING = 0;
-
-/**
- * Runs no clause could check at all.
- *
- * ══════════════════════════════════════════════════════════════════════════════
- * THE FIRST PASS COUNTED 153 HERE, AND ALMOST NONE OF THE DROP IS NEW COVERAGE.
- * ══════════════════════════════════════════════════════════════════════════════
- *
- * The first pass counted 153 runs as an unmeasured shadow: 93 `silent` plus 59
- * `error-path` plus one `undrivable`. That was the honest reading of ONE clause
- * — none of those runs reaches a success payload, because the harness feeds them
- * synthesized arguments a real command rightly refuses.
- *
- * It was the wrong reading of the CONTRACT. Those runs were not unobserved; they
- * were observed on a clause nothing was checking. 59 already answered with a
- * proper error document — measured, and compliant. 93 answered with prose on
- * stderr — measured, and RED. Calling all 153 "unmeasured" flattened a passing
- * majority and a failing majority into one number that looked like ignorance.
- *
- * So the shadow is redefined to what it always should have been: a run checked
- * by NEITHER clause — it produced no document, and it did not fail either.
- * `error-path` leaves the shadow because a compliant error document is a
- * measurement, not an absence.
- *
- * A CEILING rather than an equality, so improving drivability is never blocked
- * by this file; only losing coverage is. A run counts as `undrivable` only after
- * a second timeout, driven alone (`util/driven-run-budget.ts`), so a slow runner
- * cannot reach it.
- *
- * The stdin-reading commands — `eval conv new`'s authoring REPL and `auth
- * login`'s prompter — sat here only because the harness gave them a pipe that
- * never closed. Every driven run now gets a stdin already at EOF
- * (`util/closed-stdin.ts`), which is what a scripted caller hands
- * them, and both end on it as they are built to.
- */
-export const UNCHECKED_CEILING = 0;
-
-/**
- * The floor on runs that reached a real payload document.
- *
- * 347 when this landed. Far enough below that only a broken harness crosses it —
- * the ratchets that bite are the two ceilings above.
- */
-export const PAYLOAD_FLOOR = 300;

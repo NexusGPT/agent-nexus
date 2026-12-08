@@ -39,7 +39,9 @@ Notes:
   dashboardUrl IS ADDED BY THIS CLI AND IS NOT AN API FIELD. It is this task's
   page. The evaluation view is a DIFFERENT path — /app/my-tools/<id>/evaluate,
   under my-tools rather than my-ai-tasks — which reads like a mistake and is
-  what the dashboard declares.`
+  what the dashboard declares.
+  dashboardUrl ends in ?org=<id> when this CLI knows which organization it acted
+  on, so the page opens there whichever organization the browser is in.`
     )
     .action(async (id: string) => {
       try {

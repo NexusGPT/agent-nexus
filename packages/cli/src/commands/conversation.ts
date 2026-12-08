@@ -10,6 +10,7 @@ import { registerConversationGetMetadataCommand } from "./conversation/get-metad
 import { registerConversationListCommand } from "./conversation/list.command";
 import { registerConversationMarkAsReadCommand } from "./conversation/mark-as-read.command";
 import { registerConversationMessagesCommand } from "./conversation/messages.command";
+import { registerConversationRecordingCommand } from "./conversation/recording.command";
 import { registerConversationSearchCommand } from "./conversation/search.command";
 import { registerConversationSendMessageCommand } from "./conversation/send-message.command";
 import { registerConversationSendTemplateCommand } from "./conversation/send-template.command";
@@ -67,6 +68,7 @@ conversations:delete.`
   registerConversationSearchCommand(conversation, program);
   registerConversationUpdateStatusCommand(conversation, program);
   registerConversationUpdateTopicCommand(conversation, program);
+  registerConversationRecordingCommand(conversation, program);
   registerConversationGetMetadataCommand(conversation, program);
   registerConversationUpdateMetadataCommand(conversation, program);
   registerConversationAssignCommand(conversation, program);

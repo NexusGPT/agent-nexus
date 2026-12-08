@@ -3,6 +3,7 @@ import { Command } from "commander";
 import { registerTracingCostBreakdownCommand } from "./tracing/cost-breakdown.command";
 import { registerTracingDeleteCommand } from "./tracing/delete.command";
 import { registerTracingExportCommand } from "./tracing/export.command";
+import { registerTracingExportAttributionCommand } from "./tracing/export-attribution.command";
 import { registerTracingExportBulkCommand } from "./tracing/export-bulk.command";
 import { registerTracingGenerationCommand } from "./tracing/generation.command";
 import { registerTracingGenerationsCommand } from "./tracing/generations.command";
@@ -23,7 +24,8 @@ export function registerTracingCommands(program: Command): void {
 TRACES EXPIRE. Retention is 7 days by default and can never be set BELOW 7 —
 a shorter value is refused and falls back to 7. It is a server-side setting
 with no public-API control, so treat anything older than a week as gone:
-"tracing export" / "export-bulk" while it is still there, or lose it.
+"tracing export" / "export-bulk" / "export-attribution" while it is still
+there, or lose it.
 
 A TRACE IS A RUN, A GENERATION IS ONE MODEL CALL. One trace holds many
 generations, and cost/tokens on the trace are the sum over its generations.
@@ -63,4 +65,5 @@ you before concluding a trace is missing.`
   registerTracingTimelineCommand(tracing, program);
   registerTracingExportCommand(tracing, program);
   registerTracingExportBulkCommand(tracing, program);
+  registerTracingExportAttributionCommand(tracing, program);
 }

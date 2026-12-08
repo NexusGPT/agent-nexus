@@ -13,7 +13,7 @@ import { rememberV1Route } from "./route-registry";
 import { routePath, sendV1Route } from "./send-v1-route";
 import { confirmsBeforeActing } from "./v1-route-confirms";
 import { v1RouteHelp } from "./v1-route-help";
-import { writeRawResponse } from "./write-raw-response";
+import { refuseRawWithoutOutputUnderJson, writeRawResponse } from "./write-raw-response";
 
 /**
  * Hang one generated route off its domain group as a `nexus v1` leaf.
@@ -102,6 +102,10 @@ export function registerV1Route(group: Command, program: Command, entry: V1Route
         const value = leaf.args[i];
         if (value !== undefined) pathValues[name] = value;
       });
+
+      // A raw route under --json without --output is refused BEFORE anything is
+      // asked or sent — see `refuseRawWithoutOutputUnderJson`.
+      if (entry.result === "raw") refuseRawWithoutOutputUnderJson(stringOption(values, "output"));
 
       // ASK FIRST, before any input is read or any request leaves.
       if (confirms) {

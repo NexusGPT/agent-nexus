@@ -7,13 +7,10 @@ import { isJsonObject } from "../../util/is-json-object";
 /**
  * Turn `vault set --body` into the request body, WITHOUT EVER REPEATING IT.
  *
- * 🔴 THIS IS THE ONE PLACE IN THE CLI WHERE THE BODY IS A CREDENTIAL, and the
- * shared resolver was written for bodies that are not. Its JSON failure reads
- * `Invalid JSON in --body: <the first 120 characters of the document>`, which
- * is useful help for a deployment patch and, here, prints the key the operator
- * just mistyped a brace around: to the terminal, to a CI log, to whatever
- * captures stderr. So that failure is caught BY TYPE and reported without the
- * quote. The file-read failure is left as it is: it names the path, which the
+ * 🔴 THE BODY HERE IS A CREDENTIAL. The shared resolver's JSON failure never
+ * quotes the document (`util/json-parse-failure.ts`), and this command still
+ * catches that failure BY TYPE so its refusal carries the expected shape as a
+ * hint. The file-read failure is left as it is: it names the path, which the
  * operator typed as a path and which holds no secret.
  *
  * The shape refusals below exist for the same reason rather than for

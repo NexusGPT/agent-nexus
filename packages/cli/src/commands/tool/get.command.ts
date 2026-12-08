@@ -43,6 +43,8 @@ Notes:
   half of "nexus tool connect", and the only route that offers an OAuth button
   and an API-key form. Send it to whoever holds the key instead of assembling a
   URL from a path pattern that can be renamed underneath you.
+  It ends in ?org=<id> when this CLI knows which organization it acted on, so
+  the page opens there whichever organization the browser is in.
   IT WORKS FOR A MARKETPLACE TOOL ID, WHICH IT DID NOT BEFORE NEX-4021: the page
   answered 404 for every tool published by another organization, which is every
   marketplace tool. A dashboardUrl printed against an older backend opens a

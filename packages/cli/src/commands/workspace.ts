@@ -2,6 +2,7 @@ import type { Command } from "commander";
 
 import { registerWorkspaceCreateCommand } from "./workspace/create.command";
 import { registerWorkspaceDeleteCommand } from "./workspace/delete.command";
+import { registerWorkspaceFilesCommand } from "./workspace/files.command";
 import { registerWorkspaceListCommand } from "./workspace/list.command";
 import { registerWorkspaceRenameCommand } from "./workspace/rename.command";
 import { registerWorkspaceRestoreCommand } from "./workspace/restore.command";
@@ -47,9 +48,10 @@ export function registerWorkspaceCommands(program: Command): void {
 
   ws.addHelpText("after", WORKSPACE_NAMESPACE_HELP);
 
-  // ── list · search · create · rename · delete · restore ───────────────────
+  // ── list · search · files · create · rename · delete · restore ───────────
   registerWorkspaceListCommand(ws, program);
   registerWorkspaceSearchCommand(ws, program);
+  registerWorkspaceFilesCommand(ws, program);
   registerWorkspaceCreateCommand(ws, program);
   registerWorkspaceRenameCommand(ws, program);
   registerWorkspaceDeleteCommand(ws, program);

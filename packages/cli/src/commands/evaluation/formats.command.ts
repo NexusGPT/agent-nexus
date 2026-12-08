@@ -14,9 +14,11 @@ Examples:
 Notes:
   THESE ARE UPLOAD FORMATS FOR A DATASET, not output formats for a task. They say
   what "task-eval dataset upload" will accept.
-  A row is an extension, its MIME type and a description. The EXTENSION is what
-  the upload matches on, so a file with the right content and the wrong suffix is
-  refused.
+  A row is an extension, its MIME type and a description. The upload picks its
+  parser from the FILE EXTENSION alone, matched exactly as this list spells it:
+  csv, json and jsonl each get their own parser, and any other extension is
+  refused rather than read as something else. This is the same list the upload
+  checks against, so a format printed here is a format it parses.
   This list is a property of the platform, not of your task or session, so it
   takes no arguments and never varies per organization.`;
 

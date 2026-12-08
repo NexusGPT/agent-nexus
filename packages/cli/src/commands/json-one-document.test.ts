@@ -179,15 +179,14 @@ import {
   reportFailure
 } from "../errors";
 import { isJsonMode, setJsonMode } from "../output";
+import { PAYLOAD_FLOOR, UNCHECKED_CEILING } from "./json-one-document.coverage.ledger";
 import {
   ERROR_DOCUMENT_LEDGER,
   ERROR_LEDGER_CEILING,
   LEDGER_CEILING,
   MISCODED_CEILING,
   MISCODED_LEDGER,
-  ONE_DOCUMENT_LEDGER,
-  PAYLOAD_FLOOR,
-  UNCHECKED_CEILING
+  ONE_DOCUMENT_LEDGER
 } from "./json-one-document.ledger";
 import {
   describeStdout,

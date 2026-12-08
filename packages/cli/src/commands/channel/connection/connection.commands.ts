@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 
 import { registerChannelConnectionCreateCommand } from "./create.command";
+import { registerChannelConnectionGetCommand } from "./get.command";
 import { registerChannelConnectionListCommand } from "./list.command";
 
 /** `nexus channel connection …` — the messaging-connection sub-group. */
@@ -25,5 +26,6 @@ There is no delete and no update here — a second create is a 409.`
   );
 
   registerChannelConnectionListCommand(connection, program);
+  registerChannelConnectionGetCommand(connection, program);
   registerChannelConnectionCreateCommand(connection, program);
 }

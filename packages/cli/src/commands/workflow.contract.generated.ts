@@ -139,3 +139,13 @@ export const WORKFLOW_NODE_REPLACE_TRIGGER_CONTRACT = {
     { path: "Body.type", slot: "Body", type: "string", required: true, depth: 0, enumValues: ["webhookTrigger", "agentInputTrigger", "scheduleTrigger", "pluginTrigger", "manualTrigger", "platformListenerTrigger"] }
   ]
 } as const satisfies ProjectedDescriptor;
+
+export const WORKFLOW_OVERVIEW_VALIDATE_NODE_VARIABLES_CONTRACT = {
+  name: "WorkflowOverviewValidateNodeVariables",
+  method: "GET",
+  route: "/public/v1/workflows/:workflowId/nodes/:nodeId/validate-variables",
+  fields: [
+    { path: "PathVars.workflowId", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "PathVars.nodeId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;

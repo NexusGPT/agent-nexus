@@ -18,6 +18,21 @@
 import type { ContractEnum } from "../contract-binding";
 import type { ProjectedDescriptor } from "../contract-help.render";
 
+export const API_KEY_CONNECTION_CREATE__BODY_SERVICE = {
+  path: "ApiKeyConnectionCreate.Body.service",
+  contractValues: [
+    "TELEGRAM",
+    "TWILIO",
+    "SLACK_BOT",
+    "SLACK_WORKSPACE",
+    "TEAMS_BOT",
+    "OFFICE_ADDIN",
+    "FB_MESSENGER_PAGE",
+    "META_WHATSAPP",
+    "META_INSTAGRAM"
+  ]
+} as const satisfies ContractEnum;
+
 export const CHANNEL_CONNECTION_CREATE__BODY_REGION = {
   path: "ChannelConnectionCreate.Body.region",
   contractValues: [
@@ -88,12 +103,44 @@ export const CHANNEL_WHATSAPP_TEMPLATE_CREATE__BODY_TYPES_TWILIO_CAROUSEL_CARDS_
   ]
 } as const satisfies ContractEnum;
 
+export const API_KEY_CONNECTION_CREATE_CONTRACT = {
+  name: "ApiKeyConnectionCreate",
+  method: "POST",
+  route: "/public/v1/api-key-connections",
+  fields: [
+    { path: "Body.service", slot: "Body", type: "string", required: true, depth: 0, enumValues: ["TELEGRAM", "TWILIO", "SLACK_BOT", "SLACK_WORKSPACE", "TEAMS_BOT", "OFFICE_ADDIN", "FB_MESSENGER_PAGE", "META_WHATSAPP", "META_INSTAGRAM"] },
+    { path: "Body.credentials", slot: "Body", type: "object", required: true, depth: 0, opaque: true },
+    { path: "Body.name", slot: "Body", type: "string", required: false, depth: 0 },
+    { path: "Body.description", slot: "Body", type: "string", required: false, depth: 0 },
+    { path: "Body.settings", slot: "Body", type: "object", required: false, depth: 0, opaque: true },
+    { path: "Body.apiKeyConnectionId", slot: "Body", type: "string", required: false, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const CHANNEL_CONNECTION_CREATE_CONTRACT = {
   name: "ChannelConnectionCreate",
   method: "POST",
   route: "/public/v1/channels/connections",
   fields: [
     { path: "Body.region", slot: "Body", type: "string", required: false, depth: 0, enumValues: ["us1", "ie1"] }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const CHANNEL_CONNECTION_GET_CONTRACT = {
+  name: "ChannelConnectionGet",
+  method: "GET",
+  route: "/public/v1/channels/connections/:connectionId",
+  fields: [
+    { path: "PathVars.connectionId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const CHANNEL_CONNECTION_LIST_CONTRACT = {
+  name: "ChannelConnectionList",
+  method: "GET",
+  route: "/public/v1/channels/connections",
+  fields: [
+
   ]
 } as const satisfies ProjectedDescriptor;
 

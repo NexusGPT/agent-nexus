@@ -7,14 +7,14 @@ import type { JsonShapeId } from "./json-shape-help";
  * reaches. `commands/json-shape.scan.ts` holds the derivation and what it refuses to answer;
  * `json-shape-help.ts` holds the sentence each shape renders into `--help`.
  *
- * 472 of 1091 leaves are answered here. The
+ * 478 of 1099 leaves are answered here. The
  * rest carry NO shape line, which is the honest output rather than a gap:
  *
  *    510  no-registration
  *      0  ambiguous
- *     86  writes-its-own-json
+ *     87  writes-its-own-json
  *      6  no-printer
- *     17  branches
+ *     18  branches
  *
  * `json-shape.codegen.test.ts` recomputes this file and fails on any
  * difference, so a command whose printer changes turns the build red instead of
@@ -100,6 +100,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "auth whoami": "success",
   "avatar list": "envelope",
   "channel connect-waba": "success",
+  "channel connection get": "record",
   "channel connection list": "array",
   "channel whatsapp-sender get": "record",
   "channel whatsapp-sender list": "array",
@@ -107,6 +108,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "channel whatsapp-template delete": "success",
   "channel whatsapp-template get": "record",
   "channel whatsapp-template list": "array",
+  "chat attach": "envelope",
   "chat history": "envelope",
   "chat session": "record",
   "chat status": "record",
@@ -140,6 +142,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "conversation list": "list",
   "conversation mark-as-read": "success",
   "conversation messages": "list",
+  "conversation recording": "record",
   "conversation search": "list",
   "conversation send-message": "success",
   "conversation send-template": "success",
@@ -359,6 +362,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "task update": "success",
   "task-eval dataset add": "record",
   "task-eval dataset list": "list",
+  "task-eval dataset upload": "record",
   "task-eval execute": "record",
   "task-eval formats": "list",
   "task-eval judge": "record",
@@ -475,6 +479,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "workflow node test": "record",
   "workflow node test-payload": "record",
   "workflow node update": "record",
+  "workflow node validate-variables": "record",
   "workflow node variables": "record",
   "workflow node webhook-secret": "record",
   "workflow node-type": "record",
@@ -489,6 +494,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "workflow upload-icon": "success",
   "workflow validate": "record",
   "workspace delete": "success",
+  "workspace files": "envelope",
   "workspace history": "envelope",
   "workspace pull": "success",
   "workspace push": "envelope",

@@ -36,7 +36,9 @@ Notes:
   those two has a connection and no watch on it.
   dashboardUrl IS ADDED BY THIS CLI AND IS NOT AN API FIELD. It is this
   deployment's page, so nothing has to assemble a URL from a path pattern that
-  can be renamed underneath it.`
+  can be renamed underneath it.
+  It ends in ?org=<id> when this CLI knows which organization it acted on, so
+  the page opens there whichever organization the browser is in.`
     )
     .action(async (id: string) => {
       try {

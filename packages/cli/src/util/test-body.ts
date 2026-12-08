@@ -14,6 +14,7 @@
  */
 
 import { isJsonObject } from "./is-json-object";
+import { jsonParseFailure } from "./json-parse-failure";
 import { coerceStructuredObject, omitEmpty } from "./test-body.shape";
 
 /**
@@ -25,8 +26,8 @@ export function parseInputFlag(raw: string | undefined): Record<string, unknown>
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
-  } catch {
-    throw new Error(`Invalid JSON in --input: ${raw.length > 120 ? raw.slice(0, 120) + "…" : raw}`);
+  } catch (err) {
+    throw new Error(jsonParseFailure("--input", raw, err));
   }
   if (!isJsonObject(parsed)) {
     throw new Error(

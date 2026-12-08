@@ -1,3 +1,4 @@
+import { jsonParseFailure } from "./json-parse-failure";
 import { readStdin } from "./stdin";
 
 /**
@@ -71,11 +72,10 @@ export async function resolveRequiredBody(raw: string): Promise<Record<string, u
 /**
  * `--body` did not parse as JSON.
  *
- * A class of its own because the message QUOTES THE DOCUMENT, up to 120
- * characters of it. That is the right help for almost every command and the
- * wrong one for a command whose body is a credential (`vault set`): such a
- * caller catches this type and reports the failure without the quote. Matching
- * on the message text instead would unbind silently the day it is reworded.
+ * A class of its own so a caller can report the failure in its own words by
+ * TYPE — `vault set` does — rather than by matching message text, which would
+ * unbind silently the day it is reworded. The message never quotes the
+ * document: `./json-parse-failure.ts` owns why.
  */
 export class BodyJsonParseError extends Error {}
 
@@ -99,10 +99,8 @@ async function readAndParseBody(raw: string): Promise<Record<string, unknown>> {
 
   try {
     return JSON.parse(jsonStr) as Record<string, unknown>;
-  } catch {
-    throw new BodyJsonParseError(
-      `Invalid JSON in --body: ${jsonStr.length > 120 ? jsonStr.slice(0, 120) + "…" : jsonStr}`
-    );
+  } catch (err) {
+    throw new BodyJsonParseError(jsonParseFailure("--body", jsonStr, err));
   }
 }
 

@@ -124,19 +124,22 @@ export class EvaluationsResource extends BaseResource {
   }
 
   /**
-   * Replace a session's dataset with the rows in an uploaded CSV or JSON file.
+   * Replace a session's dataset with the rows in an uploaded CSV, JSON or JSON
+   * Lines file.
    *
    * The upload is a REPLACE, not an append: the server clears the session's
    * existing rows inside the same transaction. `addDatasetRow()` is the append.
    *
    * 🚨 **`fileName` is required here, and required for a reason.** The server
-   * picks its parser from the file NAME and from nothing else — a name ending
-   * in `.json` is parsed as a JSON array of objects, and every other name is
-   * parsed as CSV. It reads no media type. So an upload that arrives unnamed is
-   * not rejected; it is parsed as CSV, and a JSON document parsed as CSV stores
-   * garbage rows without erroring. Every other upload method on this SDK takes
+   * picks its parser from the file NAME's extension and from nothing else — it
+   * reads no media type. `.json` is a JSON array of objects, `.jsonl` is one JSON
+   * object per line (blank lines ignored), `.csv` is CSV with a header row: the
+   * list `listFormats()` returns. Any other extension, an unnamed upload and an
+   * upper-case one alike, is refused with `UNSUPPORTED_FORMAT`. A `.jsonl` line
+   * that is not valid JSON refuses the whole file with `INVALID_FORMAT`, naming
+   * the line, and stores nothing. Every other upload method on this SDK takes
    * `fileName` optionally because its route ignores the name; this one makes it
-   * required so the silent case cannot be written.
+   * required because the name IS the parser choice.
    *
    * @param taskId - AI task UUID.
    * @param sessionId - Session UUID.
@@ -229,7 +232,8 @@ export class EvaluationsResource extends BaseResource {
   /**
    * List the dataset file formats the upload endpoint accepts.
    *
-   * @returns The supported formats. This catalogue is served from a fixed list.
+   * @returns The supported formats — the same list `uploadDataset()` dispatches
+   *   its parser on, so every format returned here is one the upload parses.
    */
   async listFormats(): Promise<EvalSupportedFormat[]> {
     return this.http.request<EvalSupportedFormat[]>("GET", "/skills/evaluations/formats");

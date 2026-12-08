@@ -301,9 +301,11 @@ function fromScan(
  * as measured.
  *
  * Seeding is deliberately NOT done here. This job authenticates with a
- * READ-ONLY key so a gate cannot mutate the environment it measures, and
- * `scripts/seed-sweep-fixtures.sh` is the write-scoped tool for it, run by hand.
- * This function's job is to make the case for that, not to make the writes.
+ * READ-ONLY key so a gate cannot mutate the environment it measures.
+ * `scripts/seed-sweep-fixtures.sh` is the write-scoped tool for it: `cli-e2e.yml`
+ * runs it on schedule, push, workflow_run and workflow_dispatch with that
+ * workflow's write-scoped key, and it checks every producer this file's `--plan`
+ * names. This function's job is to make the case for that, not to make the writes.
  */
 function inertNamespaces(results: readonly Result[], executable: number): string[] {
   const byNamespace = new Map<string, number>();
@@ -655,7 +657,7 @@ function main(): void {
       process.stdout.write(
         `\nNOTHING EXISTED TO TEST WITH - these routes are unexercised, not proven healthy:\n` +
           `${inert.join("\n")}\n` +
-          `Seed with scripts/seed-sweep-fixtures.sh (write-scoped key, by hand). This job's key is read-only.\n`
+          `Seeded by scripts/seed-sweep-fixtures.sh, which cli-e2e.yml runs on a schedule with a write-scoped key; run it by hand to repair sooner. This job's key is read-only.\n`
       );
     }
   }

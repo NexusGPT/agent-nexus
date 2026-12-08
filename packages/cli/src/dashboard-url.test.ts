@@ -25,6 +25,8 @@ const SANDBOX = vi.hoisted(() => {
   const dir = `${process.env.TMPDIR ?? "/tmp"}/nexus-dashboard-url-${process.pid}`;
   process.env.HOME = dir;
   process.env.USERPROFILE = dir;
+  // Puts `?org=` on every link. `dashboard-organization.test.ts` owns that half.
+  delete process.env.NEXUS_ORGANIZATION_ID;
   return dir;
 });
 

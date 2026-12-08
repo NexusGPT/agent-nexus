@@ -77,6 +77,18 @@ export const WORKSPACE_LIST_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const WORKSPACE_LIST_FOLDER_CONTRACT = {
+  name: "WorkspaceListFolder",
+  method: "GET",
+  route: "/public/v1/workspaces/:slug/files",
+  fields: [
+    { path: "PathVars.slug", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "Params.workspaceId", slot: "Params", type: "string", required: false, depth: 0 },
+    { path: "Params.path", slot: "Params", type: "string", required: false, depth: 0 },
+    { path: "Params.continuationToken", slot: "Params", type: "string", required: false, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const WORKSPACE_MINT_MOUNT_CREDENTIALS_CONTRACT = {
   name: "WorkspaceMintMountCredentials",
   method: "POST",

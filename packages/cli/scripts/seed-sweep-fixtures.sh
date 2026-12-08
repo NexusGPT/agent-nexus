@@ -1,5 +1,13 @@
 #!/usr/bin/env bash
-# seed-sweep-fixtures.sh — put one row behind every `safe-with-fixture` leaf.
+# seed-sweep-fixtures.sh — put one row behind every `safe-with-fixture` leaf,
+# and behind every id-producer the id-thread sweep threads from.
+#
+# TWO POPULATIONS, TWO CONTRACTS. `sweep.sh` asserts the `safe-with-fixture`
+# leaves are non-empty (`--print-fixture-leaves`). `id-thread-sweep.ts` threads
+# an id out of each id-PRODUCER into the leaves that need one
+# (`id-thread-sweep.ts --plan`). The two sets barely overlap, so a contract over
+# the first alone exits 0 while most of the second sits empty. Both are checked
+# below, each against its own derivation.
 #
 # ══════════════════════════════════════════════════════════════════════════════
 # WHY THIS EXISTS
@@ -21,7 +29,9 @@
 # POINT OF THIS PARAGRAPH. `cli-e2e.yml`'s `CLI: E2E flows` runs it as step
 # "Reseed sweep fixtures if empty — maintenance, never on a PR", on
 # schedule/push/workflow_run/workflow_dispatch, with that job's write-scoped
-# NEXUS_E2E_API_KEY. So a non-zero exit here REDS A CI JOB. It is not a script
+# NEXUS_E2E_API_KEY. That step never runs on `pull_request`, so a PR exercises
+# this script only through the specs that drive it against a stub `nexus`.
+# A non-zero exit here REDS A CI JOB. It is not a script
 # whose failures only a human standing in front of it will see, and a refusal
 # nobody can act on therefore reds that job forever — which is exactly what
 # happened, and what the declared-policy-skip subtraction below exists to stop.
@@ -57,12 +67,14 @@
 #       money and outlives the command.
 #
 #   emulator scenario list
-#       A scenario cannot be saved from an EMPTY session — the API refuses with
-#       `Cannot save scenario from empty session`. Filling one means `emulator
-#       send`, which runs the agent, which spends model inference on every sweep
-#       the fixture ever has to be rebuilt for. Same class as the gated
-#       deployment above, and it is only visible by TRYING: nothing in the
-#       create verb's help says a session must have messages in it.
+#       A scenario is saved from an emulator session that holds a conversation,
+#       and filling a session means `emulator send`, which runs the agent, which
+#       spends model inference every time this scheduled step has to rebuild the
+#       fixture. Same class as the gated deployment above: a fixture must not
+#       spend on a schedule nobody budgeted. The API's
+#       `Cannot save scenario from empty session` message is NOT evidence about
+#       emptiness — it is also returned for a session holding real messages — so
+#       the refusal rests on the inference cost alone.
 #
 #   workspace status
 #       Reads the LOCAL machine's recorded mounts, never the server. On a CI
@@ -95,6 +107,13 @@
 # Usage:
 #   NEXUS_PROFILE=<write-scoped profile> bash scripts/seed-sweep-fixtures.sh
 #   NEXUS_BIN="node packages/cli/dist/index.js" ... (same override sweep.sh uses)
+#
+# debt: one file holds the leaf classifier, every seeding row and the
+#       safe-with-fixture contract; the id-producer contract is already split
+#       out to `seed-id-producers.sh`. Most of the length is the reasoning the
+#       specs pin beside each statement.
+#       Upgrade trigger: the CODE count (non-comment, non-blank lines) passes
+#       300 — split the seeding rows into their own sourced file.
 
 set -uo pipefail
 
@@ -117,6 +136,15 @@ if ! . "$SCRIPT_DIR/policy-refusal.sh"; then
   exit 8
 fi
 
+# The id-producer contract. Guarded for the same reason: without it the script
+# would exit 0 having never asked the population the id-thread sweep threads.
+# shellcheck source=./seed-id-producers.sh
+if ! . "$SCRIPT_DIR/seed-id-producers.sh"; then
+  echo "FATAL: could not source $SCRIPT_DIR/seed-id-producers.sh" >&2
+  echo "Refusing to seed without it — the id-thread sweep's producers would go unchecked." >&2
+  exit 12
+fi
+
 read -ra NEXUS_CMD <<< "${NEXUS_BIN:-nexus}"
 NEXUS_ARGS=()
 [[ -n "${NEXUS_PROFILE:-}" ]] && NEXUS_ARGS+=(--profile "$NEXUS_PROFILE")
@@ -130,6 +158,9 @@ PRESENT=0
 FAILED=0
 SKIPPED=0
 STALE_DECLARATIONS=()
+# Every leaf this script holds a seeding row for, filled by `ensure` and by the
+# html-template branch. The id-producer contract reads it.
+SEEDING_ROWS=()
 
 # ─────────────────────────────────────────────────────────────────────────────
 # THE DECLARED SKIPS — DERIVED FROM THE SAME PRODUCER `sweep.sh` READS
@@ -260,6 +291,11 @@ ensure() {
   local leaf="$1" label="$2"
   shift 2
 
+  # Recorded BEFORE anything can return, so the id-producer contract below can
+  # tell "has a seeding row and still yields nothing" (a regression) from "has
+  # no seeding row" (a known gap) — whichever branch this call ends on.
+  SEEDING_ROWS+=("$leaf")
+
   classify_leaf "$leaf"
 
   if [[ "$LEAF_STATE" == "rows" ]]; then
@@ -369,6 +405,7 @@ for row in rows or []:
 # script's contract, never a skip. It counts into FAILED and the exit code
 # carries it, because the caller's next move is to fix the precondition rather
 # than to re-run.
+SEEDING_ROWS+=("html-template list")
 if already_has_rows "html-template list"; then
   printf '  ok      %-26s already has rows\n' "html-template"
   PRESENT=$((PRESENT + 1))
@@ -387,6 +424,74 @@ else
       --deployment-id "$DEPLOYMENT_ID"
 
 fi
+
+# ── id-producers the id-thread sweep threads from ───────────────────────────
+# These leaves are `safe`, not `safe-with-fixture`, so the contract over
+# `--print-fixture-leaves` never asks about them. The id-producer contract at the
+# bottom of this file does.
+#
+# An external tool needs an OpenAPI spec, and the API parses it into actions on
+# create, so the spec is a real one-operation document rather than a placeholder.
+# `openApiSpec` is a STRING holding the spec's text — the create verb's own help
+# says so, and a parsed object is a 400. The body goes in as a file because the
+# CLI reads `--body <path>.json`, and a file keeps the nested quoting out of argv.
+EXTERNAL_TOOL_BODY=$(mktemp -d)/sweep-fixture-external-tool.json
+printf '%s' \
+  '{"name":"sweep-fixture","openApiSpec":"{\"openapi\":\"3.0.0\",\"info\":{\"title\":\"sweep-fixture\",\"version\":\"1.0.0\"},\"paths\":{\"/ping\":{\"get\":{\"operationId\":\"ping\",\"summary\":\"Ping\",\"responses\":{\"200\":{\"description\":\"ok\"}}}}}}","endpointUrl":"https://example.com","auth":{"type":"none"}}' \
+  > "$EXTERNAL_TOOL_BODY"
+ensure "external-tool list" "external-tool" \
+  nx external-tool create --body "$EXTERNAL_TOOL_BODY"
+rm -f "$EXTERNAL_TOOL_BODY"
+
+# A track feeds ten id-thread leaves from one id, so a BARE track lifts that
+# reach while asserting nothing: every one of those reads answers an empty
+# collection and still counts as reached. The bar is the track the sweep
+# threads carrying at least one task, one section and one diary entry.
+#
+# The slug is unique per organization, archived tracks included, so a create
+# refused with 409 here means a `sweep-fixture` track was ARCHIVED — restore it
+# with `nexus tracks list --archived`, do not rename the slug.
+ensure "tracks list" "track" \
+  nx tracks create --slug "sweep-fixture" --title "Sweep fixture"
+
+# The children go on the track the sweep THREADS, which is the first row of
+# `tracks list` (ordered by number, archived hidden): `id-thread-sweep.ts`
+# passes the first usable id to every consumer. A task on some other track would
+# satisfy nothing the sweep reads. `tracks` is the key `--plan` names for this
+# producer's rows; `data` and a bare list are read too so the stub `nexus` the
+# specs drive resolves.
+#
+# debt: the children land on whichever track is listed first, which in a
+#       shared CI org can be a track this script did not create; it only ever
+#       ADDS one row to a collection that is empty, never edits or deletes.
+#       Upgrade trigger: a track in the CI org that a human relies on staying
+#       empty.
+FIXTURE_TRACK_ID=$(nx tracks list --json 2>/dev/null | python3 -I -c "
+import json,sys
+try: d=json.load(sys.stdin)
+except Exception: sys.exit(0)
+rows=d if isinstance(d,list) else (d.get('tracks') or d.get('data') or [] if isinstance(d,dict) else [])
+for row in rows:
+    if isinstance(row,dict) and row.get('id'): print(row['id']); break
+" 2>/dev/null)
+
+if [[ -z "$FIXTURE_TRACK_ID" ]]; then
+  printf '  BLOCKED %-26s no track to attach a task, a section and a diary entry to\n' "track contents"
+  FAILED=$((FAILED + 1))
+else
+  ensure "tracks task list $FIXTURE_TRACK_ID" "track task" \
+    nx tracks plan import "$FIXTURE_TRACK_ID" --body '{"tasks":[{"title":"Sweep fixture task"}]}'
+  ensure "tracks section list $FIXTURE_TRACK_ID" "track section" \
+    nx tracks section create "$FIXTURE_TRACK_ID" --slug "sweep-fixture" --title "Sweep fixture"
+  ensure "tracks diary list $FIXTURE_TRACK_ID" "track diary entry" \
+    nx tracks diary append "$FIXTURE_TRACK_ID" --kind PROGRESS --body-text "sweep fixture"
+fi
+
+# debt: `emulator scenario list` has no seeding row, so the id-thread leaf it
+#       feeds stays outside the sweep's reach — a scenario needs a session
+#       filled through `emulator send`, which spends model inference on every
+#       scheduled run (see WHAT IT REFUSES TO SEED above).
+#       Upgrade trigger: a decision to budget inference for scheduled CI seeding.
 
 # ─────────────────────────────────────────────────────────────────────────────
 # THE CONTRACT, CHECKED AGAINST THE DERIVED SET RATHER THAN AGAINST MY OWN LIST
@@ -510,6 +615,12 @@ if [[ ${#STALE_DECLARATIONS[@]} -gt 0 ]]; then
   echo "  blanket amnesty the declaration mechanism exists to prevent."
 fi
 
+# The second population: every id-producer `id-thread-sweep.ts --plan` names.
+# A producer with a seeding row that yields no id adds to UNSATISFIED; one with
+# no row is reported by name and counted in the summary. `seed-id-producers.sh`
+# carries why that split keeps a regression red and a known gap green.
+verify_id_producers
+
 echo ""
 # Non-zero whenever a fixture-backed leaf is left unsatisfied, counted from the
 # DERIVED set. A seed that exits 0 over an unsatisfied leaf is the false green
@@ -520,5 +631,5 @@ echo ""
 # coverage nobody can restore from the coverage somebody has to. A subtraction
 # that printed nothing would be indistinguishable from a leaf that was never
 # derived at all, which is the shape of the bug this script was fixed for.
-echo "Summary: $SEEDED seeded · $PRESENT already present · $SKIPPED declared policy skip · $FAILED failed or blocked · $UNSATISFIED unsatisfied"
+echo "Summary: $SEEDED seeded · $PRESENT already present · $SKIPPED declared policy skip · $FAILED failed or blocked · $UNSATISFIED unsatisfied · $PRODUCER_GAPS id-producer gap(s), $PRODUCER_REFUSED refused by decision (reported, not failed)"
 exit $(( FAILED + UNSATISFIED ))

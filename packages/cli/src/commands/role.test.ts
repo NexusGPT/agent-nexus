@@ -17,11 +17,11 @@ import { listFilesRecursively } from "../util/list-files-recursively";
  * WHY THIS FILE EXISTS RATHER THAN LEANING ON THE EXISTING GATE
  * ══════════════════════════════════════════════════════════════════════════════
  *
- * `sdk-methods-reach-the-cli.test.ts` scans the CLI for a bare method NAME, and
- * its own header admits two resources cover for each other. Roles is heavy on
- * `list` / `get` / `create` / `update` / `delete`, so every one of those passes
- * that scan having proven nothing at all — some OTHER command's `list` satisfies
- * it. A name appearing in a file is not a command reaching a route.
+ * `sdk-methods-reach-the-cli.test.ts` scans the CLI's TEXT for
+ * `client.roles.<method>(`. That proves a call site exists somewhere in `src/`,
+ * and nothing about what it sends: the wrong verb, path or body passes it, and so
+ * does a call no registered command ever reaches. A call appearing in a file is
+ * not a command reaching a route.
  *
  * So the assertions below drive the REAL `RolesResource` over a fake HTTP client
  * and compare the METHOD, the PATH and the BODY against what the contract

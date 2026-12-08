@@ -1,3 +1,4 @@
+import { SELF_CLOSING_RESIDUE } from "./id-graph.residue.self-closing";
 import type { ResidueEntry } from "./id-graph.residue.types";
 
 /**
@@ -25,11 +26,9 @@ import type { ResidueEntry } from "./id-graph.residue.types";
  * build red until somebody either makes it resolvable or says here why it is
  * not. Deleting a row is never how a red build is fixed.
  *
- * ⚠️ `producer-unbound` ROWS ARE SELF-CLOSING AND SHOULD BE DELETED WHEN THEY
- * CLOSE. Each names a leaf that already exists, already answers, and is already
- * swept — it simply carries no `bindCommand` call, so nothing PROVES it is a
- * read. Land the binding and the derivation resolves the param with no edit
- * here; the test then reports the row as stale.
+ * ⚠️ THE SELF-CLOSING ROWS LIVE IN `id-graph.residue.self-closing.ts` — the
+ * params a code change in a PRODUCER resolves with no edit here. The rows below
+ * are the ones no producer can serve at all.
  */
 export const RESIDUE: readonly ResidueEntry[] = [
   {
@@ -54,6 +53,25 @@ export const RESIDUE: readonly ResidueEntry[] = [
       "payload-field source this graph deliberately does not have. The leaf also answers with " +
       "a CREDENTIAL, so it is one the sweep should not be executing against a live " +
       "organisation and printing: staying unresolved here is what keeps it out of that run."
+  },
+  {
+    leaf: "conversation recording",
+    param: "callSid",
+    reason: "external-key",
+    because:
+      "A call id is Twilio's `CA…` sid, or a voice session's uuid, and it reaches a caller only " +
+      "inside the `call.ended` / `call.recording_available` event payload. No `GET /calls` " +
+      "route lists calls, so no leaf can produce one. The leaf also answers with a presigned " +
+      "bearer URL to the audio, so staying unresolved keeps it out of a live sweep's output."
+  },
+  {
+    leaf: "workflow node validate-variables",
+    param: "nodeId",
+    reason: "payload-field",
+    because:
+      "The same node id `workflow node webhook-secret` takes, and the same reason: a workflow's " +
+      "node ids exist only inside `workflow get`'s `.nodes[].id`, and no collection route lists " +
+      "them. Threading it needs the payload-field source this graph deliberately does not have."
   },
   {
     leaf: "agent-tool get",
@@ -104,40 +122,7 @@ export const RESIDUE: readonly ResidueEntry[] = [
       "outside the contract's values at parse time. Sweeping it would mean choosing which " +
       "kind to ask about, which is a fixture decision rather than a producer."
   },
-  {
-    leaf: "role access-requests",
-    param: "roleId",
-    reason: "producer-unbound",
-    because:
-      "`role list` is `safe` and already swept, but carries no `bindCommand`, so nothing proves it is a GET."
-  },
-  {
-    leaf: "role boards",
-    param: "roleId",
-    reason: "producer-unbound",
-    because: "Same `role list` binding gap as `role access-requests`."
-  },
-  {
-    leaf: "task-eval session list",
-    param: "taskId",
-    reason: "producer-unbound",
-    because: "`task list` is `safe` and already swept, but carries no `bindCommand`."
-  },
-  {
-    leaf: "custom-model get",
-    param: "customModelId",
-    reason: "producer-unbound",
-    because: "`custom-model list` is `safe` and already swept, but carries no `bindCommand`."
-  },
-  {
-    leaf: "tracks task get",
-    param: "taskId",
-    reason: "producer-unbound",
-    because:
-      "`tracks task list` IS bound, and its route is `/tracks/:trackId/tasks` — a route that " +
-      "needs a track id of its own, so it is not a collection this graph can start from. A " +
-      "flat `GET /tracks/tasks` producer would resolve it."
-  }
+  ...SELF_CLOSING_RESIDUE
 ];
 
 /** The declared reason for one leaf's param, or `undefined` when nothing declares it. */

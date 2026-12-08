@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 import { eachOrRefuse } from "@nexus/types-testing/each-or-refuse";
 import { shrinkOnlyLedger } from "@nexus/types-testing/shrink-only-ledger";
+import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { listFilesRecursively } from "./util/list-files-recursively";
@@ -28,8 +29,23 @@ import { listFilesRecursively } from "./util/list-files-recursively";
  * repo root:
  *
  * ```
- * node -e 'const c=require("./.oxlintrc.json");for(const o of c.overrides)if(o.rules?.["max-lines"]&&o.rules["max-lines"]!=="off")console.log(o.files.join("\n"))'
+ * node -e 'const ts=require("typescript"),fs=require("fs");const p=".oxlintrc.json";const r=ts.parseConfigFileTextToJson(p,fs.readFileSync(p,"utf8"));if(r.error)throw new Error("parse failed");for(const o of r.config.overrides)if(o.rules?.["max-lines"]&&o.rules["max-lines"]!=="off")console.log(o.files.join("\n"))'
  * ```
+ *
+ * 🔴 `require("./.oxlintrc.json")` CANNOT READ THAT FILE, AND IT IS THE SPELLING
+ * EVERY READER REACHES FOR FIRST. oxlint accepts JSONC and that config carries
+ * `//` comment lines, so `require` — strict JSON — throws `Unexpected token '/'`
+ * before a single glob is printed. `ts.parseConfigFileTextToJson` is the JSONC
+ * reader this repository already uses for oxlint configs
+ * (`scripts/__tests__/support/oxlint-config.ts`), and `typescript` is a root
+ * devDependency, so the command above needs nothing a checkout does not have.
+ *
+ * ⚠️ A COMMAND IN A COMMENT IS A CLAIM NOTHING EXECUTES, WHICH IS WHY THE READ IS
+ * ALSO AN ARM. {@link ARMED_MAX_LINES} parses that file through the same function
+ * at collect time, so a config whose shape stops answering this question reds CI
+ * instead of rotting in this paragraph. The command and the arm share one
+ * technique on purpose: a divergence between them is a failing test, where a
+ * divergence between prose and the tree is nothing at all.
  *
  * That scoping is deliberate and correct: arming the flat rule over the whole
  * package would red
@@ -168,7 +184,7 @@ const LEDGER: Readonly<Record<string, number>> = {
   // GENERATED, RAISED +15: one surface row per hand-written `analytics report`,
   // `agent workspace` and `permissions` leaf. The surface IS the command tree, so
   // the only way to shrink it is to remove a command.
-  "cli-surface.generated.ts": 1171,
+  "cli-surface.generated.ts": 1179,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -182,15 +198,16 @@ const LEDGER: Readonly<Record<string, number>> = {
   // `nexus api <path>` door needed wiring — it is the only way onto a route with
   // no typed command. The reporting is already its own file, so shrinking back
   // would mean moving an unrelated concern out to make room: the wrong reason.
-  // GENERATED, RAISED +1: the contract gained the typed `actions[].type` field of a
-  // WhatsApp quick-reply template, and the generator mirrors one row per field.
-  "commands/channel.contract.generated.ts": 168,
+  // GENERATED: one row per field of every channel route the namespace binds — the
+  // WhatsApp quick-reply `actions[].type` field among them, and the connection
+  // `get` and `list` routes. The generator mirrors the contract row for row.
+  "commands/channel.contract.generated.ts": 215,
   // GENERATED, RAISED +2, and likewise conversation (+1), eval (+2), role (+3),
   // tracing (+1) and tracks (+10) below: the generator records, per list route, the
   // key its rows are printed under, so the id-thread sweep reads a producer in the
   // shape it prints. One line per list route, so the size follows the contract.
   "commands/collection.contract.generated.ts": 176,
-  "commands/conversation.contract.generated.ts": 169,
+  "commands/conversation.contract.generated.ts": 178,
   "commands/customer.contract.generated.ts": 151,
   "commands/deployment.contract.generated.ts": 323,
   "commands/eval.contract.generated.ts": 221,
@@ -201,15 +218,22 @@ const LEDGER: Readonly<Record<string, number>> = {
   "commands/role.contract.generated.ts": 556,
   // GENERATED, same reason as the agent contract above.
   "commands/task.contract.generated.ts": 284,
-  "commands/tracing.contract.generated.ts": 233,
+  "commands/tracing.contract.generated.ts": 256,
   "commands/tracks.contract.generated.ts": 591,
+  // GENERATED, ADDED at 151: the node `validate-variables` route took the namespace
+  // past the cap. Same reason as the agent contract — the size follows the routes
+  // the namespace binds, and a split would be undone by the next generation.
+  "commands/workflow.contract.generated.ts": 151,
+  // GENERATED, ADDED at 161: the folder-listing route behind `workspace files`
+  // took the namespace past the cap. Same reason as the workflow contract above.
+  "commands/workspace.contract.generated.ts": 161,
   "docs-page.frontmatter.ts": 390,
   "id-graph.leaf-residue.ts": 161,
   // GENERATED, RAISED +6: one row per new leaf the id-graph classifies as not
   // threadable (a write, or a leaf with no provable method), each naming its reason.
-  "id-graph.uncovered.generated.ts": 366,
+  "id-graph.uncovered.generated.ts": 368,
   // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf.
-  "json-shape.generated.ts": 496,
+  "json-shape.generated.ts": 502,
   "probe-barrier.ts": 666
 };
 
@@ -227,10 +251,111 @@ const LEDGER: Readonly<Record<string, number>> = {
  * explicit decision this gate exists to buy. Draining rows lowers it in the same
  * change and passes in silence.
  */
-const LEDGER_CEILING = 20;
+const LEDGER_CEILING = 22;
 
 /** The directory this spec lives in, which IS `packages/cli/src`. */
 const SRC_ROOT = dirname(fileURLToPath(import.meta.url));
+
+/** The repo root, three levels above `packages/cli/src`. */
+const REPO_ROOT = join(SRC_ROOT, "..", "..", "..");
+
+/**
+ * The `max` one `max-lines` rule setting arms, or null when it arms none.
+ *
+ * 🚨 TWO TUPLE SHAPES ARM THIS RULE AND ONLY ONE IS IN THIS CONFIG TODAY, SO
+ * READING THE LIVE FILE CANNOT TELL YOU WHETHER BOTH ARE HANDLED.
+ * `MaxLinesConfigEnum` in `node_modules/oxlint/configuration_schema.json` is
+ * `anyOf: [integer (uint32), MaxLinesConfig]` — oxlint inherits eslint's rule and
+ * accepts a BARE NUMBER in the options slot as readily as an options object. So
+ * `["error", 120]` and `["error", { max: 120 }]` arm the same cap, and a reader who
+ * handles only the object form skips the other in silence.
+ *
+ * ⚠️ THE COST IS THIS GATE'S OWN FAILURE MODE. The object-form 150 keeps all three
+ * arms below green, so a later per-path override written as a bare number BELOW
+ * `CEILING_LINES` would satisfy every one of them while breaking the hand-off they
+ * exist to defend. {@link MAX_LINES_SETTINGS} is what holds both shapes, because no
+ * arm over the live config can distinguish them.
+ *
+ * Only the object form carries the skip flags, which is why this config uses it;
+ * the cap is the only field this gate reads.
+ */
+function maxLinesCap(setting: unknown): number | null {
+  if (!Array.isArray(setting) || setting.length < 2) return null;
+  const options: unknown = setting[1];
+  if (typeof options === "number") return options;
+  if (typeof options === "object" && options !== null) {
+    const max: unknown = (options as { max?: unknown }).max;
+    if (typeof max === "number") return max;
+  }
+  return null;
+}
+
+/**
+ * Every `max` the root `.oxlintrc.json` arms `max-lines` with — the read the
+ * docblock's command prescribes, performed here so that it cannot rot unnoticed.
+ *
+ * An `overrides` entry switching the rule `off` contributes nothing: that block is
+ * the exemption list and an exemption has no cap to compare. A parse failure
+ * THROWS rather than returning an empty list, because an empty list and an
+ * unreadable config would otherwise reach the arm below as the same value.
+ */
+function armedMaxLines(): number[] {
+  const parsed = ts.parseConfigFileTextToJson(
+    ".oxlintrc.json",
+    readFileSync(join(REPO_ROOT, ".oxlintrc.json"), "utf8")
+  );
+  if (parsed.error !== undefined) {
+    throw new Error(
+      `.oxlintrc.json does not parse as JSONC: ${ts.flattenDiagnosticMessageText(
+        parsed.error.messageText,
+        "\n"
+      )}`
+    );
+  }
+  const config: unknown = parsed.config;
+  if (typeof config !== "object" || config === null) {
+    throw new Error(".oxlintrc.json is not an object");
+  }
+  const overrides: unknown = (config as { overrides?: unknown }).overrides;
+  if (!Array.isArray(overrides)) throw new Error(".oxlintrc.json carries no `overrides` array");
+
+  const caps: number[] = [];
+  for (const entry of overrides) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const rules: unknown = (entry as { rules?: unknown }).rules;
+    if (typeof rules !== "object" || rules === null) continue;
+    const cap = maxLinesCap((rules as Record<string, unknown>)["max-lines"]);
+    if (cap !== null) caps.push(cap);
+  }
+  return caps;
+}
+
+const ARMED_MAX_LINES = armedMaxLines();
+
+/**
+ * Every rule-setting shape {@link maxLinesCap} has to classify, and the cap each
+ * one arms.
+ *
+ * 🔴 THIS TABLE IS THE ONLY THING THAT CAN SEE THE BARE-NUMBER BRANCH. The live
+ * config arms the object form alone, so deleting that branch leaves
+ * {@link ARMED_MAX_LINES} at its current value and every arm reading it green —
+ * the gate reporting clean over exactly the case it exists to catch. The
+ * bare-number rows are what red.
+ *
+ * The `0` row is not padding: a bare `0` is a real cap and is FALSY, so a branch
+ * written as a truthiness test instead of a `typeof` passes every other row here
+ * and drops that one.
+ */
+const MAX_LINES_SETTINGS: (readonly [string, unknown, number | null])[] = [
+  ["the object form, which this config uses", ["error", { max: 150, skipComments: false }], 150],
+  ["the BARE NUMBER form oxlint's schema also accepts", ["error", 120], 120],
+  ["a bare number of 0, which is a cap and not an absence", ["error", 0], 0],
+  ["`off`, which is what the exemption block sets", "off", null],
+  ["a bare severity, which resets options to the rule's own defaults", "error", null],
+  ["a severity with no options slot at all", ["error"], null],
+  ["a non-numeric max", ["error", { max: "150" }], null],
+  ["an options object carrying no max", ["error", { skipComments: true }], null]
+];
 
 /**
  * The `max-lines` line-break pattern, built from escape sequences so that no
@@ -355,7 +480,30 @@ const GATE = shrinkOnlyLedger({
     // file that drops under the ceiling STAYS in this population, so this floor
     // cannot be tripped by fixing anything — and splitting a file, the cure this
     // gate drives, only ever ADDS members. It moves away from the floor, never
-    // toward it. 200 against the 359 present when this landed.
+    // toward it.
+    //
+    // No cardinal for the live population is written here, for the reason the
+    // docblock above gives about every other figure in this file: it moves with
+    // each file anyone adds, and a number on a line nothing re-derives goes on
+    // reading as a checked fact.
+    //
+    // 🟢 THE LIVE FIGURE NEEDS NO COMMAND, BECAUSE THIS ARM ALREADY COMPUTES IT.
+    // `shrinkOnlyLedger` renders `keys.length` into the drain-proof check's own
+    // message — `the scan behind "…" reports <n> member(s) of "…", against a floor
+    // of <floor>` — so the number a reader wants is in this gate's output rather
+    // than in anybody's prose, and it cannot go stale. Read it off a run.
+    //
+    // The equivalent from the repo root, for reading it without a failure:
+    //
+    //   find packages/cli/src -type f -name '*.ts' ! -name '*.test.ts' \
+    //     ! -path 'packages/cli/src/cli-surface.baseline.generated.ts' | wc -l
+    //
+    // ⚠️ THAT IS THE POPULATION THIS CONTROL GUARDS AND NOT THE OBVIOUS ONE. The
+    // keys are POPULATION — the recursive walk of NON-TEST `.ts` minus the one
+    // exemption — so a count of every `.ts` under `src` answers a different
+    // question and comes back higher by the whole `*.test.ts` set, which this
+    // ledger deliberately does not gate. Both readings are correct about their own
+    // question and only the first one is this floor's denominator.
     name: "every non-test .ts file under packages/cli/src, whatever its size",
     keys: POPULATION,
     floor: 200
@@ -482,5 +630,78 @@ describe("packages/cli/src file sizes are ledgered and can only shrink", () => {
         "finds it. Point RELEASE_WRITTEN_BASELINE at the file release-version.yml regenerates, " +
         "or delete the exemption and its docblock paragraph if that step is gone.\n"
     ).toBe(true);
+  });
+
+  /**
+   * The hand-off this ledger's docblock claims: `CEILING_LINES` IS the `max` the
+   * root `.oxlintrc.json` arms, so a file leaving this table at 150 is also clean
+   * under the lint rule. Nothing but this arm holds the two numbers together, and
+   * it doubles as the executed form of the docblock's own read command — a config
+   * shape that stops answering reds here rather than rotting in a comment.
+   *
+   * ⚠️ A LATER PER-PATH ENTRY RAISING THE CAP IS LEGAL AND MUST STAY GREEN. The
+   * `max-lines` block in `.oxlintrc.json` prescribes exactly that as the act for
+   * `vibe-domain-wire-types.conformance.ts`, whose split a second gate refuses, so
+   * an arm demanding every armed cap equal 150 would refuse another gate's
+   * documented cure. Hence: 150 must be PRESENT, and nothing may sit BELOW it —
+   * a lower cap is what would let a file drain from this table while still
+   * lint-dirty, which is the only direction that breaks the hand-off.
+   *
+   * ⚠️ ITS CEILING: it reads `overrides` ONLY, exactly as the docblock's command
+   * does, because the GLOB LIST that command prints exists nowhere else. Arming
+   * `max-lines` at the TOP level INSTEAD reds the floor arm below — the override
+   * list goes empty — but a top-level cap added ALONGSIDE the override is a second,
+   * broader arming this arm cannot see. There is no top-level `max-lines` today.
+   */
+  // The parameter ANNOTATIONS are the column-order guard: left inferred, a
+  // reordered table still compiles and `toBe` happily compares a label against a
+  // cap. {@link MAX_LINES_SETTINGS} carries its tuple type as an explicit
+  // annotation, which is what keeps the columns typed through `it.each` — the
+  // widening that makes a hoisted `.map` unsafe needs an INFERRED result, so no
+  // call-site `.map` is required to preserve it here.
+  it.each(
+    eachOrRefuse(MAX_LINES_SETTINGS, "the max-lines rule-setting shapes this gate has to classify")
+  )("maxLinesCap — %s", (_name: string, setting: unknown, expected: number | null) => {
+    expect(
+      maxLinesCap(setting),
+      `maxLinesCap misread ${JSON.stringify(setting)}. Both tuple shapes arm this rule — ` +
+        "oxlint's own `MaxLinesConfigEnum` is `anyOf: [integer, MaxLinesConfig]` — and the " +
+        "live config uses only the object form, so a branch lost here is invisible to every " +
+        "arm that reads the config itself.\n"
+    ).toBe(expected);
+  });
+
+  it("finds a max-lines cap armed at all, which is the floor for the two arms below", () => {
+    // The sweep arm below is VACUOUSLY TRUE over an empty list, and the
+    // membership arm's refusal would blame the number rather than the read. This
+    // floor is what separates "the config arms something" from "the read returned
+    // nothing" — one `it` each, because a failing assertion aborts its own block
+    // and the two properties would otherwise share one verdict.
+    expect(
+      ARMED_MAX_LINES,
+      "the root .oxlintrc.json no longer arms `max-lines` with a `max` at all. This ledger's " +
+        "whole design is that a file leaves it exactly when it becomes ratchet-clean, so with " +
+        "no armed cap there is nothing to hand off to.\n"
+    ).not.toEqual([]);
+  });
+
+  it(`arms the same ${CEILING_LINES} this ledger hands off to`, () => {
+    expect(
+      ARMED_MAX_LINES.includes(CEILING_LINES),
+      `no armed max-lines override sets max to ${CEILING_LINES}; the file arms ` +
+        `${JSON.stringify(ARMED_MAX_LINES)}. Either move CEILING_LINES to the number the lint ` +
+        "rule now arms and re-measure every row, or put the rule back — this ledger and that " +
+        "rule are supposed to be the same gate at two granularities.\n"
+    ).toBe(true);
+  });
+
+  it(`arms no cap BELOW ${CEILING_LINES}, which is the direction that breaks the hand-off`, () => {
+    expect(
+      ARMED_MAX_LINES.filter((max) => max < CEILING_LINES),
+      `armed max-lines override(s) sit BELOW this ledger's ceiling of ${CEILING_LINES}. A file ` +
+        "may then drop to that size, lose its row here, and still be lint-dirty — the one " +
+        "direction that breaks the hand-off. Raising a cap for a single path is fine; lowering " +
+        "one below this ceiling means CEILING_LINES has to come down with it.\n"
+    ).toEqual([]);
   });
 });

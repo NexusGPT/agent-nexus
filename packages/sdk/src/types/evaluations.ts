@@ -160,7 +160,7 @@ export interface UploadDatasetResult {
   rowCount: number;
   /** Column names taken from the first row. Empty when the file carried none. */
   columns: string[];
-  /** Parser the server used — `"json"` or `"csv"`. Chosen from the file name. */
+  /** Parser the server used — `"csv"`, `"json"` or `"jsonl"`. Chosen from the file extension. */
   format: string;
 }
 

@@ -29,203 +29,87 @@
  * longer exists, or one that has since gained a command, fails too: an
  * exemption list nobody prunes silently grows into a list of everything.
  *
+ * The allowlist lives in `./sdk-methods-without-a-cli-command.ledger.ts` because a
+ * second gate reads it: `test/unit/v1-methods-reach-a-hand-written-command.test.ts`
+ * holds the GENERATED `client.v1` surface to the same rule, and a v1 route whose
+ * hand-written twin is ledgered there inherits that row instead of repeating it.
+ *
  * ## It scans text, and that bounds what it can prove
  *
- * A name-based scan proves a call site exists somewhere in `src/`. It cannot
- * prove the call is reachable from a command, and two resources sharing a
- * method name (`list`, `get`, `create`) cover for each other. So this catches
- * the DISTINCTLY-NAMED method with no caller at all — which is exactly the
- * shape that shipped — and claims nothing beyond it.
+ * A method counts as called only on ITS resource's receiver —
+ * `client.apiKeyConnections.create(`, never any `.create(` —
+ * `./sdk-resource-receivers.ts` owns the receiver map and the match. A
+ * bare-name match lets `create`, `list`, `get`, `update` and `delete` on one
+ * resource be "reached" by a call on another, so `apiKeyConnections.create`
+ * reads as reached with no command calling it.
+ *
+ * It still proves a call site exists somewhere in `src/`, never that a
+ * registered command reaches it; a resource first bound to a local reads as a
+ * gap, never as a phantom reach.
  */
-import fs from "node:fs";
-import path from "node:path";
-
 import { describe, expect, it } from "vitest";
 
-import { stripTsComments } from "./util/strip-ts-comments";
-
-const CLI_SRC = path.resolve(__dirname);
-const SDK_RESOURCES = path.resolve(__dirname, "../../sdk/src/resources");
-
-/**
- * SDK methods with no CLI caller, on purpose. Each line says WHY, because
- * "unexposed" and "forgotten" look identical from here.
- */
-const SDK_METHODS_WITHOUT_A_CLI_COMMAND: Record<string, string> = {
-  // The variant-scoped fork door. The CLI's `prompt variant create
-  // --from-version <verId>` reaches the SAME behavior through the collection
-  // route (the phase-1 test plan fixes the command tree to that one spelling);
-  // the /fork route exists for API/SDK callers holding a variant rather than a
-  // version. A `prompt variant fork` verb would be a second spelling of create.
-  "promptVariants.fork": "covered by `prompt variant create --from-version` — one CLI spelling",
-  // The v1 channels resource carries phone-number methods that the dedicated
-  // `phoneNumbers` resource also carries; `nexus phone-number` drives that one.
-  "channels.searchAvailablePhoneNumbers": "duplicated by phoneNumbers.searchAvailable",
-  "channels.buyPhoneNumber": "duplicated by phoneNumbers.buy",
-  "channels.listPhoneNumbers": "duplicated by phoneNumbers.list",
-  "channels.getPhoneNumber": "duplicated by phoneNumbers.get",
-  // The RAW streaming door. `nexus chat send` drives `chat.stream`, which parses
-  // frames — a terminal renders text, not headers. `streamRaw` hands back the
-  // undecoded `Response` so a customer can forward it to a browser's `useChat`,
-  // and there is nothing a CLI verb would do with one that `stream` does not do
-  // better.
-  "chat.streamRaw": "raw Response for a browser proxy — the CLI drives chat.stream instead",
-  // Same door, resume side. `nexus chat resume` drives `chat.resume`, which
-  // parses frames and prints the cursor; `resumeRaw` exists so a customer can
-  // forward the undecoded body to `useChat({ resume: true })` from their own GET
-  // handler. There is nothing a terminal would do with the bytes.
-  "chat.resumeRaw": "raw Response for a browser proxy — the CLI drives chat.resume instead",
-  // The token EXCHANGE. It exists because a browser holds no org API key, so a
-  // stale token is the only way it can keep its conversation. Every `nexus chat`
-  // invocation is the opposite case by construction — `createClient` throws
-  // without an api key — so the terminal's answer to a stale token is
-  // `--chat-id`, which re-mints onto the SAME conversation and is a command
-  // that already exists. A `nexus chat refresh` would be a second spelling of
-  // it, for a principal this CLI cannot be.
-  //
-  // What would have to change: a caller here holding a session token and NO api
-  // key. On the day one exists, this row comes out and the command is four
-  // lines.
-  "chat.refresh": "the terminal re-mints with --chat-id; refresh is for a caller with no api key",
-  // A PENDING GAP, not a design. `conversation recording <callSid>` would be four
-  // lines, but no CLI command emits a call id, so the id-thread sweep could not
-  // reach it. It lands with a call-listing command that supplies the id.
-  "conversations.getCallRecording": "needs a call-id source command; tracked in a ticket",
-  // A PENDING GAP, not a design. This is the only v1 door that MINTS a value
-  // `chat send --knowledge-id` can spend: that flag takes a `Knowledge` id, and
-  // `document upload` writes a `Document` row, which is a different model — so
-  // today the flag has no terminal-side producer at all. Nothing about this SDK
-  // or the route blocks a command: `chat send` already mints and holds the
-  // session token this method needs. What is missing is a `chat attach
-  // <deploymentId> <file...>` verb that prints the ids. Written here rather
-  // than built because the branch carrying it is a narrow repair to an
-  // already-shipped cluster.
-  "chat.uploadAttachments":
-    "no `chat attach` verb yet — buildable today on the session token `chat send` already mints",
-  // Reading one connection by id: `nexus channel list-connections` covers the
-  // discovery case, and nothing in the CLI takes a connection id yet.
-  "channels.getConnection": "no command takes a connection id",
-  // Typed shorthands over `cloudImports.import()`, which the CLI does call with
-  // the provider as an argument.
-  "cloudImports.importGoogleDrive": "provider shorthand for cloudImports.import",
-  "cloudImports.importSharePoint": "provider shorthand for cloudImports.import",
-  "cloudImports.importNotion": "provider shorthand for cloudImports.import",
-  // `nexus auth orgs` predates this method and reads the endpoint through its
-  // own fetch, because it must run before a NexusClient is built.
-  "me.organizations": "auth orgs calls the endpoint directly, pre-client",
-  // Workspace file browsing has no command group yet (`pull <file>` reaches
-  // `getFileUrl`, so only the listing is still unexposed).
-  "workspaces.listFiles": "no workspace file browsing command",
-  // Dataset upload for an evaluation session has no command yet (NEX-2961).
-  "evaluations.uploadDataset": "no evaluation dataset command",
-  // The skills CATALOG re-reads workflows and tasks the CLI already lists
-  // through their own resources (`nexus workflow list`, `nexus task list`).
-  // `nexus skills` is a different thing entirely — it installs skill bundles.
-  "skills.listWorkflows": "duplicated by workflows.list",
-  "skills.getWorkflow": "duplicated by workflows.get",
-  // A blocking client-side poll loop over pollStatus. `nexus tool
-  // poll-handshake` exposes the single-shot call, so the CLI never blocks.
-  "credentials.waitForConnection": "CLI exposes the single-shot connectStatus",
-  "toolConnection.waitForConnection": "CLI exposes the single-shot pollStatus",
-  // The workflows resource repeats three execution reads that the dedicated
-  // workflowExecutions resource also carries; `nexus execution` drives that one.
-  "workflows.getExecutionStatus": "duplicated by workflowExecutions.get",
-  "workflows.getNodeExecutionResult": "duplicated by workflowExecutions.getNodeResult",
-  "workflows.stopExecution": "duplicated by workflowExecutions.cancel",
-  // The BATCHED roll-up. `nexus tracks rollup <trackId>` drives `readRollups`'
-  // single-track sibling, which is the shape a person at a terminal asks for.
-  // This one exists to collapse a BOARD's `1 + N` requests into two, so its
-  // caller is a UI rendering many tracks at once; a CLI flag taking a
-  // comma-separated id list would be a second spelling of a command that
-  // already exists, for a caller that is not at a terminal. Deliberate, not
-  // forgotten — if a `nexus tracks list` ever grows a progress column, that
-  // column is this method's CLI caller and this line comes out.
-  "tracks.readRollups": "the single-track readRollup is the CLI shape; this batches for a UI"
-};
-
-const isScannableCliFile = (file: string): boolean =>
-  file.endsWith(".ts") && !file.includes(".generated.") && !file.endsWith(".test.ts");
-
-const walk = (dir: string, keep: (file: string) => boolean): string[] =>
-  fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) return walk(full, keep);
-    return keep(full) ? [full] : [];
-  });
+import { SDK_METHODS_WITHOUT_A_CLI_COMMAND } from "./sdk-methods-without-a-cli-command.ledger";
+import { calledOnReceiver, readSdkResourceReceivers } from "./sdk-resource-receivers";
+import {
+  PUBLIC_METHOD,
+  readCliSources,
+  readSdkResourceMethods as readSdkResourceMethodBodies
+} from "./sdk-resource-scan";
 
 /**
- * A public instance method, at class-body indentation. `private` / `protected`
- * members do not match: the optional `async` cannot absorb the modifier, so the
- * name capture runs into a space where it needs `(` or `<`.
- */
-const PUBLIC_METHOD = /^ {2}(?:async )?([a-z][A-Za-z0-9]*)\s*[(<]/gm;
-
-/**
- * Resource name (`tickets`) → its public method names.
- *
- * 🚨 `.conformance.` is excluded for the same reason `.test.` is: neither is a
- * RESOURCE, and {@link PUBLIC_METHOD} is a regex over text rather than a parser,
- * so any file in this directory contributes whatever happens to sit at class-body
- * indentation. `resources/v1-route-scan.conformance.ts` has a two-space
- * `for (const entry of …)` inside a helper, which the regex read as a public
- * method — the gate then demanded a CLI caller for `v1RouteScan.conformance.for`,
- * a method that does not exist.
- *
- * That direction is the expensive one: the remedy it prints is "add the command
- * or ledger it", and ledgering a parser artifact would have recorded a phantom as
- * permanent debt while teaching the gate nothing. The suffix is already the
- * house definition of "not part of the library" —
- * `sdk/src/wire-types-bundle.test.ts` matches exactly these two.
+ * Resource name (`tickets`) → its public method names, de-duplicated so an
+ * overload counts once. `./sdk-resource-scan.ts` owns the walk and why
+ * `.conformance.` files are not resources.
  */
 function readSdkResourceMethods(): Map<string, string[]> {
-  const files = walk(
-    SDK_RESOURCES,
-    (file) => file.endsWith(".ts") && !file.includes(".test.") && !file.includes(".conformance.")
-  );
   const byResource = new Map<string, string[]>();
-  for (const file of files) {
-    const source = stripTsComments(fs.readFileSync(file, "utf-8"));
-    const names = [...source.matchAll(PUBLIC_METHOD)]
-      .map(([, name]) => name)
-      .filter((name) => name !== "constructor");
-    if (names.length > 0) {
-      byResource.set(toResourceName(path.basename(file, ".ts")), [...new Set(names)]);
-    }
+  for (const { resource, method } of readSdkResourceMethodBodies()) {
+    const names = byResource.get(resource) ?? [];
+    if (!names.includes(method)) names.push(method);
+    byResource.set(resource, names);
   }
   return byResource;
 }
 
-/** `cloud-imports.ts` → `cloudImports`, matching the client's property name. */
-function toResourceName(fileName: string): string {
-  return fileName.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+const RECEIVERS = readSdkResourceReceivers();
+
+/**
+ * `(resource, method) → called on that resource's receiver`, over `sources`. A
+ * resource with no receiver is never reached — a gap, never a phantom.
+ */
+function reachedIn(sources: readonly string[]): (resource: string, method: string) => boolean {
+  const called = calledOnReceiver(sources, RECEIVERS.values());
+  return (resource, method) => {
+    const receiver = RECEIVERS.get(resource);
+    return receiver !== undefined && called(receiver, method);
+  };
 }
 
-/** Every `.someMethod(` this package's non-test source calls. */
-function readCliCallSites(): Set<string> {
-  const called = new Set<string>();
-  for (const file of walk(CLI_SRC, isScannableCliFile)) {
-    const source = stripTsComments(fs.readFileSync(file, "utf-8"));
-    for (const [, name] of source.matchAll(/\.([a-z][A-Za-z0-9]*)\s*\(/g)) called.add(name);
+/** Every SDK method no source calls on its own resource, sorted. Ledger rows NOT subtracted. */
+function uncalledIn(sources: readonly string[]): string[] {
+  const reached = reachedIn(sources);
+  const uncalled: string[] = [];
+  for (const [resource, methods] of readSdkResourceMethods()) {
+    for (const method of methods) {
+      if (!reached(resource, method)) uncalled.push(`${resource}.${method}`);
+    }
   }
-  return called;
+  return uncalled.sort();
 }
+
+const CLI_SOURCES = readCliSources();
+const UNCALLED = uncalledIn(CLI_SOURCES);
+const reachedByCli = reachedIn(CLI_SOURCES);
 
 describe("every SDK resource method reaches the CLI", () => {
   it("has a caller for each SDK method, or a written reason it has none", () => {
-    const called = readCliCallSites();
-    const unreachable: string[] = [];
-
-    for (const [resource, methods] of readSdkResourceMethods()) {
-      for (const method of methods) {
-        const qualified = `${resource}.${method}`;
-        if (called.has(method)) continue;
-        if (qualified in SDK_METHODS_WITHOUT_A_CLI_COMMAND) continue;
-        unreachable.push(qualified);
-      }
-    }
+    const unreachable = UNCALLED.filter(
+      (qualified) => !(qualified in SDK_METHODS_WITHOUT_A_CLI_COMMAND)
+    );
 
     expect(
-      unreachable.sort(),
+      unreachable,
       "These SDK methods have no caller anywhere in the CLI, so the endpoint behind each is " +
         "unreachable from the terminal. REMEDY: add the command or flag that calls it — or, if " +
         "it is deliberately unexposed, add it to SDK_METHODS_WITHOUT_A_CLI_COMMAND with the " +
@@ -235,13 +119,15 @@ describe("every SDK resource method reaches the CLI", () => {
   });
 
   it("keeps the exemption list honest — every entry names a real, still-unexposed method", () => {
-    const called = readCliCallSites();
     const methodsByResource = readSdkResourceMethods();
 
+    // Reads the SAME receiver-qualified verdict as the gate above. Reverting
+    // this to `called.has(method)` makes the `me.get` row read stale — every
+    // `.get(` on another resource (`client.agents.get(`) satisfies a bare name.
     const stale = Object.keys(SDK_METHODS_WITHOUT_A_CLI_COMMAND).filter((qualified) => {
       const [resource, method] = qualified.split(".");
       const exists = methodsByResource.get(resource)?.includes(method) ?? false;
-      return !exists || called.has(method);
+      return !exists || !UNCALLED.includes(qualified);
     });
 
     expect(
@@ -298,7 +184,7 @@ describe("every SDK resource method reaches the CLI", () => {
       "The tickets resource did not parse. Check PUBLIC_METHOD against its current shape."
     ).toContain("listAcrossOrganizations");
     expect(
-      readCliCallSites().has("listAcrossOrganizations"),
+      reachedByCli("tickets", "listAcrossOrganizations"),
       "`nexus ticket list --all-orgs` no longer calls listAcrossOrganizations. The cross-org " +
         "search is gone and single-org results are silently back."
     ).toBe(true);
@@ -315,5 +201,47 @@ describe("every SDK resource method reaches the CLI", () => {
     ].map(([, name]) => name);
 
     expect(names, "The method regex is matching modifiers or private members.").toEqual(["shown"]);
+  });
+
+  it("CONTROL: a namesake on ANOTHER resource does not reach a method", () => {
+    // Runs the gate's own accounting over a planted source. Reverting the
+    // match to a bare method name (`.create(` anywhere) makes
+    // `apiKeyConnections.create` count as reached via `client.agents.create(`.
+    expect(uncalledIn(["client.agents.create(body);"])).toContain("apiKeyConnections.create");
+  });
+
+  it("CONTROL: a call on the method's own resource reaches it, line-broken or not", () => {
+    // Deleting the `\s*` around the receiver's dots reds the second source —
+    // the chain shape the formatter writes once a call outgrows its line.
+    for (const source of [
+      "client.apiKeyConnections.create(body);",
+      "client\n  .apiKeyConnections\n  .create(body);"
+    ]) {
+      expect(uncalledIn([source]), source).not.toContain("apiKeyConnections.create");
+    }
+  });
+
+  it("CONTROL: a nested receiver is told apart from the top-level one it ends in", () => {
+    // `client.agents.tools` (agentTools) ends in `tools`, which is also
+    // `client.tools` (toolDiscovery), and both declare `get`. Deleting the
+    // look-behind in `receiverCallPattern` makes the first source reach
+    // `toolDiscovery.get`; a hand-written receiver table that drops
+    // `agents.tools` makes it miss `agentTools.get`.
+    const nested = reachedIn(["client.agents.tools.get(agentId, toolId);"]);
+    expect(nested("agentTools", "get")).toBe(true);
+    expect(nested("toolDiscovery", "get")).toBe(false);
+
+    const topLevel = reachedIn(["client.tools.get(toolId);"]);
+    expect(topLevel("toolDiscovery", "get")).toBe(true);
+    expect(topLevel("agentTools", "get")).toBe(false);
+  });
+
+  it("CONTROL: every SDK resource resolves to a receiver", () => {
+    // A resource with no receiver can never be reached, so a broken derivation
+    // would surface as every one of its methods demanding a command. Breaking
+    // `RESOURCE_PROPERTY` empties the map and reds this before that.
+    const unresolved = [...readSdkResourceMethods().keys()].filter((r) => !RECEIVERS.has(r));
+    expect(unresolved, "these resources hang off no client property the scan can find").toEqual([]);
+    expect(RECEIVERS.get("accessCards")).toBe("credentials.cards");
   });
 });

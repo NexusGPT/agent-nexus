@@ -45,7 +45,9 @@ Notes:
   dashboardUrl IS ADDED BY THIS CLI AND IS NOT AN API FIELD. It is the page for
   this agent, so a script never has to assemble one from a path pattern that
   can be renamed underneath it. The skills tab is the same URL with
-  /tabs/skills in place of /tabs/prompt.`
+  /tabs/skills in place of /tabs/prompt.
+  dashboardUrl ends in ?org=<id> when this CLI knows which organization it acted
+  on, so the page opens there whichever organization the browser is in.`
     )
     .action(async (id: string) => {
       try {

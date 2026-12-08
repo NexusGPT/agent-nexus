@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { jsonParsePosition } from "./json-parse-failure";
 import { type McpServerEntry, SERVERS_KEY } from "./mcp-client-config.block";
 import { McpConfigConflictError, McpConfigUnreadableError } from "./mcp-client-config.errors";
 
@@ -41,9 +42,12 @@ export function applyServerEntry(
     try {
       parsed = JSON.parse(raw);
     } catch (error) {
+      // Never V8's message: it quotes a window of the file, and an MCP client
+      // config holds API keys under `env`. Only the position is shown.
+      const position = jsonParsePosition(error);
       throw new McpConfigUnreadableError(
         configPath,
-        error instanceof Error ? error.message : String(error)
+        `${position === "" ? "" : `at ${position}; `}the content is not shown, because it may hold a secret`
       );
     }
     if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {

@@ -28,6 +28,16 @@ export const EVALUATION_CREATE_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const EVALUATION_DATASET_UPLOAD_CONTRACT = {
+  name: "EvaluationDatasetUpload",
+  method: "POST",
+  route: "/public/v1/skills/tasks/:taskId/evaluations/:sessionId/dataset",
+  fields: [
+    { path: "PathVars.taskId", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "PathVars.sessionId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const EVALUATION_FORMATS_CONTRACT = {
   name: "EvaluationFormats",
   method: "GET",

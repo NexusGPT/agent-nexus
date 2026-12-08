@@ -25,6 +25,11 @@ export interface DashboardUrlContext {
   readonly dashboardUrl?: string;
   /** The global `--profile`, so the link follows the environment the request went to. */
   readonly profile?: string;
+  /**
+   * The global `--api-key`. It decides the link's ORGANIZATION, never its host: a
+   * key passed by hand must not inherit the active profile's `orgId`.
+   */
+  readonly apiKey?: string;
   /** The global `--base-url`, so the disagreement check sees the host the request really used. */
   readonly baseUrl?: string;
 }

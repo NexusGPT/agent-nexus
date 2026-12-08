@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 72 leaves, `apps approvals decide` … `channel whatsapp-template test-send`. */
+/** 73 leaves, `apps approvals decide` … `channel whatsapp-template test-send`. */
 export const APPS_TO_CHANNEL: Readonly<Record<string, CommandDisposition>> = {
   // ── apps ───────────────────────────────────────────────────────────────────
   "apps approvals decide": "registration-only",
@@ -101,8 +101,10 @@ export const APPS_TO_CHANNEL: Readonly<Record<string, CommandDisposition>> = {
   "avatar list": "registration-only",
 
   // ── channel ────────────────────────────────────────────────────────────────
+  "channel connect-api-key": "registration-only",
   "channel connect-waba": "registration-only",
   "channel connection create": "registration-only",
+  "channel connection get": "registration-only",
   "channel connection list": "safe",
   "channel setup": "registration-only",
   "channel whatsapp-sender create": "registration-only",

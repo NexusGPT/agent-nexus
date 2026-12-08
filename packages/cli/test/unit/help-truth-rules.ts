@@ -6,6 +6,7 @@
 import { deriveCommandLeaves, isHiddenCommand } from "../../src/command-universe";
 import { resetV1LeafScope, scopeV1LeavesToArgv } from "../../src/commands/v1/leaf-scope";
 import { v1RouteOf } from "../../src/commands/v1/route-registry";
+import { EMPTY_JSON_DOCUMENT } from "../../src/util/json-parse-failure";
 import {
   type BuildCounters,
   buildCounters,
@@ -227,13 +228,17 @@ function readsBodyFromStdin(argv: readonly string[]): boolean {
 /**
  * Is this refusal the scanner's own empty stdin talking, rather than the example?
  *
- * `readAndParseBody` refuses an empty document with `Invalid JSON in --body:` and
- * nothing after the colon. Matching the message rather than the code because the
- * code is the generic `threw` — the throw comes from the CLI's own resolver, not
- * from commander.
+ * `readAndParseBody` refuses an empty document with `Invalid JSON in --body: ` and
+ * `EMPTY_JSON_DOCUMENT`, imported from the resolver's own helper so a reword of
+ * that sentence moves this matcher with it. Matching the message rather than the
+ * code because the code is the generic `threw` — the throw comes from the CLI's
+ * own resolver, not from commander.
  */
 function isEmptyBodyRefusal(outcome: ParseOutcome): boolean {
-  return outcome.kind === "refused" && /Invalid JSON in --body:\s*$/.test(outcome.message);
+  return (
+    outcome.kind === "refused" &&
+    outcome.message.trimEnd().endsWith(`Invalid JSON in --body: ${EMPTY_JSON_DOCUMENT}`)
+  );
 }
 /** Flags that configure the CLI, never a request field. */
 const META_FLAGS = new Set([

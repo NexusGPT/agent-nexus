@@ -28,8 +28,8 @@ Notes:
   Non-text files are dropped before matching runs, so the path axis never
   applies to them: searching an image's EXACT filename answers "No matches",
   which reads as "that file is not in this workspace" when it is sitting there.
-  Confirm with a mount or with "nexus api GET /workspaces/<slug>/files
-  --query path=<dir>" before believing an absence.
+  Confirm with a mount or with "nexus workspace files <slug> --path <dir>"
+  before believing an absence.
   scanned (STDERR, or --json) is how many files were actually opened, not how
   many exist.
   No mount needed, and no local files are read — this runs server-side.

@@ -83,6 +83,15 @@ export const CHAT_TURN_STATUS_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const CHAT_UPLOAD_ATTACHMENTS_CONTRACT = {
+  name: "ChatUploadAttachments",
+  method: "POST",
+  route: "/public/v1/deployments/:deploymentId/chat/attachments",
+  fields: [
+    { path: "PathVars.deploymentId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const DEPLOYMENT_CHAT_SESSION_CREATE_CONTRACT = {
   name: "DeploymentChatSessionCreate",
   method: "POST",

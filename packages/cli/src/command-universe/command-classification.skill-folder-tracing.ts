@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 69 leaves, `skill-folder assign` … `tracing traces`. */
+/** 71 leaves, `skill-folder assign` … `tracing traces`. */
 export const SKILL_FOLDER_TO_TRACING: Readonly<Record<string, CommandDisposition>> = {
   // ── skill-folder ───────────────────────────────────────────────────────────
   "skill-folder assign": "registration-only",
@@ -48,6 +48,7 @@ export const SKILL_FOLDER_TO_TRACING: Readonly<Record<string, CommandDisposition
 
   // ── task-eval ──────────────────────────────────────────────────────────────
   "task-eval dataset add": "registration-only",
+  "task-eval dataset upload": "registration-only",
   "task-eval dataset list": "registration-only",
   "task-eval execute": "registration-only",
   "task-eval formats": "safe",
@@ -100,6 +101,9 @@ export const SKILL_FOLDER_TO_TRACING: Readonly<Record<string, CommandDisposition
   "tracing cost-breakdown": "safe",
   "tracing delete": "registration-only",
   "tracing export": "registration-only",
+  // Under --json it needs --output (its payload is raw CSV/JSON bytes), so the
+  // sweep, which runs a `safe` leaf with --json and nothing else, cannot run it.
+  "tracing export-attribution": "registration-only",
   "tracing export-bulk": "safe",
   "tracing generation": "registration-only",
   "tracing generations": "safe",

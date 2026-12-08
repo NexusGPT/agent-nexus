@@ -24,7 +24,9 @@ Notes:
   liveness check. "external-tool test" is the liveness check.
   dashboardUrl IS ADDED BY THIS CLI AND IS NOT AN API FIELD. It is this tool's
   page, so nothing has to assemble a URL from a path pattern that can be
-  renamed underneath it.`;
+  renamed underneath it.
+  It ends in ?org=<id> when this CLI knows which organization it acted on, so
+  the page opens there whichever organization the browser is in.`;
 
 /** `nexus external-tool get` */
 export function registerExternalToolGetCommand(externalTool: Command, program: Command): Command {

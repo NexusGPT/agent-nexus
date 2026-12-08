@@ -9,6 +9,7 @@ import {
   resolveProfile
 } from "./config";
 import { createContractReporter } from "./contract-warnings";
+import { recordRequestOrganization } from "./request-organization";
 import { createApiDeprecationReporter } from "./route-deprecation-warnings";
 import { type Seconds, timeoutSecondsToMs } from "./timeout-seconds";
 
@@ -101,6 +102,7 @@ export function createClient(opts?: CreateClientOptions): NexusClient {
   // refresh for one tenant's mount would be served from another.
   const organizationId =
     opts?.organizationId ?? resolveOrganization(resolved.profile).organizationId;
+  recordRequestOrganization(organizationId);
 
   return new NexusClient({
     apiKey: opts?.apiKey ?? resolved.profile.apiKey,

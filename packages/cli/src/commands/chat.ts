@@ -9,6 +9,7 @@ import {
   CHAT_TURN_STATUS_CONTRACT,
   DEPLOYMENT_CHAT_SESSION_CREATE_CONTRACT
 } from "./chat.contract.generated";
+import { registerChatAttachCommand } from "./chat/attach.command";
 import { CHAT_HELP } from "./chat/chat-help";
 import { registerChatHistoryCommand } from "./chat/history.command";
 import { registerChatResumeCommand } from "./chat/resume.command";
@@ -47,6 +48,7 @@ export function registerChatCommands(program: Command): void {
 
   const session = registerChatSessionCommand(chat, program);
   const send = registerChatSendCommand(chat, program);
+  registerChatAttachCommand(chat, program);
   const stop = registerChatStopCommand(chat, program);
   const status = registerChatStatusCommand(chat, program);
   const resume = registerChatResumeCommand(chat, program);

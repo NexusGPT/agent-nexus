@@ -8,7 +8,7 @@ export const WORKSPACE_NAMESPACE_HELP = `
 TWO GROUPS OF SUBCOMMAND, AND THEY FAIL FOR OPPOSITE REASONS.
 
   Public API v1 (need a valid key and the network):
-    list · create · rename · delete · search · restore · history · revert · push · pull
+    list · files · create · rename · delete · search · restore · history · revert · push · pull
   This machine's mount registry (no Public API call):
     mount · remount · unmount · status · credential-process
 
@@ -83,10 +83,11 @@ HOW FILES GET OUT: "workspace pull" — a folder as one ZIP unpacked in place, o
 named files one by one — when a mount is not available. The mount is the
 normal way; pull is its inverse the way push is its inverse for writing.
 
-To LIST what is in a workspace without mounting, "workspace search" answers
-server-side — and one raw read gives you a plain directory listing:
+To LIST what is in a workspace without mounting, "workspace files" prints one
+folder at a time, and "workspace search" answers across the whole workspace
+server-side:
 
-  $ nexus api GET /workspaces/<slug>/files --query path=<dir>
+  $ nexus workspace files <slug> --path <dir>
 
 Neither listing needs a mount, which makes them the cheap answer to "is my file
 there" — the question that otherwise drives a mount.`;

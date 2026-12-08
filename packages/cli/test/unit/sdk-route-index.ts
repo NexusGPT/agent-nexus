@@ -126,8 +126,14 @@ function* methodRoutes(bodyText: string): Generator<[string, { method: string; p
     // that needed then resolved `deployment embed-config-update` onto
     // `DeploymentUpdate` — a descriptor for a different route, whose schema
     // then judged the example. A wrong descriptor is worse than none.
+    //
+    // `openStream` is the second verb that sends a `(VERB, path)` pair: a route
+    // whose body the caller reads itself (a CSV export, an SSE stream) is
+    // generated as `this.http.openStream("GET", "…")`. Matching `request*` alone
+    // left every such method unresolved, so `tracing export-attribution` read as
+    // having NO DESCRIPTOR while `TracingAnalyticsExport` was bound to it.
     const call =
-      /this\.http\.request\w*(?:<[\s\S]*?>)?\s*\(\s*"([A-Z]+)"\s*,\s*[`"]([^`"]*)[`"]/.exec(
+      /this\.http\.(?:request\w*|openStream)(?:<[\s\S]*?>)?\s*\(\s*"([A-Z]+)"\s*,\s*[`"]([^`"]*)[`"]/.exec(
         bodyText.slice(from, to)
       );
     if (call) yield [name, { method: call[1]!, path: call[2]! }];

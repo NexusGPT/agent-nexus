@@ -19,6 +19,7 @@ export const CONTRACT_HELP_LEDGER_PART_2 = [
     namespace: "tracing",
     descriptors: [
       "TracingAnalyticsCostBreakdown",
+      "TracingAnalyticsExport",
       "TracingAnalyticsTimeline",
       "TracingExportBulk",
       "TracingExportTrace",
@@ -121,6 +122,7 @@ export const CONTRACT_HELP_LEDGER_PART_2 = [
       "WorkspaceFileHistory",
       "WorkspaceFolderArchive",
       "WorkspaceList",
+      "WorkspaceListFolder",
       "WorkspaceMintMountCredentials",
       "WorkspaceRename",
       "WorkspaceRestore",

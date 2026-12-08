@@ -62,6 +62,7 @@ export const CONTRACT_HELP_LEDGER_PART_3 = [
       "ChatSendMessageStream",
       "ChatResumeStream",
       "ChatHistoryList",
+      "ChatUploadAttachments",
       "ChatStopTurn",
       "ChatTurnStatus",
       "DeploymentChatSessionCreate"
@@ -89,7 +90,13 @@ export const CONTRACT_HELP_LEDGER_PART_3 = [
   },
   {
     namespace: "task-eval",
-    descriptors: ["EvaluationCreate", "EvaluationFormats", "EvaluationJudges", "EvaluationList"]
+    descriptors: [
+      "EvaluationCreate",
+      "EvaluationDatasetUpload",
+      "EvaluationFormats",
+      "EvaluationJudges",
+      "EvaluationList"
+    ]
   },
   {
     // `customer list` is NOT here: its three enums are query parameters with no

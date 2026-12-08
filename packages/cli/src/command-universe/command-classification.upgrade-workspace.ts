@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 68 leaves, `upgrade` … `workspace unmount`. */
+/** 70 leaves, `upgrade` … `workspace unmount`. */
 export const UPGRADE_TO_WORKSPACE: Readonly<Record<string, CommandDisposition>> = {
   // ── upgrade ────────────────────────────────────────────────────────────────
   // Reinstalls the binary the sweep is running. Its `update`, `latest` and `up`
@@ -87,6 +87,7 @@ export const UPGRADE_TO_WORKSPACE: Readonly<Record<string, CommandDisposition>> 
   "workflow node test": "registration-only",
   "workflow node test-payload": "registration-only",
   "workflow node update": "registration-only",
+  "workflow node validate-variables": "registration-only",
   "workflow node variables": "registration-only",
   "workflow node webhook-secret": "registration-only",
   "workflow node-type": "registration-only",
@@ -110,6 +111,7 @@ export const UPGRADE_TO_WORKSPACE: Readonly<Record<string, CommandDisposition>> 
   // ledger, and a `<mountId>` is not a route parameter anything can thread.
   "workspace credential-process": "never-execute",
   "workspace delete": "registration-only",
+  "workspace files": "registration-only",
   "workspace history": "registration-only",
   "workspace list": "safe",
   "workspace mount": "never-execute", // mounts a FUSE drive on the caller's filesystem

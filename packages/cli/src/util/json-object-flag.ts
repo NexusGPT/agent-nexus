@@ -27,6 +27,8 @@
  * would otherwise label a caller's typo as an unknown CLI error.
  */
 
+import { jsonParseFailure } from "./json-parse-failure";
+
 /** The parsed object, or the sentence explaining why it is not one. */
 export type JsonObjectFlag =
   | { readonly object: Record<string, unknown> }
@@ -46,8 +48,9 @@ export function parseJsonObjectFlag(raw: string | undefined, flag: string): Json
   try {
     parsed = JSON.parse(raw);
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
-    return { reason: `${flag} is not valid JSON: ${detail}` };
+    // Never the document, nor V8's message, which can quote it: a tool's
+    // arguments may carry a credential. `./json-parse-failure.ts` owns why.
+    return { reason: jsonParseFailure(flag, raw, error) };
   }
 
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {

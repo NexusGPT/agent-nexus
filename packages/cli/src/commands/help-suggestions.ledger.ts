@@ -178,7 +178,7 @@ export interface HelpSuggestion {
  * number. That is the friction, and it is the feature — a figure nobody has to
  * update is a figure nobody can trust.
  */
-export const PLACED_COUNT = 209;
+export const PLACED_COUNT = 208;
 
 /**
  * The DENOMINATOR of "N of 235" — the audit's own total, as a CEILING.
@@ -1690,9 +1690,9 @@ export const HELP_SUGGESTIONS: readonly HelpSuggestion[] = [
     target: "task-eval formats",
     summary:
       "say what these formats are FOR — the CLI exposes no dataset import command, so csv/json/jsonl are only usable outside `nexus task-eval dataset`.",
-    state: "placed",
-    leaf: "task-eval dataset add",
-    probe: "lists are not accepted by any"
+    state: "obsolete",
+    reason:
+      'the premise is dead: "task-eval dataset upload" is the dataset import command, so the formats ARE usable inside the namespace. What the formats are FOR now lives on "task-eval formats" itself, which says the upload picks its parser from the file extension, parses exactly the formats listed, and refuses any other.'
   },
   {
     id: "task-eval-06",

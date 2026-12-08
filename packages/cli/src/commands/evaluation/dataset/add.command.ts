@@ -12,10 +12,8 @@ Examples:
   $ nexus task-eval dataset add 11111111-1111-4111-8111-111111111111 22222222-2222-4222-8222-222222222222 --body dataset-row.json
 
 Notes:
-  ONE CALL, ONE ROW. This is the only way to fill a dataset from the CLI — there
-  is no import command and no file argument here, so a 100-row dataset is 100
-  calls. The extensions "task-eval formats" lists are not accepted by any
-  command in this namespace.
+  ONE CALL, ONE ROW, APPENDED. A whole dataset from one CSV or JSON file is
+  "task-eval dataset upload" — which REPLACES every row this command added.
   metadata IS ACCEPTED AND NOT STORED. The body schema takes it, the call
   answers 201, and every later read of that row shows metadata null. Put
   anything you need to keep inside "input" instead.

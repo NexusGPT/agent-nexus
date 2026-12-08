@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 
 import { resolveDashboardHost } from "../../dashboard-host";
+import { withDashboardOrganization } from "../../dashboard-organization";
 import { handleError } from "../../errors";
 import { color, isJsonMode, printSuccess } from "../../output";
 import { openUrl } from "../../util/open-url";
@@ -27,13 +28,15 @@ Notes:
   Account step reads completed once the connection carries a wabaId.
   There is no headless path. On a server with no browser the command still
   exits 0, so print the URL and finish the flow somewhere with a screen.
+  The URL ends in ?org=<id> when this CLI knows which organization you act on,
+  so the page opens there whichever organization the browser is in.
   Create the messaging connection first — this links Meta to that connection.`
     )
     .action(async () => {
       try {
         const globals = program.optsWithGlobals();
         const dashboardUrl = resolveDashboardHost(globals);
-        const url = `${dashboardUrl}/app/connect-waba`;
+        const url = withDashboardOrganization(`${dashboardUrl}/app/connect-waba`, globals);
         // The url is the only thing worth having here, and it was reachable ONLY
         // by reading four lines of prose off stdout. On a machine with no
         // browser — which the Notes above say is the normal case — that made the

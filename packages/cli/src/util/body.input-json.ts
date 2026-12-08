@@ -1,3 +1,4 @@
+import { jsonParseFailure } from "./json-parse-failure";
 import { resolveInputValue } from "./stdin";
 
 /**
@@ -22,9 +23,7 @@ export async function resolveInputJson(
 
   try {
     return JSON.parse(jsonStr);
-  } catch {
-    throw new Error(
-      `Invalid JSON in ${flagName}: ${jsonStr.length > 120 ? jsonStr.slice(0, 120) + "…" : jsonStr}`
-    );
+  } catch (err) {
+    throw new Error(jsonParseFailure(flagName, jsonStr, err));
   }
 }

@@ -70,7 +70,8 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
       "WorkflowNodeReplaceTrigger",
       "WorkflowBatchExecute",
       "WorkflowEdgeCreate",
-      "WorkflowGetWebhookSecret"
+      "WorkflowGetWebhookSecret",
+      "WorkflowOverviewValidateNodeVariables"
     ]
   },
   {
@@ -90,7 +91,10 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
   {
     namespace: "channel",
     descriptors: [
+      "ApiKeyConnectionCreate",
       "ChannelConnectionCreate",
+      "ChannelConnectionGet",
+      "ChannelConnectionList",
       "ChannelSetupAutoProvision",
       "ChannelWhatsappTemplateApprovalSubmit",
       "ChannelWhatsappTemplateCreate"
@@ -98,7 +102,12 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
   },
   {
     namespace: "conversation",
-    descriptors: ["ConversationGet", "ConversationList", "ConversationUpdateStatuses"]
+    descriptors: [
+      "ConversationGet",
+      "ConversationList",
+      "ConversationUpdateStatuses",
+      "CallRecordingGet"
+    ]
   },
   {
     namespace: "document",

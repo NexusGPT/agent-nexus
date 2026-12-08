@@ -27,6 +27,14 @@ export const TRACING_ANALYTICS_COST_BREAKDOWN__PARAMS_BUCKET = {
   ]
 } as const satisfies ContractEnum;
 
+export const TRACING_ANALYTICS_EXPORT__PARAMS_FORMAT = {
+  path: "TracingAnalyticsExport.Params.format",
+  contractValues: [
+    "json",
+    "csv"
+  ]
+} as const satisfies ContractEnum;
+
 export const TRACING_ANALYTICS_TIMELINE__PARAMS_GRANULARITY = {
   path: "TracingAnalyticsTimeline.Params.granularity",
   contractValues: [
@@ -147,6 +155,21 @@ export const TRACING_ANALYTICS_COST_BREAKDOWN_CONTRACT = {
     { path: "Params.endDate", slot: "Params", type: "string", required: false, depth: 0 },
     { path: "Params.groupBy", slot: "Params", type: "unknown", required: false, depth: 0 },
     { path: "Params.bucket", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["hour", "day", "week"] }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const TRACING_ANALYTICS_EXPORT_CONTRACT = {
+  name: "TracingAnalyticsExport",
+  method: "GET",
+  route: "/public/v1/tracing/analytics/export",
+  fields: [
+    { path: "Params.format", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["json", "csv"] },
+    { path: "Params.startDate", slot: "Params", type: "string", required: false, depth: 0 },
+    { path: "Params.endDate", slot: "Params", type: "string", required: false, depth: 0 },
+    { path: "Params.deploymentId", slot: "Params", type: "string", required: false, depth: 0 },
+    { path: "Params.customerId", slot: "Params", type: "string", required: false, depth: 0 },
+    { path: "Params.agentId", slot: "Params", type: "string", required: false, depth: 0 },
+    { path: "Params.workflowExecutionId", slot: "Params", type: "string", required: false, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;
 

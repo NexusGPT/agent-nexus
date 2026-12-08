@@ -228,7 +228,14 @@ const gate = shrinkOnlyLedger({
   // `permissions access` declares its own, so it leaves this ledger with a stated
   // reason rather than an unprovable method.
   //
-  // 335 -> 338 for three bound writes (NEX-8222), each `bound-but-mutates`:
+  // 335 -> 337: `chat attach` (POST `ChatUploadAttachments`) and `task-eval
+  // dataset upload` (POST `EvaluationDatasetUpload`), both `bound-but-mutates`.
+  // Both ARE bound, so the remedy this gate offers is already applied; each
+  // takes a required id and writes — one stores files under a minted chat
+  // session, the other replaces a session's dataset — and the harness threads
+  // only a GET. The residue is the correct answer for a write, not a missing
+  // binding.
+  // 337 -> 340 for three bound writes (NEX-8222), each `bound-but-mutates`:
   // `deployment avatar-session-end <deployment-id> <session-id>` binds
   // `DeploymentAvatarSessionEnd`, a POST; `vault set <provider>` binds
   // `VaultSecretPut`, a PUT; `vault delete <provider>` binds `VaultSecretDelete`,
@@ -238,7 +245,7 @@ const gate = shrinkOnlyLedger({
   // call, or replace or delete a provider key its whole organization runs on.
   // `deployment avatar-session` is not a fourth row because it is
   // `never-execute`, which is outside this population altogether.
-  ceiling: 338,
+  ceiling: 340,
   remedy:
     "Add a `bindCommand(...)` call to the leaf so its HTTP method is provable, or declare it " +
     "in `id-graph.leaf-residue.ts` with the refusal verbatim. Regenerating the ledger " +

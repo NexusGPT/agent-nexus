@@ -75,17 +75,13 @@ Notes:
 
     $ nexus api GET /agents --query page=1 --query limit=5 | jq '.meta'
 
-  SOME ROUTES HAVE NO TYPED COMMAND AT ALL, AND ONE OF THEM IS THE ONLY WAY TO
-  SEE INSIDE A WORKSPACE. "nexus workspace" can list, create, rename, delete,
-  restore, mount, unmount and report status — it cannot list a workspace's
-  FILES. That read exists only here:
+  SOME ROUTES HAVE NO TYPED COMMAND AT ALL, and this is the door to them with
+  the same key and the same envelope. A route that pages with continuationToken
+  rather than page/limit takes the token back as a query — the workspace folder
+  listing, which "nexus workspace files" prints as a table, is one:
 
-    $ nexus api GET /workspaces/<slug>/files --query path=<dir>
-
-  path defaults to the workspace root when omitted. It is what proves a write
-  through a mount actually landed, and it pages with continuationToken rather
-  than with page/limit — pass the token back:
-    --query continuationToken=<token-from-the-previous-response>
+    $ nexus api GET /workspaces/<slug>/files --query path=<dir> \\
+        --query continuationToken=<token-from-the-previous-response>
 
   THE METHOD IS NOT VALIDATED LOCALLY. Whatever you type is uppercased and
   sent, so a typo travels to the server and comes back as a bare 400 that never

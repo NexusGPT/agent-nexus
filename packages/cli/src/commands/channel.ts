@@ -1,5 +1,6 @@
 import { Command } from "commander";
 
+import { registerChannelConnectApiKeyCommand } from "./channel/connect-api-key.command";
 import { registerChannelConnectWabaCommand } from "./channel/connect-waba.command";
 import { registerChannelConnectionCommands } from "./channel/connection/connection.commands";
 import { registerChannelSetupCommand } from "./channel/setup.command";
@@ -25,6 +26,10 @@ WhatsApp, in the order the pieces have to arrive:
   4. channel whatsapp-sender create   registers the number, Meta must approve
   5. nexus deployment create --type WHATSAPP
 
+A Telegram bot, a Slack bot or your own Twilio account is one step instead:
+"channel connect-api-key" stores the token and prints the id that
+"deployment create" takes as apiKeyConnectionId.
+
 Two things here reach the outside world and cannot be undone from the CLI:
 "whatsapp-template test-send" sends a real billed message to a real phone, and
 "whatsapp-template create --submit" files the template with Meta.
@@ -48,6 +53,7 @@ phone_numbers:read / :write / :delete instead.`
 
   registerChannelSetupCommand(channel, program);
   registerChannelConnectWabaCommand(channel, program);
+  registerChannelConnectApiKeyCommand(channel, program);
   registerChannelConnectionCommands(channel, program);
   registerChannelWhatsappSenderCommands(channel, program);
   registerChannelWhatsappTemplateCommands(channel, program);

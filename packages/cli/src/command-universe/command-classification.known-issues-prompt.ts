@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 45 leaves, `known-issues` … `prompt graph`. */
+/** 50 leaves, `known-issues` … `prompt graph`. */
 export const KNOWN_ISSUES_TO_PROMPT: Readonly<Record<string, CommandDisposition>> = {
   // ── known-issues ───────────────────────────────────────────────────────────
   // A read, and it mutates nothing — but it takes a REQUIRED positional, so the

@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { MIN_V8_NEEDLE, v8QuotedNeedle } from "../util/v8-quoted-needle.testkit";
 import { ok, refusal, run, startStub, type Stub, TEST_API_KEY } from "./vault/api-stub.testkit";
 
 /**
@@ -16,16 +17,17 @@ import { ok, refusal, run, startStub, type Stub, TEST_API_KEY } from "./vault/ap
  *
  * The API returns metadata only, so "the CLI prints the response" reads as
  * safe. It is not the whole surface. A CLI can leak a value the server never
- * sends back, from its own side, and this one had a path that did: the shared
- * `--body` resolver reports unparseable JSON by QUOTING THE DOCUMENT, up to 120
- * characters of it. That is good help for a deployment patch and, for this
- * command, prints the key an operator just mistyped a brace around.
+ * sends back, from its own side: a refusal for unparseable JSON that quoted the
+ * document, or forwarded V8's own parse message, would print the key an
+ * operator just mistyped a brace around. `util/json-parse-failure.ts` is what
+ * keeps the shared `--body` resolver from doing either.
  *
  * So every case below runs the real root program against a loopback server and
  * searches EVERYTHING it wrote (`console.log`, `console.error`, and both
- * `process.std*` streams) for the secret. The CONTROL at the foot proves the
- * search can find one: the same malformed body through a command that uses the
- * shared resolver unguarded DOES print it.
+ * `process.std*` streams) for NEEDLE — the part of the secret V8's parse
+ * message quotes, which is shorter than the secret. The CONTROLS at the foot
+ * prove the needle is long enough to mean something and that the capture sees
+ * it when the command does print it.
  *
  * ── THIS CLI HAS NO VERBOSE FLAG ────────────────────────────────────────────
  *
@@ -36,9 +38,17 @@ import { ok, refusal, run, startStub, type Stub, TEST_API_KEY } from "./vault/ap
  * with the secret in flight; the hostile-response case drives the second.
  */
 
-/** Assembled, never spelled: long enough that a partial quote would still match. */
+/** Assembled, never spelled. A partial quote misses it whole, so arms search for NEEDLE. */
 const SECRET = ["rw", "live", "9f3b7c21d4", "must", "never", "be", "printed"].join("_");
 const BODY = { secrets: { apiKey: SECRET }, label: "production" };
+/**
+ * What every "leaked" arm searches for: the head of SECRET that V8's own parse
+ * error quotes when the secret is the bare body (the "a bare key" row below).
+ * V8 quotes a truncated window, so a forwarded `err.message` carries this and
+ * never the full SECRET — a full-SECRET search passes over that leak. Derived
+ * from V8 at run time; see `util/v8-quoted-needle.testkit.ts`.
+ */
+const NEEDLE = v8QuotedNeedle(SECRET, SECRET);
 
 const STORED = {
   provider: "runway",
@@ -106,7 +116,9 @@ describe.each(MODES)("vault set in %s mode", (_mode, flags) => {
           body: JSON.stringify(BODY)
         }
       ]);
-      expect({ exitCode: result.exitCode, leaked: result.all.includes(SECRET) }).toEqual({
+      // Mutation that reds `leaked`: print the request body, or the stored
+      // response unfiltered — either carries SECRET, and so NEEDLE.
+      expect({ exitCode: result.exitCode, leaked: result.all.includes(NEEDLE) }).toEqual({
         exitCode: 0,
         leaked: false
       });
@@ -129,10 +141,11 @@ describe.each(MODES)("vault set in %s mode", (_mode, flags) => {
 
     const result = await run(stub, [...flags, "vault", "set", "runway", "--body", goodFile]);
 
+    // Mutation that reds `leaked`: echo the request body into the refusal.
     expect({
       exitCode: result.exitCode,
       namesTheCode: result.all.includes(code),
-      leaked: result.all.includes(SECRET)
+      leaked: result.all.includes(NEEDLE)
     }).toEqual({ exitCode: 5, namesTheCode: true, leaked: false });
   });
 
@@ -146,10 +159,13 @@ describe.each(MODES)("vault set in %s mode", (_mode, flags) => {
   ])("refuses %s locally: nothing is sent and nothing is quoted", async (_form, body) => {
     const result = await run(stub, [...flags, "vault", "set", "runway", "--body", body()]);
 
+    // Mutation that reds `leaked`: forward V8's `err.message` from
+    // `jsonParseFailure` — the bare-key row then prints NEEDLE, and never the
+    // full SECRET, which is why the arm searches for the needle.
     expect({
       sent: stub.seen.length,
       exitCode: result.exitCode,
-      leaked: result.all.includes(SECRET),
+      leaked: result.all.includes(NEEDLE),
       saysWhy: result.all.includes("not shown")
     }).toEqual({ sent: 0, exitCode: 5, leaked: false, saysWhy: true });
   });
@@ -168,7 +184,8 @@ describe.each(MODES)("vault set in %s mode", (_mode, flags) => {
       attempts: stub.seen.length,
       announcedTheRetry: result.stderr.includes("Retrying"),
       exitCode: result.exitCode,
-      leaked: result.all.includes(SECRET)
+      // Mutation that reds this: put the request body in the retry notice.
+      leaked: result.all.includes(NEEDLE)
     }).toEqual({ attempts: 2, announcedTheRetry: true, exitCode: 0, leaked: false });
   });
 
@@ -179,7 +196,8 @@ describe.each(MODES)("vault set in %s mode", (_mode, flags) => {
 
     const result = await run(stub, [...flags, "vault", "set", "runway", "--body", goodFile]);
 
-    expect({ exitCode: result.exitCode, leaked: result.all.includes(SECRET) }).toEqual({
+    // Mutation that reds this: print `stored` instead of `printableVaultMetadata(stored)`.
+    expect({ exitCode: result.exitCode, leaked: result.all.includes(NEEDLE) }).toEqual({
       exitCode: 0,
       leaked: false
     });
@@ -197,30 +215,35 @@ describe("vault list", () => {
       expect({
         exitCode: result.exitCode,
         listsTheProvider: result.stdout.includes("runway"),
-        leaked: result.all.includes(SECRET)
+        // Mutation that reds this: print each listed row unfiltered.
+        leaked: result.all.includes(NEEDLE)
       }).toEqual({ exitCode: 0, listsTheProvider: true, leaked: false });
     }
   );
 });
 
 describe("CONTROL: the capture can see a leak", () => {
-  it("the shared --body resolver DOES quote a malformed body, on a command that is not guarded", async () => {
-    // Every assertion above is "the secret was not found", which is also what a
-    // capture that sees nothing reports. `deployment update` reads `--body`
-    // through the same resolver with no guard, so the same malformed document
-    // is quoted back. If this ever stops containing the value, the absences
-    // above have stopped meaning anything.
-    const result = await run(stub, [
-      "deployment",
-      "update",
-      "11111111-1111-4111-8111-111111111111",
-      "--body",
-      `{"name":"${SECRET}"`
-    ]);
+  it("V8 quotes enough of SECRET for NEEDLE to identify it", () => {
+    // Every "leaked" arm searches for NEEDLE. Reds if V8 stops quoting the bad
+    // token, or quotes fewer than MIN_V8_NEEDLE of its characters — at which
+    // point every absence above would be asserting nothing.
+    expect(NEEDLE.length).toBeGreaterThanOrEqual(MIN_V8_NEEDLE);
+  });
 
-    expect({ sent: stub.seen.length, quoted: result.all.includes(SECRET) }).toEqual({
-      sent: 0,
-      quoted: true
+  it("NEEDLE printed by the command reaches the capture the arms search", async () => {
+    // Every assertion above is "NEEDLE was not found", which is also what a
+    // capture that sees nothing reports. The shared --body resolver no longer
+    // quotes a malformed document, so this drives the one place `vault set`
+    // legitimately prints server text — the stored label — with SECRET in it.
+    // Mutation that reds this: drop stdout from the testkit's `all`, or stop
+    // capturing `console.log`.
+    stub.answers.push(ok({ ...STORED, label: SECRET }));
+
+    const result = await run(stub, ["--json", "vault", "set", "runway", "--body", goodFile]);
+
+    expect({ exitCode: result.exitCode, seen: result.all.includes(NEEDLE) }).toEqual({
+      exitCode: 0,
+      seen: true
     });
   });
 });

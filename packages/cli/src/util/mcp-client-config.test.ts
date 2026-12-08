@@ -12,6 +12,11 @@ import {
   McpConfigUnreadableError,
   resolveClientTarget
 } from "./mcp-client-config";
+import { MIN_V8_NEEDLE, v8QuotedNeedle } from "./v8-quoted-needle.testkit";
+
+/** A key the user's config holds, as the bare token a half-edited file trips V8 on. */
+const PLANTED_KEY = "PLANTED-mcp-env-key-41c8";
+const KEY_IN_ENV = `{"mcpServers":{"other":{"env":{"API_KEY":${PLANTED_KEY}}}}}`;
 
 /**
  * WRITING INTO SOMEBODY ELSE'S CONFIG FILE, AND THE TWO WAYS THAT DESTROYS WORK.
@@ -144,6 +149,29 @@ describe("applying the block to a host's config", () => {
       McpConfigUnreadableError
     );
     expect(fs.readFileSync(target, "utf-8")).toBe("{ this is half-edited");
+  });
+
+  it("CONTROL: V8's parse error for the planted key quotes enough of it to be a needle", () => {
+    // Without this, the arm below passes over a V8 that quotes nothing.
+    expect(v8QuotedNeedle(PLANTED_KEY, KEY_IN_ENV).length).toBeGreaterThanOrEqual(MIN_V8_NEEDLE);
+  });
+
+  it("does not quote the config it refuses — an MCP config holds API keys under env", () => {
+    // Mutation that reds this: pass `error.message` back into McpConfigUnreadableError
+    // in mcp-client-config.apply.ts. V8 quotes only a window of the file, so the
+    // arm searches for that window's share of the key, never the full key.
+    const target = path.join(dir, ".mcp.json");
+    fs.writeFileSync(target, KEY_IN_ENV);
+    const err = (() => {
+      try {
+        applyServerEntry(target, "nexus", entry, { force: true });
+      } catch (e) {
+        return e;
+      }
+      return null;
+    })();
+    expect(err).toBeInstanceOf(McpConfigUnreadableError);
+    expect((err as Error).message).not.toContain(v8QuotedNeedle(PLANTED_KEY, KEY_IN_ENV));
   });
 
   it("refuses a top level that is not an object, for the same reason", () => {

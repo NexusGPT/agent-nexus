@@ -116,7 +116,11 @@ export const GENERATED_NAMESPACE_LEDGER = [
       "DeploymentCreate",
       "DeploymentUpdate",
       "DeploymentUpdateEmbedConfig",
-      "DeploymentWhatsappTemplateAttach"
+      "DeploymentWhatsappTemplateAttach",
+      // The live video avatar pair. Both project only path parameters: the mint
+      // takes no body, and neither takes a query.
+      "DeploymentAvatarSessionCreate",
+      "DeploymentAvatarSessionEnd"
     ]
   },
   {
@@ -570,6 +574,18 @@ export const GENERATED_NAMESPACE_LEDGER = [
     // so its rendered block is the Path section alone.
     namespace: "mcp-server",
     descriptors: ["McpServerList", "McpServerGet", "McpServerToolCall", "McpServerSync"]
+  },
+  {
+    // The organization's own provider keys. The two reads project ZERO fields
+    // and the two writes project `PathVars.provider` (and the put its body), so
+    // the namespace is not a `no-projected-fields` block: see the `mcp-server`
+    // entry above for why one projecting descriptor is enough.
+    //
+    // `avatar` is NOT here, and that is the block this comment distinguishes it
+    // from: its only descriptor, `AvatarRunwayList`, projects nothing, so it is
+    // recorded in `contract-help/blocked-descriptors.ts` beside `ModelList`.
+    namespace: "vault",
+    descriptors: ["VaultProviderList", "VaultSecretList", "VaultSecretPut", "VaultSecretDelete"]
   }
 ] as const satisfies readonly LedgerEntry[];
 

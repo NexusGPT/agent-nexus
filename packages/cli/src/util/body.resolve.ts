@@ -68,6 +68,17 @@ export async function resolveRequiredBody(raw: string): Promise<Record<string, u
   return pending;
 }
 
+/**
+ * `--body` did not parse as JSON.
+ *
+ * A class of its own because the message QUOTES THE DOCUMENT, up to 120
+ * characters of it. That is the right help for almost every command and the
+ * wrong one for a command whose body is a credential (`vault set`): such a
+ * caller catches this type and reports the failure without the quote. Matching
+ * on the message text instead would unbind silently the day it is reworded.
+ */
+export class BodyJsonParseError extends Error {}
+
 async function readAndParseBody(raw: string): Promise<Record<string, unknown>> {
   let jsonStr: string;
 
@@ -89,7 +100,7 @@ async function readAndParseBody(raw: string): Promise<Record<string, unknown>> {
   try {
     return JSON.parse(jsonStr) as Record<string, unknown>;
   } catch {
-    throw new Error(
+    throw new BodyJsonParseError(
       `Invalid JSON in --body: ${jsonStr.length > 120 ? jsonStr.slice(0, 120) + "…" : jsonStr}`
     );
   }

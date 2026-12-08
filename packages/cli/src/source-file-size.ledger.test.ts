@@ -165,7 +165,7 @@ const CEILING_LINES = 150;
  * pinned to EQUALITY in both directions, so a stale one reds either way.
  */
 const LEDGER: Readonly<Record<string, number>> = {
-  "cli-surface.generated.ts": 1142,
+  "cli-surface.generated.ts": 1156,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -178,10 +178,10 @@ const LEDGER: Readonly<Record<string, number>> = {
   // would mean moving an unrelated concern out to make room: the wrong reason.
   "commands/channel.contract.generated.ts": 167,
   "commands/collection.contract.generated.ts": 174,
-  "commands/contract-help.ledger.ts": 584,
+  "commands/contract-help.ledger.ts": 600,
   "commands/conversation.contract.generated.ts": 168,
   "commands/customer.contract.generated.ts": 151,
-  "commands/deployment.contract.generated.ts": 304,
+  "commands/deployment.contract.generated.ts": 323,
   "commands/eval.contract.generated.ts": 219,
   "commands/help-suggestions.ledger.ts": 2258,
   "commands/permissions.contract.generated.ts": 167,
@@ -190,11 +190,11 @@ const LEDGER: Readonly<Record<string, number>> = {
   "commands/task.contract.generated.ts": 284,
   "commands/tracing.contract.generated.ts": 232,
   "commands/tracks.contract.generated.ts": 581,
-  "docs-page.frontmatter.ts": 378,
+  "docs-page.frontmatter.ts": 390,
   "id-graph.leaf-residue.ts": 161,
-  "id-graph.uncovered.generated.ts": 357,
-  "json-shape.generated.ts": 474,
-  "probe-barrier.ts": 642
+  "id-graph.uncovered.generated.ts": 360,
+  "json-shape.generated.ts": 481,
+  "probe-barrier.ts": 666
 };
 
 /**

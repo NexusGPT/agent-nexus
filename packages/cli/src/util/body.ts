@@ -26,4 +26,9 @@ export {
   readStringField
 } from "./body.fields";
 export { resolveInputJson } from "./body.input-json";
-export { resetResolvedBodies, resolveBody, resolveRequiredBody } from "./body.resolve";
+export {
+  BodyJsonParseError,
+  resetResolvedBodies,
+  resolveBody,
+  resolveRequiredBody
+} from "./body.resolve";

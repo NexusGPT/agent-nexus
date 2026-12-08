@@ -7,10 +7,10 @@ import type { JsonShapeId } from "./json-shape-help";
  * reaches. `commands/json-shape.scan.ts` holds the derivation and what it refuses to answer;
  * `json-shape-help.ts` holds the sentence each shape renders into `--help`.
  *
- * 450 of 1062 leaves are answered here. The
+ * 457 of 1076 leaves are answered here. The
  * rest carry NO shape line, which is the honest output rather than a gap:
  *
- *    503  no-registration
+ *    510  no-registration
  *      0  ambiguous
  *     86  writes-its-own-json
  *      6  no-printer
@@ -88,6 +88,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "auth unpin": "success",
   "auth use-org": "success",
   "auth whoami": "success",
+  "avatar list": "envelope",
   "channel connect-waba": "success",
   "channel connection list": "array",
   "channel whatsapp-sender get": "record",
@@ -154,6 +155,8 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "customer list": "list",
   "customer note": "success",
   "customer update": "success",
+  "deployment avatar-session": "envelope",
+  "deployment avatar-session-end": "success",
   "deployment create": "success",
   "deployment duplicate": "success",
   "deployment embed-config": "record",
@@ -427,6 +430,10 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "user-group list": "list",
   "user-group remove-member": "record",
   "user-group update": "success",
+  "vault delete": "success",
+  "vault list": "envelope",
+  "vault providers": "envelope",
+  "vault set": "record",
   "version create": "success",
   "version delete": "success",
   "version get": "record",

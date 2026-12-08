@@ -19,6 +19,7 @@ import { ANALYTICS_ROUTES } from "./analytics.generated";
 import { ANALYTICS_REPORTS_ROUTES } from "./analytics-reports.generated";
 import { API_KEY_CONNECTIONS_ROUTES } from "./api-key-connections.generated";
 import { ASSETS_ROUTES } from "./assets.generated";
+import { AVATARS_ROUTES } from "./avatars.generated";
 import { CALLS_ROUTES } from "./calls.generated";
 import { CHANNELS_ROUTES } from "./channels.generated";
 import { CHAT_ROUTES } from "./chat.generated";
@@ -59,6 +60,7 @@ import { TOOL_DISCOVERY_ROUTES } from "./tool-discovery.generated";
 import { TRACING_ROUTES } from "./tracing.generated";
 import { TRACKS_ROUTES } from "./tracks.generated";
 import { USER_GROUPS_ROUTES } from "./user-groups.generated";
+import { VAULT_ROUTES } from "./vault.generated";
 import { VIBE_ROUTES } from "./vibe.generated";
 import { WORKFLOW_BATCH_ROUTES } from "./workflow-batch.generated";
 import { WORKFLOW_BUILDER_ROUTES } from "./workflow-builder.generated";
@@ -84,6 +86,7 @@ export const V1_ROUTE_COMMANDS: readonly V1RouteCommand[] = [
   ...ANALYTICS_ROUTES,
   ...API_KEY_CONNECTIONS_ROUTES,
   ...ASSETS_ROUTES,
+  ...AVATARS_ROUTES,
   ...CALLS_ROUTES,
   ...CHANNELS_ROUTES,
   ...CHAT_ROUTES,
@@ -124,6 +127,7 @@ export const V1_ROUTE_COMMANDS: readonly V1RouteCommand[] = [
   ...TRACING_ROUTES,
   ...TRACKS_ROUTES,
   ...USER_GROUPS_ROUTES,
+  ...VAULT_ROUTES,
   ...VIBE_ROUTES,
   ...WORKFLOW_BATCH_ROUTES,
   ...WORKFLOW_BUILDER_ROUTES,

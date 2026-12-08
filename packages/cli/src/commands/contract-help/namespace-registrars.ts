@@ -44,6 +44,7 @@ import { registerToolCommands } from "../tool";
 import { registerTracingCommands } from "../tracing";
 import { registerTracksCommands } from "../tracks";
 import { registerUserGroupCommands } from "../user-group";
+import { registerVaultCommands } from "../vault";
 import { registerVersionCommands } from "../version";
 import { registerWorkflowCommands } from "../workflow";
 import { registerWorkspaceCommands } from "../workspace";
@@ -116,5 +117,6 @@ export const NAMESPACE_REGISTRARS: Record<GeneratedNamespaceName, (program: Comm
   score: registerScoreCommands,
   prompt: registerPromptCommands,
   eval: registerEvalCommands,
-  "mcp-server": registerMcpServerCommands
+  "mcp-server": registerMcpServerCommands,
+  vault: registerVaultCommands
 };

@@ -75,6 +75,17 @@ export const BLOCKED_DESCRIPTORS: readonly BlockedDescriptor[] = [
     unreachable: []
   },
   {
+    // `avatar` IS THE THIRD MEMBER OF `model`'s CLASS: one leaf, one descriptor,
+    // `GET /public/v1/avatars/runway`, with no path parameter, query or body.
+    // The provider is a literal path segment, not a parameter, so there is
+    // nothing to project. A second provider arriving as `:provider` would give
+    // the namespace a field and move this record into the ledger.
+    descriptor: "AvatarRunwayList",
+    reason: "no-projected-fields",
+    leaf: "avatar list",
+    unreachable: []
+  },
+  {
     // `auth` IS THE SECOND MEMBER OF `model`'s CLASS, and it took a lane reading
     // the projection to see it: this namespace looks local — login, logout,
     // switch, pin, list and status touch nothing but the profile file on disk —

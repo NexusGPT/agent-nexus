@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 64 leaves, `upgrade` … `workspace unmount`. */
+/** 68 leaves, `upgrade` … `workspace unmount`. */
 export const UPGRADE_TO_WORKSPACE: Readonly<Record<string, CommandDisposition>> = {
   // ── upgrade ────────────────────────────────────────────────────────────────
   // Reinstalls the binary the sweep is running. Its `update`, `latest` and `up`
@@ -37,6 +37,24 @@ export const UPGRADE_TO_WORKSPACE: Readonly<Record<string, CommandDisposition>> 
   "user-group list": "safe-with-fixture",
   "user-group remove-member": "registration-only",
   "user-group update": "registration-only",
+
+  // ── vault ──────────────────────────────────────────────────────────────────
+  // `set` and `delete` replace or remove a provider key for a whole
+  // organization. `providers` and `list` are reads needing no input, and they
+  // are held back by a SCOPE rather than by their shape, for the reason
+  // `tracks event feed` is: both need `vault:read`, which no other scope
+  // implies and no swept leaf requires, so nothing has established that the
+  // sweep's key carries it. A key without it answers 403, which the skip grep
+  // does not match. The promotion test is a scope probe under the CI key:
+  //
+  //   nexus vault providers --json      # 200 under the CI key
+  //   nexus deployment list --json      # control, already swept
+  //
+  // Both 200 under the SAME credential and the two reads become `safe`.
+  "vault delete": "registration-only",
+  "vault list": "registration-only",
+  "vault providers": "registration-only",
+  "vault set": "registration-only",
 
   // ── version ────────────────────────────────────────────────────────────────
   "version create": "registration-only",

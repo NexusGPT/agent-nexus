@@ -9,6 +9,7 @@ Examples:
   $ nexus deployment update 11111111-1111-4111-8111-111111111111 --active false
   $ nexus deployment update 11111111-1111-4111-8111-111111111111 --agent-id 44444444-4444-4444-8444-444444444444
   $ nexus deployment update 11111111-1111-4111-8111-111111111111 --body '{"name":"Renamed"}'
+  $ nexus deployment update 11111111-1111-4111-8111-111111111111 --body '{"settings":{"avatarSettings":{"enabled":true,"setup":"voice_relay_runway","avatar":{"type":"custom","avatarId":"22222222-2222-4222-8222-222222222222"},"maxCallSeconds":300,"maxConcurrentCalls":1}}}'
 
 Notes:
   Pass "null" as string to clear a field (e.g., --agent-id null to detach, --description null to clear).
@@ -29,6 +30,13 @@ Notes:
   A VALUE THAT IS NOT A JSON OBJECT ON BOTH SIDES REPLACES RATHER THAN MERGING.
   That is what keeps a list clearable — {"securitySettings":{"allowedDomains":
   []}} stores the empty array instead of reading as an omission.
+
+  THE LIVE VIDEO AVATAR IS THE avatarSettings GROUP, ON AN EMBED OR API
+  DEPLOYMENT. The last example above turns it on. VOICE MUST BE ON TOO: an
+  avatar call is the deployment's voice call with a face, so it is refused
+  until settings.voiceSettings.enabled is true as well, and until "avatar" is
+  not null. maxCallSeconds is 10 to 1800 and maxConcurrentCalls 1 to 50. The
+  avatar id comes from "nexus avatar list".
 
   phoneNumberId, oauthConnectionId and apiKeyConnectionId REBIND the
   deployment when sent in --body. Send JSON null to unbind one.

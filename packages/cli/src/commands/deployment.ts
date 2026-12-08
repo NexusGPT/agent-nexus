@@ -1,5 +1,7 @@
 import { Command } from "commander";
 
+import { registerDeploymentAvatarSessionCommand } from "./deployment/avatar-session.command";
+import { registerDeploymentAvatarSessionEndCommand } from "./deployment/avatar-session-end.command";
 import { registerDeploymentCreateCommand } from "./deployment/create.command";
 import { registerDeploymentDeleteCommand } from "./deployment/delete.command";
 import { registerDeploymentDuplicateCommand } from "./deployment/duplicate.command";
@@ -33,7 +35,8 @@ Two facts decide whether a create works at all:
     this organization owns, and WHATSAPP needs a sender registered on it.
 
 Reads need deployments:read, writes deployments:write, delete needs
-deployments:delete.`
+deployments:delete. The two avatar-session verbs need voice_sessions:execute
+instead, and "avatar-session" starts a video session that is billed at once.`
   );
 
   registerDeploymentListCommand(deployment, program);
@@ -45,6 +48,8 @@ deployments:delete.`
   registerDeploymentDuplicateCommand(deployment, program);
   registerDeploymentEmbedConfigCommand(deployment, program);
   registerDeploymentEmbedConfigUpdateCommand(deployment, program);
+  registerDeploymentAvatarSessionCommand(deployment, program);
+  registerDeploymentAvatarSessionEndCommand(deployment, program);
 
   registerDeploymentFolderCommands(deployment, program);
   registerDeploymentTemplateCommands(deployment, program);

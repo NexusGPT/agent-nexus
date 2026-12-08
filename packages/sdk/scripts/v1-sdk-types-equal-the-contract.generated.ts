@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1068 aliases asserted — 995 EQUAL to the inference, 73 ASSIGNABLE to it
+// 1080 aliases asserted — 1007 EQUAL to the inference, 73 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 17 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -206,6 +206,7 @@ export type AssertsAssetGetPathVars = Expect<Equals<Shape<V1.AssetGetPathVars>, 
 export type AssertsAssetGetResponse = Expect<Equals<Out<V1.AssetGetResponse>, Out<C["AssetGet"]["Response"]["_output"]>>>;
 export type AssertsAssetDeletePathVars = Expect<Equals<Shape<V1.AssetDeletePathVars>, Shape<C["AssetDelete"]["PathVars"]["_input"]>>>;
 export type AssertsAssetDeleteResponse = Expect<Equals<Out<V1.AssetDeleteResponse>, Out<C["AssetDelete"]["Response"]["_output"]>>>;
+export type AssertsAvatarRunwayListResponse = Expect<Equals<Out<V1.AvatarRunwayListResponse>, Out<C["AvatarRunwayList"]["Response"]["_output"]>>>;
 export type AssertsCallRecordingGetPathVars = Expect<Equals<Shape<V1.CallRecordingGetPathVars>, Shape<C["CallRecordingGet"]["PathVars"]["_input"]>>>;
 export type AssertsCallRecordingGetResponse = Expect<Equals<Out<V1.CallRecordingGetResponse>, Out<C["CallRecordingGet"]["Response"]["_output"]>>>;
 export type AssertsChannelSetupGetParams = Expect<Equals<Shape<V1.ChannelSetupGetParams>, Shape<C["ChannelSetupGet"]["Params"]["_input"]>>>;
@@ -363,6 +364,10 @@ export type AssertsDeploymentUpdateResponse = Expect<Equals<Out<V1.DeploymentUpd
 export type AssertsDeploymentDeletePathVars = Expect<Equals<Shape<V1.DeploymentDeletePathVars>, Shape<C["DeploymentDelete"]["PathVars"]["_input"]>>>;
 export type AssertsDeploymentVoiceSessionCreatePathVars = Expect<Equals<Shape<V1.DeploymentVoiceSessionCreatePathVars>, Shape<C["DeploymentVoiceSessionCreate"]["PathVars"]["_input"]>>>;
 export type AssertsDeploymentVoiceSessionCreateResponse = Expect<Equals<Out<V1.DeploymentVoiceSessionCreateResponse>, Out<C["DeploymentVoiceSessionCreate"]["Response"]["_output"]>>>;
+export type AssertsDeploymentAvatarSessionCreatePathVars = Expect<Equals<Shape<V1.DeploymentAvatarSessionCreatePathVars>, Shape<C["DeploymentAvatarSessionCreate"]["PathVars"]["_input"]>>>;
+export type AssertsDeploymentAvatarSessionCreateResponse = Expect<Equals<Out<V1.DeploymentAvatarSessionCreateResponse>, Out<C["DeploymentAvatarSessionCreate"]["Response"]["_output"]>>>;
+export type AssertsDeploymentAvatarSessionEndPathVars = Expect<Equals<Shape<V1.DeploymentAvatarSessionEndPathVars>, Shape<C["DeploymentAvatarSessionEnd"]["PathVars"]["_input"]>>>;
+export type AssertsDeploymentAvatarSessionEndResponse = Expect<Equals<Out<V1.DeploymentAvatarSessionEndResponse>, Out<C["DeploymentAvatarSessionEnd"]["Response"]["_output"]>>>;
 export type AssertsDeploymentChatSessionCreatePathVars = Expect<Equals<Shape<V1.DeploymentChatSessionCreatePathVars>, Shape<C["DeploymentChatSessionCreate"]["PathVars"]["_input"]>>>;
 export type AssertsDeploymentChatSessionCreateBody = Expect<Equals<Shape<V1.DeploymentChatSessionCreateBody>, Shape<C["DeploymentChatSessionCreate"]["Body"]["_input"]>>>;
 export type AssertsDeploymentChatSessionCreateResponse = Expect<Equals<Out<V1.DeploymentChatSessionCreateResponse>, Out<C["DeploymentChatSessionCreate"]["Response"]["_output"]>>>;
@@ -1015,6 +1020,13 @@ export type AssertsUserGroupsAddMemberResponse = Expect<Equals<Out<V1.UserGroups
 export type AssertsUserGroupsRemoveMemberPathVars = Expect<Equals<Shape<V1.UserGroupsRemoveMemberPathVars>, Shape<C["UserGroupsRemoveMember"]["PathVars"]["_input"]>>>;
 export type AssertsUserGroupsRemoveMemberBody = Expect<Equals<Shape<V1.UserGroupsRemoveMemberBody>, Shape<C["UserGroupsRemoveMember"]["Body"]["_input"]>>>;
 export type AssertsUserGroupsRemoveMemberResponse = Expect<Equals<Out<V1.UserGroupsRemoveMemberResponse>, Out<C["UserGroupsRemoveMember"]["Response"]["_output"]>>>;
+export type AssertsVaultProviderListResponse = Expect<Equals<Out<V1.VaultProviderListResponse>, Out<C["VaultProviderList"]["Response"]["_output"]>>>;
+export type AssertsVaultSecretListResponse = Expect<Equals<Out<V1.VaultSecretListResponse>, Out<C["VaultSecretList"]["Response"]["_output"]>>>;
+export type AssertsVaultSecretPutPathVars = Expect<Equals<Shape<V1.VaultSecretPutPathVars>, Shape<C["VaultSecretPut"]["PathVars"]["_input"]>>>;
+export type AssertsVaultSecretPutBody = Expect<Equals<Shape<V1.VaultSecretPutBody>, Shape<C["VaultSecretPut"]["Body"]["_input"]>>>;
+export type AssertsVaultSecretPutResponse = Expect<Equals<Out<V1.VaultSecretPutResponse>, Out<C["VaultSecretPut"]["Response"]["_output"]>>>;
+export type AssertsVaultSecretDeletePathVars = Expect<Equals<Shape<V1.VaultSecretDeletePathVars>, Shape<C["VaultSecretDelete"]["PathVars"]["_input"]>>>;
+export type AssertsVaultSecretDeleteResponse = Expect<Equals<Out<V1.VaultSecretDeleteResponse>, Out<C["VaultSecretDelete"]["Response"]["_output"]>>>;
 export type AssertsVibeRegisterAppAsToolPathVars = Expect<Equals<Shape<V1.VibeRegisterAppAsToolPathVars>, Shape<C["VibeRegisterAppAsTool"]["PathVars"]["_input"]>>>;
 export type AssertsVibeRegisterAppAsToolBody = Expect<Equals<Shape<V1.VibeRegisterAppAsToolBody>, Shape<C["VibeRegisterAppAsTool"]["Body"]["_input"]>>>;
 export type AssertsVibeRegisterAppAsToolResponse = Expect<Equals<Out<V1.VibeRegisterAppAsToolResponse>, Out<C["VibeRegisterAppAsTool"]["Response"]["_output"]>>>;

@@ -54,13 +54,14 @@ type WireBuildJob = NonNullable<VibeData<"GetDeployment">["buildJob"]>;
  * history; the CLI's watch prints the status line and never a step. `runningAt`
  * is when the executor gave the build compute, for a console's elapsed-time
  * readout; the CLI prints a build's status and its final `durationMs`, never a
- * running clock.
+ * running clock. `finishedAt` is the end of that clock, for the console's
+ * per-step timings, and the CLI renders no step.
  */
 const _buildJob: Mirrors<
   "VibeBuildJobDto",
   VibeBuildJobDto,
   WireBuildJob,
-  "organizationId" | "updatedAt" | "step" | "steps" | "runningAt"
+  "organizationId" | "updatedAt" | "step" | "steps" | "runningAt" | "finishedAt"
 > = AGREES;
 
 const _deploymentDisplacer: Mirrors<

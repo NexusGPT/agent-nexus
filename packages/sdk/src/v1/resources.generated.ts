@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 500 routes across 62 contract files,
+// One method per Public API v1 route, 507 routes across 64 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -482,6 +482,16 @@ export class V1Assets extends V1Resource {
    */
   async assetDelete(assetId: string): Promise<T.AssetDeleteResponse> {
     return this.http.request<T.AssetDeleteResponse>("DELETE", `/assets/${encodeURIComponent(assetId)}`, this.with());
+  }
+}
+
+/** Generated from `ZAvatars` (`contract/avatars.ts`). Mounted at `client.v1.avatars`. */
+export class V1Avatars extends V1Resource {
+  /**
+   * `GET /public/v1/avatars/runway` — contract route `AvatarRunwayList`.
+   */
+  async avatarRunwayList(): Promise<T.AvatarRunwayListResponse> {
+    return this.http.request<T.AvatarRunwayListResponse>("GET", "/avatars/runway", this.with());
   }
 }
 
@@ -1135,6 +1145,20 @@ export class V1Deployments extends V1Resource {
    */
   async deploymentVoiceSessionCreate(deploymentId: string): Promise<T.DeploymentVoiceSessionCreateResponse> {
     return this.http.request<T.DeploymentVoiceSessionCreateResponse>("POST", `/deployments/${encodeURIComponent(deploymentId)}/voice-session`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/deployments/:deploymentId/avatar-session` — contract route `DeploymentAvatarSessionCreate`.
+   */
+  async deploymentAvatarSessionCreate(deploymentId: string): Promise<T.DeploymentAvatarSessionCreateResponse> {
+    return this.http.request<T.DeploymentAvatarSessionCreateResponse>("POST", `/deployments/${encodeURIComponent(deploymentId)}/avatar-session`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/deployments/:deploymentId/avatar-session/:sessionId/end` — contract route `DeploymentAvatarSessionEnd`.
+   */
+  async deploymentAvatarSessionEnd(deploymentId: string, sessionId: string): Promise<T.DeploymentAvatarSessionEndResponse> {
+    return this.http.request<T.DeploymentAvatarSessionEndResponse>("POST", `/deployments/${encodeURIComponent(deploymentId)}/avatar-session/${encodeURIComponent(sessionId)}/end`, this.with());
   }
 
   /**
@@ -3344,6 +3368,37 @@ export class V1UserGroups extends V1Resource {
   }
 }
 
+/** Generated from `ZVault` (`contract/vault.ts`). Mounted at `client.v1.vault`. */
+export class V1Vault extends V1Resource {
+  /**
+   * `GET /public/v1/vault/providers` — contract route `VaultProviderList`.
+   */
+  async vaultProviderList(): Promise<T.VaultProviderListResponse> {
+    return this.http.request<T.VaultProviderListResponse>("GET", "/vault/providers", this.with());
+  }
+
+  /**
+   * `GET /public/v1/vault/secrets` — contract route `VaultSecretList`.
+   */
+  async vaultSecretList(): Promise<T.VaultSecretListResponse> {
+    return this.http.request<T.VaultSecretListResponse>("GET", "/vault/secrets", this.with());
+  }
+
+  /**
+   * `PUT /public/v1/vault/secrets/:provider` — contract route `VaultSecretPut`.
+   */
+  async vaultSecretPut(provider: string, body: T.VaultSecretPutBody): Promise<T.VaultSecretPutResponse> {
+    return this.http.request<T.VaultSecretPutResponse>("PUT", `/vault/secrets/${encodeURIComponent(provider)}`, this.with({ body }));
+  }
+
+  /**
+   * `DELETE /public/v1/vault/secrets/:provider` — contract route `VaultSecretDelete`.
+   */
+  async vaultSecretDelete(provider: string): Promise<T.VaultSecretDeleteResponse> {
+    return this.http.request<T.VaultSecretDeleteResponse>("DELETE", `/vault/secrets/${encodeURIComponent(provider)}`, this.with());
+  }
+}
+
 /** Generated from `ZVibe` (`contract/vibe.ts`). Mounted at `client.v1.vibe`. */
 export class V1Vibe extends V1Resource {
   /**
@@ -3897,6 +3952,8 @@ export class V1Api {
   readonly apiKeyConnections: V1ApiKeyConnections;
   /** 4 route(s) from `contract/assets.ts`. */
   readonly assets: V1Assets;
+  /** 1 route(s) from `contract/avatars.ts`. */
+  readonly avatars: V1Avatars;
   /** 1 route(s) from `contract/calls.ts`. */
   readonly calls: V1Calls;
   /** 20 route(s) from `contract/channels.ts`. */
@@ -3919,7 +3976,7 @@ export class V1Api {
   readonly customers: V1Customers;
   /** 5 route(s) from `contract/deployment-folders.ts`. */
   readonly deploymentFolders: V1DeploymentFolders;
-  /** 17 route(s) from `contract/deployments.ts`. */
+  /** 19 route(s) from `contract/deployments.ts`. */
   readonly deployments: V1Deployments;
   /** 1 route(s) from `contract/docs.ts`. */
   readonly docs: V1Docs;
@@ -3977,6 +4034,8 @@ export class V1Api {
   readonly tracks: V1Tracks;
   /** 6 route(s) from `contract/user-groups.ts`. */
   readonly userGroups: V1UserGroups;
+  /** 4 route(s) from `contract/vault.ts`. */
+  readonly vault: V1Vault;
   /** 1 route(s) from `contract/vibe.ts`. */
   readonly vibe: V1Vibe;
   /** 1 route(s) from `contract/workflow-batch.ts`. */
@@ -4016,6 +4075,7 @@ export class V1Api {
     this.analytics = new V1Analytics(http, defaults);
     this.apiKeyConnections = new V1ApiKeyConnections(http, defaults);
     this.assets = new V1Assets(http, defaults);
+    this.avatars = new V1Avatars(http, defaults);
     this.calls = new V1Calls(http, defaults);
     this.channels = new V1Channels(http, defaults);
     this.chat = new V1Chat(http, defaults);
@@ -4056,6 +4116,7 @@ export class V1Api {
     this.tracing = new V1Tracing(http, defaults);
     this.tracks = new V1Tracks(http, defaults);
     this.userGroups = new V1UserGroups(http, defaults);
+    this.vault = new V1Vault(http, defaults);
     this.vibe = new V1Vibe(http, defaults);
     this.workflowBatch = new V1WorkflowBatch(http, defaults);
     this.workflowBuilder = new V1WorkflowBuilder(http, defaults);

@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 71 leaves, `apps approvals decide` … `channel whatsapp-template test-send`. */
+/** 72 leaves, `apps approvals decide` … `channel whatsapp-template test-send`. */
 export const APPS_TO_CHANNEL: Readonly<Record<string, CommandDisposition>> = {
   // ── apps ───────────────────────────────────────────────────────────────────
   "apps approvals decide": "registration-only",
@@ -89,6 +89,16 @@ export const APPS_TO_CHANNEL: Readonly<Record<string, CommandDisposition>> = {
   "auth unpin": "never-execute", // deletes .nexusrc
   "auth use-org": "never-execute", // repoints the profile at another organization
   "auth whoami": "safe",
+
+  // ── avatar ─────────────────────────────────────────────────────────────────
+  // A read with no required input, and still NOT `safe`, on a count no deploy
+  // changes: what it answers is a property of the swept organization's VAULT.
+  // With no usable Runway or LiveKit key it answers 424
+  // AVATAR_PROVIDER_NOT_CONFIGURED, which is the product working and which the
+  // sweep's skip grep does not match, so the gate would go red for a missing
+  // provider account. With both keys it dials Runway on every CLI pull request.
+  // Promote it only for a sweep organization that holds both keys on purpose.
+  "avatar list": "registration-only",
 
   // ── channel ────────────────────────────────────────────────────────────────
   "channel connect-waba": "registration-only",

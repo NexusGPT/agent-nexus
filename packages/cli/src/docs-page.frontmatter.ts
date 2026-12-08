@@ -151,6 +151,12 @@ export const AUTHORED_FRONTMATTER: Readonly<Record<string, AuthoredFrontmatter>>
     description:
       "List Cue conversations and export their full JSON transcripts — every turn, tool call, tool result and reasoning block, plus the complete transcript of every subagent a session spawned — one conversation at a time or in bulk across a date range."
   },
+  avatar: {
+    title: "Avatar CLI",
+    icon: "video",
+    description:
+      "List the video avatars in your organization's own Runway project, the faces a deployment's voice call can be shown with, from the command line."
+  },
   "custom-model": {
     title: "Custom Models CLI",
     icon: "cpu",
@@ -373,6 +379,12 @@ export const AUTHORED_FRONTMATTER: Readonly<Record<string, AuthoredFrontmatter>>
     icon: "users-round",
     description:
       "Create and manage user groups — the collections of members that a role or an access policy is applied to."
+  },
+  vault: {
+    title: "Vault CLI",
+    icon: "vault",
+    description:
+      "Store, list, and delete your organization's own provider keys from the command line: its model keys, and the Runway and LiveKit keys the live video avatar runs on. A stored key is never shown again."
   },
   ...API_DOOR_FRONTMATTER
 };

@@ -99,7 +99,7 @@ export const LEDGER_CEILING = 0;
  * is one of the {@link NAMESPACE_TOTAL} namespaces and the two agree — which is
  * exactly when a dropped filter stops being visible in the number.
  */
-export const NAMESPACE_TOTAL = 55;
+export const NAMESPACE_TOTAL = 57;
 
 /**
  * Namespaces asserted to hold NO ledger entry at all — written out, never
@@ -264,6 +264,11 @@ export const CLEAN_NAMESPACES: readonly string[] = [
   // names the id `11111111-1111-4111-8111-111111111111` that the route accepts
   // rather than a slug or a `<placeholder>` the shell eats.
   "mcp-server",
+  // Both clean on arrival (NEX-8222): every leaf ships Examples and Notes, the
+  // deployment and session ids are route-shaped UUIDs, and a provider is a
+  // real catalog id (`runway`, `livekit`) rather than a placeholder.
+  "avatar",
+  "vault",
   // `model list` was the namespace's only entry and its only leaf. It gained a
   // Notes block explaining that the listing carries TWO kinds of row — a
   // platform model, selected by `modelId` + `provider`, and an organization's

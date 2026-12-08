@@ -3,7 +3,7 @@
 Official CLI for the [Nexus](https://nexusgpt.io) AI agent platform. Manage agents, workflows, deployments, knowledge bases, and more from your terminal.
 
 - Wraps the full [Nexus Public API v1](../sdk)
-- 55 command groups, 1062 invocable subcommands
+- 57 command groups, 1076 invocable subcommands
 - Table, record, and JSON output modes
 - Pipe-friendly: stdin input, `--json` output, composable with `jq`
 - Zero config after `nexus auth login`
@@ -468,13 +468,14 @@ All commands follow the pattern: `nexus <group> <action> [arguments] [options]`
 
 ### Deployment & Testing
 
-| Command                                                                  | Subcommands                                                                                      | Description                       |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | --------------------------------- |
-| [`deployment`](docs/command-reference.md#nexus-deployment)               | `list` `get` `create` `update` `delete` `duplicate` `stats` `embed-config` `embed-config-update` | Agent deployments                 |
-| [`deployment folder`](docs/command-reference.md#nexus-deployment-folder) | `list` `create` `update` `delete` `assign`                                                       | Deployment folder organization    |
-| [`emulator`](docs/command-reference.md#nexus-emulator)                   | `send`                                                                                           | Send messages to test deployments |
-| [`emulator session`](docs/command-reference.md#nexus-emulator-session)   | `create` `list` `get` `delete`                                                                   | Emulator session management       |
-| [`emulator scenario`](docs/command-reference.md#nexus-emulator-scenario) | `save` `list` `get` `replay` `delete`                                                            | Save and replay test scenarios    |
+| Command                                                                  | Subcommands                                                                                                                            | Description                                  |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| [`deployment`](docs/command-reference.md#nexus-deployment)               | `list` `get` `create` `update` `delete` `duplicate` `stats` `embed-config` `embed-config-update` `avatar-session` `avatar-session-end` | Agent deployments                            |
+| [`deployment folder`](docs/command-reference.md#nexus-deployment-folder) | `list` `create` `update` `delete` `assign`                                                                                             | Deployment folder organization               |
+| [`emulator`](docs/command-reference.md#nexus-emulator)                   | `send`                                                                                                                                 | Send messages to test deployments            |
+| [`emulator session`](docs/command-reference.md#nexus-emulator-session)   | `create` `list` `get` `delete`                                                                                                         | Emulator session management                  |
+| [`emulator scenario`](docs/command-reference.md#nexus-emulator-scenario) | `save` `list` `get` `replay` `delete`                                                                                                  | Save and replay test scenarios               |
+| `avatar`                                                                 | `list`                                                                                                                                 | Video avatars a voice call can be shown with |
 
 ### Marketplace & Discovery
 
@@ -484,14 +485,15 @@ All commands follow the pattern: `nexus <group> <action> [arguments] [options]`
 
 ### Analytics & Operations
 
-| Command                                                                | Subcommands                                                                           | Description                |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------- |
-| [`analytics`](docs/command-reference.md#nexus-analytics)               | `overview` `feedback` `export`                                                        | Organization analytics     |
-| [`eval`](docs/command-reference.md#nexus-eval)                         | (subgroups: `session`, `dataset`, `execute`, `judge`, `results`, `formats`, `judges`) | AI task evaluation         |
-| [`ticket`](docs/command-reference.md#nexus-ticket)                     | `list` `get` `create` `update` `comment` `comments`                                   | Bug and feature tracking   |
-| [`phone-number`](docs/command-reference.md#nexus-phone-number)         | `search` `buy` `list` `get` `release`                                                 | Phone number management    |
-| [`channel`](docs/command-reference.md#nexus-channel)                   | `setup` `connection list\|create` `whatsapp-sender list\|create\|get`                 | Channel setup orchestrator |
-| [`prompt-assistant`](docs/command-reference.md#nexus-prompt-assistant) | `chat` `get-thread` `delete-thread`                                                   | AI-assisted prompt writing |
+| Command                                                                | Subcommands                                                                           | Description                           |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------- |
+| [`analytics`](docs/command-reference.md#nexus-analytics)               | `overview` `feedback` `export`                                                        | Organization analytics                |
+| [`eval`](docs/command-reference.md#nexus-eval)                         | (subgroups: `session`, `dataset`, `execute`, `judge`, `results`, `formats`, `judges`) | AI task evaluation                    |
+| [`ticket`](docs/command-reference.md#nexus-ticket)                     | `list` `get` `create` `update` `comment` `comments`                                   | Bug and feature tracking              |
+| [`phone-number`](docs/command-reference.md#nexus-phone-number)         | `search` `buy` `list` `get` `release`                                                 | Phone number management               |
+| [`channel`](docs/command-reference.md#nexus-channel)                   | `setup` `connection list\|create` `whatsapp-sender list\|create\|get`                 | Channel setup orchestrator            |
+| [`prompt-assistant`](docs/command-reference.md#nexus-prompt-assistant) | `chat` `get-thread` `delete-thread`                                                   | AI-assisted prompt writing            |
+| `vault`                                                                | `providers` `list` `set` `delete`                                                     | Your organization's own provider keys |
 
 ### Utility
 

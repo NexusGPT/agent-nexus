@@ -208,7 +208,18 @@ const gate = shrinkOnlyLedger({
   // `/api/public/v1`, so there is no v1 descriptor for `bindCommand` to take. And
   // the sweep must never run it regardless: it stamps a server roll generation and
   // degrades the cluster, so the next converge rolls every one of its servers.
-  ceiling: 329,
+  //
+  // 329 -> 332 for three bound writes (NEX-8222), each `bound-but-mutates`:
+  // `deployment avatar-session-end <deployment-id> <session-id>` binds
+  // `DeploymentAvatarSessionEnd`, a POST; `vault set <provider>` binds
+  // `VaultSecretPut`, a PUT; `vault delete <provider>` binds `VaultSecretDelete`,
+  // a DELETE. All three ARE bound, so the method is proven and it is not GET:
+  // the rows are the correct residue of bound writes, not missing bindings.
+  // Threading an id through them would have the harness end a tenant's live
+  // call, or replace or delete a provider key its whole organization runs on.
+  // `deployment avatar-session` is not a fourth row because it is
+  // `never-execute`, which is outside this population altogether.
+  ceiling: 332,
   remedy:
     "Add a `bindCommand(...)` call to the leaf so its HTTP method is provable, or declare it " +
     "in `id-graph.leaf-residue.ts` with the refusal verbatim. Regenerating the ledger " +

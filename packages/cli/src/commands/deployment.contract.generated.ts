@@ -141,6 +141,25 @@ export const DEPLOYMENT_WHATSAPP_TEMPLATE_ATTACH__BODY_TYPE = {
   ]
 } as const satisfies ContractEnum;
 
+export const DEPLOYMENT_AVATAR_SESSION_CREATE_CONTRACT = {
+  name: "DeploymentAvatarSessionCreate",
+  method: "POST",
+  route: "/public/v1/deployments/:deploymentId/avatar-session",
+  fields: [
+    { path: "PathVars.deploymentId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const DEPLOYMENT_AVATAR_SESSION_END_CONTRACT = {
+  name: "DeploymentAvatarSessionEnd",
+  method: "POST",
+  route: "/public/v1/deployments/:deploymentId/avatar-session/:sessionId/end",
+  fields: [
+    { path: "PathVars.deploymentId", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "PathVars.sessionId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const DEPLOYMENT_CREATE_CONTRACT = {
   name: "DeploymentCreate",
   method: "POST",

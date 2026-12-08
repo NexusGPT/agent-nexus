@@ -13,6 +13,7 @@ import { AgentsResource } from "./resources/agents";
 import { AnalyticsResource } from "./resources/analytics";
 import { ApiKeyConnectionsResource } from "./resources/api-key-connections";
 import { AssetsResource } from "./resources/assets";
+import { AvatarsResource } from "./resources/avatars";
 import { ChannelsResource } from "./resources/channels";
 import { ChatResource } from "./resources/chat";
 import { CloudImportsResource } from "./resources/cloud-imports";
@@ -50,6 +51,7 @@ import { ToolDiscoveryResource } from "./resources/tool-discovery";
 import { TracingResource } from "./resources/tracing";
 import { TracksResource } from "./resources/tracks";
 import { UserGroupsResource } from "./resources/user-groups";
+import { VaultResource } from "./resources/vault";
 import { WorkflowExecutionsResource } from "./resources/workflow-executions";
 import { WorkflowsResource } from "./resources/workflows";
 import { WorkspacesResource } from "./resources/workspaces";
@@ -461,6 +463,26 @@ export class NexusClient {
   public readonly roles: RolesResource;
 
   /**
+   * Video avatars: list the faces in the organization's own Runway project that
+   * a deployment's voice call can be shown with.
+   *
+   * Starting and ending an avatar call is on `deployments`
+   * (`createAvatarSession` / `endAvatarSession`), because a call belongs to a
+   * deployment.
+   */
+  public readonly avatars: AvatarsResource;
+
+  /**
+   * Vault: the organization's own provider keys (its model keys, and the Runway
+   * and LiveKit keys the live video avatar runs on).
+   *
+   * 🔴 Write-only for values: a secret goes in through `setSecret` and no method
+   * returns it, whole or masked. A write moves the whole organization's use of
+   * that provider onto the new key. See {@link VaultResource}.
+   */
+  public readonly vault: VaultResource;
+
+  /**
    * Every Public API v1 route as a typed method, GENERATED from the contract —
    * `client.v1.<contract file>.<route>()`, e.g. `client.v1.analyticsReports.analyticsReportCreate(body)`.
    *
@@ -560,6 +582,8 @@ export class NexusClient {
     this.permissions = new PermissionsResource(http);
     this.userGroups = new UserGroupsResource(http);
     this.roles = new RolesResource(http);
+    this.avatars = new AvatarsResource(http);
+    this.vault = new VaultResource(http);
     this.v1 = new V1Api(http);
   }
 }

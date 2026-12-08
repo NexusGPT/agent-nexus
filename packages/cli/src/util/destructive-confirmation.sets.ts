@@ -49,6 +49,7 @@ export const CONFIRMS_BEFORE_ACTING: readonly string[] = [
   "tool delete-credential",
   "tracks memory delete",
   "user-group delete",
+  "vault delete",
   "version delete",
   "version restore",
   "workflow branch delete",

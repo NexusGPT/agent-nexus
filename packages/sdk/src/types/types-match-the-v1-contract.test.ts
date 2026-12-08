@@ -6,6 +6,12 @@
 // objects either way, so the gate below is against the exact symbols the
 // handler validates with.
 import { WorkspaceSummarySchema } from "@nexus/types/contracts";
+// The avatar settings group is a DEPLOYMENT-SETTINGS schema, not a v1 route
+// schema: the v1 deployment bodies carry `settings` as a bounded record and
+// validate each group against this object by deployment type. It is reached
+// through `/json-schemas` because that is the entry the settings schemas are
+// published from; the same object backs `EMBED` and `API` deployments.
+import { EmbedAvatarSettingsSchema } from "@nexus/types/json-schemas";
 import {
   AgentFolderSchema,
   AgentModelSchema,
@@ -23,6 +29,7 @@ import {
   AssignTemplateToFolderBodySchema,
   AssignTemplateToFolderResponseSchema,
   AvailablePhoneNumberItemSchema,
+  AvatarProviderNotConfiguredV1DetailsSchema,
   BuyPhoneNumberBodySchema,
   ConnectToolBodySchema,
   ConnectToolHttpBodySchema,
@@ -106,6 +113,7 @@ import {
   UploadDatasetResponseSchema,
   UserGroupMemberV1BodySchema,
   UserGroupV1ResponseSchema,
+  type VaultV1ErrorCode,
   WritableAgentToolConfigTypeSchema,
   ZPublicApiV1
 } from "@nexus/types/public-api-v1";
@@ -114,6 +122,7 @@ import { describe, expect, it } from "vitest";
 import type { Equals, Expect, Received, Sent } from "../v1-contract-equality";
 import type { ApiKeyConnection, ApiKeyService } from "./api-key-connections";
 import type { Asset, AssetDeleteResult } from "./assets";
+import type { AvatarProviderNotConfiguredDetails, AvatarSettings } from "./avatars";
 import type { SendChatMessageBody } from "./chat";
 import type {
   AgentModel,
@@ -224,6 +233,7 @@ import type {
   UserGroupMemberBody,
   UserGroupResponse
 } from "./user-groups";
+import type { SetVaultSecretBody, VaultErrorCode } from "./vault";
 import type {
   MintWorkspaceMountCredentialsBody,
   WorkspaceFileHistoryResponse,
@@ -763,7 +773,37 @@ export type V1ContractAssertions = [
   Expect<
     Equals<SendChatMessageBody["metadata"], Sent<typeof SendChatMessageBodySchema>["metadata"]>
   >,
-  Expect<Equals<SendChatMessageBody["visitor"], Sent<typeof SendChatMessageBodySchema>["visitor"]>>
+  Expect<Equals<SendChatMessageBody["visitor"], Sent<typeof SendChatMessageBodySchema>["visitor"]>>,
+
+  // ── live video avatar ── the settings group, and the 424's `error.details`
+  //
+  // `AvatarSettings` is what a caller writes under `settings.avatarSettings` on
+  // `PATCH /public/v1/deployments/:deploymentId`. The update body types
+  // `settings` as an open record, so nothing else in this package compares the
+  // group to the schema the server validates it with: a renamed key here would
+  // compile, send, and be refused with a 400 naming a field the SDK's own type
+  // told the caller to write. `Sent<>` because it is a request shape.
+  Expect<Equals<AvatarSettings, Sent<typeof EmbedAvatarSettingsSchema>>>,
+  // Not a route response, so the response gate cannot see it: it is the
+  // `details` of an ERROR, which a caller reads off `NexusApiError.details` to
+  // learn which provider key to store.
+  Expect<
+    Equals<
+      AvatarProviderNotConfiguredDetails,
+      Received<typeof AvatarProviderNotConfiguredV1DetailsSchema>
+    >
+  >,
+
+  // ── vault ── the one body a secret travels in, and the refusal vocabulary
+  //
+  // `SetVaultSecretBody` is the request side of `PUT /vault/secrets/:provider`;
+  // the schema is `.strict()`, so a key this type invents is a 400 rather than a
+  // dropped field. Every vault RESPONSE is gated by route in
+  // `v1-response-types-match-the-contract.test.ts`.
+  Expect<Equals<SetVaultSecretBody, Sent<typeof ZPublicApiV1.VaultSecretPut.Body>>>,
+  // A union of literals against the contract's own union, not a schema: the
+  // codes a caller switches on when a vault write is refused.
+  Expect<Equals<VaultErrorCode, VaultV1ErrorCode>>
 ];
 
 /**
@@ -901,7 +941,12 @@ const GATED_PAIRS = [
   "UpdateCollectionBody.reranker ↔ UpdateCollectionBodySchema.reranker",
 
   "SendChatMessageBody.metadata ↔ SendChatMessageBodySchema.metadata",
-  "SendChatMessageBody.visitor ↔ SendChatMessageBodySchema.visitor"
+  "SendChatMessageBody.visitor ↔ SendChatMessageBodySchema.visitor",
+
+  "AvatarSettings ↔ EmbedAvatarSettingsSchema",
+  "AvatarProviderNotConfiguredDetails ↔ AvatarProviderNotConfiguredV1DetailsSchema",
+  "SetVaultSecretBody ↔ ZPublicApiV1.VaultSecretPut.Body",
+  "VaultErrorCode ↔ VaultV1ErrorCode"
 ] as const;
 
 /**
@@ -1096,7 +1141,13 @@ const UNGATED_WITH_REASON: ReadonlyArray<readonly [string, string]> = [
 //
 // +2: the chat send body's `metadata` and `visitor` — the host-page context and
 // the visitor naming the dedicated embed sends on a conversation's first turn.
-const GATED_PAIR_FLOOR = 117;
+//
+// +4: the live video avatar and the vault (NEX-8222) — the `avatarSettings`
+// group a caller writes through `deployments.update`, the `error.details` of the
+// avatar list's 424, the vault's one request body, and its refusal codes. None
+// of the four is a route RESPONSE, which is why they are here and not only in
+// the route-keyed gate beside this file.
+const GATED_PAIR_FLOOR = 121;
 
 /**
  * The COMPILE-TIME half of the ratchet.

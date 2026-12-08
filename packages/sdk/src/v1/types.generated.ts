@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1085 aliases; 17 hold a part whose inferred type is not derivable from
+// 1097 aliases; 17 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -1400,6 +1400,17 @@ export type AssetDeleteResponse = {
   deleted: true;
   objectRemoved: boolean;
   url: string;
+};
+
+/** `AvatarRunwayList` — response `data`. */
+export type AvatarRunwayListResponse = {
+  avatars: {
+    type: "custom";
+    id: string;
+    name: string;
+    imageUrl: string | null;
+    status: string;
+  }[];
 };
 
 /** `CallRecordingGet` — path parameters. */
@@ -2900,6 +2911,38 @@ export type DeploymentVoiceSessionCreateResponse = {
   sessionId: string;
   expiresInSeconds: number;
   websocketPath: string;
+};
+
+/** `DeploymentAvatarSessionCreate` — path parameters. */
+export type DeploymentAvatarSessionCreatePathVars = ChatSendMessageStreamPathVars;
+
+/** `DeploymentAvatarSessionCreate` — response `data`. */
+export type DeploymentAvatarSessionCreateResponse = {
+  token: string;
+  sessionId: string;
+  expiresInSeconds: number;
+  websocketPath: string;
+  avatar: {
+    provider: "runway";
+    serverUrl: string;
+    token: string;
+    roomName: string;
+    avatarIdentity: string;
+    audioSampleRate: number;
+    maxDurationSeconds: number;
+  };
+};
+
+/** `DeploymentAvatarSessionEnd` — path parameters. */
+export type DeploymentAvatarSessionEndPathVars = {
+  deploymentId: string;
+  sessionId: string;
+};
+
+/** `DeploymentAvatarSessionEnd` — response `data`. */
+export type DeploymentAvatarSessionEndResponse = {
+  sessionId: string;
+  ended: true;
 };
 
 /** `DeploymentChatSessionCreate` — path parameters. */
@@ -9209,6 +9252,61 @@ export type UserGroupsRemoveMemberBody = UserGroupsAddMemberBody;
 
 /** `UserGroupsRemoveMember` — response `data`. */
 export type UserGroupsRemoveMemberResponse = UserGroupsCreateResponse;
+
+/** `VaultProviderList` — response `data`. */
+export type VaultProviderListResponse = {
+  providers: {
+    id: string;
+    category: "ai_model" | "browser_automation" | "oauth" | "webhook" | "custom";
+    displayName: string;
+    requiredSecrets: string[];
+    optionalSecrets: string[];
+    description: string | null;
+    docsUrl: string | null;
+  }[];
+};
+
+/** `VaultSecretList` — response `data`. */
+export type VaultSecretListResponse = {
+  secrets: {
+    provider: string;
+    category: "ai_model" | "browser_automation" | "oauth" | "webhook" | "custom";
+    source: "pool" | "byok";
+    label: string | null;
+    createdAt: string;
+    updatedAt: string;
+  }[];
+};
+
+/** `VaultSecretPut` — path parameters. */
+export type VaultSecretPutPathVars = {
+  provider: string;
+};
+
+/** `VaultSecretPut` — request body. */
+export type VaultSecretPutBody = {
+  secrets: { [key: string]: string };
+  label?: string | undefined;
+};
+
+/** `VaultSecretPut` — response `data`. */
+export type VaultSecretPutResponse = {
+  provider: string;
+  category: "ai_model" | "browser_automation" | "oauth" | "webhook" | "custom";
+  source: "pool" | "byok";
+  label: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** `VaultSecretDelete` — path parameters. */
+export type VaultSecretDeletePathVars = VaultSecretPutPathVars;
+
+/** `VaultSecretDelete` — response `data`. */
+export type VaultSecretDeleteResponse = {
+  provider: string;
+  deleted: true;
+};
 
 /** `VibeRegisterAppAsTool` — path parameters. */
 export type VibeRegisterAppAsToolPathVars = {

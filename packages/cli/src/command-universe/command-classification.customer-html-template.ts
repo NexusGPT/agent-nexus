@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 84 leaves, `customer create` … `html-template update`. */
+/** 86 leaves, `customer create` … `html-template update`. */
 export const CUSTOMER_TO_HTML_TEMPLATE: Readonly<Record<string, CommandDisposition>> = {
   // ── customer ───────────────────────────────────────────────────────────────
   "customer create": "registration-only",
@@ -34,6 +34,13 @@ export const CUSTOMER_TO_HTML_TEMPLATE: Readonly<Record<string, CommandDispositi
   "customer update": "registration-only",
 
   // ── deployment ─────────────────────────────────────────────────────────────
+  // `avatar-session` is `chat session`'s class and worse: it MINTS TWO LIVE
+  // CREDENTIALS onto stdout, which in a sweep is a CI log, and every success
+  // starts a video session billed by the second on the tenant's own provider
+  // account. Never swept, and not to be fired by hand during one either.
+  // `avatar-session-end` is an ordinary mutation that needs two ids.
+  "deployment avatar-session": "never-execute",
+  "deployment avatar-session-end": "registration-only",
   "deployment create": "registration-only",
   "deployment delete": "registration-only",
   "deployment duplicate": "registration-only",

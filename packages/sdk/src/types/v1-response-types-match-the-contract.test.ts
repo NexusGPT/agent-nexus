@@ -1917,6 +1917,36 @@ export type V1ResponseAssertions = [
   >,
   // McpServerSync  POST /public/v1/mcp-servers/:serverId/sync  ->  client.mcpServers.sync()
   Expect<Equals<ResponseOf<"McpServerSync">, MethodResult<NexusClient["mcpServers"]["sync"]>>>,
+  // DeploymentAvatarSessionCreate  POST /public/v1/deployments/:deploymentId/avatar-session  ->  client.deployments.createAvatarSession()
+  Expect<
+    Equals<
+      ResponseOf<"DeploymentAvatarSessionCreate">,
+      MethodResult<NexusClient["deployments"]["createAvatarSession"]>
+    >
+  >,
+  // DeploymentAvatarSessionEnd  POST /public/v1/deployments/:deploymentId/avatar-session/:sessionId/end  ->  client.deployments.endAvatarSession()
+  Expect<
+    Equals<
+      ResponseOf<"DeploymentAvatarSessionEnd">,
+      MethodResult<NexusClient["deployments"]["endAvatarSession"]>
+    >
+  >,
+  // AvatarRunwayList  GET /public/v1/avatars/runway  ->  client.avatars.listRunway()
+  Expect<
+    Equals<ResponseOf<"AvatarRunwayList">, MethodResult<NexusClient["avatars"]["listRunway"]>>
+  >,
+  // VaultProviderList  GET /public/v1/vault/providers  ->  client.vault.listProviders()
+  Expect<
+    Equals<ResponseOf<"VaultProviderList">, MethodResult<NexusClient["vault"]["listProviders"]>>
+  >,
+  // VaultSecretList  GET /public/v1/vault/secrets  ->  client.vault.listSecrets()
+  Expect<Equals<ResponseOf<"VaultSecretList">, MethodResult<NexusClient["vault"]["listSecrets"]>>>,
+  // VaultSecretPut  PUT /public/v1/vault/secrets/:provider  ->  client.vault.setSecret()
+  Expect<Equals<ResponseOf<"VaultSecretPut">, MethodResult<NexusClient["vault"]["setSecret"]>>>,
+  // VaultSecretDelete  DELETE /public/v1/vault/secrets/:provider  ->  client.vault.deleteSecret()
+  Expect<
+    Equals<ResponseOf<"VaultSecretDelete">, MethodResult<NexusClient["vault"]["deleteSecret"]>>
+  >,
   // The routes below are reached ONLY by the generated client (`client.v1`). Each
   // is the generator's own output held to the same equality a hand-written
   // method is, so a renderer that drifts from zod's inference reds here too.
@@ -2481,6 +2511,15 @@ const GATED_ROUTES = [
   "McpServerGet",
   "McpServerToolCall",
   "McpServerSync",
+  // ── live video avatar: the session pair, and the provider's own avatar list ──
+  "DeploymentAvatarSessionCreate",
+  "DeploymentAvatarSessionEnd",
+  "AvatarRunwayList",
+  // ── vault: provider keys. Every response is metadata, never a stored value ──
+  "VaultProviderList",
+  "VaultSecretList",
+  "VaultSecretPut",
+  "VaultSecretDelete",
   // ── left the ledger when the contract published their enum columns as enums ──
   "AgentList",
   "AgentGet",
@@ -3343,7 +3382,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 391;
+const GATED_ROUTE_COUNT = 398;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

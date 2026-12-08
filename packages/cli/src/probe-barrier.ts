@@ -326,6 +326,14 @@ export const PROBE_BARRIER: Readonly<Record<string, ProbeBarrierEntry>> = {
     why: "destroys the credentials the caller is authenticated with"
   },
 
+  // ── avatar ────────────────────────────────────────────────────────────────
+  "avatar list": {
+    barrier: "setup",
+    why: "reads the organisation's own Runway project, which needs a Runway key and a LiveKit key stored in its vault",
+    safeCheck:
+      "`vault list` shows whether both `runway` and `livekit` are stored without dialling either provider"
+  },
+
   // ── channel ───────────────────────────────────────────────────────────────
   "channel connect-waba": {
     barrier: "third-party",
@@ -445,6 +453,22 @@ export const PROBE_BARRIER: Readonly<Record<string, ProbeBarrierEntry>> = {
   "conversation send-template": {
     barrier: "money",
     why: "sends a billed WhatsApp template to the customer's real number"
+  },
+
+  // ── deployment ────────────────────────────────────────────────────────────
+  // The only two `deployment` leaves with a barrier, and both for one reason: a
+  // live video avatar session is billed by the second from the mint.
+  "deployment avatar-session": {
+    barrier: "money",
+    why: "starts a live video session billed by the second to the organisation's own video provider account",
+    safeCheck:
+      "`avatar list` proves both provider keys are usable, and `deployment get <id>` shows `avatarSettings`, without starting a session"
+  },
+  "deployment avatar-session-end": {
+    barrier: "money",
+    why: "what it does to a RUNNING session can only be observed by starting one, which is billed by the second",
+    safeCheck:
+      "a session id that names nothing answers the same success for free, which settles the idempotence claim and nothing else"
   },
 
   // ── document ──────────────────────────────────────────────────────────────

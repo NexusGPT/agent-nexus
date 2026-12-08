@@ -152,6 +152,7 @@
     "src/commands/status-verdict/verdicts-without-exit.ts",
     "src/commands/status-verdict/vocabularies.ts",
     "src/commands/v1/route-command.ts",
+    "src/commands/vault/api-stub.testkit.ts",
     "src/commands/workspace-mount/mount-outcome.ts",
     "src/commands/workspace-mount/mount-plan.ts",
     "src/commands/workspace-mount/mount-target.ts",

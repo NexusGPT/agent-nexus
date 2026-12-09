@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   budgetExpires,
@@ -12,13 +12,37 @@ import {
  *
  * The two gates prove it end to end — by plant, against the real CLI, at eight
  * real seconds a run. This spec pins the POLICY without that cost: the attempt
- * is a fake whose verdict the arm decides, and the race runs on a `GRACE_MS`
- * budget instead of the real one.
+ * is a fake whose verdict the arm decides, and the race runs on a fake clock.
+ *
+ * The clock is fake because the arms assert an ORDER, and real timers do not keep
+ * it. Node fires every due timer of one duration together, so on a stalled runner
+ * the 25 ms drain fired ahead of a 40 ms run due before it: the stall guard's own
+ * 25 ms interval, already due, took the drain with it.
  *
  * One property per `it`, because a failing arm aborts its block and the arms
  * below it would go unscored.
  */
-const GRACE_MS = 25;
+const BUDGET_MS = 1_000;
+/** When a late run settles: past the race, inside the drain. */
+const LATE_MS = 1_600;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+/** What `pending` answers, and how long after now, with the fake clock run to the end. */
+async function timed<T>(pending: Promise<T>): Promise<{ answer: T; afterMs: number }> {
+  const started = Date.now();
+  const [outcome] = await Promise.all([
+    pending.then((answer) => ({ answer, afterMs: Date.now() - started })),
+    vi.runAllTimersAsync()
+  ]);
+  return outcome;
+}
 
 const never = new Promise<void>(() => undefined);
 const done = Promise.resolve();
@@ -93,24 +117,33 @@ describe("raceThenDrain — a run that lost the race is given time to finish INS
       setTimeout(() => {
         finished = true;
         resolve();
-      }, GRACE_MS * 1.6);
+      }, LATE_MS);
     });
+    const drained = raceThenDrain(late, BUDGET_MS).then((timedOut) => ({ timedOut, finished }));
 
-    expect(await raceThenDrain(late, GRACE_MS)).toBe(true);
-    expect(finished).toBe(true);
+    // `finished` is read the moment it returns, and it returns WHEN the run does,
+    // not at the end of the drain's budget.
+    expect(await timed(drained)).toEqual({
+      answer: { timedOut: true, finished: true },
+      afterMs: LATE_MS
+    });
   });
 
   it("gives a run that never finishes exactly one more budget, then reports the timeout", async () => {
-    const started = Date.now();
-    expect(await raceThenDrain(never, GRACE_MS)).toBe(true);
-    expect(Date.now() - started).toBeGreaterThanOrEqual(GRACE_MS * 2 - 5);
+    expect(await timed(raceThenDrain(never, BUDGET_MS))).toEqual({
+      answer: true,
+      afterMs: BUDGET_MS * 2
+    });
   });
 
   it("swallows a rejection that arrives after the race was lost — the run is already a timeout", async () => {
     const lateRefusal = new Promise<void>((_resolve, reject) => {
-      setTimeout(() => reject(new Error("process.exit(1)")), GRACE_MS * 1.6);
+      setTimeout(() => reject(new Error("process.exit(1)")), LATE_MS);
     });
-    expect(await raceThenDrain(lateRefusal, GRACE_MS)).toBe(true);
+    expect(await timed(raceThenDrain(lateRefusal, BUDGET_MS))).toEqual({
+      answer: true,
+      afterMs: LATE_MS
+    });
   });
 
   it("propagates a rejection that WINS the race, because a thrown command is data", async () => {
@@ -126,7 +159,10 @@ describe("raceThenDrain — a run that lost the race is given time to finish INS
 
 describe("budgetExpires — the race itself", () => {
   it("is true when the budget wins", async () => {
-    expect(await budgetExpires(never, GRACE_MS)).toBe(true);
+    expect(await timed(budgetExpires(never, BUDGET_MS))).toEqual({
+      answer: true,
+      afterMs: BUDGET_MS
+    });
   });
 
   it("is false when the run wins", async () => {

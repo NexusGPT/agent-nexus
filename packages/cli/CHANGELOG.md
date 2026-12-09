@@ -1,5 +1,12 @@
 # @agent-nexus/cli
 
+## 2.6.1
+### Patch Changes
+
+- 38d1cd4: `nexus credential delete --help` says when a delete is refused
+  
+  Deleting a credential now answers `409 CONNECTION_IN_USE` while a deployment uses the connection it wraps, and the help says so. It no longer says that such a delete succeeds and leaves the connection behind.
+
 ## 2.6.0
 ### Minor Changes
 

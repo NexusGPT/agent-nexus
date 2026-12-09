@@ -91,13 +91,15 @@ describe("phone-number buy/release confirmation", () => {
     expect(exitCode).toBe(EXIT_CODES["invalid-input"]);
   });
 
-  it("buys when --yes is passed", async () => {
+  // BUY_ARGS still passes the deprecated --price, so this arm is also the one
+  // that reds if the flag is forwarded again: the server charges the carrier's
+  // quote, and a forwarded price is a field old servers would debit as sent.
+  it("buys when --yes is passed, and never forwards --price", async () => {
     await run([...BUY_ARGS, "--yes"]);
 
     expect(buy).toHaveBeenCalledWith({
       phoneNumber: "+12025551234",
       country: "US",
-      price: "1.15",
       connectionId: undefined
     });
   });

@@ -1441,7 +1441,7 @@ export const HELP_SUGGESTIONS: readonly HelpSuggestion[] = [
     summary: "(price is a string)",
     state: "placed",
     leaf: "phone-number search",
-    probe: "IT IS A STRING, AND A JSON ROUND TRIP THROUGH A NUMBER CORRUPTS IT"
+    probe: "IT IS A STRING. The field is"
   },
   {
     id: "prompt-assistant-01",

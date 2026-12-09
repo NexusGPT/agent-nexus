@@ -1567,7 +1567,7 @@ export type ChannelPhoneNumberSearchAvailableResponse = {
 export type ChannelPhoneNumberBuyBody = {
   phoneNumber: string;
   country: string;
-  price: string;
+  price?: string | undefined;
   connectionId?: string | undefined;
 };
 

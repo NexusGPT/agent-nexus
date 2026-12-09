@@ -1,7 +1,7 @@
 /**
  * Appended to `nexus phone-number search`: that searching reserves nothing,
- * that PRICE is a STRING a JSON round trip corrupts, and that this step needs
- * no connection.
+ * that PRICE is a string and what the buy charges against it, and that this
+ * step needs no connection.
  *
  * Extracted so `registerPhoneNumberSearchCommand` stays inside the 80-line
  * per-function cap. The prose is published help, so it moves as one block and is
@@ -22,13 +22,11 @@ Notes:
   nothing later checks that the number you bought can carry the channel you
   deployed it on. WhatsApp and SMS need --sms; a voice deployment needs
   --voice.
-  PRICE is the monthly rate and is what "phone-number buy --price" must
-  repeat. Copy it from this table rather than typing it.
-  🚨 IT IS A STRING, AND A JSON ROUND TRIP THROUGH A NUMBER CORRUPTS IT. The
-  field is "1.15", not 1.15, with the unit in a separate "currency" field —
-  so a script that parses the row, reads price as a number and re-serialises
-  it sends 1.15 as "1.15" but 1.10 as "1.1", and the buy is refused for a
-  price that no longer matches the quote. Carry the string through untouched:
+  PRICE is the carrier's monthly rate. "phone-number buy" charges twice it,
+  quoted again by the server at purchase time, so nothing here needs to be
+  carried into the buy.
+  IT IS A STRING. The field is "1.15", not 1.15, with the unit in a separate
+  "currency" field — read it as text:
 
     $ nexus phone-number search --country US --sms --json | jq -r '.[0].price'
 

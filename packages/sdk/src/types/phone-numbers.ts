@@ -69,8 +69,11 @@ export interface BuyPhoneNumberBody {
   phoneNumber: string;
   /** ISO country code the number belongs to. */
   country: string;
-  /** Price quoted by `searchAvailable()`, echoed back to confirm it. */
-  price: string;
+  /**
+   * @deprecated Ignored by the server. The purchase is charged at the carrier's
+   * monthly price, quoted at purchase time; omit this field.
+   */
+  price?: string;
   /** Twilio subaccount connection to buy on. Omit to buy on the shared pool. */
   connectionId?: string;
 }

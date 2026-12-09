@@ -18,9 +18,9 @@ export function registerPhoneNumberBuyCommand(phoneNumber: Command, program: Com
     .description("Purchase a phone number — THIS SPENDS MONEY and bills monthly")
     .requiredOption("--phone-number <number>", "Phone number to buy (E.164 format)")
     .requiredOption("--country <code>", "ISO country code")
-    .requiredOption(
+    .option(
       "--price <price>",
-      "Monthly price from the search result — THIS IS THE AMOUNT DEBITED"
+      "Deprecated and ignored — the carrier's own monthly price is charged"
     )
     .option("--connection-id <id>", "ApiKeyConnection ID for subaccount purchase")
     .addHelpText("after", BUY_NOTES)
@@ -28,7 +28,7 @@ export function registerPhoneNumberBuyCommand(phoneNumber: Command, program: Com
       try {
         if (
           !(await confirmDestructive(
-            `Buy ${opts.phoneNumber} for ${opts.price}/month? This bills until released.`,
+            `Buy ${opts.phoneNumber}? It bills at the carrier's monthly price until released.`,
             opts
           ))
         ) {
@@ -39,7 +39,6 @@ export function registerPhoneNumberBuyCommand(phoneNumber: Command, program: Com
         const result = await client.phoneNumbers.buy({
           phoneNumber: opts.phoneNumber,
           country: opts.country,
-          price: opts.price,
           connectionId: opts.connectionId
         });
         printRecord(result, [

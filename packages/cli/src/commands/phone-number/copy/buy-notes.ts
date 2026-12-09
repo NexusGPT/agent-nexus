@@ -1,7 +1,7 @@
 /**
  * Appended to `nexus phone-number buy`: that this is a purchase with no undo,
- * that the gate reads STDIN rather than stdout, and that --price is the amount
- * DEBITED rather than a check against the carrier's quote.
+ * that the gate reads STDIN rather than stdout, and that the amount charged is
+ * the carrier's quote, whatever --price says.
  *
  * Extracted so `registerPhoneNumberBuyCommand` stays inside the 80-line
  * per-function cap. The prose is published help on a verb that spends money, so
@@ -10,8 +10,8 @@
 
 export const BUY_NOTES = `
 Examples:
-  $ nexus phone-number buy --phone-number +12025551234 --country US --price 1.15
-  $ nexus phone-number buy --phone-number +442071234567 --country GB --price 1.00 --yes
+  $ nexus phone-number buy --phone-number +12025551234 --country US
+  $ nexus phone-number buy --phone-number +442071234567 --country GB --yes
 
 Notes:
   THIS IS A PURCHASE. It bills your account monthly until you run
@@ -23,15 +23,16 @@ Notes:
   proceeding: you get a refusal document and no number. A pipeline that ignores
   the exit code carries on as though it had bought one. Every destructive
   command in this CLI refuses the same way — do not reach for --yes until you
-  have read the --price note below.
+  have read the price note below.
 
   THE GATE READS STDIN, NOT STDOUT. Redirecting output alone still prompts;
   it is a piped or absent stdin that triggers the refusal.
 
-  --price IS THE AMOUNT CHARGED, NOT A CHECK. Whatever you pass is what gets
-  debited from the organization's balance; it is never compared against what
-  the carrier actually charges. A typo here bills the typo. Copy the PRICE
-  column from "nexus phone-number search" verbatim, as a plain decimal string.
+  THE PRICE IS THE CARRIER'S. The server asks Twilio for the number's monthly
+  price at purchase time and debits twice that — the same figure the PRICE
+  column of "nexus phone-number search" doubles. --price is accepted for old
+  scripts and ignored. A number Twilio no longer lists in that country, or one
+  it quotes no price for, is refused and nothing is bought.
 
   Buy the capabilities you need. The purchase does not verify that the number
   can carry the channel you intend — a voice-only number attaches to a

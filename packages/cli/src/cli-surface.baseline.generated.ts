@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 2.6.1 ────────────────────────────────────────────────────
+ * ── THE SURFACE AT 2.6.2 ────────────────────────────────────────────────────
  *
  * 1099 promised paths — 1031 STABLE, 68 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "2.6.1",
+  version: "2.6.2",
   leaves: [
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
     { path: "access-card create", shape: "18251f2155ff", tier: "STABLE" },
@@ -352,7 +352,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "permissions set-visibility", shape: "ea9d7054b170", tier: "STABLE" },
     { path: "permissions update-org-settings", shape: "7981e648230b", tier: "STABLE" },
     { path: "permissions update-relation", shape: "e219bdba4095", tier: "STABLE" },
-    { path: "phone-number buy", shape: "0903e39c4ef0", tier: "STABLE" },
+    { path: "phone-number buy", shape: "0d26e719570e", tier: "STABLE" },
     { path: "phone-number get", shape: "b529430defb7", tier: "STABLE" },
     { path: "phone-number list", shape: "b817e364caca", tier: "STABLE" },
     { path: "phone-number release", shape: "ae5b18679e65", tier: "STABLE" },

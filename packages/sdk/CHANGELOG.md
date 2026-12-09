@@ -1,5 +1,16 @@
 # @agent-nexus/sdk
 
+## 6.1.1
+### Patch Changes
+
+- fb910e2: A pool phone number is charged at the carrier's price, never at the one the caller sends
+  
+  Buying a number from the shared pool now charges twice the monthly price Twilio quotes for that number's type, read by the server at purchase time. The `price` field of the buy request is deprecated and ignored: it stays accepted so existing clients keep working, but it no longer sets the charge. A number the carrier no longer lists in the named country is refused with `409`, and one it quotes no price for with `422` — in both cases nothing is bought.
+  
+  - `@nexus/types`: `price` is optional on both buy bodies (`BuyPhoneNumberBodySchema`, public v1 and internal), and `SEARCHABLE_NUMBER_TYPES` — the number types a search and a purchase price by — is exported beside its `SearchableNumberType`.
+  - `@agent-nexus/sdk`: `BuyPhoneNumberBody.price` is optional and marked `@deprecated`; omit it.
+  - `@agent-nexus/cli`: `nexus phone-number buy --price` is optional and ignored, and the help no longer says it is the amount debited.
+
 ## 6.1.0
 ### Minor Changes
 

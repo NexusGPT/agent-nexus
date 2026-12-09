@@ -30,14 +30,13 @@ Notes:
   the TOOL-SCOPED id from "nexus tool credentials", which names a live account
   in the other id space, and says so when it can.
 
-  NOTHING REPOINTS WHAT NAMES IT. Agent tool configs, workflow nodes and
-  deployments store the credential id as plain data with no foreign key, so they
-  keep the dead id and fail at call time. Nothing here reports them.
+  NOTHING REPOINTS WHAT NAMES IT. Agent tool configs and workflow nodes store
+  the credential id as plain data with no foreign key, so they keep the dead id
+  and fail at call time. Nothing here reports them.
 
-  A 2xx IS NOT ALWAYS A COMPLETE DELETE. The inventory row goes first; if the
-  underlying OAuth or API-key connection is still referenced (e.g. by a
-  Deployment) its cleanup is logged and skipped. The connection then serves
-  those deployments while appearing in no "credential list".
+  REFUSED WHILE A DEPLOYMENT USES IT: 409 CONNECTION_IN_USE, naming up to five
+  deployments. A switched-off deployment counts; a deleted one does not. Delete
+  each one or point it at another connection, then retry. Nothing was deleted.
 
   REFUSED WHILE A VIBE APP IS BOUND: 409 CREDENTIAL_STILL_BOUND, naming every
   app. Unbind each one, then retry — the refusal is the guard, not a glitch.

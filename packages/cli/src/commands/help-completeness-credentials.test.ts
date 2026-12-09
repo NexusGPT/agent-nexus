@@ -83,7 +83,7 @@ function expectAllPresent(help: string, phrases: readonly string[]): void {
 }
 
 describe("nexus credential --help", () => {
-  it("names the delete cascade, the refusals, and the partial-delete case", () => {
+  it("names the delete cascade and the refusals", () => {
     const help = helpFor(registerCredentialCommands, "credential", "delete");
 
     expectAllPresent(help, [
@@ -91,13 +91,13 @@ describe("nexus credential --help", () => {
       // not spare the master card that `access-card delete` refuses to remove.
       "DELETES EVERY ACCESS CARD ON IT",
       "access-card list --credential-id",
-      // Agent tool configs / workflow nodes / deployments hold the credential id
+      // Agent tool configs / workflow nodes hold the credential id
       // inside JSON with no foreign key — nothing repoints them.
       "NOTHING REPOINTS WHAT NAMES IT",
-      // prisma-credential.repository.ts deletes the Credential row first and
-      // logs-and-skips a source cleanup that other tables still reference.
-      "A 2xx IS NOT ALWAYS A COMPLETE DELETE",
-      // delete-credential.use-case.ts refuses on a live VibeAppCredentialBinding…
+      // delete-credential.use-case.ts refuses while a live deployment is bound to
+      // the connection the credential wraps…
+      "CONNECTION_IN_USE",
+      // …and on a live VibeAppCredentialBinding…
       "CREDENTIAL_STILL_BOUND",
       // …and revokes at Pipedream BEFORE the local delete, keeping the row on 502.
       "REVOKED UPSTREAM BEFORE ANYTHING LOCAL HAPPENS"

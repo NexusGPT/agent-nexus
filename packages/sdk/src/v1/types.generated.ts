@@ -2615,6 +2615,14 @@ export type CredentialDeletePathVars = CredentialGetPathVars;
 /** `CredentialDelete` — response `data`. */
 export type CredentialDeleteResponse = {
   deleted: true;
+  providerAccess: {
+    status: "revoked";
+  } | {
+    status: "kept";
+    reason: "account-connected-elsewhere" | "account-unidentified" | "provider-offers-no-revocation" | "no-usable-token" | "provider-not-offered";
+    message: string;
+    manageAccessUrl: string;
+  } | null;
 };
 
 /** `CueTranscriptsListConversations` — query parameters.

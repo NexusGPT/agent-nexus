@@ -28,7 +28,7 @@ export const V1_RESPONSE_CONTRACT: RouteShapeManifest = {
   "DELETE /assets/:assetId": {name:"AssetDelete",method:"DELETE",path:"/assets/:assetId",payload:{kind:"object",fields:{"deleted":"b","id":"s","objectRemoved":"b","url":"s"},required:["deleted","id","objectRemoved","url"]}},
   "DELETE /channels/whatsapp-templates/:templateId": {name:"ChannelWhatsappTemplateDelete",method:"DELETE",path:"/channels/whatsapp-templates/:templateId",payload:{kind:"object",fields:{"deleted":"b"},required:["deleted"]}},
   "DELETE /conversations/:conversationId": {name:"ConversationClose",method:"DELETE",path:"/conversations/:conversationId",payload:{kind:"object",fields:{"deleted":"b","id":"s"},required:["deleted","id"]}},
-  "DELETE /credentials/:credentialId": {name:"CredentialDelete",method:"DELETE",path:"/credentials/:credentialId",payload:{kind:"object",fields:{"deleted":"b"},required:["deleted"]}},
+  "DELETE /credentials/:credentialId": {name:"CredentialDelete",method:"DELETE",path:"/credentials/:credentialId",payload:{kind:"object",fields:{"deleted":"b","providerAccess":"0o"},required:["deleted","providerAccess"]}},
   "DELETE /custom-models/:customModelId": {name:"CustomModelDelete",method:"DELETE",path:"/custom-models/:customModelId",payload:{kind:"object",fields:{"id":"s"},required:["id"]}},
   "DELETE /customers/:id": {name:"CustomerDelete",method:"DELETE",path:"/customers/:id",payload:{kind:"object",fields:{"deleted":"b"},required:["deleted"]}},
   "DELETE /deployment-folders/:folderId": {name:"DeploymentFolderDelete",method:"DELETE",path:"/deployment-folders/:folderId",payload:{kind:"object",fields:{"deleted":"b","id":"s"},required:["deleted","id"]}},

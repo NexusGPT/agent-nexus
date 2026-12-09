@@ -101,8 +101,38 @@ export interface ListCredentialsParams {
 // Delete response
 // ============================================================================
 
+/**
+ * Why Nexus still holds access at the provider after the credential was deleted:
+ * the account is still connected elsewhere in Nexus, the connection named no provider
+ * account so none of that could be checked, the provider offers no way for an
+ * app to end its own access, Nexus holds no token the provider would accept, or this
+ * deployment does not reach the provider.
+ */
+export type ProviderAccessKeptReason =
+  | "account-connected-elsewhere"
+  | "account-unidentified"
+  | "provider-offers-no-revocation"
+  | "no-usable-token"
+  | "provider-not-offered";
+
+/**
+ * What deleting a credential did to Nexus's access at the provider. `kept` is not a
+ * failure — the credential IS deleted — and names the page where the account holder can
+ * remove the access themselves.
+ */
+export type ProviderAccess =
+  | { status: "revoked" }
+  | {
+      status: "kept";
+      reason: ProviderAccessKeptReason;
+      message: string;
+      manageAccessUrl: string;
+    };
+
 export interface DeleteCredentialResponse {
   deleted: true;
+  /** `null` for a credential holding no OAuth grant of Nexus's. */
+  providerAccess: ProviderAccess | null;
 }
 
 // ============================================================================

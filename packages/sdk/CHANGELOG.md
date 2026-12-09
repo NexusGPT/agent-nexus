@@ -1,5 +1,19 @@
 # @agent-nexus/sdk
 
+## 6.1.2
+### Patch Changes
+
+- 94c7831: A deleted connection that named no provider account says so, instead of "connected elsewhere"
+  
+  - `@nexus/types`: `ProviderAccessKeptReasonSchema` gains `account-unidentified`. A connection whose provider returned no account id keeps its grant on delete, because nothing can prove it is the last connection to that account, and the reason now says exactly that.
+  - `@agent-nexus/sdk`: `ProviderAccessKeptReason` gains `"account-unidentified"`.
+- 51e93de: Deleting an OAuth connection says what happened to Nexus's access at the provider
+  
+  Deleting a credential or an OAuth connection now revokes Nexus's access at the provider when this is the last connection to that account, and refuses with `502` — deleting nothing — when the provider does not confirm the revocation.
+  
+  - `@nexus/types`: `ProviderAccessSchema` (`{ status: "revoked" }` or `{ status: "kept", reason, message, manageAccessUrl }`) and `ProviderAccessKeptReasonSchema` are exported from the Public API v1 schemas. `DeleteCredentialResponseSchema` (public v1) and `CredentialDeleteResponseSchema` carry `providerAccess`, `null` for a credential holding no OAuth grant. `DeleteConnectionResponseSchema` carries `providerAccess`, and `DeleteServiceConnectionsResponseSchema` is new, with one `providerAccess` per deleted connection.
+  - `@agent-nexus/sdk`: `client.credentials.delete()` resolves to `DeleteCredentialResponse` carrying `providerAccess`, typed by the new `ProviderAccess` and `ProviderAccessKeptReason` exports; the generated `CredentialDeleteResponse` carries it too.
+
 ## 6.1.1
 ### Patch Changes
 

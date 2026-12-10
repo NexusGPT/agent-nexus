@@ -1,5 +1,66 @@
 # @agent-nexus/cli
 
+## 3.0.0
+### Major Changes
+
+- 46bdd5e: `--prompt` naming a `.md` or `.txt` path that cannot be read is now REFUSED, instead of sending
+  the path string itself as the prompt
+  
+  `nexus agent update <id> --prompt C:/path/that/does/not/exist.md --json` answered
+  `success: true`, `promptPublished: true`, exit **0** — and replaced a 94,660-character production
+  system prompt with the 30-character path, live on every deployment of that agent. The same shape
+  reached `agent create`, `task create` and `task update`.
+  
+  `resolveInputValue` in `util/stdin.ts` detects a file by TRYING it: `fs.existsSync(value) &&
+  fs.statSync(value).isFile()`. On a missing path `existsSync` is false, the `&&` short-circuits,
+  nothing throws, the `catch` below is never entered, and control reaches the uncommented
+  `return value`. That `catch` carries a comment and it reasons about an UNREADABLE file, a
+  permission error and a directory race — `existsSync` returning false never enters it, so the
+  missing-path case was undocumented, and a reader who finds that comment can believe otherwise.
+  
+  **The gate is at the four `--prompt <file-or-->` sites, not in the shared resolver.** That helper
+  serves 14 call sites and the fall-through is the published contract of most of them:
+  `resolveInputJson` documents _"Anything else → parses the literal value as inline JSON"_, and nine
+  flags declare `<text-or-->` / `<text-or->` and promise TEXT with file-reading as a bonus. Refusing
+  in the shared helper would break all of those to fix four. `util/stdin.ts` is unchanged.
+  
+  **The set is `.md` and `.txt`.** `.md` is the reported value's extension and the one every
+  `--prompt` example in this package's help uses; `.txt` is the only other extension plain prose is
+  written with, and without it the identical defect is reachable by a one-character change to the
+  command the customer ran. A path-separator heuristic was refused: `Answer yes/no` is a legitimate
+  one-line prompt and the false-positive population of real prompts containing a slash is
+  unmeasured, so the extension test is the whole gate.
+  
+  **Literal prompt text is untouched.** Any value outside that set behaves exactly as before — `-`
+  reads stdin, an existing file of any other name is read, and anything else is used as written,
+  including a missing path with no claimed extension.
+  
+  **WHY MAJOR, AND IT IS NOT A JUDGEMENT CALL.** `COMPATIBILITY.md`'s exit-code section states:
+  _"A break here means: making a currently-failing invocation exit 0, making a currently-succeeding
+  one exit non-zero, or giving one of these numbers a different meaning."_ An invocation naming an
+  unreadable `.md` path exited `0` and now exits `5` (`invalid-input`), so this is a break in the
+  STABLE exit-code surface by that definition. The same document already applies that rule to this
+  exact shape, for the confirm ledger: _"a cleared line ships with a major bump and a changelog
+  entry naming the old behaviour and the new one — never as a patch, however plainly the new
+  behaviour is the safer one."_ `access-card delete` is its worked example; this is the same act on
+  a different surface.
+  
+  **What a script loses.** An invocation that passed an unreadable `.md`/`.txt` path to `--prompt`
+  and relied on exit `0` now gets exit `5` and one
+  `{"error":{"message","hint","code"}}` document naming the path, with `CLI_INVALID_ARGUMENTS`, and
+  sends no request. Every such invocation was previously writing the path string into the prompt
+  field, so there is no caller for which the old behaviour was the intended one — but the status
+  changes, and that is what makes it a break rather than a fix.
+  
+  **What is NOT a break.** The literal-text contract is unchanged, so the sentence
+  `task create --help` pins — _"--prompt TAKES LITERAL TEXT, DESPITE ITS `<file-or-->` LABEL"_ —
+  stays true and stays in place. `--input` and the nine text-first flags are untouched. No command,
+  flag, metavar or exit-code MEANING moved, so no figure in `COMPATIBILITY.md` changes.
+
+### Patch Changes
+
+- 10ca998: Public API v1 routes now admit callers from their contract. Each v1 handler carries `@V1Route(ZPublicApiV1.<Name>)` (or `@V1AnonymousRoute` for the anonymous arm), which applies the credential decorators the descriptor's `access` stands for, so `access` is applied rather than only declared; the `access` docblock in `@nexus/types` says so and no longer carries the debt marker for the scope written twice. `nexus/require-organization-id` exempts `@V1AnonymousRoute` exactly as it exempts `@AllowUnauthenticated()`, which it applies. The CLI's chat-session route list is documented as held equal to the contract. No route admits a different caller.
+
 ## 2.6.2
 ### Patch Changes
 

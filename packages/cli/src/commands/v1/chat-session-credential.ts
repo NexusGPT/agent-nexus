@@ -5,9 +5,10 @@ import type { V1RouteCommand } from "./route-command";
  * The routes a chat VISITOR calls. Each authenticates with a chat-session token
  * and refuses the organization API key, so sending them the key can only fail.
  *
- * The v1 contract does not say which routes these are, so the list lives here and
- * `test/unit/v1-chat-session-routes.test.ts` holds it equal to what the backend's
- * controllers declare.
+ * `test/unit/v1-chat-session-routes.test.ts` holds this list equal to the backend:
+ * the descriptors whose `access` admits the chat-session token — which the backend
+ * applies through `@V1Route` — plus the one handler that reads the token's header
+ * itself, the refresh exchange.
  */
 export const CHAT_SESSION_ROUTES: ReadonlySet<string> = new Set([
   "ChatHistoryList",

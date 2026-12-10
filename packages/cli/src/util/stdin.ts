@@ -1,11 +1,44 @@
 /**
  * Read all data from stdin (for piped input).
  * Returns a promise that resolves to the full input string.
+ *
+ * ══════════════════════════════════════════════════════════════════════════════
+ * 🚨 `chunks: Buffer[]` IS A TYPE-LEVEL CLAIM WITH NOTHING ENFORCING IT, AND THE
+ *    THROW IT ALLOWS ESCAPES THIS PROMISE — SO IT READS AS A HANG, NOT AN ERROR.
+ * ══════════════════════════════════════════════════════════════════════════════
+ *
+ * `setEncoding` on a readable makes `data` emit STRINGS, and `Buffer.concat`
+ * raises `ERR_INVALID_ARG_TYPE: The "list[0]" argument must be an instance of
+ * Buffer or Uint8Array` on the first of them. That raise happens inside the
+ * `end` listener, so it does not reject — it leaves this promise UNSETTLED and
+ * surfaces separately as an unhandled rejection. The caller waits forever, or
+ * the event loop drains and the process exits 0 mid-flight having sent nothing:
+ * the same symptom `./one-stdin-reader.ts` exists to prevent, by a second route.
+ *
+ * ── REACHABILITY, MEASURED RATHER THAN ASSUMED ──────────────────────────────
+ *
+ * `setEncoding` IS called on `process.stdin` in this package:
+ * `commands/mcp/serve.command.ts` passes `input: process.stdin` to
+ * `runStdioBridge`, which calls `input.setEncoding("utf8")` — and that setting
+ * is process-global, not scoped to the bridge's own reads.
+ *
+ * What keeps it from being a live defect today is ORDERING and nothing else:
+ * the bridge blocks until stdin ends and resolves no flag after it, so no
+ * `readStdin` follows it in that process. 🔴 So this is a bound nothing
+ * currently crosses — which is not the same as a dead branch, and the cure is
+ * to make the surviving path correct rather than to rely on the ordering
+ * holding through the next refactor.
+ *
+ * Normalising costs one allocation on a path that already copies, and it is
+ * behaviour-preserving for every Buffer caller: `Buffer.from(<Buffer>)` of the
+ * same bytes concatenates to the same result.
  */
 export function readStdin(): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
-    process.stdin.on("data", (chunk) => chunks.push(chunk));
+    process.stdin.on("data", (chunk: Buffer | string) =>
+      chunks.push(typeof chunk === "string" ? Buffer.from(chunk, "utf-8") : chunk)
+    );
     process.stdin.on("end", () => resolve(Buffer.concat(chunks).toString("utf-8").trim()));
     process.stdin.on("error", reject);
     // If stdin is a TTY and nothing is piped, resolve immediately with empty

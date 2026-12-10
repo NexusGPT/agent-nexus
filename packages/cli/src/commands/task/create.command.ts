@@ -7,7 +7,8 @@ import { dashboardUrlFor } from "../../dashboard-url";
 import { handleError } from "../../errors";
 import { printSuccess } from "../../output";
 import { asRequestBody, mergeBodyWithFlags, resolveBody } from "../../util/body";
-import { resolveInputValue } from "../../util/stdin";
+import { resolvePromptInput } from "../../util/prompt-file-input";
+import { PROMPT_FLAG_HELP } from "../../util/prompt-flag-help";
 import {
   SKILLS_CREATE_TASK__BODY_KIND,
   SKILLS_CREATE_TASK__BODY_MODEL_PROVIDER,
@@ -47,7 +48,7 @@ export function registerTaskCreateCommand(task: Command, program: Command): void
       "--custom-model-id <id>",
       "Run on a custom model (BYOM) — the id from 'nexus custom-model list'"
     )
-    .option("--prompt <file-or-->", "Task prompt (file path, or '-' for stdin)")
+    .option("--prompt <file-or-->", PROMPT_FLAG_HELP.task)
     .option("--expected-input <text>", "Description of expected input")
     .option("--expected-output <text>", "Description of expected output")
     .option("--body <json>", "Request body as JSON, .json file, or '-' for stdin")
@@ -64,7 +65,7 @@ export function registerTaskCreateCommand(task: Command, program: Command): void
         if (opts.modelName !== undefined) flags.modelName = opts.modelName;
         if (opts.modelProvider !== undefined) flags.modelProvider = opts.modelProvider;
         if (opts.customModelId !== undefined) flags.customModelId = opts.customModelId;
-        if (opts.prompt) flags.prompt = await resolveInputValue(opts.prompt);
+        if (opts.prompt) flags.prompt = await resolvePromptInput(opts.prompt);
 
         if (opts.expectedInput || opts.expectedOutput) {
           flags.generation = {

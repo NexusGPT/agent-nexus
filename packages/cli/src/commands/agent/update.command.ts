@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 
 import { enumOption } from "../../contract-binding";
+import { PROMPT_FLAG_HELP } from "../../util/prompt-flag-help";
 import {
   AGENT_UPDATE__BODY_MODEL,
   AGENT_UPDATE__BODY_MODEL_CONFIG_MODEL_PROVIDER
@@ -32,7 +33,7 @@ export function registerAgentUpdateCommand(agent: Command, program: Command): Co
       "--custom-model-id <id>",
       "Attach a custom model (BYOM) — needs --model-name and --model-provider too"
     )
-    .option("--prompt <file-or-->", "System prompt (file path, or '-' for stdin)")
+    .option("--prompt <file-or-->", PROMPT_FLAG_HELP.system)
     .option(
       "--no-publish",
       "With --prompt: write the draft WITHOUT publishing it, so the live version keeps serving"

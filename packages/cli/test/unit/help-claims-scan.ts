@@ -8,7 +8,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { ALL_SCOPES } from "@nexus/types/public-api-v1";
+import { ALL_SCOPES, ZPublicApiV1 } from "@nexus/types/public-api-v1";
 
 import {
   buildProgram,
@@ -56,8 +56,10 @@ import {
  *      shipped Zod schema, probed by parsing values through it. Reaches only as
  *      far as the route resolves, and only in ONE direction — see below.
  *   3. `Needs the "<scope>" scope.` names the scope the route actually demands.
- *      Oracle: the `@PublicAPI("<scope>")` decorator in the backend's own v1
- *      controllers — a file this package does not own and did not write.
+ *      Oracle: the backend's own v1 controllers — files this package does not own
+ *      and did not write — read for the `@V1Route(ZPublicApiV1.<Name>)` each
+ *      handler carries, and that descriptor's `access.server.scope`, which is
+ *      exactly the scope `@V1Route` applies at the guard.
  *
  * ══════════════════════════════════════════════════════════════════════════════
  * THE BLIND SPOTS, NAMED RATHER THAN LEFT TO BE DISCOVERED
@@ -150,17 +152,22 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** `apps/backend/src/public/v1` — read as TEXT, exactly as the SDK scan is. */
 export const BACKEND_V1_SRC = path.resolve(HERE, "../../../../apps/backend/src/public/v1");
 
+/** Every descriptor, by name, to resolve the one a handler's `@V1Route` names. */
+const DESCRIPTORS = new Map(Object.entries(ZPublicApiV1));
+
 /**
- * `METHOD /public/v1/<path>` → the scope its `@PublicAPI` decorator demands.
+ * `METHOD /public/v1/<path>` → the scope its handler demands.
  *
- * The key is the CONTRACT path, so it joins directly against a
- * {@link Descriptor}'s own `method` and `path` with no normalisation step to get
- * wrong.
+ * The KEY is read off the backend's own verb and `@Controller` path, so it joins
+ * a {@link Descriptor}'s `method` and `path` with no normalisation step to get
+ * wrong. The SCOPE is the one the handler's `@V1Route(ZPublicApiV1.<Name>)`
+ * applies — that descriptor's `access.server.scope` — because the backend takes
+ * it from there and nowhere else.
  *
  * ⚠️ A DECORATOR IS ONLY READ WHEN NO OTHER ROUTE DECORATOR SITS BETWEEN IT AND
- * ITS VERB. `@PublicAPI()` with no argument admits no API key and declares no
- * scope, and it is deliberately not indexed: a handler with no scope is not a
- * handler whose scope is the empty string.
+ * ITS VERB. A `@V1AnonymousRoute` admits no API key and declares no scope, and it
+ * is deliberately not indexed: a handler with no scope is not a handler whose
+ * scope is the empty string.
  */
 export function backendScopeIndex(): { index: Map<string, string>; controllers: number } {
   const index = new Map<string, string>();
@@ -172,14 +179,16 @@ export function backendScopeIndex(): { index: Map<string, string>; controllers: 
     const base = /@Controller\(\s*["'`]([^"'`]*)["'`]\s*\)/.exec(text)?.[1];
     if (base === undefined) continue;
     const routes =
-      /@PublicAPI\(\s*["'`]([^"'`]+)["'`][^)]*\)([\s\S]{0,400}?)@(Get|Post|Put|Patch|Delete)\(\s*(?:["'`]([^"'`]*)["'`])?\s*\)/g;
+      /@V1Route\(\s*ZPublicApiV1\.(\w+)\s*\)([\s\S]{0,400}?)@(Get|Post|Put|Patch|Delete)\(\s*(?:["'`]([^"'`]*)["'`])?\s*\)/g;
     for (const m of text.matchAll(routes)) {
-      const [, scope, between, verb, sub] = m;
+      const [, name, between, verb, sub] = m;
       // Another verb between the decorator and this one means they belong to
       // different handlers and this pairing is an artefact of the window size.
       if (/@(Get|Post|Put|Patch|Delete)\(/.test(between ?? "")) continue;
+      const access = DESCRIPTORS.get(name ?? "")?.access;
+      if (access === undefined || !("server" in access)) continue;
       const full = `/${[base, sub ?? ""].filter((s) => s !== "").join("/")}`.replace(/\/+/g, "/");
-      index.set(`${verb!.toUpperCase()} ${full}`, scope!);
+      index.set(`${verb!.toUpperCase()} ${full}`, access.server.scope);
     }
   }
   return { index, controllers };
@@ -417,7 +426,7 @@ export async function runHelpClaimScan(): Promise<ClaimReport> {
         .filter((r) => r.scope !== undefined);
       if (demanded.length === 0) {
         scopeClaimsAbstained.push(
-          `${label} claims "${claimed}" — ${routes.length === 0 ? "no v1 route resolved" : "no @PublicAPI scope indexed for its route"}`
+          `${label} claims "${claimed}" — ${routes.length === 0 ? "no v1 route resolved" : "no @V1Route scope indexed for its route"}`
         );
         continue;
       }

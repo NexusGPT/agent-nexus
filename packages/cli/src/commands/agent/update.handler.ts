@@ -6,7 +6,7 @@ import { dashboardUrlFor } from "../../dashboard-url";
 import { handleError, refuse } from "../../errors";
 import { printSuccess } from "../../output";
 import { asRequestBody, mergeBodyWithFlags, resolveBody } from "../../util/body";
-import { resolveInputValue } from "../../util/stdin";
+import { resolvePromptInput } from "../../util/prompt-file-input";
 import {
   agentUpdateModelFields,
   CUSTOM_MODEL_ID_NEEDS_PAIR_HINT,
@@ -58,7 +58,7 @@ export async function runAgentUpdate(
     }
 
     Object.assign(flags, agentUpdateModelFields(opts));
-    if (opts.prompt) flags.prompt = await resolveInputValue(opts.prompt);
+    if (opts.prompt) flags.prompt = await resolvePromptInput(opts.prompt);
     // ONLY when the operator TYPED --no-publish. Commander gives `publish`
     // the default `true`, and there is no `--publish` to distinguish "the
     // default" from "asked for". Setting the field unconditionally would

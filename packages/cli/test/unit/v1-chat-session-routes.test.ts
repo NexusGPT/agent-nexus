@@ -1,15 +1,24 @@
 /**
  * Which v1 routes take a chat-session token instead of the API key.
  *
- * The contract does not say, so `chat-session-credential.ts` keeps the list, and
- * this holds it EQUAL to what the backend's controllers declare: a route that
- * starts or stops accepting the token reds here. The controllers are read as text
- * because the CLI cannot import a NestJS controller.
+ * `chat-session-credential.ts` keeps the list, and this holds it EQUAL to the
+ * backend: a route that starts or stops accepting the token reds here. Two
+ * sources, because the backend admits the token two ways:
+ *
+ * - by CONTRACT — a descriptor whose `access.browser` is the chat-session token.
+ *   The backend's `@V1Route` applies exactly that, so the contract is what the
+ *   guard reads, and it is read here directly;
+ * - by HAND — a handler that reads the token's header itself (the refresh
+ *   exchange, whose contract admits a browser holding nothing because the token
+ *   it presents is its body, not its credential). That is a fact of the handler
+ *   and not of the contract, so the controllers are read as text for it: the CLI
+ *   cannot import a NestJS controller.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import type { HttpClient, RequestOptions } from "@agent-nexus/sdk";
+import { ZPublicApiV1 } from "@nexus/types/public-api-v1";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -23,24 +32,31 @@ import { stripTsComments } from "../../src/util/strip-ts-comments";
 
 const CONTROLLERS = path.resolve(__dirname, "../../../../apps/backend/src/public/v1");
 
-/** A handler admits the token by decorator, or reads its header itself (the refresh exchange). */
-const ADMITS_TOKEN = /@AllowChatSessionToken\(|@Headers\(CHAT_SESSION_TOKEN_HEADER\)/;
+/** One handler's slice starts at the decorator naming its descriptor. */
+const HANDLER_START = /(?=@V1(?:Anonymous)?Route\(ZPublicApiV1\.)/;
+const DESCRIPTOR = /^@V1(?:Anonymous)?Route\(ZPublicApiV1\.(\w+)\)/;
+const READS_THE_HEADER = /@Headers\(CHAT_SESSION_TOKEN_HEADER\)/;
 
-function routesAdmittingTheToken(): string[] {
+function routesAdmittingTheTokenByContract(): string[] {
+  return Object.entries(ZPublicApiV1)
+    .filter(([, { access }]) => "browser" in access && access.browser.token === "chat-session")
+    .map(([name]) => name);
+}
+
+function routesReadingTheHeader(): string[] {
   const found: string[] = [];
   for (const file of readdirSync(CONTROLLERS).filter((f) => f.endsWith(".controller.ts"))) {
     const source = stripTsComments(readFileSync(path.join(CONTROLLERS, file), "utf8"));
-    const prefix = /@Controller\("public\/v1\/?([^"]*)"\)/.exec(source)?.[1];
-    if (prefix === undefined) continue;
-    // One slice per handler: from its `@PublicAPI(` to the next one.
-    for (const handler of source.split(/(?=@PublicAPI\()/).slice(1)) {
-      const verb = /@(Get|Post|Put|Patch|Delete)\("([^"]*)"\)/.exec(handler);
-      if (verb && ADMITS_TOKEN.test(handler)) {
-        found.push(`${verb[1].toUpperCase()} /${prefix}/${verb[2]}`);
-      }
+    for (const handler of source.split(HANDLER_START).slice(1)) {
+      const name = DESCRIPTOR.exec(handler)?.[1];
+      if (name !== undefined && READS_THE_HEADER.test(handler)) found.push(name);
     }
   }
-  return found.sort();
+  return found;
+}
+
+function routesAdmittingTheToken(): string[] {
+  return [...new Set([...routesAdmittingTheTokenByContract(), ...routesReadingTheHeader()])].sort();
 }
 
 const entry = (route: string): V1RouteCommand => {
@@ -53,8 +69,16 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("chat-session routes", () => {
   it("are exactly the routes the backend lets a chat-session token reach", () => {
-    const listed = [...CHAT_SESSION_ROUTES].map((r) => `${entry(r).method} ${entry(r).path}`);
-    expect(routesAdmittingTheToken()).toEqual(listed.sort());
+    expect(routesAdmittingTheToken()).toEqual([...CHAT_SESSION_ROUTES].sort());
+  });
+
+  it("read both sources, so neither can silently empty", () => {
+    // Floors, one per source. Killed by a contract read that matched no arm
+    // (the first) or a controller read that split on a decorator no handler
+    // carries (the second) — either would shrink the union above and red it,
+    // but only these say WHICH half went dark.
+    expect(routesAdmittingTheTokenByContract()).toContain("ChatSendMessageStream");
+    expect(routesReadingTheHeader()).toEqual(["DeploymentChatSessionRefresh"]);
   });
 
   it("refuse without the token, and say which variable to set", () => {

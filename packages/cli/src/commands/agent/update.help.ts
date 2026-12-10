@@ -10,6 +10,12 @@ Examples:
 Notes:
   objective, tone, explanation and behaviour are REMOVED fields — sending any of
   them is a 400 DEPRECATED_FIELDS. Behavioural rules go in the prompt.
+  --prompt TAKES LITERAL TEXT TOO, DESPITE ITS <file-or--> LABEL. The value is
+  used as written unless it is "-" (stdin), the path of a file that EXISTS and
+  is readable, or a path ending in .md or .txt — then the file's contents are
+  read and trimmed. A .md/.txt PATH THAT CANNOT BE READ IS REFUSED rather than
+  sent, because publishing the path itself as a 94,660-character agent's system
+  prompt is what that silence cost once.
   --prompt PUBLISHES BY DEFAULT, SO THE EDIT IS LIVE THE MOMENT THIS RETURNS.
   There is no mutable prompt field: --prompt creates a CHECKPOINT version and
   makes it the production version, on every deployment the agent is wired to,

@@ -7,7 +7,8 @@ import { dashboardUrlFor } from "../../dashboard-url";
 import { handleError } from "../../errors";
 import { printSuccess } from "../../output";
 import { asRequestBody, mergeBodyWithFlags, resolveBody } from "../../util/body";
-import { resolveInputValue } from "../../util/stdin";
+import { resolvePromptInput } from "../../util/prompt-file-input";
+import { PROMPT_FLAG_HELP } from "../../util/prompt-flag-help";
 import {
   AGENT_CREATE__BODY_MODEL,
   AGENT_CREATE__BODY_MODEL_CONFIG_MODEL_PROVIDER
@@ -37,7 +38,7 @@ export function registerAgentCreateCommand(agent: Command, program: Command): Co
       "--custom-model-id <id>",
       "Run on a custom model (BYOM) — the id from 'nexus custom-model list'"
     )
-    .option("--prompt <file-or-->", "System prompt (file path, or '-' for stdin)")
+    .option("--prompt <file-or-->", PROMPT_FLAG_HELP.system)
     .option("--body <json>", "Request body as JSON, .json file, or '-' for stdin")
     .addHelpText("after", AGENT_CREATE_HELP)
     .action(async (opts) => {
@@ -68,7 +69,7 @@ export function registerAgentCreateCommand(agent: Command, program: Command): Co
           if (opts.modelName !== undefined) flags.modelName = opts.modelName;
           if (opts.modelProvider !== undefined) flags.modelProvider = opts.modelProvider;
         }
-        if (opts.prompt) flags.prompt = await resolveInputValue(opts.prompt);
+        if (opts.prompt) flags.prompt = await resolvePromptInput(opts.prompt);
 
         const body = mergeBodyWithFlags(base, flags);
 

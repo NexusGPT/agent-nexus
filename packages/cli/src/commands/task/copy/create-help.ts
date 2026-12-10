@@ -20,10 +20,11 @@ Notes:
   refused. This is the most common first-time 400 on this command.
 
   --prompt TAKES LITERAL TEXT, DESPITE ITS <file-or--> LABEL. The value is used
-  as written unless it is "-" (stdin) or the path of a file that EXISTS and is
-  readable — then the file's contents are read and trimmed. So the second
-  example above is not a shortcut, it is the ordinary form, and the same rule
-  governs "nexus task update --prompt".
+  as written unless it is "-" (stdin), the path of a file that EXISTS and is
+  readable, or a path ending in .md or .txt — then the file's contents are read
+  and trimmed, and a .md/.txt path that CANNOT be read is REFUSED rather than
+  sent as the prompt. So the second example above is not a shortcut, it is the
+  ordinary form, and the same rule governs "nexus task update --prompt".
   ⚠️ THAT DETECTION IS WHY A ONE-WORD PROMPT IS A HAZARD. --prompt README.md
   from a directory holding that file sends the FILE, not the string, and nothing
   reports the substitution. Pass "-" and pipe, or a path you meant.

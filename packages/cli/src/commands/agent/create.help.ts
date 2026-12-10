@@ -41,7 +41,11 @@ Notes:
   discarded whole at inference, taking the custom model with it. Omit them and
   the fallback is gpt-5.6-sol / OPEN_AI.
   An id that is not your organization's is a 404, never a 403.
-  --prompt accepts a file path (auto-detected), literal text, or '-' for stdin.
+  --prompt accepts literal text, a file path (auto-detected), or '-' for stdin.
+  A VALUE ENDING IN .md OR .txt IS READ AS A PATH AND REFUSED IF IT CANNOT BE
+  READ, so a typo in a prompt file's name is an error rather than a one-line
+  prompt. Any other existing path is still read; anything else is used as
+  written.
   It publishes a CHECKPOINT version rather than writing a column; over 1,000,000
   characters is a 400. Omit it to start with no prompt at all.
   --body accepts JSON string, .json file, or '-' for stdin. Flags override --body

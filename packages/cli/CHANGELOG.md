@@ -1,5 +1,56 @@
 # @agent-nexus/cli
 
+## 3.1.0
+### Minor Changes
+
+- cfa9b95: Readers know the status of a Vibe app's parked version, `ARCHIVED`, before anything writes it
+  
+  Archiving a Vibe app will stop it serving and keep everything else about it. The
+  version that was serving becomes `ARCHIVED`: parked, not ended, and brought back
+  by unarchiving the app alone. Nothing writes these values yet.
+  
+  For `@nexus/types`:
+  
+  - `VibeDeploymentStatus` (and `DbEnum.VIBE_DEPLOYMENT_STATUS_VALUES`) gains
+    `ARCHIVED`, and `VibeDeploymentStatusReadSchema` accepts it. A consumer that
+    maps every status in an exhaustive `Record` or `switch` must place it.
+  - `vibeDeploymentOutcome("ARCHIVED")` is `"SUCCEEDED"`: only a `HEALTHY`
+    deployment is ever archived, so the attempt shipped.
+  - `ARCHIVED` is not a cost-safety-active status: a parked version holds no
+    allocation.
+  - `VibeAuditEventType` gains `APP_ARCHIVED` and `APP_UNARCHIVED`, each with its
+    payload schema in the audit unions.
+  
+  For `@agent-nexus/cli`:
+  
+  - `ARCHIVED` prints dim, like `SUPERSEDED`, `CANCELLED` and `RETIRED`.
+  - `apps deploy --watch` ends at once on an archived deployment, says the app was
+    archived and how to serve it again, and exits `1`. With `--json` the outcome is
+    `archived`.
+  - `apps audit list --type` accepts `APP_ARCHIVED` and `APP_UNARCHIVED`.
+- 94d850c: An archived Vibe app is refused every deploy, and every read says it is archived
+  
+  Nothing archives an app yet. This is what an archived one will answer.
+  
+  For `@nexus/types`:
+  
+  - An app carries `archivedAt`. The list item and the single read add `archivedBy`
+    and `parkedDeployment`, the version unarchiving will place again. All three are
+    optional, so a response from an older server still parses.
+  - `ListApps` takes `?archived=include | exclude | only`. Absent keeps every app, as
+    before.
+  - `VibeGitPushNoDeployReason` gains `app_archived`: the push is stored and nothing
+    is built. A consumer that maps every reason in an exhaustive `Record` or `switch`
+    must place it.
+  - An edge authorizer row may carry `archived: true`.
+  
+  A deploy or a rollback of an archived app answers `409 VIBE_APP_ARCHIVED`.
+  
+  For `@agent-nexus/cli`:
+  
+  - `apps get` prints an `Archived` row for an archived app, and `--json` carries
+    `archivedAt` on `apps get` and `apps list`.
+
 ## 3.0.0
 ### Major Changes
 

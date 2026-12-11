@@ -28,10 +28,11 @@ import type { WatchAppSnapshot, WatchDeploymentSnapshot } from "./watch-snapshot
  * observation is newer.
  *
  * **HEALTHY is not final, so the deployment is re-read every pass.** A running
- * instance that starts failing its check is ROLLED_BACK, and a newer deploy
- * SUPERSEDES this one — both reachable during this wait. Reporting either as
- * `edge-unconfirmed` would blame the edge for a rollout that actually failed,
- * and hand a script the wrong reason to act on.
+ * instance that starts failing its check is ROLLED_BACK, a newer deploy
+ * SUPERSEDES this one, and archiving the app parks it as ARCHIVED — all
+ * reachable during this wait. Reporting any of them as `edge-unconfirmed` would
+ * blame the edge for something it did not do, and hand a script the wrong reason
+ * to act on.
  *
  * An app with no public URL is not served through the edge at all, so there is
  * nothing to confirm and the healthy verdict is the whole answer.
@@ -68,6 +69,7 @@ export async function waitForEdge(
     }
     if (TERMINAL_FAILURES.has(deployment.status)) return { kind: "failed", deployment };
     if (deployment.status === "SUPERSEDED") return { kind: "superseded", deployment };
+    if (deployment.status === "ARCHIVED") return { kind: "archived", deployment };
 
     if (!announced) {
       announced = true;

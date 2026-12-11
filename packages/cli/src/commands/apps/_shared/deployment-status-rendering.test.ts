@@ -184,8 +184,8 @@ describe("colorizeStatus — the tone of each terminal status", () => {
     expect(await colorizeInTty("FAILED")).toBe(`${RED}FAILED\x1b[0m`);
   });
 
-  it.each(["SUPERSEDED", "DISPLACED", "CANCELLED", "RETIRED"])(
-    "paints %s dim — it ended, and nothing failed",
+  it.each(["SUPERSEDED", "DISPLACED", "CANCELLED", "RETIRED", "ARCHIVED"])(
+    "paints %s dim — it is not running, and nothing failed",
     async (status) => {
       expect(await colorizeInTty(status)).toBe(`${DIM}${status}\x1b[0m`);
     }

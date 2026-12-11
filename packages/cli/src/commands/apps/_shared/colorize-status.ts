@@ -6,9 +6,9 @@ import type { WatchDeploymentStatus } from "../watch/watch-deployment-status";
  * What a status says about the thing it describes.
  *
  * `ended` is the tone this file exists for. It covers CANCELLED, SUPERSEDED,
- * DISPLACED and RETIRED: terminal, and not a success, but nothing FAILED. A
- * newer commit replaced the work, someone stopped it, or its app was deleted. Painting those red would
- * make a burst of pushes print as a wall of failures, with one green row at
+ * DISPLACED, RETIRED and ARCHIVED: not running, and not a success, but nothing
+ * FAILED. A newer commit replaced the work, someone stopped it, or its app was
+ * deleted or archived. Painting those red would make a burst of pushes print as a wall of failures, with one green row at
  * the top, when every one of them is working as designed. That misreading is
  * the one the supersession was built to end.
  */
@@ -60,7 +60,9 @@ const STATUS_TONE: Record<WatchDeploymentStatus | VibeBuildJobStatus, StatusTone
   CANCELLED: "ended",
   SUPERSEDED: "ended",
   DISPLACED: "ended",
-  RETIRED: "ended"
+  RETIRED: "ended",
+  // Parked by its app's archive. Not green: green is the one row that is serving.
+  ARCHIVED: "ended"
 };
 
 /**

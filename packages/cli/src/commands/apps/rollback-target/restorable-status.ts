@@ -10,10 +10,11 @@ import type { WatchDeploymentStatus } from "../watch/watch-deployment-status";
  *
  * Only SUPERSEDED, and that is the server's rule rather than this file's:
  * `RollbackVibeDeploymentUseCase` hands the target to `beginRestore()`, whose
- * state machine refuses anything else. A SUPERSEDED row is the only one that
- * both SERVED traffic and kept its image — which is why DISPLACED, whose
+ * state machine refuses anything else. A SUPERSEDED row SERVED traffic, was
+ * replaced, and kept its image — which is why DISPLACED, whose
  * schema comment spells out that "nothing ever verified it", is not a restore
- * candidate however healthy its image looks.
+ * candidate however healthy its image looks. ARCHIVED served and kept its image
+ * too, and is still not one: only unarchiving the app brings that version back.
  */
 export const RESTORABLE_STATUS: WatchDeploymentStatus = "SUPERSEDED";
 

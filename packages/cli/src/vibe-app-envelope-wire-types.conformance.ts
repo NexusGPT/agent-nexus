@@ -57,6 +57,11 @@ type VibeData<Op extends VibeEnvelopedOp> = Wire<
  * version as failed) that a table printing raw statuses deliberately does not
  * make. A grid draws twelve ticks because that is what fits; a terminal has the
  * whole list.
+ *
+ * `archivedBy` and `parkedDeployment`, here and on the single read below, are
+ * omitted because the fact a terminal acts on is mirrored: `archivedAt`, on the
+ * app itself. Who archived it is the same person-shaped join as `createdBy`, and
+ * the parked version is the `ARCHIVED` row `apps deployments list` prints.
  */
 const _appListItem: Mirrors<
   "VibeAppListItemDto",
@@ -68,9 +73,16 @@ const _appListItem: Mirrors<
   | "servingDeployment"
   | "createdBy"
   | "deploymentHistory"
+  | "archivedBy"
+  | "parkedDeployment"
 > = AGREES;
 
-const _getApp: Mirrors<"GetVibeAppResponse", GetVibeAppResponse, VibeData<"GetApp">> = AGREES;
+const _getApp: Mirrors<
+  "GetVibeAppResponse",
+  GetVibeAppResponse,
+  VibeData<"GetApp">,
+  "archivedBy" | "parkedDeployment"
+> = AGREES;
 
 const _createApp: Mirrors<
   "CreateVibeAppResponse",

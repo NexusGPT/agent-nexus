@@ -228,6 +228,22 @@ describe("watchDeployment", () => {
     expect(io.clock()).toBe(1_000_000 + OPTIONS.pollIntervalMs);
   });
 
+  it("ends at once on an ARCHIVED deployment — its app was archived between two polls", async () => {
+    const io = makeIo(["DEPLOYING", "ARCHIVED"], [APP()]);
+    const outcome = await watchDeployment(io, OPTIONS, () => {});
+    expect(outcome.kind).toBe("archived");
+    // Decided on the read that saw it, not after the deploy timeout.
+    expect(io.clock()).toBe(1_000_000 + OPTIONS.pollIntervalMs);
+  });
+
+  it("reports an archive during the edge wait as archived, never as an unconfirmed edge", async () => {
+    const io = makeIo(
+      ["HEALTHY", "ARCHIVED"],
+      [APP({ edgeReachability: "UNROUTED", edgeReachabilityAt: BASELINE_AT })]
+    );
+    expect((await watchDeployment(io, OPTIONS, () => {})).kind).toBe("archived");
+  });
+
   it("reports a REJECTED gate at once instead of waiting out the deploy timeout", async () => {
     // The deployment stays AWAITING_APPROVAL forever on a reject — the backend
     // says so ("REJECTs leave the deployment where it is"). Reading only the
@@ -425,5 +441,15 @@ describe("reportWatchOutcome — cancelled", () => {
     expect(code).not.toBe(0);
     expect(text).toContain("v7 will never go live — its app was deleted");
     expect(text).not.toMatch(/fail/i);
+  });
+
+  it("an archived deployment exits non-zero, names the way back, and blames nothing", () => {
+    const { code, text } = captureReport({
+      kind: "archived",
+      deployment: DEPLOYMENT("ARCHIVED")
+    });
+    expect(code).not.toBe(0);
+    expect(text).toContain("v7 is not being served — its app was archived. Unarchive the app");
+    expect(text).not.toMatch(/fail|never/i);
   });
 });

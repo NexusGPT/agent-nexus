@@ -62,6 +62,10 @@ export const AUDIT_EVENT_TONE: Record<VibeAuditEventType, AuditEventTone> = {
   CAPACITY_EXPIRED: "warning",
   CAPACITY_GROWN: "success",
   APP_EDGE_UNROUTED: "failure",
+  // Warning, not neutral: someone chose it and nothing broke, but the app stopped
+  // serving, and that is the row a person asking "why is it down?" has to find.
+  APP_ARCHIVED: "warning",
+  APP_UNARCHIVED: "success",
   GIT_PUSH_NO_DEPLOY: "neutral",
   DEPLOYMENT_SERVED: "success",
   DEPLOYMENT_VERIFICATION_REFUSED: "failure",

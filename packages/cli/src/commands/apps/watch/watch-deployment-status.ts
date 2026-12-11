@@ -17,7 +17,8 @@ export type WatchDeploymentStatus =
   | "SUPERSEDED"
   | "DISPLACED"
   | "CANCELLED"
-  | "RETIRED";
+  | "RETIRED"
+  | "ARCHIVED";
 
 /**
  * What the tenant's edge last said about the app's public host. `null` means

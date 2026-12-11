@@ -141,31 +141,49 @@ dump_diagnostics() {
 #  3. The resolved URL must not match ANY prod host. NEXUS_E2E_ALLOW_PROD=1
 #     overrides for genuinely-intended prod runs.
 #
-# 🚨 PRODUCTION SERVES MORE THAN ONE HOSTNAME, so this is a LIST and a single
-# string here is a hole. `deployment/config.yml`'s production backend declares
-# `domain` plus every `extra_domains` entry, and `porter apply` unions that list
-# into the ingress — so a host that has ever been attached keeps answering. A
-# guard naming only the canonical host lets a run resolving to any of the others
-# straight through, and this suite CREATES `nexus_e2e_*` agents, deployments and
-# collections in whatever tenant it reaches.
+# 🚨 PRODUCTION SERVES MORE THAN ONE HOSTNAME, IN MORE THAN ONE REGION, so this is
+# a LIST and a single string here is a hole. Every environment in
+# `deployment/config.yml` that runs with `node_env: production` — the EU backend
+# AND the US one — declares a `domain` plus any `extra_domains`, and `porter
+# apply` unions that list into the ingress, so a host that has ever been attached
+# keeps answering. A guard naming only some of them lets a run resolving to any
+# of the others straight through, and this suite CREATES `nexus_e2e_*` agents,
+# deployments and collections in whatever tenant it reaches.
+#
+# So the list is never typed here. It is read from that config by the one reader
+# that owns it, `scripts/_lib/production-api-hosts.mjs`, through
+# `scripts/print-production-api-hosts.mjs` — the same reader the reaper
+# (`scripts/cli-e2e-reap-orphans.mjs`) imports. A typed copy is the list that
+# lags: `api.us.gpt.nexus` was declared production and this guard would have
+# accepted it. A reader that cannot establish the set REFUSES the run rather
+# than matching against a short list.
 #
 # ⚠️ WIDENING THIS TO THE REGISTRABLE DOMAIN IS NOT THE FIX AND IS WORSE THAN
 # THE HOLE. The match below is a SUBSTRING test, and `api-staging.gpt.nexus`
 # contains `gpt.nexus` — so a `gpt.nexus` entry would refuse the staging target
-# this suite exists to run against. Each production host is named in full.
-#
-# `scripts/cli-e2e-reap-orphans.mjs` carries the same list for the same reason,
-# and `scripts/__tests__/cli-e2e-triggers.spec.ts` asserts the two AGREE with
-# `deployment/config.yml`, so neither can be widened alone and neither can lag a
-# newly declared host.
-#
-# 🔴 `api-production.gpt.nexus` IS THE WORKED EXAMPLE OF THE UNION ABOVE, not a
-# third name for completeness. It left `production.backend.domain` on 2025-11-21
-# and was declared in no file in this repository for ~11 months, while the live
-# ingress kept serving it under its own Let's Encrypt certificate — and for all
-# of that time this guard ACCEPTED it, because the declared set it is checked
-# against had stopped covering what production answers on.
-PROD_API_HOSTS=("api.nexusgpt.io" "api.gpt.nexus" "api-production.gpt.nexus")
+# this suite exists to run against. The reader returns full hostnames only.
+PROD_HOSTS_READER="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)/scripts/print-production-api-hosts.mjs"
+
+# Fill PROD_API_HOSTS from the reader, or refuse the run. Exit 2 on any failure:
+# an empty or unreadable list is a guard that cannot name production.
+resolve_prod_api_hosts() {
+  local out
+  if ! out="$(node "${PROD_HOSTS_READER}")"; then
+    echo "ERROR: could not read the production host list (${PROD_HOSTS_READER}); refusing to run." >&2
+    exit 2
+  fi
+  PROD_API_HOSTS=()
+  local host
+  while IFS= read -r host; do
+    if [[ -n "${host}" ]]; then
+      PROD_API_HOSTS+=("${host}")
+    fi
+  done <<< "${out}"
+  if (( ${#PROD_API_HOSTS[@]} == 0 )); then
+    echo "ERROR: the production host list is empty (${PROD_HOSTS_READER}); refusing to run." >&2
+    exit 2
+  fi
+}
 
 assert_safe_target() {
   if [[ "${NEXUS_E2E_ALLOW_DEFAULT:-}" == "1" ]]; then
@@ -202,6 +220,7 @@ EOF
     exit 2
   fi
 
+  resolve_prod_api_hosts
   local matched_prod_host=""
   local prod_host
   for prod_host in "${PROD_API_HOSTS[@]}"; do

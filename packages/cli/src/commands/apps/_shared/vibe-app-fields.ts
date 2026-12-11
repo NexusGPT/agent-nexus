@@ -109,7 +109,19 @@ export function presentationFields(): RecordField<VibeAppRow>[] {
 /** What the platform is currently doing with the app. */
 export function runtimeFields(app: VibeAppDto): RecordField<VibeAppRow>[] {
   const q = app.resourceQuotas;
+  const { archivedAt } = app;
   return [
+    // Only for an archived app, and first: it is why nothing below is serving.
+    // Absent on an older server and null on a live app, and neither earns a row.
+    ...(archivedAt
+      ? [
+          {
+            key: "archivedAt",
+            label: "Archived",
+            format: () => color.yellow(`since ${formatTimestamp(archivedAt)}; serves nothing`)
+          } satisfies RecordField<VibeAppRow>
+        ]
+      : []),
     { key: "edgeReachability", label: "Edge", format: formatEdgeReachability },
     {
       key: "resourceQuotas",

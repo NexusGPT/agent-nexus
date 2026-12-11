@@ -57,7 +57,9 @@ export const VIBE_AUDIT_EVENT_TYPES = [
   "CARD_BINDING_REMOVED",
   "BUILD_JOB_REQUEUED",
   "BUILD_JOB_LOST",
-  "DEPLOYMENT_CANCELLED"
+  "DEPLOYMENT_CANCELLED",
+  "APP_ARCHIVED",
+  "APP_UNARCHIVED"
 ] as const;
 
 export type VibeAuditEventType = (typeof VIBE_AUDIT_EVENT_TYPES)[number];

@@ -97,6 +97,12 @@ export interface VibeAppDto {
   edgeReachability: VibeAppEdgeReachability | VibeUnlistedValue | null;
   edgeReachabilityAt: string | null;
   edgeReachabilityDetail: string | null;
+  /**
+   * When the app was archived, or `null`/absent for an app that is not — a
+   * backend that predates archiving omits the key. An archived app serves
+   * nothing and refuses every deploy until it is unarchived.
+   */
+  archivedAt?: string | null;
   createdByUserId: string | null;
   createdAt: string;
   updatedAt: string;

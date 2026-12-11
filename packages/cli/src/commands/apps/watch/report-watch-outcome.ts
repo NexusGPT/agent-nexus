@@ -1,6 +1,7 @@
 import { EXIT_CODES } from "../../../exit-codes";
 import { isJsonMode } from "../../../output";
 import { printApprovalRefused } from "./print-approval-refused";
+import { printArchived } from "./print-archived";
 import { printCancelled } from "./print-cancelled";
 import { printDeployTimeout } from "./print-deploy-timeout";
 import { printDisplaced } from "./print-displaced";
@@ -71,6 +72,12 @@ export function reportWatchOutcome(outcome: WatchOutcome, appId: string): number
     // Not a success either: the app this deployment belonged to is gone.
     case "retired":
       printRetired(outcome);
+      return EXIT_CODES.failed;
+
+    // Not a success: it went healthy, then its app was archived, so nothing is
+    // served and a caller must not read the deploy as live.
+    case "archived":
+      printArchived(outcome);
       return EXIT_CODES.failed;
 
     case "approval-refused":

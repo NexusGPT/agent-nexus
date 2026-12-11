@@ -78,6 +78,10 @@ export async function watchDeployment(
     // Its app was deleted while this deployment was still live. Settled — there
     // is no app left for it to serve — so the watch ends rather than polling.
     if (deployment.status === "RETIRED") return { kind: "retired", deployment };
+    // Its app was archived. Settled until somebody unarchives it, so polling on
+    // would only sit out the deploy timeout. Reached when the version went
+    // healthy and was archived between two polls; `waitForEdge` catches the rest.
+    if (deployment.status === "ARCHIVED") return { kind: "archived", deployment };
 
     if (deployment.status === "AWAITING_APPROVAL") {
       const approval = await io.readApproval();

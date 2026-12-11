@@ -43,7 +43,11 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
       // The live video avatar pair. Both project only path parameters: the mint
       // takes no body, and neither takes a query.
       "DeploymentAvatarSessionCreate",
-      "DeploymentAvatarSessionEnd"
+      "DeploymentAvatarSessionEnd",
+      // The deployment-folder icon pair, bound so each leaf's method is provable:
+      // both write, so the id-graph files them as `bound-but-mutates`.
+      "DeploymentFolderRemoveIcon",
+      "DeploymentFolderUpdateIcon"
     ]
   },
   {

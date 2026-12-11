@@ -55,6 +55,15 @@ export const SKILL_FOLDER_LIST_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const SKILL_FOLDER_REMOVE_ICON_CONTRACT = {
+  name: "SkillFolderRemoveIcon",
+  method: "DELETE",
+  route: "/public/v1/skill-folders/:folderId/icon",
+  fields: [
+    { path: "PathVars.folderId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const SKILL_FOLDER_UPDATE_CONTRACT = {
   name: "SkillFolderUpdate",
   method: "PATCH",
@@ -63,5 +72,14 @@ export const SKILL_FOLDER_UPDATE_CONTRACT = {
     { path: "PathVars.folderId", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "Body.name", slot: "Body", type: "string", required: false, depth: 0 },
     { path: "Body.parentId", slot: "Body", type: "string", required: false, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const SKILL_FOLDER_UPDATE_ICON_CONTRACT = {
+  name: "SkillFolderUpdateIcon",
+  method: "POST",
+  route: "/public/v1/skill-folders/:folderId/icon",
+  fields: [
+    { path: "PathVars.folderId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;

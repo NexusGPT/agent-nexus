@@ -12,12 +12,12 @@ import type { NoInventedFields, OmitsExactly, SharedFieldsMatch } from "./wire-c
  * offending field names.
  *
  * 🔴 THE IMPORT-FREE CONSTRAINT ON `wire-conformance.types.ts` REACHES HERE TOO,
- * ONE NAME SHORT OF TOTAL. This module is not named `*.conformance.ts` either, so
- * `isShippedSourceFile` in `scripts/_lib/mirror-manifests.mjs` classifies it as
- * SHIPPED and audits which STRIPPED devDependencies it names — `@nexus/types`
- * above all. The sibling import below is a relative path and no package at all,
- * so it is invisible to that audit; a package import here is not. Keep every
- * declaration generic, and import nothing but this package's own operators.
+ * ONE NAME SHORT OF TOTAL, AND FOR THE SAME REASON IT IS A DISCIPLINE: this module
+ * is types-only, so `published-inputs.json` lists it inert and the mirror's
+ * stripped-import audit (`classifyStrippedImports` in
+ * `scripts/_lib/mirror-manifests.mjs`) does not read it. The sibling import below
+ * is a relative path and no package at all. Keep every declaration generic, and
+ * import nothing but this package's own operators.
  */
 
 /**

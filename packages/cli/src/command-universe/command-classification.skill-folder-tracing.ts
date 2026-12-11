@@ -22,14 +22,16 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 71 leaves, `skill-folder assign` … `tracing traces`. */
+/** 73 leaves, `skill-folder assign` … `tracing traces`. */
 export const SKILL_FOLDER_TO_TRACING: Readonly<Record<string, CommandDisposition>> = {
   // ── skill-folder ───────────────────────────────────────────────────────────
   "skill-folder assign": "registration-only",
   "skill-folder create": "registration-only",
   "skill-folder delete": "registration-only",
   "skill-folder list": "safe",
+  "skill-folder remove-icon": "registration-only",
   "skill-folder update": "registration-only",
+  "skill-folder upload-icon": "registration-only",
 
   // ── skills ─────────────────────────────────────────────────────────────────
   "skills list": "safe",

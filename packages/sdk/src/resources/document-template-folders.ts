@@ -59,7 +59,9 @@ export class DocumentTemplateFoldersResource extends BaseResource {
   }
 
   /**
-   * Delete a folder. Templates in the folder are unassigned, not deleted.
+   * Delete a folder and every folder below it. Templates filed anywhere in that
+   * subtree move to the folder's parent, or to no folder when it is at the top
+   * level; they are never deleted.
    *
    * @param folderId - Folder UUID.
    * @returns Confirmation carrying the deleted folder's id.

@@ -18,12 +18,14 @@ Examples:
   $ nexus deployment folder delete 55555555-5555-4555-8555-555555555555 --yes
 
 Notes:
-  UNFILES, DOES NOT DELETE. Every deployment in this folder survives and
-  keeps serving; it simply belongs to no folder afterwards, and nothing
-  reports which ones moved. Run "nexus api GET /deployment-folders" first if
-  you need that list.
-  Child folders are NOT deleted: they lose their parent and reappear at the
-  top level, keeping the deployments filed in them.
+  MOVES, DOES NOT DELETE, THE DEPLOYMENTS. Every deployment filed in this
+  folder or in any folder below it is moved to this folder's PARENT; a folder
+  at the top level has no parent, so its deployments end up in no folder. The
+  deployments themselves survive and keep serving, and nothing reports which
+  ones moved. Run "nexus api GET /deployment-folders" first if you need that
+  list.
+  SUBFOLDERS ARE DELETED WITH IT, exactly as when a folder is deleted in the
+  Nexus app.
   --yes IS REQUIRED IN A SCRIPT. With no terminal to answer on, this REFUSES
   and exits non-zero rather than acting.`
     )

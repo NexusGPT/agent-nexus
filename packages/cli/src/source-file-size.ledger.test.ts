@@ -183,8 +183,12 @@ const CEILING_LINES = 150;
 const LEDGER: Readonly<Record<string, number>> = {
   // GENERATED, RAISED +15: one surface row per hand-written `analytics report`,
   // `agent workspace` and `permissions` leaf. The surface IS the command tree, so
-  // the only way to shrink it is to remove a command.
-  "cli-surface.generated.ts": 1179,
+  // the only way to shrink it is to remove a command. RAISED +3: the two
+  // `nexus v1 models catalog-model-*` route leaves and the hand-written
+  // `model catalog` leaf over the same two catalog routes. RAISED +12: the six
+  // `nexus v1` folder-icon route leaves and the six hand-written `upload-icon` /
+  // `remove-icon` leaves over them, one surface row each.
+  "cli-surface.generated.ts": 1194,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -209,7 +213,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   "commands/collection.contract.generated.ts": 176,
   "commands/conversation.contract.generated.ts": 178,
   "commands/customer.contract.generated.ts": 151,
-  "commands/deployment.contract.generated.ts": 323,
+  // RAISED +18: the deployment-folder icon pair, bound so each leaf's method is
+  // provable — one projected descriptor per bound leaf.
+  "commands/deployment.contract.generated.ts": 341,
   "commands/eval.contract.generated.ts": 221,
   "commands/help-suggestions.ledger.ts": 2258,
   // GENERATED, RAISED +168: the five `permissions` routes it now binds. Same reason as
@@ -218,7 +224,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   "commands/role.contract.generated.ts": 556,
   // GENERATED, same reason as the agent contract above.
   "commands/task.contract.generated.ts": 284,
-  "commands/tracing.contract.generated.ts": 256,
+  // GENERATED, RAISED +2: the v1 contract's generation `provider` enum gained
+  // ELEVENLABS and GROQ, one projected line each.
+  "commands/tracing.contract.generated.ts": 258,
   "commands/tracks.contract.generated.ts": 591,
   // GENERATED, ADDED at 151: the node `validate-variables` route took the namespace
   // past the cap. Same reason as the agent contract — the size follows the routes
@@ -231,9 +239,12 @@ const LEDGER: Readonly<Record<string, number>> = {
   "id-graph.leaf-residue.ts": 161,
   // GENERATED, RAISED +6: one row per new leaf the id-graph classifies as not
   // threadable (a write, or a leaf with no provable method), each naming its reason.
-  "id-graph.uncovered.generated.ts": 368,
-  // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf.
-  "json-shape.generated.ts": 502,
+  // RAISED +6: the six folder `upload-icon` / `remove-icon` leaves, each a bound
+  // write (`bound-but-mutates`).
+  "id-graph.uncovered.generated.ts": 374,
+  // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf. RAISED +6:
+  // the six hand-written folder `upload-icon` / `remove-icon` leaves.
+  "json-shape.generated.ts": 508,
   "probe-barrier.ts": 666
 };
 

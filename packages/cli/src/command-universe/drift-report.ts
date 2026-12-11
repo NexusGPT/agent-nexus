@@ -13,7 +13,7 @@
  * reads as empty.
  */
 
-import type { SweepPendingDeployRoute } from "../sweep-routes-pending-deploy";
+import type { SweepPendingDeployRoute } from "../sweep-pending-deploy-route";
 
 export interface DriftReport {
   /** Leaves in the tree that {@link COMMAND_CLASSIFICATION} does not name. */

@@ -1,5 +1,5 @@
 import type { RouteAbsenceVerdict } from "./route-not-deployed";
-import type { SweepPendingDeployRoute } from "./sweep-routes-pending-deploy";
+import type { SweepPendingDeployRoute } from "./sweep-pending-deploy-route";
 
 /**
  * WHICH BROKEN PRODUCERS ARE A DECLARED ROUTE ABSENCE — the runner's decision,

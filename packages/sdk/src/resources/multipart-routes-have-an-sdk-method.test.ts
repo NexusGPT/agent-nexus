@@ -122,6 +122,11 @@ const SDK_UPLOAD_METHODS: Readonly<Record<string, UploadCall>> = {
     call: (client, [deploymentId], file, fileName) =>
       client.chat.uploadAttachments(deploymentId, [{ file, fileName }], { token: "session-token" })
   },
+  DeploymentFolderUpdateIcon: {
+    ids: ["folder-1"],
+    call: (client, [folderId], file, fileName) =>
+      client.v1.deploymentFolders.deploymentFolderUpdateIcon(folderId, file, fileName)
+  },
   DocumentUploadFile: {
     ids: [],
     call: (client, _ids, file, fileName) => client.documents.uploadFile(file, fileName)
@@ -130,6 +135,16 @@ const SDK_UPLOAD_METHODS: Readonly<Record<string, UploadCall>> = {
     ids: ["task-1", "session-1"],
     call: (client, [taskId, sessionId], file, fileName) =>
       client.evaluations.uploadDataset(taskId, sessionId, file, fileName)
+  },
+  FolderUpdateIcon: {
+    ids: ["folder-1"],
+    call: (client, [folderId], file, fileName) =>
+      client.v1.agentFolders.folderUpdateIcon(folderId, file, fileName)
+  },
+  SkillFolderUpdateIcon: {
+    ids: ["folder-1"],
+    call: (client, [folderId], file, fileName) =>
+      client.v1.skillFolders.skillFolderUpdateIcon(folderId, file, fileName)
   },
   SkillsUploadDocumentTemplateFile: {
     ids: ["template-1"],

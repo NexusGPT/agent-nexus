@@ -1,4 +1,10 @@
-import type { AgentModel, AgentStatus, ModelConfig } from "./common";
+import type {
+  AgentModel,
+  AgentStatus,
+  ModelConfig,
+  ModelConfigInput,
+  TextModelProvider
+} from "./common";
 
 // ============================================================================
 // Agent Summary (list endpoint)
@@ -80,11 +86,11 @@ export interface CreateAgentBody {
   /** Legacy model enum field. Prefer `modelConfig` instead for full provider support (Claude, Gemini, etc.). */
   model?: AgentModel;
   /** Unified model configuration. Use `client.models.list()` to get available models. */
-  modelConfig?: ModelConfig;
+  modelConfig?: ModelConfigInput;
   /** Human-readable model name (e.g. "Claude Sonnet 4.5"). */
   modelName?: string;
-  /** Model provider (e.g. "anthropic", "openai"). */
-  modelProvider?: string;
+  /** Model provider, used when `modelConfig` is not sent. A voice vendor is refused. */
+  modelProvider?: TextModelProvider;
   /** First message displayed when opening the agent playground. Set to `null` to clear. */
   playgroundFirstMessage?: string | null;
   /**
@@ -113,11 +119,11 @@ export interface UpdateAgentBody {
   /** Legacy model enum field. Prefer `modelConfig` instead for full provider support (Claude, Gemini, etc.). */
   model?: AgentModel;
   /** Unified model configuration. Use `client.models.list()` to get available models. */
-  modelConfig?: ModelConfig;
+  modelConfig?: ModelConfigInput;
   /** Human-readable model name. */
   modelName?: string;
-  /** Model provider. */
-  modelProvider?: string;
+  /** Model provider, used when `modelConfig` is not sent. A voice vendor is refused. */
+  modelProvider?: TextModelProvider;
   /** First message displayed when opening the agent playground. Set to `null` to clear. */
   playgroundFirstMessage?: string | null;
   /**

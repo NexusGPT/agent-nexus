@@ -2545,6 +2545,62 @@ export type V1ResponseAssertions = [
       ResponseOf<"WorkflowOverviewValidateNodeVariables">,
       MethodResult<NexusClient["v1"]["workflowOverview"]["workflowOverviewValidateNodeVariables"]>
     >
+  >,
+  // FolderUpdateIcon  POST /public/v1/folders/:folderId/icon  ->  client.v1.agentFolders.folderUpdateIcon()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"FolderUpdateIcon">,
+      MethodResult<NexusClient["v1"]["agentFolders"]["folderUpdateIcon"]>
+    >
+  >,
+  // FolderRemoveIcon  DELETE /public/v1/folders/:folderId/icon  ->  client.v1.agentFolders.folderRemoveIcon()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"FolderRemoveIcon">,
+      MethodResult<NexusClient["v1"]["agentFolders"]["folderRemoveIcon"]>
+    >
+  >,
+  // DeploymentFolderUpdateIcon  POST /public/v1/deployment-folders/:folderId/icon  ->  client.v1.deploymentFolders.deploymentFolderUpdateIcon()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"DeploymentFolderUpdateIcon">,
+      MethodResult<NexusClient["v1"]["deploymentFolders"]["deploymentFolderUpdateIcon"]>
+    >
+  >,
+  // DeploymentFolderRemoveIcon  DELETE /public/v1/deployment-folders/:folderId/icon  ->  client.v1.deploymentFolders.deploymentFolderRemoveIcon()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"DeploymentFolderRemoveIcon">,
+      MethodResult<NexusClient["v1"]["deploymentFolders"]["deploymentFolderRemoveIcon"]>
+    >
+  >,
+  // SkillFolderUpdateIcon  POST /public/v1/skill-folders/:folderId/icon  ->  client.v1.skillFolders.skillFolderUpdateIcon()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"SkillFolderUpdateIcon">,
+      MethodResult<NexusClient["v1"]["skillFolders"]["skillFolderUpdateIcon"]>
+    >
+  >,
+  // SkillFolderRemoveIcon  DELETE /public/v1/skill-folders/:folderId/icon  ->  client.v1.skillFolders.skillFolderRemoveIcon()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"SkillFolderRemoveIcon">,
+      MethodResult<NexusClient["v1"]["skillFolders"]["skillFolderRemoveIcon"]>
+    >
+  >,
+  // CatalogModelList  GET /public/v1/models/catalog  ->  client.v1.models.catalogModelList()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"CatalogModelList">,
+      MethodResult<NexusClient["v1"]["models"]["catalogModelList"]>
+    >
+  >,
+  // CatalogModelGet  GET /public/v1/models/catalog/:modelId  ->  client.v1.models.catalogModelGet()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"CatalogModelGet">,
+      MethodResult<NexusClient["v1"]["models"]["catalogModelGet"]>
+    >
   >
 ];
 
@@ -3035,7 +3091,15 @@ const GATED_ROUTES = [
   "WorkflowTestingTestWorkflow",
   "WorkflowUnpublish",
   "WorkflowUploadIcon",
-  "WorkspaceDelete"
+  "WorkspaceDelete",
+  "FolderUpdateIcon",
+  "FolderRemoveIcon",
+  "DeploymentFolderUpdateIcon",
+  "DeploymentFolderRemoveIcon",
+  "SkillFolderUpdateIcon",
+  "SkillFolderRemoveIcon",
+  "CatalogModelList",
+  "CatalogModelGet"
 ] as const;
 
 /**
@@ -3885,7 +3949,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 470;
+const GATED_ROUTE_COUNT = 478;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

@@ -131,7 +131,5 @@ export { SWEEP_EXPECTED_SKIPS } from "./command-universe/sweep-expected-skips";
  * declarations are read by one derivation and one bash face, so a reader who
  * comes looking where the other two live must still find this one.
  */
-export {
-  SWEEP_ROUTES_PENDING_DEPLOY,
-  type SweepPendingDeployRoute
-} from "./sweep-routes-pending-deploy";
+export type { SweepPendingDeployRoute } from "./sweep-pending-deploy-route";
+export { SWEEP_ROUTES_PENDING_DEPLOY } from "./sweep-routes-pending-deploy";

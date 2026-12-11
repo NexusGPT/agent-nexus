@@ -24,9 +24,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { blankComments, blankCommentsAndLiterals } from "@nexus/config/lib/strip-comments.mjs";
 import { describe, expect, it } from "vitest";
-
-import { blankComments, blankCommentsAndLiterals } from "../../config/lib/strip-comments.mjs";
 
 const SRC = path.resolve(__dirname);
 

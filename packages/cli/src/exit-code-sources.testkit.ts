@@ -2,9 +2,9 @@ import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { blankCommentsAndLiterals } from "@nexus/config/lib/strip-comments.mjs";
 import type { Command } from "commander";
 
-import { blankCommentsAndLiterals } from "../../config/lib/strip-comments.mjs";
 import { captureHelp } from "./command-universe";
 import { buildRootProgram } from "./root-program";
 

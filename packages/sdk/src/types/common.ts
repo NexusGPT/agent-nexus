@@ -115,11 +115,29 @@ export interface DeleteResponse {
 /** Agent lifecycle status. `"ACTIVE"` agents are deployed; `"DRAFT"` agents are in development. */
 export type AgentStatus = "ACTIVE" | "DRAFT";
 
-/** Model provider. */
-export type ModelProvider = "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
+/**
+ * Model provider, as a response or a filter names it — every provider a stored row may carry,
+ * including `"ELEVENLABS"` and `"GROQ"`, the vendors of voice models.
+ */
+export type ModelProvider =
+  | "OPEN_AI"
+  | "ANTHROPIC"
+  | "GOOGLE_AI"
+  | "KIMI"
+  | "JEV"
+  | "ELEVENLABS"
+  | "GROQ";
 
 /**
- * Model configuration — the modern way to set an agent's model.
+ * The providers a write may pick for a text call — `ModelProvider` without the voice vendors.
+ * The API answers 400 on `"ELEVENLABS"` or `"GROQ"` wherever a text model is chosen.
+ */
+export type TextModelProvider = "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
+
+/**
+ * Model configuration as a READ returns it — `AgentDetail.modelConfig`. Its
+ * `modelProvider` may name any stored provider, voice vendors included. A write
+ * takes {@link ModelConfigInput}.
  *
  * Use `client.models.list()` to get available models. The `modelId` from the
  * response goes into `modelName`, and `provider` goes into `modelProvider`.
@@ -127,7 +145,7 @@ export type ModelProvider = "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JE
 export interface ModelConfig {
   /** Model ID from the catalog (e.g. "claude-sonnet-4-6", "gpt-4.1"). */
   modelName: string;
-  /** Provider: "OPEN_AI", "ANTHROPIC", "GOOGLE_AI", "KIMI", or "JEV". */
+  /** Provider — any `ModelProvider` a stored config names. */
   modelProvider: ModelProvider;
   /**
    * How hard the model thinks for a turn — ONE field for every provider.
@@ -168,13 +186,24 @@ export interface ModelConfig {
    * Id of a custom model this organization owns (BYOM), from
    * `client.customModels.list()`.
    *
-   * A custom model is selected by THIS id. `modelProvider` admits the four
+   * A custom model is selected by THIS id. `modelProvider` admits the
    * platform values only — `client.models.list()` reports `CUSTOM_<PROTOCOL>`
    * on a custom row to say where it came from, not as a value to send back.
    * Keep `modelName` / `modelProvider` set to the platform model to fall back
    * to; they are required and are what runs when no custom model is attached.
    */
   customModelId?: string;
+}
+
+/**
+ * Model configuration as a WRITE sends it — the `modelConfig` of an agent create or
+ * update. Identical to {@link ModelConfig} except that `modelProvider` is a
+ * {@link TextModelProvider}: a voice vendor is refused by the compiler here, as the
+ * API refuses it with a 400.
+ */
+export interface ModelConfigInput extends Omit<ModelConfig, "modelProvider"> {
+  /** Provider: "OPEN_AI", "ANTHROPIC", "GOOGLE_AI", "KIMI", or "JEV". */
+  modelProvider: TextModelProvider;
 }
 
 /**

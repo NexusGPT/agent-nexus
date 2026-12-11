@@ -47,7 +47,9 @@ export class FoldersResource extends BaseResource {
   }
 
   /**
-   * Delete a folder. Agents in the folder are unassigned, not deleted.
+   * Delete a folder and every folder below it. Agents filed anywhere in that
+   * subtree move to the folder's parent, or to no folder when it is at the top
+   * level; they are never deleted.
    *
    * @param folderId - Folder UUID.
    * @returns Confirmation with the deleted folder's ID.

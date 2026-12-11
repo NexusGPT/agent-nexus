@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { blankCommentsAndLiterals } from "@nexus/config/lib/strip-comments.mjs";
 import { describe, expect, it } from "vitest";
 
-import { blankCommentsAndLiterals } from "../../config/lib/strip-comments.mjs";
 import { stripTsComments } from "./util/strip-ts-comments";
 
 /**

@@ -10,7 +10,9 @@ import type { V1Api } from "@agent-nexus/sdk";
 
 import type { V1RouteCommand } from "../route-command";
 
-/** `client.v1.models` — `contract/models.ts`, 1 route(s). */
+/** `client.v1.models` — `contract/models.ts`, 3 route(s). */
 export const MODELS_ROUTES: readonly V1RouteCommand[] = [
-  { route: "ModelList", domain: "models", operation: "list", sdkResource: "models" satisfies keyof V1Api, sdkMethod: "modelList" satisfies keyof V1Api["models"], method: "GET", path: "/models", pathParams: [], query: null, body: null, upload: null, result: "json", example: "nexus v1 models list" }
+  { route: "ModelList", domain: "models", operation: "list", sdkResource: "models" satisfies keyof V1Api, sdkMethod: "modelList" satisfies keyof V1Api["models"], method: "GET", path: "/models", pathParams: [], query: null, body: null, upload: null, result: "json", example: "nexus v1 models list" },
+  { route: "CatalogModelList", domain: "models", operation: "catalog-model-list", sdkResource: "models" satisfies keyof V1Api, sdkMethod: "catalogModelList" satisfies keyof V1Api["models"], method: "GET", path: "/models/catalog", pathParams: [], query: null, body: null, upload: null, result: "json", example: "nexus v1 models catalog-model-list" },
+  { route: "CatalogModelGet", domain: "models", operation: "catalog-model-get", sdkResource: "models" satisfies keyof V1Api, sdkMethod: "catalogModelGet" satisfies keyof V1Api["models"], method: "GET", path: "/models/catalog/:modelId", pathParams: ["modelId"], query: null, body: null, upload: null, result: "json", example: "nexus v1 models catalog-model-get 11111111-1111-4111-8111-111111111111" }
 ];

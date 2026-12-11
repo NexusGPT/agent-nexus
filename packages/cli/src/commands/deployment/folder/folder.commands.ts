@@ -4,7 +4,9 @@ import { registerDeploymentFolderAssignCommand } from "./assign.command";
 import { registerDeploymentFolderCreateCommand } from "./create.command";
 import { registerDeploymentFolderDeleteCommand } from "./delete.command";
 import { registerDeploymentFolderListCommand } from "./list.command";
+import { registerDeploymentFolderRemoveIconCommand } from "./remove-icon.command";
 import { registerDeploymentFolderUpdateCommand } from "./update.command";
+import { registerDeploymentFolderUploadIconCommand } from "./upload-icon.command";
 
 /** `nexus deployment folder …` — filing only; it grants nothing. */
 export function registerDeploymentFolderCommands(deployment: Command, program: Command): void {
@@ -25,4 +27,6 @@ which a key holding deployments:* does not imply.`
   registerDeploymentFolderUpdateCommand(depFolder, program);
   registerDeploymentFolderDeleteCommand(depFolder, program);
   registerDeploymentFolderAssignCommand(depFolder, program);
+  registerDeploymentFolderUploadIconCommand(depFolder, program);
+  registerDeploymentFolderRemoveIconCommand(depFolder, program);
 }

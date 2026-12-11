@@ -103,16 +103,16 @@ export const COMMAND_CLASSIFICATION: Readonly<Record<string, CommandDisposition>
     { file: "command-classification.apps-channel.ts", entries: APPS_TO_CHANNEL },
     // `chat attach` … `custom-model update` — 62 leaves
     { file: "command-classification.chat-custom-model.ts", entries: CHAT_TO_CUSTOM_MODEL },
-    // `customer create` … `html-template update` — 84 leaves
+    // `customer create` … `html-template update` — 90 leaves
     {
       file: "command-classification.customer-html-template.ts",
       entries: CUSTOMER_TO_HTML_TEMPLATE
     },
-    // `known-issues` … `prompt graph` — 50 leaves
+    // `known-issues` … `prompt graph` — 51 leaves
     { file: "command-classification.known-issues-prompt.ts", entries: KNOWN_ISSUES_TO_PROMPT },
     // `eval conv list` … `role workspace-grants` — 73 leaves
     { file: "command-classification.eval-role.ts", entries: EVAL_TO_ROLE },
-    // `skill-folder assign` … `tracing traces` — 71 leaves
+    // `skill-folder assign` … `tracing traces` — 73 leaves
     { file: "command-classification.skill-folder-tracing.ts", entries: SKILL_FOLDER_TO_TRACING },
     // `tracks ready` … `tracks task edges` — 20 leaves
     { file: "command-classification.tracks-core.ts", entries: TRACKS_CORE },

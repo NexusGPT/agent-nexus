@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1169 aliases; 18 hold a part whose inferred type is not derivable from
+// 1184 aliases; 18 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -421,6 +421,22 @@ export type FolderAssignAgentResponse = {
   agentId: string;
   folderId: string | null;
   assigned: boolean;
+};
+
+/** `FolderUpdateIcon` — path parameters. */
+export type FolderUpdateIconPathVars = FolderUpdatePathVars;
+
+/** `FolderUpdateIcon` — response `data`. */
+export type FolderUpdateIconResponse = {
+  iconUrl: string;
+};
+
+/** `FolderRemoveIcon` — path parameters. */
+export type FolderRemoveIconPathVars = FolderUpdatePathVars;
+
+/** `FolderRemoveIcon` — response `data`. */
+export type FolderRemoveIconResponse = {
+  iconUrl: null;
 };
 
 /** `AgentSkillList` — path parameters. */
@@ -892,7 +908,7 @@ export type AgentGetResponse = {
   gender: string | null;
   modelConfig: {
     modelName: string;
-    modelProvider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
+    modelProvider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ";
     reasoningLevel?: "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | "fast" | "detailed" | "extended" | "dynamic" | "none" | undefined;
     thinkingDisplay?: "summarized" | "omitted" | undefined;
     temperature?: number | undefined;
@@ -2705,7 +2721,7 @@ export type CueTranscriptsGetTranscriptResponse = {
     reasoningDurationMs: number | null;
     reasoningLevel: string | null;
     model: string | null;
-    provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | null;
+    provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ" | null;
     agentName: string | null;
     parentToolUseId: string | null;
     logEntryId: string | null;
@@ -2727,7 +2743,7 @@ export type CueTranscriptsGetTranscriptResponse = {
       reasoningDurationMs: number | null;
       reasoningLevel: string | null;
       model: string | null;
-      provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | null;
+      provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ" | null;
       agentName: string | null;
       parentToolUseId: string | null;
       logEntryId: string | null;
@@ -3077,6 +3093,18 @@ export type DeploymentFolderAssignResponse = {
   folderId: string | null;
   assigned: boolean;
 };
+
+/** `DeploymentFolderUpdateIcon` — path parameters. */
+export type DeploymentFolderUpdateIconPathVars = DeploymentFolderUpdatePathVars;
+
+/** `DeploymentFolderUpdateIcon` — response `data`. */
+export type DeploymentFolderUpdateIconResponse = FolderUpdateIconResponse;
+
+/** `DeploymentFolderRemoveIcon` — path parameters. */
+export type DeploymentFolderRemoveIconPathVars = DeploymentFolderUpdatePathVars;
+
+/** `DeploymentFolderRemoveIcon` — response `data`. */
+export type DeploymentFolderRemoveIconResponse = FolderRemoveIconResponse;
 
 /** `DeploymentList` — query parameters.
  *
@@ -5236,7 +5264,7 @@ export type MeListOrganizationsResponse = {
 export type ModelListResponse = {
   id: string;
   modelId: string;
-  provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "CUSTOM_OPENAI" | "CUSTOM_ANTHROPIC" | "CUSTOM_GOOGLE";
+  provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ" | "CUSTOM_OPENAI" | "CUSTOM_ANTHROPIC" | "CUSTOM_GOOGLE";
   displayName: string;
   modelName: string;
   contextSize: number | null;
@@ -5247,6 +5275,545 @@ export type ModelListResponse = {
   deprecated: boolean;
   source: "system" | "custom";
 }[];
+
+/** `CatalogModelList` — response `data`. */
+export type CatalogModelListResponse = {
+  modelId: string;
+  provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ";
+  protocol: "OPENAI_RESPONSES" | "OPENAI_CHAT" | "ANTHROPIC_MESSAGES" | "ANTHROPIC_AGENT_SDK" | "GEMINI_GENERATE" | "GEMINI_DECISIONS" | "MOONSHOT_CHAT" | "TYPESAFE_DECISIONS" | "OPENAI_REALTIME" | "GEMINI_LIVE" | "GPT_LIVE" | "OPENAI_AUDIO_TRANSCRIPTIONS" | "GROQ_AUDIO_TRANSCRIPTIONS" | "ELEVENLABS_TEXT_TO_SPEECH" | "GEMINI_SPEECH";
+  modality: "TEXT" | "REALTIME_AUDIO" | "TRANSCRIPTION" | "SPEECH";
+  displayName: string;
+  modelDisplayName: string;
+  contextSize: number | null;
+  enabled: boolean;
+  lifecycle: {
+    vendorShutdownAt: string | null;
+    vendorReplacement: string | null;
+    replacementModelId: string | null;
+    retiresAt: string | null;
+    lifecycleDoc: string | null;
+  };
+  pricing: {
+    billingUnit: "TOKENS";
+    inputTokenPrice: number | null;
+    outputTokenPrice: number | null;
+    cacheReadTokenPrice: number | null;
+    cacheWriteTokenPrice: number | null;
+    audioInputTokenPrice: number | null;
+    audioCacheReadTokenPrice: number | null;
+    audioOutputTokenPrice: number | null;
+    longContext: {
+      thresholdTokens: number;
+      inputMultiplier: number;
+      cacheMultiplier: number;
+      outputMultiplier: number;
+    } | null;
+  } | {
+    billingUnit: "AUDIO_DURATION";
+    audioDurationPricePerMinute: string;
+    audioMinimumBilledSeconds: number | null;
+  } | {
+    billingUnit: "CHARACTERS";
+    characterPricePer1k: string;
+  };
+  capabilities: {
+    v: 1;
+    modality: "TEXT";
+    protocol: "OPENAI_RESPONSES";
+  } | {
+    v: 1;
+    modality: "TEXT";
+    protocol: "OPENAI_CHAT";
+  } | {
+    v: 1;
+    modality: "TEXT";
+    protocol: "ANTHROPIC_MESSAGES";
+  } | {
+    v: 1;
+    modality: "TEXT";
+    protocol: "ANTHROPIC_AGENT_SDK";
+  } | {
+    v: 1;
+    modality: "TEXT";
+    protocol: "GEMINI_GENERATE";
+  } | {
+    v: 1;
+    modality: "TEXT";
+    protocol: "GEMINI_DECISIONS";
+  } | {
+    v: 1;
+    modality: "TEXT";
+    protocol: "MOONSHOT_CHAT";
+  } | {
+    v: 1;
+    modality: "TEXT";
+    protocol: "TYPESAFE_DECISIONS";
+  } | {
+    v: 1;
+    modality: "REALTIME_AUDIO";
+    protocol: "OPENAI_REALTIME";
+    voices: string[];
+    recommendedVoices: string[];
+    defaultVoice: string;
+    instructions: {
+      maxChars: number;
+    };
+    inputTranscription: {
+      defaultModelId: string;
+      overridable: boolean;
+    };
+    session: {
+      preambles: boolean;
+      reasoningEffort: boolean;
+      maxOutputTokens: boolean;
+      waitForUser: boolean;
+      audioOutputSpeed: boolean;
+      tracing: boolean;
+    };
+  } | {
+    v: 1;
+    modality: "TRANSCRIPTION";
+    protocol: "OPENAI_REALTIME";
+    realtimeInput: {
+      promptAccepted: boolean;
+      languageField: "language" | "languages";
+    } | null;
+  } | {
+    v: 1;
+    modality: "REALTIME_AUDIO";
+    protocol: "GEMINI_LIVE";
+    voices: {
+      range: "classic" | "library";
+    };
+    defaultVoice: string;
+    honorsLanguageCode: boolean;
+    instructions: {
+      softChars: number;
+      maxChars: number;
+    };
+    tunables: {
+      thinkingLevel: {
+        support: "configurable";
+        values: ("minimal" | "low" | "medium" | "high")[];
+        providerDefault: "minimal" | "low" | "medium" | "high";
+      } | {
+        support: "fixed";
+        value: "minimal" | "low" | "medium" | "high";
+      } | {
+        support: "unsupported";
+      };
+      functionBehavior: {
+        support: "configurable";
+        values: ("BLOCKING" | "NON_BLOCKING")[];
+        providerDefault: "BLOCKING" | "NON_BLOCKING";
+      } | {
+        support: "fixed";
+        value: "BLOCKING" | "NON_BLOCKING";
+      } | {
+        support: "unsupported";
+      };
+      functionResponseScheduling: {
+        support: "configurable";
+        values: ("SILENT" | "WHEN_IDLE" | "INTERRUPT")[];
+        providerDefault: "SILENT" | "WHEN_IDLE" | "INTERRUPT";
+      } | {
+        support: "fixed";
+        value: "SILENT" | "WHEN_IDLE" | "INTERRUPT";
+      } | {
+        support: "unsupported";
+      };
+      functionResponseWillContinue: {
+        support: "configurable";
+        values: boolean[];
+        providerDefault: boolean;
+      } | {
+        support: "fixed";
+        value: boolean;
+      } | {
+        support: "unsupported";
+      };
+      activityHandling: {
+        support: "configurable";
+        values: ("START_OF_ACTIVITY_INTERRUPTS" | "NO_INTERRUPTION")[];
+        providerDefault: "START_OF_ACTIVITY_INTERRUPTS" | "NO_INTERRUPTION";
+      } | {
+        support: "fixed";
+        value: "START_OF_ACTIVITY_INTERRUPTS" | "NO_INTERRUPTION";
+      } | {
+        support: "unsupported";
+      };
+      silenceDurationMs: {
+        support: "configurable";
+      } | {
+        support: "unsupported";
+      };
+      prefixPaddingMs: {
+        support: "configurable";
+      } | {
+        support: "unsupported";
+      };
+      customVocabulary: {
+        support: "configurable";
+      } | {
+        support: "unsupported";
+      };
+      inputLanguageCodes: {
+        support: "configurable";
+      } | {
+        support: "unsupported";
+      };
+    };
+    backgroundReasoning: {
+      levels: ("minimal" | "low" | "medium" | "high")[];
+      tunables: {
+        functionBehavior: {
+          support: "configurable";
+          values: ("BLOCKING" | "NON_BLOCKING")[];
+          providerDefault: "BLOCKING" | "NON_BLOCKING";
+        } | {
+          support: "fixed";
+          value: "BLOCKING" | "NON_BLOCKING";
+        } | {
+          support: "unsupported";
+        };
+        functionResponseScheduling: {
+          support: "configurable";
+          values: ("SILENT" | "WHEN_IDLE" | "INTERRUPT")[];
+          providerDefault: "SILENT" | "WHEN_IDLE" | "INTERRUPT";
+        } | {
+          support: "fixed";
+          value: "SILENT" | "WHEN_IDLE" | "INTERRUPT";
+        } | {
+          support: "unsupported";
+        };
+        functionResponseWillContinue: {
+          support: "configurable";
+          values: boolean[];
+          providerDefault: boolean;
+        } | {
+          support: "fixed";
+          value: boolean;
+        } | {
+          support: "unsupported";
+        };
+      };
+    } | null;
+    defaultTurnDetection: {
+      startSensitivity: "unspecified" | "high" | "low";
+      endSensitivity: "unspecified" | "high" | "low";
+      prefixPaddingMs?: number | undefined;
+      silenceDurationMs?: number | undefined;
+      interruptResponse: boolean;
+    };
+    connectionEnd: {
+      goAway: "sent";
+      firstGoAwayAfterSeconds: number;
+      goAwayTimeLeftSeconds: number;
+    } | {
+      goAway: "not-observed";
+    };
+  } | {
+    v: 1;
+    modality: "REALTIME_AUDIO";
+    protocol: "GPT_LIVE";
+    voices: string[];
+    defaultVoice: string;
+    delegationPromptStyle: "plain-language" | "spawn-thinking-token";
+  } | {
+    v: 1;
+    modality: "TRANSCRIPTION";
+    protocol: "OPENAI_AUDIO_TRANSCRIPTIONS";
+    realtimeInput: {
+      promptAccepted: boolean;
+      languageField: "language" | "languages";
+    } | null;
+  } | {
+    v: 1;
+    modality: "TRANSCRIPTION";
+    protocol: "GROQ_AUDIO_TRANSCRIPTIONS";
+    realtimeInput: null;
+  } | {
+    v: 1;
+    modality: "SPEECH";
+    protocol: "ELEVENLABS_TEXT_TO_SPEECH";
+  } | {
+    v: 1;
+    modality: "SPEECH";
+    protocol: "GEMINI_SPEECH";
+  };
+}[];
+
+/** `CatalogModelGet` — path parameters. */
+export type CatalogModelGetPathVars = {
+  modelId: string;
+};
+
+/** `CatalogModelGet` — response `data`. */
+export type CatalogModelGetResponse = {
+  modelId: string;
+  provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ";
+  protocol: "OPENAI_RESPONSES" | "OPENAI_CHAT" | "ANTHROPIC_MESSAGES" | "ANTHROPIC_AGENT_SDK" | "GEMINI_GENERATE" | "GEMINI_DECISIONS" | "MOONSHOT_CHAT" | "TYPESAFE_DECISIONS" | "OPENAI_REALTIME" | "GEMINI_LIVE" | "GPT_LIVE" | "OPENAI_AUDIO_TRANSCRIPTIONS" | "GROQ_AUDIO_TRANSCRIPTIONS" | "ELEVENLABS_TEXT_TO_SPEECH" | "GEMINI_SPEECH";
+  modality: "TEXT" | "REALTIME_AUDIO" | "TRANSCRIPTION" | "SPEECH";
+  displayName: string;
+  modelDisplayName: string;
+  contextSize: number | null;
+  enabled: boolean;
+  lifecycle: {
+    vendorShutdownAt: string | null;
+    vendorReplacement: string | null;
+    replacementModelId: string | null;
+    retiresAt: string | null;
+    lifecycleDoc: string | null;
+  };
+  pricing: {
+    billingUnit: "TOKENS";
+    inputTokenPrice: number | null;
+    outputTokenPrice: number | null;
+    cacheReadTokenPrice: number | null;
+    cacheWriteTokenPrice: number | null;
+    audioInputTokenPrice: number | null;
+    audioCacheReadTokenPrice: number | null;
+    audioOutputTokenPrice: number | null;
+    longContext: {
+      thresholdTokens: number;
+      inputMultiplier: number;
+      cacheMultiplier: number;
+      outputMultiplier: number;
+    } | null;
+  } | {
+    billingUnit: "AUDIO_DURATION";
+    audioDurationPricePerMinute: string;
+    audioMinimumBilledSeconds: number | null;
+  } | {
+    billingUnit: "CHARACTERS";
+    characterPricePer1k: string;
+  };
+  capabilities: {
+    v: 1;
+    modality: "TEXT";
+    protocol: "OPENAI_RESPONSES";
+  } | {
+    v: 1;
+    modality: "TEXT";
+    protocol: "OPENAI_CHAT";
+  } | {
+    v: 1;
+    modality: "TEXT";
+    protocol: "ANTHROPIC_MESSAGES";
+  } | {
+    v: 1;
+    modality: "TEXT";
+    protocol: "ANTHROPIC_AGENT_SDK";
+  } | {
+    v: 1;
+    modality: "TEXT";
+    protocol: "GEMINI_GENERATE";
+  } | {
+    v: 1;
+    modality: "TEXT";
+    protocol: "GEMINI_DECISIONS";
+  } | {
+    v: 1;
+    modality: "TEXT";
+    protocol: "MOONSHOT_CHAT";
+  } | {
+    v: 1;
+    modality: "TEXT";
+    protocol: "TYPESAFE_DECISIONS";
+  } | {
+    v: 1;
+    modality: "REALTIME_AUDIO";
+    protocol: "OPENAI_REALTIME";
+    voices: string[];
+    recommendedVoices: string[];
+    defaultVoice: string;
+    instructions: {
+      maxChars: number;
+    };
+    inputTranscription: {
+      defaultModelId: string;
+      overridable: boolean;
+    };
+    session: {
+      preambles: boolean;
+      reasoningEffort: boolean;
+      maxOutputTokens: boolean;
+      waitForUser: boolean;
+      audioOutputSpeed: boolean;
+      tracing: boolean;
+    };
+  } | {
+    v: 1;
+    modality: "TRANSCRIPTION";
+    protocol: "OPENAI_REALTIME";
+    realtimeInput: {
+      promptAccepted: boolean;
+      languageField: "language" | "languages";
+    } | null;
+  } | {
+    v: 1;
+    modality: "REALTIME_AUDIO";
+    protocol: "GEMINI_LIVE";
+    voices: {
+      range: "classic" | "library";
+    };
+    defaultVoice: string;
+    honorsLanguageCode: boolean;
+    instructions: {
+      softChars: number;
+      maxChars: number;
+    };
+    tunables: {
+      thinkingLevel: {
+        support: "configurable";
+        values: ("minimal" | "low" | "medium" | "high")[];
+        providerDefault: "minimal" | "low" | "medium" | "high";
+      } | {
+        support: "fixed";
+        value: "minimal" | "low" | "medium" | "high";
+      } | {
+        support: "unsupported";
+      };
+      functionBehavior: {
+        support: "configurable";
+        values: ("BLOCKING" | "NON_BLOCKING")[];
+        providerDefault: "BLOCKING" | "NON_BLOCKING";
+      } | {
+        support: "fixed";
+        value: "BLOCKING" | "NON_BLOCKING";
+      } | {
+        support: "unsupported";
+      };
+      functionResponseScheduling: {
+        support: "configurable";
+        values: ("SILENT" | "WHEN_IDLE" | "INTERRUPT")[];
+        providerDefault: "SILENT" | "WHEN_IDLE" | "INTERRUPT";
+      } | {
+        support: "fixed";
+        value: "SILENT" | "WHEN_IDLE" | "INTERRUPT";
+      } | {
+        support: "unsupported";
+      };
+      functionResponseWillContinue: {
+        support: "configurable";
+        values: boolean[];
+        providerDefault: boolean;
+      } | {
+        support: "fixed";
+        value: boolean;
+      } | {
+        support: "unsupported";
+      };
+      activityHandling: {
+        support: "configurable";
+        values: ("START_OF_ACTIVITY_INTERRUPTS" | "NO_INTERRUPTION")[];
+        providerDefault: "START_OF_ACTIVITY_INTERRUPTS" | "NO_INTERRUPTION";
+      } | {
+        support: "fixed";
+        value: "START_OF_ACTIVITY_INTERRUPTS" | "NO_INTERRUPTION";
+      } | {
+        support: "unsupported";
+      };
+      silenceDurationMs: {
+        support: "configurable";
+      } | {
+        support: "unsupported";
+      };
+      prefixPaddingMs: {
+        support: "configurable";
+      } | {
+        support: "unsupported";
+      };
+      customVocabulary: {
+        support: "configurable";
+      } | {
+        support: "unsupported";
+      };
+      inputLanguageCodes: {
+        support: "configurable";
+      } | {
+        support: "unsupported";
+      };
+    };
+    backgroundReasoning: {
+      levels: ("minimal" | "low" | "medium" | "high")[];
+      tunables: {
+        functionBehavior: {
+          support: "configurable";
+          values: ("BLOCKING" | "NON_BLOCKING")[];
+          providerDefault: "BLOCKING" | "NON_BLOCKING";
+        } | {
+          support: "fixed";
+          value: "BLOCKING" | "NON_BLOCKING";
+        } | {
+          support: "unsupported";
+        };
+        functionResponseScheduling: {
+          support: "configurable";
+          values: ("SILENT" | "WHEN_IDLE" | "INTERRUPT")[];
+          providerDefault: "SILENT" | "WHEN_IDLE" | "INTERRUPT";
+        } | {
+          support: "fixed";
+          value: "SILENT" | "WHEN_IDLE" | "INTERRUPT";
+        } | {
+          support: "unsupported";
+        };
+        functionResponseWillContinue: {
+          support: "configurable";
+          values: boolean[];
+          providerDefault: boolean;
+        } | {
+          support: "fixed";
+          value: boolean;
+        } | {
+          support: "unsupported";
+        };
+      };
+    } | null;
+    defaultTurnDetection: {
+      startSensitivity: "unspecified" | "high" | "low";
+      endSensitivity: "unspecified" | "high" | "low";
+      prefixPaddingMs?: number | undefined;
+      silenceDurationMs?: number | undefined;
+      interruptResponse: boolean;
+    };
+    connectionEnd: {
+      goAway: "sent";
+      firstGoAwayAfterSeconds: number;
+      goAwayTimeLeftSeconds: number;
+    } | {
+      goAway: "not-observed";
+    };
+  } | {
+    v: 1;
+    modality: "REALTIME_AUDIO";
+    protocol: "GPT_LIVE";
+    voices: string[];
+    defaultVoice: string;
+    delegationPromptStyle: "plain-language" | "spawn-thinking-token";
+  } | {
+    v: 1;
+    modality: "TRANSCRIPTION";
+    protocol: "OPENAI_AUDIO_TRANSCRIPTIONS";
+    realtimeInput: {
+      promptAccepted: boolean;
+      languageField: "language" | "languages";
+    } | null;
+  } | {
+    v: 1;
+    modality: "TRANSCRIPTION";
+    protocol: "GROQ_AUDIO_TRANSCRIPTIONS";
+    realtimeInput: null;
+  } | {
+    v: 1;
+    modality: "SPEECH";
+    protocol: "ELEVENLABS_TEXT_TO_SPEECH";
+  } | {
+    v: 1;
+    modality: "SPEECH";
+    protocol: "GEMINI_SPEECH";
+  };
+};
 
 /** `PermissionsListResourceAccess` — path parameters. */
 export type PermissionsListResourceAccessPathVars = {
@@ -5628,7 +6195,7 @@ export type PromptEvalRunCreateResponse = {
     }[];
     judgeConfig: {
       model: string;
-      provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
+      provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ";
       repetitions: number;
     };
     rollup: {
@@ -5736,7 +6303,7 @@ export type PromptEvalRunListResponse = {
   }[];
   judgeConfig: {
     model: string;
-    provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
+    provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ";
     repetitions: number;
   };
   rollup: {
@@ -5807,7 +6374,7 @@ export type PromptEvalRunGetResponse = {
   }[];
   judgeConfig: {
     model: string;
-    provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
+    provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ";
     repetitions: number;
   };
   rollup: {
@@ -5883,7 +6450,7 @@ export type PromptEvalRunResultsResponse = {
     }[];
     judgeConfig: {
       model: string;
-      provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
+      provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ";
       repetitions: number;
     };
     rollup: {
@@ -7741,6 +8308,18 @@ export type SkillFolderAssignResponse = {
   assigned: boolean;
 };
 
+/** `SkillFolderUpdateIcon` — path parameters. */
+export type SkillFolderUpdateIconPathVars = SkillFolderUpdatePathVars;
+
+/** `SkillFolderUpdateIcon` — response `data`. */
+export type SkillFolderUpdateIconResponse = FolderUpdateIconResponse;
+
+/** `SkillFolderRemoveIcon` — path parameters. */
+export type SkillFolderRemoveIconPathVars = SkillFolderUpdatePathVars;
+
+/** `SkillFolderRemoveIcon` — response `data`. */
+export type SkillFolderRemoveIconResponse = FolderRemoveIconResponse;
+
 /** `SkillsListWorkflows` — query parameters.
  *
  * Narrower than the contract's inference at `$.limit` (z.coerce.number() — zod infers its input as unknown): the type it parses to.
@@ -8924,7 +9503,7 @@ export type TracingGetTraceResponse = {
   generations: {
     id: string;
     traceId: string;
-    provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
+    provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ";
     modelName: string;
     status: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED";
     inputTokens: number | null;
@@ -8977,7 +9556,7 @@ export type TracingListGenerationsParams = {
   page?: number | undefined;
   limit?: number | undefined;
   traceId?: string | undefined;
-  provider?: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | undefined;
+  provider?: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ" | undefined;
   modelName?: string | undefined;
   status?: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED" | undefined;
   agentId?: string | undefined;
@@ -8995,7 +9574,7 @@ export type TracingListGenerationsParams = {
 export type TracingListGenerationsResponse = {
   id: string;
   traceId: string;
-  provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
+  provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ";
   modelName: string;
   status: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED";
   inputTokens: number | null;
@@ -9025,7 +9604,7 @@ export type TracingListGenerationsResponse = {
 export type TracingListGenerationsItem = {
   id: string;
   traceId: string;
-  provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
+  provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ";
   modelName: string;
   status: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED";
   inputTokens: number | null;
@@ -9060,7 +9639,7 @@ export type TracingGetGenerationPathVars = {
 export type TracingGetGenerationResponse = {
   id: string;
   traceId: string;
-  provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
+  provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ";
   modelName: string;
   status: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED";
   inputTokens: number | null;

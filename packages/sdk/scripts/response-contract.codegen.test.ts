@@ -573,7 +573,17 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "WorkflowTestingTestWorkflow",
   "WorkflowUnpublish",
   "WorkflowUploadIcon",
-  "WorkspaceDelete"
+  "WorkspaceDelete",
+  "FolderUpdateIcon",
+  "FolderRemoveIcon",
+  "DeploymentFolderUpdateIcon",
+  "DeploymentFolderRemoveIcon",
+  "SkillFolderUpdateIcon",
+  "SkillFolderRemoveIcon",
+  // ── the public model catalog: both serve `CatalogModelRead`, as the array and
+  //    as the one row, so a model's capabilities, pricing and lifecycle are checked ──
+  "CatalogModelList",
+  "CatalogModelGet"
 ];
 
 const projection = projectResponseContract();

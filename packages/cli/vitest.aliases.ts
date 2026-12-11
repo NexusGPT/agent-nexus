@@ -35,11 +35,11 @@ import { fileURLToPath } from "node:url";
  * `scripts/test-runner/gate-specs-source-aliases.ts` rebases it for `Gate specs`, and
  * `scripts/v1-contract-projection.ts` checks its contract import against it.
  *
- * WHY THIS SITS AT THE PACKAGE ROOT, NOT IN `src/`. Every non-test file under `src/` counts
- * as SHIPPED to the mirror gate (`scripts/_lib/mirror-manifests.mjs`,
- * `isShippedSourceFile`), and this module imports `@nexus/config`, a devDependency the
- * public mirror strips. Here it is outside the bundle's tree and outside that gate's walk,
- * as `packages/sdk/vitest.aliases.ts` is. `package.json`'s `files` ships `dist` only, and
+ * WHY THIS SITS AT THE PACKAGE ROOT, NOT IN `src/`. The mirror gate
+ * (`scripts/_lib/mirror-manifests.mjs`, `classifyStrippedImports`) audits every non-test file
+ * under `src/` that `published-inputs.json` does not list inert, and this module imports
+ * `@nexus/config`, a devDependency the public mirror strips. Here it is outside the bundle's
+ * tree and outside that gate's walk, as `packages/sdk/vitest.aliases.ts` is. `package.json`'s `files` ships `dist` only, and
  * tsup's entry graph starts at `src/index.ts` and never reaches it.
  *
  * Values are ABSOLUTE paths; `vitest.config.ts`'s `path.resolve(__dirname, source)`

@@ -100,7 +100,8 @@ vi.mock("node:child_process", async (importOriginal) => {
   };
 });
 
-import { includesInCode } from "../../../config/lib/strip-comments.mjs";
+import { includesInCode } from "@nexus/config/lib/strip-comments.mjs";
+
 import {
   acquireRefreshLock,
   buildRefreshScript,

@@ -87,7 +87,15 @@ export const CONTRACT_HELP_LEDGER_PART_2 = [
   },
   {
     namespace: "folder",
-    descriptors: ["FolderAssignAgent", "FolderCreate", "FolderDelete", "FolderList", "FolderUpdate"]
+    descriptors: [
+      "FolderAssignAgent",
+      "FolderCreate",
+      "FolderDelete",
+      "FolderList",
+      "FolderRemoveIcon",
+      "FolderUpdate",
+      "FolderUpdateIcon"
+    ]
   },
   {
     namespace: "skill-folder",
@@ -96,7 +104,9 @@ export const CONTRACT_HELP_LEDGER_PART_2 = [
       "SkillFolderCreate",
       "SkillFolderDelete",
       "SkillFolderList",
-      "SkillFolderUpdate"
+      "SkillFolderRemoveIcon",
+      "SkillFolderUpdate",
+      "SkillFolderUpdateIcon"
     ]
   },
   {

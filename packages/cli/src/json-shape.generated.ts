@@ -7,14 +7,14 @@ import type { JsonShapeId } from "./json-shape-help";
  * reaches. `commands/json-shape.scan.ts` holds the derivation and what it refuses to answer;
  * `json-shape-help.ts` holds the sentence each shape renders into `--help`.
  *
- * 478 of 1099 leaves are answered here. The
+ * 484 of 1114 leaves are answered here. The
  * rest carry NO shape line, which is the honest output rather than a gap:
  *
- *    510  no-registration
+ *    518  no-registration
  *      0  ambiguous
  *     87  writes-its-own-json
  *      6  no-printer
- *     18  branches
+ *     19  branches
  *
  * `json-shape.codegen.test.ts` recomputes this file and fails on any
  * difference, so a command whose printer changes turns the build red instead of
@@ -178,7 +178,9 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "deployment folder create": "success",
   "deployment folder delete": "success",
   "deployment folder list": "envelope",
+  "deployment folder remove-icon": "success",
   "deployment folder update": "success",
+  "deployment folder upload-icon": "success",
   "deployment get": "record",
   "deployment list": "list",
   "deployment stats": "record",
@@ -246,7 +248,9 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "folder create": "success",
   "folder delete": "success",
   "folder list": "envelope",
+  "folder remove-icon": "success",
   "folder update": "success",
+  "folder upload-icon": "success",
   "html-template create": "success",
   "html-template delete": "success",
   "html-template fill": "record",
@@ -353,7 +357,9 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "skill-folder create": "success",
   "skill-folder delete": "success",
   "skill-folder list": "envelope",
+  "skill-folder remove-icon": "success",
   "skill-folder update": "success",
+  "skill-folder upload-icon": "success",
   "task create": "success",
   "task delete": "success",
   "task duplicate": "success",

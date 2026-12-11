@@ -23,10 +23,12 @@ Notes:
   IT PROMPTS, AND OFF A TERMINAL THAT PROMPT IS A REFUSAL. --yes is required in
   CI or in a pipe; without it and without a TTY the command declines rather than
   proceeding on a default.
-  WHAT BECOMES OF THE SKILLS INSIDE IS NOT STATED BY THIS ROUTE, so do not assume
-  either way. If you need them somewhere specific, move them FIRST with
-  "nexus skill-folder assign --skill-id <id> --folder-id <id>", or to no folder
-  at all with --folder-id null, then delete the empty folder.`
+  Every skill filed in this folder or in any folder below it is moved to this
+  folder's PARENT; a folder at the top level has no parent, so its skills end
+  up in no folder. The skills themselves are not deleted. SUBFOLDERS ARE
+  DELETED WITH IT, exactly as when a folder is deleted in the Nexus app. To put
+  skills somewhere else, move them FIRST with
+  "nexus skill-folder assign --skill-id <id> --folder-id <id>".`
     )
     .action(async (id: string, opts) => {
       try {

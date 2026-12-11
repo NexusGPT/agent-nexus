@@ -3,10 +3,16 @@ import { Command } from "commander";
 import { createClient } from "../client";
 import { handleError } from "../errors";
 import { printList } from "../output";
+import { registerModelCatalogCommand } from "./model/catalog.command";
 
 const MODEL_NAMESPACE_HELP = `
-THIS NAMESPACE ONLY READS. "list" is its one verb — there is nothing here to
-create, update or delete, and a model id is spent in ANOTHER namespace:
+THIS NAMESPACE ONLY READS. There is nothing here to create, update or delete,
+and a model id is spent in ANOTHER namespace:
+
+  list      the TEXT models an agent may run on, plus your custom endpoints
+  catalog   the platform catalog, every modality, or one model by its modelId
+
+A "model list" row is what the commands that spend a model id take:
 
   nexus agent create|update   --model-name --model-provider [--custom-model-id]
   nexus task  create|update   --model-name --model-provider [--custom-model-id]
@@ -106,4 +112,6 @@ export function registerModelCommands(program: Command): void {
         process.exitCode = handleError(err);
       }
     });
+
+  registerModelCatalogCommand(model, program);
 }

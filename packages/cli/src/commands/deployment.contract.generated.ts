@@ -177,6 +177,24 @@ export const DEPLOYMENT_CREATE_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const DEPLOYMENT_FOLDER_REMOVE_ICON_CONTRACT = {
+  name: "DeploymentFolderRemoveIcon",
+  method: "DELETE",
+  route: "/public/v1/deployment-folders/:folderId/icon",
+  fields: [
+    { path: "PathVars.folderId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const DEPLOYMENT_FOLDER_UPDATE_ICON_CONTRACT = {
+  name: "DeploymentFolderUpdateIcon",
+  method: "POST",
+  route: "/public/v1/deployment-folders/:folderId/icon",
+  fields: [
+    { path: "PathVars.folderId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const DEPLOYMENT_LIST_CONTRACT = {
   name: "DeploymentList",
   method: "GET",

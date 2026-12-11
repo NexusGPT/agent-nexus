@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 50 leaves, `known-issues` … `prompt graph`. */
+/** 51 leaves, `known-issues` … `prompt graph`. */
 export const KNOWN_ISSUES_TO_PROMPT: Readonly<Record<string, CommandDisposition>> = {
   // ── known-issues ───────────────────────────────────────────────────────────
   // A read, and it mutates nothing — but it takes a REQUIRED positional, so the
@@ -74,6 +74,9 @@ export const KNOWN_ISSUES_TO_PROMPT: Readonly<Record<string, CommandDisposition>
   "mcp-server sync": "registration-only",
 
   // ── model ──────────────────────────────────────────────────────────────────
+  // `catalog` with no model id is a bounded platform read needing nothing; the
+  // optional `[model-id]` is never supplied by the sweep.
+  "model catalog": "safe",
   "model list": "safe",
 
   // ── permissions ────────────────────────────────────────────────────────────

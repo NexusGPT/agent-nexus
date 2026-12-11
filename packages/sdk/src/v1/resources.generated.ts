@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 507 routes across 64 contract files,
+// One method per Public API v1 route, 515 routes across 64 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -115,6 +115,20 @@ export class V1AgentFolders extends V1Resource {
    */
   async folderAssignAgent(body: T.FolderAssignAgentBody): Promise<T.FolderAssignAgentResponse> {
     return this.http.request<T.FolderAssignAgentResponse>("POST", "/folders/assign", this.with({ body }));
+  }
+
+  /**
+   * `POST /public/v1/folders/:folderId/icon` — contract route `FolderUpdateIcon`.
+   */
+  async folderUpdateIcon(folderId: string, file: Blob, fileName?: string): Promise<T.FolderUpdateIconResponse> {
+    return this.http.request<T.FolderUpdateIconResponse>("POST", `/folders/${encodeURIComponent(folderId)}/icon`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+  }
+
+  /**
+   * `DELETE /public/v1/folders/:folderId/icon` — contract route `FolderRemoveIcon`.
+   */
+  async folderRemoveIcon(folderId: string): Promise<T.FolderRemoveIconResponse> {
+    return this.http.request<T.FolderRemoveIconResponse>("DELETE", `/folders/${encodeURIComponent(folderId)}/icon`, this.with());
   }
 }
 
@@ -1057,6 +1071,20 @@ export class V1DeploymentFolders extends V1Resource {
   async deploymentFolderAssign(body: T.DeploymentFolderAssignBody): Promise<T.DeploymentFolderAssignResponse> {
     return this.http.request<T.DeploymentFolderAssignResponse>("POST", "/deployment-folders/assign", this.with({ body }));
   }
+
+  /**
+   * `POST /public/v1/deployment-folders/:folderId/icon` — contract route `DeploymentFolderUpdateIcon`.
+   */
+  async deploymentFolderUpdateIcon(folderId: string, file: Blob, fileName?: string): Promise<T.DeploymentFolderUpdateIconResponse> {
+    return this.http.request<T.DeploymentFolderUpdateIconResponse>("POST", `/deployment-folders/${encodeURIComponent(folderId)}/icon`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+  }
+
+  /**
+   * `DELETE /public/v1/deployment-folders/:folderId/icon` — contract route `DeploymentFolderRemoveIcon`.
+   */
+  async deploymentFolderRemoveIcon(folderId: string): Promise<T.DeploymentFolderRemoveIconResponse> {
+    return this.http.request<T.DeploymentFolderRemoveIconResponse>("DELETE", `/deployment-folders/${encodeURIComponent(folderId)}/icon`, this.with());
+  }
 }
 
 /** Generated from `ZDeployments` (`contract/deployments.ts`). Mounted at `client.v1.deployments`. */
@@ -1755,6 +1783,20 @@ export class V1Models extends V1Resource {
    */
   async modelList(): Promise<T.ModelListResponse> {
     return this.http.request<T.ModelListResponse>("GET", "/models", this.with());
+  }
+
+  /**
+   * `GET /public/v1/models/catalog` — contract route `CatalogModelList`.
+   */
+  async catalogModelList(): Promise<T.CatalogModelListResponse> {
+    return this.http.request<T.CatalogModelListResponse>("GET", "/models/catalog", this.with());
+  }
+
+  /**
+   * `GET /public/v1/models/catalog/:modelId` — contract route `CatalogModelGet`.
+   */
+  async catalogModelGet(modelId: string): Promise<T.CatalogModelGetResponse> {
+    return this.http.request<T.CatalogModelGetResponse>("GET", `/models/catalog/${encodeURIComponent(modelId)}`, this.with());
   }
 }
 
@@ -2535,6 +2577,20 @@ export class V1SkillFolders extends V1Resource {
    */
   async skillFolderAssign(body: T.SkillFolderAssignBody): Promise<T.SkillFolderAssignResponse> {
     return this.http.request<T.SkillFolderAssignResponse>("POST", "/skill-folders/assign", this.with({ body }));
+  }
+
+  /**
+   * `POST /public/v1/skill-folders/:folderId/icon` — contract route `SkillFolderUpdateIcon`.
+   */
+  async skillFolderUpdateIcon(folderId: string, file: Blob, fileName?: string): Promise<T.SkillFolderUpdateIconResponse> {
+    return this.http.request<T.SkillFolderUpdateIconResponse>("POST", `/skill-folders/${encodeURIComponent(folderId)}/icon`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+  }
+
+  /**
+   * `DELETE /public/v1/skill-folders/:folderId/icon` — contract route `SkillFolderRemoveIcon`.
+   */
+  async skillFolderRemoveIcon(folderId: string): Promise<T.SkillFolderRemoveIconResponse> {
+    return this.http.request<T.SkillFolderRemoveIconResponse>("DELETE", `/skill-folders/${encodeURIComponent(folderId)}/icon`, this.with());
   }
 }
 
@@ -3788,7 +3844,7 @@ export class V1Api {
   readonly accessCards: V1AccessCards;
   /** 3 route(s) from `contract/agent-collections.ts`. */
   readonly agentCollections: V1AgentCollections;
-  /** 5 route(s) from `contract/agent-folders.ts`. */
+  /** 7 route(s) from `contract/agent-folders.ts`. */
   readonly agentFolders: V1AgentFolders;
   /** 7 route(s) from `contract/agent-skills.ts`. */
   readonly agentSkills: V1AgentSkills;
@@ -3830,7 +3886,7 @@ export class V1Api {
   readonly customModels: V1CustomModels;
   /** 7 route(s) from `contract/customers.ts`. */
   readonly customers: V1Customers;
-  /** 5 route(s) from `contract/deployment-folders.ts`. */
+  /** 7 route(s) from `contract/deployment-folders.ts`. */
   readonly deploymentFolders: V1DeploymentFolders;
   /** 19 route(s) from `contract/deployments.ts`. */
   readonly deployments: V1Deployments;
@@ -3858,7 +3914,7 @@ export class V1Api {
   readonly mcp: V1Mcp;
   /** 2 route(s) from `contract/me.ts`. */
   readonly me: V1Me;
-  /** 1 route(s) from `contract/models.ts`. */
+  /** 3 route(s) from `contract/models.ts`. */
   readonly models: V1Models;
   /** 10 route(s) from `contract/permissions.ts`. */
   readonly permissions: V1Permissions;
@@ -3874,7 +3930,7 @@ export class V1Api {
   readonly roles: V1Roles;
   /** 2 route(s) from `contract/scores.ts`. */
   readonly scores: V1Scores;
-  /** 5 route(s) from `contract/skill-folders.ts`. */
+  /** 7 route(s) from `contract/skill-folders.ts`. */
   readonly skillFolders: V1SkillFolders;
   /** 28 route(s) from `contract/skills.ts`. */
   readonly skills: V1Skills;

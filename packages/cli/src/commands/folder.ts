@@ -4,7 +4,9 @@ import { registerFolderAssignCommand } from "./folder/assign.command";
 import { registerFolderCreateCommand } from "./folder/create.command";
 import { registerFolderDeleteCommand } from "./folder/delete.command";
 import { registerFolderListCommand } from "./folder/list.command";
+import { registerFolderRemoveIconCommand } from "./folder/remove-icon.command";
 import { registerFolderUpdateCommand } from "./folder/update.command";
+import { registerFolderUploadIconCommand } from "./folder/upload-icon.command";
 
 export function registerFolderCommands(program: Command): void {
   const folder = program
@@ -35,4 +37,6 @@ folders:delete for delete. Only a folder id from another organization answers
   registerFolderUpdateCommand(folder, program);
   registerFolderDeleteCommand(folder, program);
   registerFolderAssignCommand(folder, program);
+  registerFolderUploadIconCommand(folder, program);
+  registerFolderRemoveIconCommand(folder, program);
 }

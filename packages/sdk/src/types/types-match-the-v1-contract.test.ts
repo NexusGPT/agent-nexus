@@ -62,6 +62,7 @@ import {
   ListResourceAccessV1ResponseSchema,
   ListSkillFoldersResponseSchema,
   ListUserGroupsV1ResponseSchema,
+  ModelConfigInputSchema,
   ModelConfigSchema,
   ModelProviderSchema,
   ModelSummarySchema,
@@ -102,6 +103,7 @@ import {
   RoleWorkspaceGrantsV1ResponseSchema,
   SendChatMessageBodySchema,
   SkillFolderSchema,
+  TextModelProviderInputSchema,
   TraceDetailSchema,
   TraceSummarySchema,
   UpdateCollectionBodySchema,
@@ -130,7 +132,9 @@ import type {
   AgentToolConfigType,
   DeleteResponse,
   ModelConfig,
+  ModelConfigInput,
   ModelProvider,
+  TextModelProvider,
   WritableAgentToolConfigType
 } from "./common";
 import type {
@@ -474,13 +478,34 @@ export type V1ContractAssertions = [
   // neither side declared `thinkingDisplay` — a field the handler has been
   // putting on the wire the whole time.
   //
-  // `Sent<>` rather than `Received<>` because this object is reached from three
-  // slots and two of them are REQUEST bodies (`CreateAgentParams`,
-  // `UpdateAgentParams`); the third is `AgentDetail.modelConfig`. The schema
-  // carries no transform and no default, so the two directions are the same
-  // type today — and pinning the SENT one is what keeps a `.default()` added
-  // later from silently widening what a caller is told they may omit.
+  // `ModelConfig` is the READ shape, `AgentDetail.modelConfig`: its provider is the
+  // full enum, because a stored config may name a voice vendor. `Sent<>` because
+  // the schema carries no transform and no default, so the two directions are the
+  // same type — and pinning the SENT one keeps a `.default()` added later from
+  // silently widening what a caller is told they may omit.
   Expect<Equals<ModelConfig, Sent<typeof ModelConfigSchema>>>,
+
+  // ── the write side of the provider and the model config ──────────────────
+  //
+  // `CreateAgentParams.modelConfig` and `UpdateAgentParams.modelConfig` take
+  // `ModelConfigInput`, whose provider is `TextModelProvider`: the API refuses a
+  // voice vendor on every write with a 400, and these two pairs are what make the
+  // compiler refuse it first. Typing the write with the READ shape was the gap —
+  // it accepted `"ELEVENLABS"` and left the refusal to the network.
+  Expect<Equals<TextModelProvider, Sent<typeof TextModelProviderInputSchema>>>,
+  // The input schema also carries the four retired level names, each accepting
+  // only ABSENT so a stray one is a 400 naming `reasoningLevel`. They are the keys
+  // the input adds over the response shape, so they are omitted by DERIVATION here
+  // rather than by a second list of their names; every other key must match.
+  Expect<
+    Equals<
+      ModelConfigInput,
+      Omit<
+        Sent<typeof ModelConfigInputSchema>,
+        Exclude<keyof Sent<typeof ModelConfigInputSchema>, keyof Sent<typeof ModelConfigSchema>>
+      >
+    >
+  >,
 
   // ── the agent-model enum ─────────────────────────────────────────────────
   //
@@ -888,6 +913,8 @@ const GATED_PAIRS = [
 
   "ModelProvider ↔ ModelProviderSchema",
   "ModelConfig ↔ ModelConfigSchema",
+  "TextModelProvider ↔ TextModelProviderInputSchema",
+  "ModelConfigInput ↔ ModelConfigInputSchema",
   "AgentModel ↔ AgentModelSchema",
   "AgentToolConfigType ↔ AgentToolConfigTypeSchema",
   "WritableAgentToolConfigType ↔ WritableAgentToolConfigTypeSchema",
@@ -1154,7 +1181,13 @@ const UNGATED_WITH_REASON: ReadonlyArray<readonly [string, string]> = [
 //
 // COUNTED after merging the two, not taken from either side: 118 and 121 were
 // each one side's +1 and +4 over the same 117, so the merged tuple holds 122.
-const GATED_PAIR_FLOOR = 122;
+//
+// +2: the WRITE side of the model provider — `TextModelProvider ↔
+// TextModelProviderInputSchema` and `ModelConfigInput ↔ ModelConfigInputSchema`.
+// The response enum widened to every stored provider, voice vendors included,
+// and the agent write bodies were typed with the READ shape, so the SDK accepted
+// a voice vendor the API refuses.
+const GATED_PAIR_FLOOR = 124;
 
 /**
  * The COMPILE-TIME half of the ratchet.

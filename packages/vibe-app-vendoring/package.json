@@ -1,7 +1,11 @@
 {
   "name": "@nexus/vibe-app-vendoring",
   "version": "0.1.0",
-  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NexusGPT/nexus.git",
+    "directory": "packages/vibe-app-vendoring"
+  },
   "description": "Vendoring a private npm package into an app, shared by the backend and the CLI.",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -15,6 +19,10 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
   "scripts": {
     "build": "tsup && tsc -p tsconfig.build.json && node ../../scripts/assert-declarations.mjs dist",
     "typecheck": "node ../../node_modules/typescript7/bin/tsc --noEmit",

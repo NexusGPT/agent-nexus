@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 86 leaves, `customer create` … `html-template update`. */
+/** 90 leaves, `customer create` … `html-template update`. */
 export const CUSTOMER_TO_HTML_TEMPLATE: Readonly<Record<string, CommandDisposition>> = {
   // ── customer ───────────────────────────────────────────────────────────────
   "customer create": "registration-only",
@@ -50,7 +50,9 @@ export const CUSTOMER_TO_HTML_TEMPLATE: Readonly<Record<string, CommandDispositi
   "deployment folder create": "registration-only",
   "deployment folder delete": "registration-only",
   "deployment folder list": "safe",
+  "deployment folder remove-icon": "registration-only",
   "deployment folder update": "registration-only",
+  "deployment folder upload-icon": "registration-only",
   "deployment get": "registration-only",
   "deployment list": "safe",
   "deployment stats": "registration-only",
@@ -122,7 +124,9 @@ export const CUSTOMER_TO_HTML_TEMPLATE: Readonly<Record<string, CommandDispositi
   "folder create": "registration-only",
   "folder delete": "registration-only",
   "folder list": "safe",
+  "folder remove-icon": "registration-only",
   "folder update": "registration-only",
+  "folder upload-icon": "registration-only",
 
   // ── html-template ──────────────────────────────────────────────────────────
   "html-template create": "registration-only",

@@ -245,7 +245,16 @@ const gate = shrinkOnlyLedger({
   // call, or replace or delete a provider key its whole organization runs on.
   // `deployment avatar-session` is not a fourth row because it is
   // `never-execute`, which is outside this population altogether.
-  ceiling: 340,
+  //
+  // 340 -> 346 for the six folder icon leaves — `upload-icon` and `remove-icon`
+  // on `folder`, `skill-folder` and `deployment folder` — each `bound-but-mutates`.
+  // All six ARE bound (`FolderUpdateIcon`/`FolderRemoveIcon`, their `SkillFolder…`
+  // and `DeploymentFolder…` twins), so the method is proven: a multipart POST that
+  // REPLACES a folder's stored icon, or a DELETE that clears it. Threading an id
+  // through them would have the harness overwrite or erase a tenant's folder icon.
+  // The rows are the residue of bound writes, as `folder update` and `external-tool
+  // upload-icon` beside them are, not missing bindings.
+  ceiling: 346,
   remedy:
     "Add a `bindCommand(...)` call to the leaf so its HTTP method is provable, or declare it " +
     "in `id-graph.leaf-residue.ts` with the refusal verbatim. Regenerating the ledger " +

@@ -1,4 +1,4 @@
-import { blankComments, blankCommentsAndLiterals } from "../../config/lib/strip-comments.mjs";
+import { blankComments, blankCommentsAndLiterals } from "@nexus/config/lib/strip-comments.mjs";
 
 /** `process.env.NEXUS_X` and `process.env["NEXUS_X"]`, in that order. */
 const ENV_READ =

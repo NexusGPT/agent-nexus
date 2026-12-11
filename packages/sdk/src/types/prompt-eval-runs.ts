@@ -16,7 +16,7 @@
  * every other resource in this package.
  */
 
-import type { ModelProvider } from "./common";
+import type { ModelProvider, TextModelProvider } from "./common";
 import type { GoldenRecordedToolCall } from "./golden-conversations";
 
 export type PromptEvalRunStatus = "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "ABORTED";
@@ -181,7 +181,8 @@ export interface PromptEvalCaseDetail extends PromptEvalCaseWithScores {
 
 export interface PromptEvalJudgeOverride {
   model?: string;
-  provider?: PromptEvalModelProvider;
+  /** A judge is a text call: a voice vendor is refused with a 400. */
+  provider?: TextModelProvider;
   /** At most 5; above that the API refuses. */
   repetitions?: number;
 }

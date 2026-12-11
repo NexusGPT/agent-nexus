@@ -237,6 +237,7 @@
     "src/skills-corpus/wire.conformance.ts",
     "src/source-code.testkit.ts",
     "src/stage-platform.ts",
+    "src/sweep-pending-deploy-route.ts",
     "src/sweep-routes-pending-deploy.ts",
     "src/type-stripped-script.ts",
     "src/util/closed-stdin.ts",

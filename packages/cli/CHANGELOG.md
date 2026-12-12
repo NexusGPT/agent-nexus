@@ -1,5 +1,106 @@
 # @agent-nexus/cli
 
+## 3.2.0
+### Minor Changes
+
+- bc79d37: `nexus apps update` sets a Vibe app's display name
+  
+  - `nexus apps update <appId> --display-name "<text>"` sets the label people see for an app;
+    `--display-name ""` clears it. The server trims the text and refuses more than 80
+    characters. The app's name stays its slug — the subdomain and the repo — and every
+    command still takes the app id.
+  - `nexus apps list` gains a `Display name` column beside `Name`, and `nexus apps get` a
+    `Display name` row. An app with no label prints `none`; a server that predates the
+    field prints `not reported by this server`. `--json` output is unchanged in shape and
+    carries `displayName` wherever the server sends it.
+- 459c9ba: Folder icons have a command on every folder surface
+  
+  - `nexus folder upload-icon <id> --file <path>` and `nexus folder remove-icon <id>`
+    set and clear an agent folder's icon, through `client.v1.agentFolders`.
+  - `nexus skill-folder upload-icon` / `remove-icon` do the same for a skill folder, and
+    `nexus deployment folder upload-icon` / `remove-icon` for a deployment folder.
+  - Each upload answers `{id, iconUrl}`, where `iconUrl` is signed for your organization
+    and expires. Each remove asks before acting and, off a terminal, refuses without
+    `--yes`, as every other destructive command does.
+  - `COMPATIBILITY.md`: 1278 command nodes and 1114 invocable leaves; 121 commands
+    declare `--yes`; 146 destructive candidates by verb.
+- 4365702: `nexus model catalog` reads the platform model catalog
+  
+  `nexus model catalog` lists every model in the platform catalog, for every modality: text, realtime audio, transcription and speech. Each row shows the model's provider, modality, name and context size. `nexus model catalog <model-id>` shows one model with its protocol, its rates in its own billing unit, its lifecycle dates and its capability block. A retired model still resolves here, and its lifecycle names the model its calls now run on. A disabled model returns a 404. Under `--json` the list prints as `{"data":[…]}` and a single model prints as one object with every field.
+  
+  `nexus model list` is unchanged. It still lists the text models an agent can run on, plus your organization's custom endpoints.
+  
+  `nexus tracing generations --provider` and `nexus v1 tracing list-generations --provider` also accept `ELEVENLABS` and `GROQ`, the two voice vendors the generation records now name. `nexus v1 models catalog-model-list` and `catalog-model-get` are the raw route commands.
+  
+  `COMPATIBILITY.md` and the README now count the tree as it ships: 1266 command nodes, 1102 invocable leaves, 62 leaves classified `safe`. The one-document gate drives 1095 leaves, and 478 leaves carry a derived shape line, with 624 carrying none.
+- fd4e6aa: Deleting a folder through the Public API v1 keeps what was filed in it and deletes the folders below it, as the Nexus app does; agent, deployment and skill folders gain icon upload and removal
+  
+  **The corrected delete.** `DELETE /folders/:folderId`, `/deployment-folders/:folderId`, `/skill-folders/:folderId` and `/document-template-folders/:folderId` now run the same delete the Nexus app runs. Every item filed in the folder, or in any folder below it, moves to the deleted folder's PARENT; a folder at the top level has no parent, so its items end up in no folder. The folders below it are deleted with it.
+  
+  The v1 delete used to remove the folder row alone, and the database did the rest: every item filed directly in the folder lost its folder even when the folder had a parent to move it to, and every folder below it survived, promoted to the top level with its items. That disagreed with the app for the same folder and the same caller, so the same delete left two different trees depending on which door it came through.
+  
+  🔴 Consumer-visible for an integration that deletes a non-empty folder: items that were left unfiled now land in the parent, and subfolders that were kept are now deleted. The response is unchanged — `{ id, deleted: true }` — and agents, deployments, skills and templates themselves are never deleted. A refused delete (missing folder, another organization's) still answers `404` and changes nothing.
+  
+  **Icon routes.** `POST /folders/:folderId/icon`, `/deployment-folders/:folderId/icon` and `/skill-folders/:folderId/icon` upload an icon (`multipart/form-data`, part `file`, up to 5MB) and answer `{ iconUrl }`, a URL signed for the caller's organization; `DELETE` on the same paths clears it and answers `{ iconUrl: null }`. Both run the app's own icon implementation and sit under the folder type's existing `:write` scope, whose description now names them. `@nexus/types` gains the six descriptors, `@agent-nexus/sdk` the generated `client.v1.*` methods, and `@agent-nexus/cli` the generated `nexus v1` commands.
+  
+  The CLI help for `nexus folder delete`, `nexus deployment folder delete` and `nexus skill-folder delete`, and the SDK `delete()` docs, now describe the corrected behaviour.
+
+### Patch Changes
+
+- 118309f: A Vibe app may carry a display name
+  
+  - `@nexus/types`: every Vibe app view carries `displayName: string | null`, and
+    `UpdateVibeAppBodySchema` accepts `displayName` — trimmed, at most 80 characters, with
+    an empty or whitespace string or `null` clearing it. `vibeAppLabel({ name, displayName })`
+    returns the name a person is shown: the display name when set, the slug otherwise.
+    `name` is unchanged and stays the slug every URL, repo and CLI handle resolves.
+  - `@agent-nexus/cli`: the `VibeAppDto` wire type mirrors the new optional `displayName`
+    key. No command renders it yet, and no output changes.
+- 9c7a2d1: An unpublished webhook trigger keeps its secret
+  
+  Documentation only; no command, method or type changes.
+  
+  - `@agent-nexus/cli`: `nexus workflow unpublish --help` and `nexus workflow publish --help`
+    no longer say an unpublish gives a webhook trigger a new secret. Unpublish now keeps the
+    trigger and its secret, so the publish after it brings the same one back and a sender
+    already configured keeps working (NEX-7576).
+  - `@agent-nexus/sdk`: the JSDoc of `workflows.publish` and `workflows.getWebhookSecret`
+    says the same, and that the secret is readable once the workflow has been published,
+    including while it is unpublished.
+- 15a2a27: `apps create` and `apps starter` say where the app starter's auth comes from
+  
+  - `nexus apps starter --help` now states that a starter with no `AUTH_USERS` /
+    `AUTH_MODE` of its own relies on the Nexus edge. It belongs on a PRIVATE app, or
+    its auth must be configured before a `--public` deploy. Current starters refuse
+    the API to a public app's visitors until then; older ones answer every visitor
+    as owner.
+  - `nexus apps create --help` says that whatever runs on a `--public` app must
+    authenticate its own callers, and names the starter as the case to keep private
+    until its auth is configured.
+- f9130ee: `nexus deployment folder upload-icon` and `remove-icon` print their contract
+  
+  Both leaves are bound to `DeploymentFolderUpdateIcon` / `DeploymentFolderRemoveIcon`,
+  so `--print-contract` prints every field of the route behind each, as it already does
+  for the `folder` and `skill-folder` icon commands.
+- 8b711f4: `nexus deployment stats` help no longer says the totals are capped at 500 sessions
+  
+  Documentation only. The server now counts `totalSessions` and `totalMessages` over every
+  non-emulator session of the deployment, so the help says the totals count every session and
+  that only the `sessions` array is limited to the newest 500 (NEX-4584).
+- 4da4d7c: Responses name every model provider; writes still take text vendors only
+  
+  A stored row can now name `ELEVENLABS` or `GROQ`, the vendors of voice models. Every v1 field that reads a stored provider back describes them: an agent's `modelConfig.modelProvider`, `GET /models`'s `provider`, a generation's `provider` and the `provider` filter on `GET /tracing/generations`, a Cue transcript turn's `provider`, and a prompt-eval run's resolved judge `provider`. Before this, a row naming a voice vendor would have failed the API's own published contract on read.
+  
+  Every write that picks a model for a text call still accepts only `OPEN_AI`, `ANTHROPIC`, `GOOGLE_AI`, `KIMI` and `JEV`, and answers 400 on a voice vendor: an agent's `modelConfig.modelProvider` and flat `modelProvider` on create and update, and a prompt-eval judge override's `provider`. Task create, update, duplicate and model-override bodies were already narrowed and are unchanged.
+  
+  `@nexus/types` exports `TextModelProviderInputSchema` for the write side; `ModelProviderSchema` is now the full Prisma enum.
+  
+  `@agent-nexus/sdk`: `ModelProvider` gains `"ELEVENLABS"` and `"GROQ"` and types every read. The new `TextModelProvider` is the write-side set, and the new `ModelConfigInput` is `ModelConfig` with that provider. `CreateAgentBody` and `UpdateAgentBody` take `ModelConfigInput` for `modelConfig` and `TextModelProvider` for the flat `modelProvider` (which was `string`); `CreateTaskBody`, `UpdateTaskBody`, `DuplicateTaskBody`, `AiTaskModelOverride` and `PromptEvalJudgeOverride` take `TextModelProvider`. A voice vendor on any write is now a compile error rather than a 400. `ModelConfig` stays the read shape of `AgentDetail.modelConfig`.
+  
+  The internal `POST /api/agents` body's flat `modelProvider` takes the text vendors only, as its `modelConfig.modelProvider` already did; it was a free string.
+  
+  `@agent-nexus/cli`: `tracing generations --provider` lists the voice vendors as filter values, and `nexus v1 models catalog-model-list` / `catalog-model-get` are now registered.
+
 ## 3.1.0
 ### Minor Changes
 

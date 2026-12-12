@@ -1,5 +1,65 @@
 # @agent-nexus/sdk
 
+## 6.2.0
+### Minor Changes
+
+- 4da4d7c: Responses name every model provider; writes still take text vendors only
+  
+  A stored row can now name `ELEVENLABS` or `GROQ`, the vendors of voice models. Every v1 field that reads a stored provider back describes them: an agent's `modelConfig.modelProvider`, `GET /models`'s `provider`, a generation's `provider` and the `provider` filter on `GET /tracing/generations`, a Cue transcript turn's `provider`, and a prompt-eval run's resolved judge `provider`. Before this, a row naming a voice vendor would have failed the API's own published contract on read.
+  
+  Every write that picks a model for a text call still accepts only `OPEN_AI`, `ANTHROPIC`, `GOOGLE_AI`, `KIMI` and `JEV`, and answers 400 on a voice vendor: an agent's `modelConfig.modelProvider` and flat `modelProvider` on create and update, and a prompt-eval judge override's `provider`. Task create, update, duplicate and model-override bodies were already narrowed and are unchanged.
+  
+  `@nexus/types` exports `TextModelProviderInputSchema` for the write side; `ModelProviderSchema` is now the full Prisma enum.
+  
+  `@agent-nexus/sdk`: `ModelProvider` gains `"ELEVENLABS"` and `"GROQ"` and types every read. The new `TextModelProvider` is the write-side set, and the new `ModelConfigInput` is `ModelConfig` with that provider. `CreateAgentBody` and `UpdateAgentBody` take `ModelConfigInput` for `modelConfig` and `TextModelProvider` for the flat `modelProvider` (which was `string`); `CreateTaskBody`, `UpdateTaskBody`, `DuplicateTaskBody`, `AiTaskModelOverride` and `PromptEvalJudgeOverride` take `TextModelProvider`. A voice vendor on any write is now a compile error rather than a 400. `ModelConfig` stays the read shape of `AgentDetail.modelConfig`.
+  
+  The internal `POST /api/agents` body's flat `modelProvider` takes the text vendors only, as its `modelConfig.modelProvider` already did; it was a free string.
+  
+  `@agent-nexus/cli`: `tracing generations --provider` lists the voice vendors as filter values, and `nexus v1 models catalog-model-list` / `catalog-model-get` are now registered.
+- 1101983: The SDK reads the platform model catalog
+  
+  - `client.v1.models.catalogModelList()` (`GET /public/v1/models/catalog`) and
+    `client.v1.models.catalogModelGet(modelId)` (`GET /public/v1/models/catalog/:modelId`),
+    generated from the contract, with `CatalogModelListResponse` / `CatalogModelGetResponse`
+    typing every modality's protocol, capability block, pricing and lifecycle. The regenerated
+    `V1_RESPONSE_CONTRACT` carries both routes. Additive: no existing method or type changed.
+- fd4e6aa: Deleting a folder through the Public API v1 keeps what was filed in it and deletes the folders below it, as the Nexus app does; agent, deployment and skill folders gain icon upload and removal
+  
+  **The corrected delete.** `DELETE /folders/:folderId`, `/deployment-folders/:folderId`, `/skill-folders/:folderId` and `/document-template-folders/:folderId` now run the same delete the Nexus app runs. Every item filed in the folder, or in any folder below it, moves to the deleted folder's PARENT; a folder at the top level has no parent, so its items end up in no folder. The folders below it are deleted with it.
+  
+  The v1 delete used to remove the folder row alone, and the database did the rest: every item filed directly in the folder lost its folder even when the folder had a parent to move it to, and every folder below it survived, promoted to the top level with its items. That disagreed with the app for the same folder and the same caller, so the same delete left two different trees depending on which door it came through.
+  
+  🔴 Consumer-visible for an integration that deletes a non-empty folder: items that were left unfiled now land in the parent, and subfolders that were kept are now deleted. The response is unchanged — `{ id, deleted: true }` — and agents, deployments, skills and templates themselves are never deleted. A refused delete (missing folder, another organization's) still answers `404` and changes nothing.
+  
+  **Icon routes.** `POST /folders/:folderId/icon`, `/deployment-folders/:folderId/icon` and `/skill-folders/:folderId/icon` upload an icon (`multipart/form-data`, part `file`, up to 5MB) and answer `{ iconUrl }`, a URL signed for the caller's organization; `DELETE` on the same paths clears it and answers `{ iconUrl: null }`. Both run the app's own icon implementation and sit under the folder type's existing `:write` scope, whose description now names them. `@nexus/types` gains the six descriptors, `@agent-nexus/sdk` the generated `client.v1.*` methods, and `@agent-nexus/cli` the generated `nexus v1` commands.
+  
+  The CLI help for `nexus folder delete`, `nexus deployment folder delete` and `nexus skill-folder delete`, and the SDK `delete()` docs, now describe the corrected behaviour.
+
+### Patch Changes
+
+- 9c7a2d1: An unpublished webhook trigger keeps its secret
+  
+  Documentation only; no command, method or type changes.
+  
+  - `@agent-nexus/cli`: `nexus workflow unpublish --help` and `nexus workflow publish --help`
+    no longer say an unpublish gives a webhook trigger a new secret. Unpublish now keeps the
+    trigger and its secret, so the publish after it brings the same one back and a sender
+    already configured keeps working (NEX-7576).
+  - `@agent-nexus/sdk`: the JSDoc of `workflows.publish` and `workflows.getWebhookSecret`
+    says the same, and that the secret is readable once the workflow has been published,
+    including while it is unpublished.
+- de888d9: Role coverage money: `kind: "modelled"` is documented as "a currency is stated", not "the Role was costed"
+  
+  `GET /public/v1/roles/:roleId/coverage` answers `money.kind: "modelled"` for every Role whose
+  organisation states a currency, including a Role nobody has costed. On such a Role
+  `money.totals.workloadCost` and `workloadRevenue` are `null`, and `revenue`, `cost` and `net` read
+  `0` — sums over the Role's systems. A caller that renders a currency figure off the discriminant
+  alone therefore prints `0` over a Role that was never costed.
+  
+  Documentation only, on `RoleCoverageMoney` in both packages and on the route: read
+  `totals.workloadCost` before rendering a figure as the Role's own cost. No field, type or value
+  changed.
+
 ## 6.1.2
 ### Patch Changes
 

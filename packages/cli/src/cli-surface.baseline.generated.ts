@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.1.0 ────────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.2.0 ────────────────────────────────────────────────────
  *
- * 1099 promised paths — 1031 STABLE, 68 UNSTABLE.
+ * 1114 promised paths — 1046 STABLE, 68 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.1.0",
+  version: "3.2.0",
   leaves: [
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
     { path: "access-card create", shape: "18251f2155ff", tier: "STABLE" },
@@ -132,7 +132,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "apps rollback", shape: "e9a2f5c3647b", tier: "UNSTABLE" },
     { path: "apps rotate-edge-token", shape: "34066257f565", tier: "UNSTABLE" },
     { path: "apps starter", shape: "e3ecdd83dd5c", tier: "UNSTABLE" },
-    { path: "apps update", shape: "3b68f57eab4d", tier: "UNSTABLE" },
+    { path: "apps update", shape: "f478851f2b01", tier: "UNSTABLE" },
     { path: "apps vendor-package", shape: "50ea3be27486", tier: "UNSTABLE" },
     { path: "apps visibility", shape: "64732e5a68af", tier: "UNSTABLE" },
     { path: "asset delete", shape: "db44892a7773", tier: "STABLE" },
@@ -246,7 +246,9 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "deployment folder create", shape: "6b6db1e5aee3", tier: "STABLE" },
     { path: "deployment folder delete", shape: "9a3a64332f03", tier: "STABLE" },
     { path: "deployment folder list", shape: "f111d2d76eeb", tier: "STABLE" },
+    { path: "deployment folder remove-icon", shape: "ae98a579f05f", tier: "STABLE" },
     { path: "deployment folder update", shape: "be10cd0b9055", tier: "STABLE" },
+    { path: "deployment folder upload-icon", shape: "bd6b31e5386b", tier: "STABLE" },
     { path: "deployment get", shape: "6d5bf58aba2b", tier: "STABLE" },
     { path: "deployment list", shape: "da8f88af64d0", tier: "STABLE" },
     { path: "deployment stats", shape: "a0eca5e87366", tier: "STABLE" },
@@ -321,9 +323,11 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "external-tool upload-icon", shape: "775dc5f61aaf", tier: "STABLE" },
     { path: "folder assign", shape: "8d09331996c2", tier: "STABLE" },
     { path: "folder create", shape: "eb31c2289d59", tier: "STABLE" },
-    { path: "folder delete", shape: "61378f780841", tier: "STABLE" },
+    { path: "folder delete", shape: "eaed784d7e17", tier: "STABLE" },
     { path: "folder list", shape: "fc8988227105", tier: "STABLE" },
+    { path: "folder remove-icon", shape: "2eb1565cc93c", tier: "STABLE" },
     { path: "folder update", shape: "4facdac5c1d5", tier: "STABLE" },
+    { path: "folder upload-icon", shape: "c43c1036a32f", tier: "STABLE" },
     { path: "html-template create", shape: "050d2b064eef", tier: "STABLE" },
     { path: "html-template delete", shape: "9ee5052f7a22", tier: "STABLE" },
     { path: "html-template fill", shape: "7732a68e33d7", tier: "STABLE" },
@@ -341,6 +345,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "mcp-server get", shape: "c57ff19fc64b", tier: "STABLE" },
     { path: "mcp-server list", shape: "ec3f2cb478b9", tier: "STABLE" },
     { path: "mcp-server sync", shape: "481778aa4d5e", tier: "STABLE" },
+    { path: "model catalog", shape: "6fd49d8aaf8b", tier: "STABLE" },
     { path: "model list", shape: "37bb0947614a", tier: "STABLE" },
     { path: "permissions access", shape: "1cc529b64a0d", tier: "STABLE" },
     { path: "permissions check", shape: "92f6be3ab5ba", tier: "STABLE" },
@@ -441,7 +446,9 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "skill-folder create", shape: "8009491bdfd0", tier: "STABLE" },
     { path: "skill-folder delete", shape: "8472d3d0cefd", tier: "STABLE" },
     { path: "skill-folder list", shape: "cae1cef5bcd0", tier: "STABLE" },
+    { path: "skill-folder remove-icon", shape: "0e447f046f25", tier: "STABLE" },
     { path: "skill-folder update", shape: "177e75845a1e", tier: "STABLE" },
+    { path: "skill-folder upload-icon", shape: "0059cc138058", tier: "STABLE" },
     { path: "skills list", shape: "d6b75dd3099a", tier: "STABLE" },
     { path: "skills update", shape: "a46a6fabbdf9", tier: "STABLE" },
     { path: "skills version", shape: "ff7d24d63cb8", tier: "STABLE" },
@@ -502,7 +509,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "tracing export-attribution", shape: "38e4cad4de8a", tier: "STABLE" },
     { path: "tracing export-bulk", shape: "9e0a8611bc39", tier: "STABLE" },
     { path: "tracing generation", shape: "bb121513394c", tier: "STABLE" },
-    { path: "tracing generations", shape: "892711899458", tier: "STABLE" },
+    { path: "tracing generations", shape: "78fb697b6b4f", tier: "STABLE" },
     { path: "tracing models", shape: "250aedd93e46", tier: "STABLE" },
     { path: "tracing summary", shape: "08c3cda4a0da", tier: "STABLE" },
     { path: "tracing timeline", shape: "06fd1bb2d8a5", tier: "STABLE" },
@@ -562,7 +569,9 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 agent-folders folder-create", shape: "37c70e7b2f89", tier: "STABLE" },
     { path: "v1 agent-folders folder-delete", shape: "6fcf52506b52", tier: "STABLE" },
     { path: "v1 agent-folders folder-list", shape: "b94d85a8016c", tier: "STABLE" },
+    { path: "v1 agent-folders folder-remove-icon", shape: "daab9da250ea", tier: "STABLE" },
     { path: "v1 agent-folders folder-update", shape: "707fcf16fb77", tier: "STABLE" },
+    { path: "v1 agent-folders folder-update-icon", shape: "6d950800a973", tier: "STABLE" },
     { path: "v1 agent-skills create", shape: "60b2a70de986", tier: "STABLE" },
     { path: "v1 agent-skills delete", shape: "130be4c5015c", tier: "STABLE" },
     { path: "v1 agent-skills download-url", shape: "9d0b2fadef5c", tier: "STABLE" },
@@ -686,7 +695,9 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 deployment-folders create", shape: "b7bd2fec7956", tier: "STABLE" },
     { path: "v1 deployment-folders delete", shape: "d14a62fb0bb8", tier: "STABLE" },
     { path: "v1 deployment-folders list", shape: "618177defd99", tier: "STABLE" },
+    { path: "v1 deployment-folders remove-icon", shape: "f11af21d6f05", tier: "STABLE" },
     { path: "v1 deployment-folders update", shape: "f90cd20c34b8", tier: "STABLE" },
+    { path: "v1 deployment-folders update-icon", shape: "3fcd3b1058bd", tier: "STABLE" },
     { path: "v1 deployments anonymous-chat-session-create", shape: "46f50ed0d7e6", tier: "STABLE" },
     { path: "v1 deployments avatar-session-create", shape: "54fb7e0db407", tier: "STABLE" },
     { path: "v1 deployments avatar-session-end", shape: "2397e5f01721", tier: "STABLE" },
@@ -779,6 +790,8 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 mcp-servers tool-call", shape: "d37f6e84507e", tier: "STABLE" },
     { path: "v1 me get", shape: "a706386b3ad9", tier: "STABLE" },
     { path: "v1 me list-organizations", shape: "ef120fee8eb9", tier: "STABLE" },
+    { path: "v1 models catalog-model-get", shape: "7df3fe4b0c82", tier: "STABLE" },
+    { path: "v1 models catalog-model-list", shape: "a33f453c64d2", tier: "STABLE" },
     { path: "v1 models list", shape: "59ba18cd77cf", tier: "STABLE" },
     { path: "v1 permissions check", shape: "fefa47f49d49", tier: "STABLE" },
     { path: "v1 permissions get-org-settings", shape: "1ddb64e22059", tier: "STABLE" },
@@ -887,7 +900,9 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 skill-folders create", shape: "512b71e99932", tier: "STABLE" },
     { path: "v1 skill-folders delete", shape: "8e5049e27294", tier: "STABLE" },
     { path: "v1 skill-folders list", shape: "3a4f1ba337c8", tier: "STABLE" },
+    { path: "v1 skill-folders remove-icon", shape: "a798c563f5f8", tier: "STABLE" },
     { path: "v1 skill-folders update", shape: "4700d3c12c15", tier: "STABLE" },
+    { path: "v1 skill-folders update-icon", shape: "102d946731bb", tier: "STABLE" },
     { path: "v1 skills attach-collection-documents", shape: "b15253371439", tier: "STABLE" },
     { path: "v1 skills create-collection", shape: "3cd8af53b56e", tier: "STABLE" },
     { path: "v1 skills create-document-template", shape: "482ecbe4f463", tier: "STABLE" },
@@ -946,7 +961,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 tracing export-trace", shape: "88b25812f83e", tier: "STABLE" },
     { path: "v1 tracing get-generation", shape: "251e0c5c2732", tier: "STABLE" },
     { path: "v1 tracing get-trace", shape: "6ab6b4ec19d9", tier: "STABLE" },
-    { path: "v1 tracing list-generations", shape: "27494d934716", tier: "STABLE" },
+    { path: "v1 tracing list-generations", shape: "8b6e8e1a72b1", tier: "STABLE" },
     { path: "v1 tracing list-models", shape: "52bbc3862582", tier: "STABLE" },
     { path: "v1 tracing list-traces", shape: "6081ed33d0f0", tier: "STABLE" },
     { path: "v1 tracks append-diary-entry", shape: "c496ae38c892", tier: "STABLE" },

@@ -53,6 +53,13 @@ Notes:
   Commit it: the starter's Dockerfile runs "npm ci", which needs it.
 
   --json prints { directory, starterVersion, uiVersion, bytes }.
+
+  AUTH: until you set AUTH_USERS + APP_SECRET (or AUTH_MODE=accounts +
+  APP_SECRET), the starter has no login of its own and relies on the Nexus edge
+  in front of it. Deploy it to a PRIVATE app (the "apps create" default), where
+  the edge signs people in. A --public app has no edge gate: there, configure the
+  starter's auth before you deploy. Current starters refuse the API to a
+  public app's visitors until you do; older ones answer every visitor as owner.
 `;
 
 export function registerStarterCommand(

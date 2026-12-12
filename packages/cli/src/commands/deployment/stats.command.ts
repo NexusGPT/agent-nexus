@@ -18,9 +18,9 @@ Examples:
   $ nexus deployment stats 11111111-1111-4111-8111-111111111111 --json
 
 Notes:
-  totalSessions AND totalMessages ARE CAPPED AT THE NEWEST 500 SESSIONS. They
-  are computed from the returned page, not queried, so a busier deployment
-  reports exactly 500 sessions and stops growing. Nothing marks the cut.
+  totalSessions AND totalMessages COUNT EVERY SESSION the deployment has had,
+  however many. The sessions array below lists only the NEWEST 500, so on a
+  busier deployment totalSessions is larger than the array's length.
   EMULATOR SESSIONS ARE NOT COUNTED, in either term. Testing a deployment
   through "nexus emulator" leaves these figures untouched — they are what real
   customers did. Use "nexus emulator session list" to see test traffic. There is
@@ -29,9 +29,9 @@ Notes:
 
   THE RESPONSE CARRIES A THIRD KEY THE TWO COUNTERS ARE COMPUTED FROM:
   sessions, an array of {id, chatId, messageCount, updatedAt, createdAt},
-  newest first. totalSessions is that array's LENGTH and totalMessages is the
-  sum of its messageCount fields, so the 500 cut above is checkable rather
-  than taken on trust — count the array. chatId is the "nexus conversation"
+  newest first, at most 500 of them. The two totals are counted over every
+  session, not summed from this array, so they agree with it only while the
+  deployment has 500 sessions or fewer. chatId is the "nexus conversation"
   id for that session, or null where the session produced no chat.`
     )
     .action(async (id: string) => {

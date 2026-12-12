@@ -26,15 +26,6 @@ import { formatUnlistedWord } from "./format-unlisted-word";
  */
 export type VibeAppRow = VibeAppDto & Partial<VibeAppEnvelopeExtras>;
 
-/** Which app this is, and where it deploys from. */
-export function identityFields(): RecordField<VibeAppRow>[] {
-  return [
-    { key: "id", label: "Id" },
-    { key: "name", label: "Name" },
-    { key: "deployBranch", label: "Deploy branch" }
-  ];
-}
-
 /**
  * The joins, and ONLY when the envelope actually carried them. CREATE and
  * UPDATE answer with a bare `{ app }`, and printing "Source: —" there would

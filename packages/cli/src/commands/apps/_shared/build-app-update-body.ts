@@ -10,6 +10,7 @@ import { parseShipGateFlag } from "./parse-ship-gate-flag";
  * user gets a clear message instead of the backend's 400.
  */
 export function buildAppUpdateBody(cmdOpts: {
+  displayName?: string;
   deployBranch?: string;
   description?: string;
   requireApprovals?: string;
@@ -20,6 +21,11 @@ export function buildAppUpdateBody(cmdOpts: {
   healthCheck?: string;
 }): Record<string, unknown> {
   const body: Record<string, unknown> = {};
+  // Sent as typed, an empty string included: the server trims it, caps it and
+  // stores `""` or whitespace as null, so `--display-name ""` IS the clear. A
+  // client-side `if (value)` here would turn the clear into "Nothing to update",
+  // and a client-side trim or cap would be a second copy of a rule the API owns.
+  if (cmdOpts.displayName !== undefined) body.displayName = cmdOpts.displayName;
   if (cmdOpts.deployBranch !== undefined) body.deployBranch = cmdOpts.deployBranch;
   if (cmdOpts.description !== undefined) body.description = cmdOpts.description;
   if (cmdOpts.requireApprovals !== undefined) {
@@ -52,7 +58,7 @@ export function buildAppUpdateBody(cmdOpts: {
   }
   if (Object.keys(body).length === 0) {
     throw new Error(
-      "Nothing to update. Pass at least one of --deploy-branch, --description, --require-approvals, --ship-gate, --require-verification, --resource-quotas, --build-size, --health-check."
+      "Nothing to update. Pass at least one of --display-name, --deploy-branch, --description, --require-approvals, --ship-gate, --require-verification, --resource-quotas, --build-size, --health-check."
     );
   }
   return body;

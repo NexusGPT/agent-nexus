@@ -14,6 +14,8 @@ left untouched). At least one flag is required. --resource-quotas and
 fully validates the new shape, so pass every field.
 
 Examples:
+  $ nexus apps update 11111111-2222-4333-8444-555555555555 --display-name "Customer Portal"
+  $ nexus apps update 11111111-2222-4333-8444-555555555555 --display-name ""
   $ nexus apps update 11111111-2222-4333-8444-555555555555 --deploy-branch release/prod
   $ nexus apps update 11111111-2222-4333-8444-555555555555 --require-approvals true
   $ nexus apps update 11111111-2222-4333-8444-555555555555 --ship-gate warn
@@ -21,6 +23,10 @@ Examples:
   $ nexus apps update 11111111-2222-4333-8444-555555555555 --resource-quotas '{"cpuMhz":1000,"memoryMiB":1024,"maxInstances":5}'
 
 Notes:
+  --display-name SETS A LABEL AND NOTHING ELSE. The app's name stays its slug —
+  the subdomain and the repo — and every command still takes the app id. The
+  server trims the text and refuses more than 80 characters. An empty string
+  (--display-name "") clears it, and people are then shown the slug again.
   --ship-gate IS THE FLAG THAT REACHES ALL THREE STATES. The app stores
   shipGateMode: OFF, WARN or ENFORCE, and this flag takes off, warn or enforce
   (any case).
@@ -50,6 +56,10 @@ export function registerAppsUpdateCommand(apps: Command, program: Command): Comm
   const leaf = apps
     .command("update <appId>")
     .description("Update a Vibe app (partial — only the flags you pass change)")
+    .option(
+      "--display-name <text>",
+      'Label people see for the app (≤80 characters). The slug never changes. Pass "" to clear it.'
+    )
     .option(
       "--deploy-branch <branch>",
       "Branch whose pushes deploy (plain name, e.g. main or release/prod)."
@@ -81,6 +91,7 @@ export function registerAppsUpdateCommand(apps: Command, program: Command): Comm
       async (
         appId: string,
         cmdOpts: {
+          displayName?: string;
           deployBranch?: string;
           description?: string;
           requireApprovals?: string;

@@ -18,6 +18,10 @@ Notes:
 THIS IS WHERE THE APP ID COMES FROM, which is why the Id column is never
 truncated: every other "apps" verb takes that id as an argument.
 
+Name is the slug — the subdomain and the repo — and never changes. Display name
+is the label set with "apps update --display-name"; "none" means people are
+shown the slug.
+
 The Source column earns its place by separating the two apps that look
 identical in every other column — the app nobody has pushed to yet, and the app
 that has no source to push to at all. "apps get" has room for the fix.

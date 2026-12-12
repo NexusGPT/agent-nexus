@@ -134,8 +134,8 @@ export class WorkflowsResource extends BaseResource {
    * Call it again on a workflow that is already published to move a later edit
    * into the live graph. That republishes in place and keeps the production
    * triggers, so a webhook trigger keeps its URL and its secret. Do not
-   * {@link unpublish} first: that deletes the triggers, and the webhook trigger
-   * the next publish creates requires a new secret.
+   * {@link unpublish} first: that takes every trigger down until the publish
+   * after it, and recreates every trigger but a webhook one.
    *
    * @param workflowId - Workflow UUID.
    * @returns Publish confirmation with updated status.
@@ -511,12 +511,11 @@ export class WorkflowsResource extends BaseResource {
    * A webhook trigger created since 2026-10-31 refuses a delivery that does not
    * prove this secret, with `401 WEBHOOK_VERIFICATION_FAILED`. Configure the
    * sender with it once: it stays the same across every later {@link publish} of
-   * the workflow, and is replaced by a new one if the workflow is
-   * {@link unpublish | unpublished} and published again.
+   * the workflow, including one after an {@link unpublish}.
    *
-   * The trigger exists only while the workflow is published, so this throws a
-   * `404` (`TRIGGER_WEBHOOK_NOT_FOUND`) on a draft, and for a node that is not a
-   * webhook trigger. Requires the `workflows:write` scope.
+   * The trigger exists once the workflow has been published, so this throws a
+   * `404` (`TRIGGER_WEBHOOK_NOT_FOUND`) on a workflow never published, and for a
+   * node that is not a webhook trigger. Requires the `workflows:write` scope.
    *
    * @param workflowId - Workflow UUID.
    * @param nodeId - Webhook trigger node ID.

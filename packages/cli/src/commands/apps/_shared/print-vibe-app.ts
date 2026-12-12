@@ -2,13 +2,13 @@ import { isJsonMode, printRecord } from "../../../output";
 import { type VibeAppDto, type VibeAppEnvelopeExtras } from "../../../vibe-wire-types";
 import {
   envelopeFields,
-  identityFields,
   policyFields,
   presentationFields,
   runtimeFields,
   timestampFields,
   type VibeAppRow
 } from "./vibe-app-fields";
+import { identityFields } from "./vibe-app-identity-fields";
 
 export function printVibeApp(app: VibeAppDto, extras?: VibeAppEnvelopeExtras): void {
   if (isJsonMode()) {
@@ -24,7 +24,7 @@ export function printVibeApp(app: VibeAppDto, extras?: VibeAppEnvelopeExtras): v
   // envelope carried no joins, so the two join rows simply do not appear rather
   // than printing an absence the read never established.
   printRecord(row, [
-    ...identityFields(),
+    ...identityFields(app),
     ...envelopeFields(extras),
     ...policyFields(app),
     ...presentationFields(),

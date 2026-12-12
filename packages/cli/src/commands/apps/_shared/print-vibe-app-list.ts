@@ -1,6 +1,7 @@
 import { color, isJsonMode, printTable } from "../../../output";
 import { type ListVibeAppsResponse } from "../../../vibe-wire-types";
 import { formatDeployabilityCell } from "./format-deployability";
+import { formatDisplayName } from "./format-display-name";
 import { formatTimestamp } from "./format-timestamp";
 
 export function printVibeAppList(data: ListVibeAppsResponse): void {
@@ -18,6 +19,9 @@ export function printVibeAppList(data: ListVibeAppsResponse): void {
   const rows = data.apps.map((a) => ({
     id: a.id,
     name: a.name,
+    // Beside the slug rather than in place of it: the slug is the subdomain and
+    // the repo, so a person matching this row to a URL still needs it.
+    displayName: formatDisplayName(a.displayName),
     deployBranch: a.deployBranch,
     // Compact on purpose — a table cell, where `app get` has room for the fix.
     // It earns its column by separating the two apps that render identically in
@@ -32,6 +36,7 @@ export function printVibeAppList(data: ListVibeAppsResponse): void {
   printTable(rows, [
     { key: "id", label: "Id" },
     { key: "name", label: "Name" },
+    { key: "displayName", label: "Display name" },
     { key: "deployBranch", label: "Deploy" },
     { key: "source", label: "Source" },
     { key: "approvals", label: "Approvals" },

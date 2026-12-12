@@ -25,10 +25,9 @@ Notes:
   "workflow get". The production triggers are UPDATED, not deleted: a webhook
   keeps its URL and its secret, and agents holding the workflow as a tool keep
   it throughout.
-  DO NOT UNPUBLISH FIRST TO REFRESH. Unpublish deletes the triggers, so the
-  publish after it creates new ones, and a new webhook trigger REQUIRES A NEW
-  SECRET on every delivery: a sender still configured for the old one is
-  answered 401 WEBHOOK_VERIFICATION_FAILED.
+  DO NOT UNPUBLISH FIRST TO REFRESH. Unpublish takes the triggers down, so
+  every webhook and schedule is off until the publish after it. A webhook
+  trigger keeps its secret across the two; the other triggers are recreated.
   It validates the graph and DEPLOYS THE TRIGGERS: a webhook starts accepting
   production calls and a schedule starts firing as soon as this returns.
   A WEBHOOK TRIGGER PUBLISHED FOR THE FIRST TIME REQUIRES ITS SECRET FROM THE

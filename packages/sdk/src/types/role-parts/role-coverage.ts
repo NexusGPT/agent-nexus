@@ -155,6 +155,13 @@ export type CoverageMoneyTerm =
  * ONE CURRENCY for the whole object, and it lives INSIDE the `modelled` arm — so
  * an amount can never be read without the currency it is stated in. The engine
  * never converts.
+ *
+ * 🚨 `kind: "modelled"` MEANS ONLY THAT A CURRENCY IS STATED — NOT THAT ANYBODY
+ * COSTED THE ROLE. An uncosted Role is still `modelled`: `totals.workloadCost` and
+ * `totals.workloadRevenue` are `null`, while `revenue`, `cost` and `net` read `0`
+ * (sums over the Role's systems, where an empty set is genuinely zero). Before
+ * rendering a figure as the Role's own cost, check `totals.workloadCost !== null`;
+ * printing `0` there claims a Role costs nothing when nobody has costed it.
  */
 export type RoleCoverageMoney =
   | { kind: "not-modelled"; reason: CoverageMoneyNotModelledReason }
@@ -165,7 +172,8 @@ export type RoleCoverageMoney =
       totals: {
         /**
          * 🚨 THE ROLE'S OWN ANNUAL LABOUR COST — salaries and seats. `null`
-         * when nobody modelled it.
+         * when nobody modelled it — and the ONLY field that says whether the Role
+         * was costed at all, because `kind: "modelled"` does not.
          */
         workloadCost: number | null;
         /** Revenue the Role holds that is attached to no system. `null` when unmodelled. */

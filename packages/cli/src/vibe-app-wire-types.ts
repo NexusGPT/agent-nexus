@@ -63,6 +63,14 @@ export interface VibeAppDto {
   id: string;
   organizationId: string;
   name: string;
+  /**
+   * The label the app's owner set, or `null` — then a person is shown `name`.
+   * `name` stays the handle every command addresses the app by; this is never
+   * one. OPTIONAL for the same deploy-skew reason as `shipGateMode` below: a
+   * backend one release behind this binary omits the key, and this CLI never
+   * runs the Zod schema that would default it to `null`.
+   */
+  displayName?: string | null;
   description: string | null;
   requireApprovals: boolean;
   /**

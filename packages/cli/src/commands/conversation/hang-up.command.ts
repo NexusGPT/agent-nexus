@@ -34,10 +34,11 @@ Notes:
   call. failed beside relay acknowledged is still a call that ended.
 
   A 503 MEANS NOTHING CONFIRMED IT, so the call may still be running. Run it
-  again. A web call that had already ended answers the same 503, because no
-  server is left to confirm it.
+  again.
 
-  An unknown call and another organization's call are the same 404.
+  A 404 MEANS THERE IS NO SUCH LIVE CALL. An unknown call, another
+  organization's call and a web call that had already ended are the same 404.
+  A web call that ended only seconds ago can still answer 503; run it again.
 
   Under --json: {callSid, channel, relay, phoneLeg}. Needs
   voice_sessions:execute.`

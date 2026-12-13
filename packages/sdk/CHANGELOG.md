@@ -1,5 +1,58 @@
 # @agent-nexus/sdk
 
+## 6.3.0
+### Minor Changes
+
+- e20fabc: A live call can be listened to from a browser, with a token an API key mints
+  
+  - `POST /public/v1/calls/:callSid/listen` (scope `conversations:read`) returns a
+    single-use token, valid for 60 seconds, that opens one listen-only WebSocket on
+    the call. Call it from your server and hand the token to the browser; the API key
+    never leaves your server. A call that is not your organization's is a 404; a
+    call that could not be looked up is a 503, safe to repeat.
+  - Open `websocketPath` (`/voice-relay-listen`) on the API host, offering the
+    subprotocols `nexus.call-listen.v1` and `nexus.call-listen-token.<token>`.
+    Binary messages are audio frames: a 12-byte header (version, direction 0 caller /
+    1 agent, encoding 1 = PCM16 LE, sample rate, sequence) followed by PCM16 LE mono
+    samples at 8000 Hz for a phone call or 24000 Hz for a web call. Text messages are
+    JSON `listen_started`, `clear` (drop queued agent audio below its `seq`: the caller
+    interrupted and never heard it) and `ended`. Anything the client sends closes it.
+  - `@nexus/types/public-api-v1` exports the route as `ZPublicApiV1.CallListenCreate`,
+    its response as `CallListenSessionSchema`, the event schema as
+    `CallListenServerEventSchema`, and the wire constants as `CALL_LISTEN_*`.
+  - The SDK adds `client.v1.calls.callListenCreate(callSid)`; the CLI adds
+    `nexus v1 calls listen-create <callSid>`.
+  - Echo gains the audit events `call.listen.mint`, `call.listen.start` and
+    `call.listen.end`. All three are recorded for every organization, whether or not it
+    turned activity logging on.
+- e53c4d9: `client.v1.calls.callHangUp(callSid)` and `nexus conversation hang-up <call-sid>` end a live voice call
+  
+  Calls `POST /public/v1/calls/:callSid/hang-up` with a key holding
+  `voice_sessions:execute`, and resolves to `{ callSid, channel, relay, phoneLeg }`
+  once the call is over: `channel` is `phone` or `web`, `relay` says whether the server holding
+  the call confirmed ending it, and `phoneLeg` is what the phone network did with
+  a phone call — `completed`, `already_ended` or `failed` — or `not_applicable` on
+  a web call.
+  
+  A call that does not exist, or that belongs to another organization, rejects
+  with a not-found error; the two are not distinguished. A hang-up
+  nothing confirmed rejects with a 503: the call may still be running, and the method is safe
+  to call again. A web call that had already ended rejects the same way.
+- d9f6a1a: The Public API v1 lists the calls in progress
+  
+  - `CallLiveList` — `GET /public/v1/calls/live`, scope `conversations:read`: every voice call of the
+    caller's organization on the line right now, phone and web, oldest first. Each row carries
+    `callSid`, `conversationId` (null until the call's first turn is transcribed), `deploymentId`,
+    `channel` (`phone` | `web`) and `startedAt`. A call appears and disappears within seconds of
+    connecting and ending; one whose serving instance died disappears within a minute.
+  - New exports `LiveCallSchema` and `ListLiveCallsResponseSchema` from the public v1 schemas, and
+    `LIVE_CALL_CHANNELS` / `LiveCallChannelSchema` / `LiveCallChannel` from the shared conversation
+    domain.
+  - The SDK gains `client.v1.calls.callLiveList()` and the CLI `nexus v1 calls live-list`, both
+    generated from the contract, and `nexus conversation live-calls`, which prints the calls in
+    progress as a table, or as a JSON array under `--json`.
+  - The `conversations:read` consent text now names listing calls in progress.
+
 ## 6.2.0
 ### Minor Changes
 

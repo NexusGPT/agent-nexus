@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.2.0 ────────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.3.0 ────────────────────────────────────────────────────
  *
- * 1114 promised paths — 1046 STABLE, 68 UNSTABLE.
+ * 1119 promised paths — 1051 STABLE, 68 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.2.0",
+  version: "3.3.0",
   leaves: [
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
     { path: "access-card create", shape: "18251f2155ff", tier: "STABLE" },
@@ -204,7 +204,9 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "conversation comments", shape: "9d7bb53184c2", tier: "STABLE" },
     { path: "conversation get", shape: "5ed67f553d2f", tier: "STABLE" },
     { path: "conversation get-metadata", shape: "a20aeec87969", tier: "STABLE" },
+    { path: "conversation hang-up", shape: "a362bcbda3e2", tier: "STABLE" },
     { path: "conversation list", shape: "f7e8519c3a8a", tier: "STABLE" },
+    { path: "conversation live-calls", shape: "e9f3e354aa36", tier: "STABLE" },
     { path: "conversation mark-as-read", shape: "6ff29ef600a9", tier: "STABLE" },
     { path: "conversation messages", shape: "9a7b3be144b9", tier: "STABLE" },
     { path: "conversation recording", shape: "3b441f861556", tier: "STABLE" },
@@ -621,6 +623,9 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 assets list", shape: "33b9aed764b4", tier: "STABLE" },
     { path: "v1 assets upload", shape: "be25445b55ef", tier: "STABLE" },
     { path: "v1 avatars runway-list", shape: "ee9483fc67a1", tier: "STABLE" },
+    { path: "v1 calls hang-up", shape: "a521aedbeade", tier: "STABLE" },
+    { path: "v1 calls listen-create", shape: "67b4b2ca5363", tier: "STABLE" },
+    { path: "v1 calls live-list", shape: "ef8ae4247a06", tier: "STABLE" },
     { path: "v1 calls recording-get", shape: "88b7061be72c", tier: "STABLE" },
     { path: "v1 channels connection-create", shape: "2ced86eac6b1", tier: "STABLE" },
     { path: "v1 channels connection-get", shape: "0c7aeb055673", tier: "STABLE" },

@@ -190,7 +190,7 @@ describe("an auth login prompt is never written where nobody can read it", () =>
     expect(createInterface).toHaveBeenCalledTimes(1);
     // Indexed, not `.at(-1)`: this package's `lib` predates `Array.prototype.at`,
     // and vitest transpiles without typechecking — so the green run said nothing
-    // and the pre-commit typecheck is what refused it (TS2550).
+    // and only a typecheck refuses it (TS2550) — CI's required `Typecheck`.
     const rl: FakeInterface | undefined = interfaces[interfaces.length - 1];
     if (!rl) {
       throw new Error("createInterface ran and recorded no interface — a FIXTURE defect");

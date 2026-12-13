@@ -88,14 +88,17 @@ const V1_METHODS_WITHOUT_A_HAND_WRITTEN_COMMAND: Record<string, string> = {
   // Mints a browser voice session. Whether its credential shape matches the
   // anonymous chat route's is unestablished, and a terminal holds no audio.
   "deployments.deploymentVoiceSessionCreate":
-    "mints a browser voice session; no terminal use is established"
+    "mints a browser voice session; no terminal use is established",
+  // Mints the one-use token a BROWSER opens a live call's audio socket with. It is
+  // spent within a minute, by a WebSocket client that plays sound; a terminal is neither.
+  "calls.callListenCreate": "mints a browser's live-listen credential; a terminal plays no audio"
 };
 
 /**
  * The ledger's size, held so a new row has to move it. Lower it with every row
  * that comes out; never raise it to admit a method that simply has no command.
  */
-const LEDGER_CEILING = 6;
+const LEDGER_CEILING = 7;
 
 /** Everything one accounting needs, so the planted control can feed its own. */
 interface ReachInput {

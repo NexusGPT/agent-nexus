@@ -60,8 +60,9 @@ export const RESIDUE: readonly ResidueEntry[] = [
     reason: "external-key",
     because:
       "A call id is Twilio's `CA…` sid, or a voice session's uuid, and it reaches a caller only " +
-      "inside the `call.ended` / `call.recording_available` event payload. No `GET /calls` " +
-      "route lists calls, so no leaf can produce one. The leaf also answers with a presigned " +
+      "inside the `call.ended` / `call.recording_available` event payload. `GET /calls/live` " +
+      "lists only calls still in progress, which have no recording yet, and no route lists " +
+      "ended ones, so no leaf can produce a usable id. The leaf also answers with a presigned " +
       "bearer URL to the audio, so staying unresolved keeps it out of a live sweep's output."
   },
   {

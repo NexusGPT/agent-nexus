@@ -107,14 +107,10 @@ let originInstalled = false;
 /**
  * Whether the recorder below actually captures a stack, or just gets out of the way.
  *
- * 🚨 THIS FLAG IS THE WHOLE COST OF THE HELP SCAN, and it is the single reason the
- * `beforeAll` in `help-truth.test.ts` sits far under its `hookTimeout` instead of
- * intermittently crossing it. `new Error().stack` is captured once per `.command()`
- * call, so one tree pays one capture per command in the CLI, and that capture is
- * the majority of a build. `runHelpTruthScan` builds ONE tree it reads origins from
- * and then one throwaway tree per example it does not, so with the flag left on the
- * throwaway trees pay for a side table nothing ever reads — once per example,
- * forever, growing with the CLI.
+ * 🚨 THIS FLAG IS MOST OF WHAT A BUILD COSTS. `new Error().stack` is captured once
+ * per `.command()` call, so one tree pays one capture per command in the CLI, and
+ * that capture is the majority of a build. `runHelpTruthScan` builds ONE tree it
+ * reads origins from and ONE it parses every example against, which opts out.
  *
  * Re-derive both sides rather than trusting a figure here, from `packages/cli`:
  *
@@ -135,11 +131,10 @@ let originInstalled = false;
  *
  * 🔴 THE OPT-OUT IS HELD IN PLACE BY {@link buildCounters}, AND NOTHING ELSE COULD
  * HOLD IT. Reverting one call site to a bare `buildProgram()` changes no output,
- * breaks no assertion about the tree, and is invisible to every timing a reader
- * would think to take — it only makes the scan slower, until one day it is slower
- * than the hook budget. So the counters below are reported by the scan and pinned
- * by the gate, which is the only shape that observes what a CALL SITE passed rather
- * than what the option does when a spec calls it directly.
+ * breaks no assertion about the tree, and only makes the scan slower — as does going
+ * back to a build per example. So the counters below are reported by the scan and
+ * pinned by the gate, which is the only shape that observes what a CALL SITE passed
+ * rather than what the option does when a spec calls it directly.
  */
 let recordingOrigins = true;
 
@@ -214,10 +209,8 @@ export function installOriginRecorder(): void {
 /**
  * The real root program, freshly built.
  *
- * Fresh on every call, because commander stores parsed option values on the
- * `Command` objects themselves — one shared tree would let one example's
- * arguments satisfy the next example's required options and turn a real defect
- * green.
+ * Fresh on every call, and building one costs the whole CLI's registration — so a
+ * caller parsing many argvs builds one and hands it to {@link exampleParser}.
  */
 export function buildProgram(options: { recordOrigins?: boolean } = {}): Command {
   installOriginRecorder();
@@ -858,8 +851,32 @@ export type ParseOutcome =
     }
   | { readonly kind: "refused"; readonly code: string; readonly message: string };
 
+/** Parses one example's argv, with the document its stdin carries. */
+export type ExampleParser = (args: string[], stdin?: string) => Promise<ParseOutcome>;
+
 /**
- * Parse one example against a freshly built tree, with every action replaced.
+ * A parser for many examples against ONE tree, with every action replaced.
+ *
+ * ── WHY ONE TREE ANSWERS FOR EVERY EXAMPLE ───────────────────────────────────
+ *
+ * Commander stores parsed option values on the `Command` objects, so a parse that
+ * inherited them would let one example's arguments satisfy the next one's required
+ * options and turn a real defect green. Commander 13 closes that itself: `parseAsync`
+ * on the root, and the dispatch into every subcommand on the argv's path, first put
+ * the option values back to what they were before that command was ever parsed
+ * (`_prepareForParse` in its `lib/command.js`). Only commands on that path are read
+ * by a parse, and this CLI's own writes into the option store — the `--body` backfill,
+ * `--api-region` — land on that path too, so they are undone with the rest.
+ *
+ * ⚠️ THAT IS THE DEPENDENCY'S BEHAVIOUR AND NOT OURS, so it is held by a test rather
+ * than by this paragraph: the two `CONTROL: … the next example's` arms in
+ * `help-truth.test.ts` drive this function with a satisfied call and then the same
+ * call unsatisfied, and go red if the second is ever accepted.
+ *
+ * The one thing a re-parse does not undo is a value parser that MUTATES its default
+ * in place — `workspace search --frontmatter` pushes into its `[]`. That grows a list
+ * nothing here reads, and an option with a default is never a missing one, so it
+ * moves no verdict.
  *
  * EVERY command's action, not only each leaf's: `nexus docs` has a real action
  * AND subcommands, and on the first run of this scanner it executed and fetched
@@ -889,11 +906,7 @@ export type ParseOutcome =
  * value, and the raw value for every piped body in the package is the identical
  * `"-"` — so without the reset the first document read answers for all of them.
  */
-export async function parseExample(
-  program: Command,
-  args: string[],
-  stdin = ""
-): Promise<ParseOutcome> {
+export function exampleParser(program: Command): ExampleParser {
   let operands: string[] = [];
   let selected: Command | undefined;
   const pathOf = new Map<Command, string>();
@@ -911,81 +924,91 @@ export async function parseExample(
     });
   }
 
-  // The root's `preAction` hook resolves a profile and prints a context banner
-  // straight to stdout, past commander's own output hooks. Muting is about the
-  // TEST OUTPUT and never about the verdict: that hook already swallows a missing
-  // profile in its own try/catch, and nothing here reads what it printed.
-  const stdout = process.stdout.write.bind(process.stdout);
-  const stderr = process.stderr.write.bind(process.stderr);
-  process.stdout.write = (() => true) as never;
-  process.stderr.write = (() => true) as never;
-  const realStdin = Object.getOwnPropertyDescriptor(process, "stdin");
-  Object.defineProperty(process, "stdin", {
-    value: Readable.from([Buffer.from(stdin, "utf-8")]),
-    configurable: true
-  });
+  return async (args, stdin = "") => {
+    operands = [];
+    selected = undefined;
 
-  /**
-   * JSON MODE IS PROCESS-GLOBAL AND STICKY, SO IT IS THE ONE PIECE OF STATE THIS
-   * FUNCTION USED TO FLIP AND NOT PUT BACK.
-   *
-   * The wrapped `parse`/`parseAsync` call `setJsonMode(true)` whenever the argv
-   * asks for `--json`, and `setJsonMode` writes a module-level flag in
-   * `src/output.ts` — not per-program state. So the FIRST example carrying
-   * `--json` armed it for the rest of the scan, with two consequences:
-   *
-   *   1. Every later `helpOf()` then rendered through the JSON contract's
-   *      `outputHelp` wrapper, which emitted `{"help":{…,"text":""}}` to stdout
-   *      — 638 documents per run, on this tree. The text is EMPTY because
-   *      `helpOf` installs its own `writeOut` to capture the render, so the
-   *      contract's `helpCapture` never sees a byte. Nothing reads those
-   *      documents; they are pure noise, and vitest ships every one of them to
-   *      the main process over the same birpc channel it reports results on.
-   *   2. Worse, every later `parseExample` ran with JSON mode armed by an
-   *      unrelated example. A rule verdict that depended on the mode would have
-   *      been decided by example ORDER.
-   *
-   * `json-contract-is-total.test.ts` already restores it in its own `finally`
-   * for exactly this reason. Saving and restoring rather than forcing `false`
-   * keeps a caller that deliberately armed the mode working.
-   */
-  const realJsonMode = isJsonMode();
-  resetResolvedBodies();
-  let refusal: ParseOutcome | undefined;
-  try {
-    await program.parseAsync(args, { from: "user" });
-  } catch (err) {
-    const e = err as CommanderError;
-    if (e?.code !== "commander.helpDisplayed" && e?.code !== "commander.version") {
-      refusal = {
-        kind: "refused",
-        code: e?.code ?? "threw",
-        message: (e?.message ?? String(err)).replace(/^error:\s*/, "")
-      };
-    }
-  } finally {
-    process.stdout.write = stdout as never;
-    process.stderr.write = stderr as never;
-    // The descriptor is an own accessor on `process` in every supported node, so
-    // the else-branch is unreachable today. Deleting rather than leaving the
-    // stub installed is the only cleanup that cannot outlive this call: a stub
-    // that survives is read by every later parse AND by the runner itself.
-    if (realStdin) Object.defineProperty(process, "stdin", realStdin);
-    else delete (process as unknown as { stdin?: unknown }).stdin;
-    setJsonMode(realJsonMode);
+    // The root's `preAction` hook resolves a profile and prints a context banner
+    // straight to stdout, past commander's own output hooks. Muting is about the
+    // TEST OUTPUT and never about the verdict: that hook already swallows a missing
+    // profile in its own try/catch, and nothing here reads what it printed.
+    const stdout = process.stdout.write.bind(process.stdout);
+    const stderr = process.stderr.write.bind(process.stderr);
+    process.stdout.write = (() => true) as never;
+    process.stderr.write = (() => true) as never;
+    const realStdin = Object.getOwnPropertyDescriptor(process, "stdin");
+    Object.defineProperty(process, "stdin", {
+      value: Readable.from([Buffer.from(stdin, "utf-8")]),
+      configurable: true
+    });
+
+    /**
+     * JSON MODE IS PROCESS-GLOBAL AND STICKY, SO IT IS THE ONE PIECE OF STATE THIS
+     * FUNCTION USED TO FLIP AND NOT PUT BACK.
+     *
+     * The wrapped `parse`/`parseAsync` call `setJsonMode(true)` whenever the argv
+     * asks for `--json`, and `setJsonMode` writes a module-level flag in
+     * `src/output.ts` — not per-program state. So the FIRST example carrying
+     * `--json` armed it for the rest of the scan, with two consequences:
+     *
+     *   1. Every later `helpOf()` then rendered through the JSON contract's
+     *      `outputHelp` wrapper, which emitted `{"help":{…,"text":""}}` to stdout
+     *      — 638 documents per run, on this tree. The text is EMPTY because
+     *      `helpOf` installs its own `writeOut` to capture the render, so the
+     *      contract's `helpCapture` never sees a byte. Nothing reads those
+     *      documents; they are pure noise, and vitest ships every one of them to
+     *      the main process over the same birpc channel it reports results on.
+     *   2. Worse, every later `parseExample` ran with JSON mode armed by an
+     *      unrelated example. A rule verdict that depended on the mode would have
+     *      been decided by example ORDER.
+     *
+     * `json-contract-is-total.test.ts` already restores it in its own `finally`
+     * for exactly this reason. Saving and restoring rather than forcing `false`
+     * keeps a caller that deliberately armed the mode working.
+     */
+    const realJsonMode = isJsonMode();
     resetResolvedBodies();
-  }
-  if (refusal) return refusal;
+    let refusal: ParseOutcome | undefined;
+    try {
+      await program.parseAsync(args, { from: "user" });
+    } catch (err) {
+      const e = err as CommanderError;
+      if (e?.code !== "commander.helpDisplayed" && e?.code !== "commander.version") {
+        refusal = {
+          kind: "refused",
+          code: e?.code ?? "threw",
+          message: (e?.message ?? String(err)).replace(/^error:\s*/, "")
+        };
+      }
+    } finally {
+      process.stdout.write = stdout as never;
+      process.stderr.write = stderr as never;
+      // The descriptor is an own accessor on `process` in every supported node, so
+      // the else-branch is unreachable today. Deleting rather than leaving the
+      // stub installed is the only cleanup that cannot outlive this call: a stub
+      // that survives is read by every later parse AND by the runner itself.
+      if (realStdin) Object.defineProperty(process, "stdin", realStdin);
+      else delete (process as unknown as { stdin?: unknown }).stdin;
+      setJsonMode(realJsonMode);
+      resetResolvedBodies();
+    }
+    if (refusal) return refusal;
 
-  const registered =
-    (selected as unknown as { registeredArguments?: { description?: string }[] } | undefined)
-      ?.registeredArguments ?? [];
-  return {
-    kind: "ok",
-    operands,
-    selected: selected ? pathOf.get(selected) : undefined,
-    argumentDescriptions: registered.map((a) => a.description ?? "")
+    const registered =
+      (selected as unknown as { registeredArguments?: { description?: string }[] } | undefined)
+        ?.registeredArguments ?? [];
+    return {
+      kind: "ok",
+      operands,
+      selected: selected ? pathOf.get(selected) : undefined,
+      argumentDescriptions: registered.map((a) => a.description ?? "")
+    };
   };
+}
+
+/** One parse against a tree the caller owns. Many parses: {@link exampleParser}. */
+export function parseExample(program: Command, args: string[], stdin = ""): Promise<ParseOutcome> {
+  return exampleParser(program)(args, stdin);
 }
 
 /** The `--flag value` pairs an example passes, long names only, `--` stripped. */

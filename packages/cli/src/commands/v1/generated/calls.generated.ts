@@ -10,7 +10,10 @@ import type { V1Api } from "@agent-nexus/sdk";
 
 import type { V1RouteCommand } from "../route-command";
 
-/** `client.v1.calls` — `contract/calls.ts`, 1 route(s). */
+/** `client.v1.calls` — `contract/calls.ts`, 4 route(s). */
 export const CALLS_ROUTES: readonly V1RouteCommand[] = [
-  { route: "CallRecordingGet", domain: "calls", operation: "recording-get", sdkResource: "calls" satisfies keyof V1Api, sdkMethod: "callRecordingGet" satisfies keyof V1Api["calls"], method: "GET", path: "/calls/:callSid/recording", pathParams: ["callSid"], query: null, body: null, upload: null, result: "json", example: "nexus v1 calls recording-get 11111111-1111-4111-8111-111111111111" }
+  { route: "CallRecordingGet", domain: "calls", operation: "recording-get", sdkResource: "calls" satisfies keyof V1Api, sdkMethod: "callRecordingGet" satisfies keyof V1Api["calls"], method: "GET", path: "/calls/:callSid/recording", pathParams: ["callSid"], query: null, body: null, upload: null, result: "json", example: "nexus v1 calls recording-get 11111111-1111-4111-8111-111111111111" },
+  { route: "CallHangUp", domain: "calls", operation: "hang-up", sdkResource: "calls" satisfies keyof V1Api, sdkMethod: "callHangUp" satisfies keyof V1Api["calls"], method: "POST", path: "/calls/:callSid/hang-up", pathParams: ["callSid"], query: null, body: null, upload: null, result: "json", example: "nexus v1 calls hang-up 11111111-1111-4111-8111-111111111111" },
+  { route: "CallListenCreate", domain: "calls", operation: "listen-create", sdkResource: "calls" satisfies keyof V1Api, sdkMethod: "callListenCreate" satisfies keyof V1Api["calls"], method: "POST", path: "/calls/:callSid/listen", pathParams: ["callSid"], query: null, body: null, upload: null, result: "json", example: "nexus v1 calls listen-create 11111111-1111-4111-8111-111111111111" },
+  { route: "CallLiveList", domain: "calls", operation: "live-list", sdkResource: "calls" satisfies keyof V1Api, sdkMethod: "callLiveList" satisfies keyof V1Api["calls"], method: "GET", path: "/calls/live", pathParams: [], query: null, body: null, upload: null, result: "json", example: "nexus v1 calls live-list" }
 ];

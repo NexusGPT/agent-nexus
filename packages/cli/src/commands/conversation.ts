@@ -7,7 +7,9 @@ import { registerConversationCommentCommand } from "./conversation/comment.comma
 import { registerConversationCommentsCommand } from "./conversation/comments.command";
 import { registerConversationGetCommand } from "./conversation/get.command";
 import { registerConversationGetMetadataCommand } from "./conversation/get-metadata.command";
+import { registerConversationHangUpCommand } from "./conversation/hang-up.command";
 import { registerConversationListCommand } from "./conversation/list.command";
+import { registerConversationLiveCallsCommand } from "./conversation/live-calls.command";
 import { registerConversationMarkAsReadCommand } from "./conversation/mark-as-read.command";
 import { registerConversationMessagesCommand } from "./conversation/messages.command";
 import { registerConversationRecordingCommand } from "./conversation/recording.command";
@@ -58,8 +60,8 @@ beside it, so a script written against one silently reads undefined on the next:
 Read hasMore where it exists and never derive "that was the last page" from a
 row count. "conversation comments" is unpaginated and also carries no meta.
 
-Reads need conversations:read, writes conversations:write, and "close" needs
-conversations:delete.`
+Reads need conversations:read, writes conversations:write, "close" needs
+conversations:delete, and "hang-up" needs voice_sessions:execute.`
   );
 
   registerConversationListCommand(conversation, program);
@@ -68,7 +70,9 @@ conversations:delete.`
   registerConversationSearchCommand(conversation, program);
   registerConversationUpdateStatusCommand(conversation, program);
   registerConversationUpdateTopicCommand(conversation, program);
+  registerConversationLiveCallsCommand(conversation, program);
   registerConversationRecordingCommand(conversation, program);
+  registerConversationHangUpCommand(conversation, program);
   registerConversationGetMetadataCommand(conversation, program);
   registerConversationUpdateMetadataCommand(conversation, program);
   registerConversationAssignCommand(conversation, program);

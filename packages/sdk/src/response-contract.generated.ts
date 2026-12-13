@@ -10,7 +10,7 @@
 // o object, a array, 0 null. An EMPTY string is the projection declining to
 // make a claim, and matches every value.
 //
-// 515 routes: 490 with a checkable shape, 12 publishing no
+// 518 routes: 493 with a checkable shape, 12 publishing no
 // response schema, 13 whose payload has no key set to check.
 
 import type { RouteShapeManifest } from "./response-contract";
@@ -100,6 +100,7 @@ export const V1_RESPONSE_CONTRACT: RouteShapeManifest = {
   "GET /assets/:assetId": {name:"AssetGet",method:"GET",path:"/assets/:assetId",payload:{kind:"object",fields:{"contentType":"s","createdAt":"s","id":"s","name":"s","sizeBytes":"n","updatedAt":"0s","url":"s"},required:["contentType","createdAt","id","name","sizeBytes","updatedAt","url"]}},
   "GET /avatars/runway": {name:"AvatarRunwayList",method:"GET",path:"/avatars/runway",payload:{kind:"object",fields:{"avatars":"a"},required:["avatars"]}},
   "GET /calls/:callSid/recording": {name:"CallRecordingGet",method:"GET",path:"/calls/:callSid/recording",payload:{kind:"object",fields:{"expiresAt":"s","url":"s"},required:["expiresAt","url"]}},
+  "GET /calls/live": {name:"CallLiveList",method:"GET",path:"/calls/live",payload:{kind:"array",items:{kind:"object",fields:{"callSid":"s","channel":"s","conversationId":"0s","deploymentId":"s","startedAt":"s"},required:["callSid","channel","conversationId","deploymentId","startedAt"]}}},
   "GET /channels/connections": {name:"ChannelConnectionList",method:"GET",path:"/channels/connections",payload:{kind:"array",items:{kind:"object",fields:{"accountSid":"s","createdAt":"","description":"0s","id":"s","name":"s","region":"0s","status":"s","updatedAt":""},required:["accountSid","createdAt","description","id","name","region","status","updatedAt"]}}},
   "GET /channels/connections/:connectionId": {name:"ChannelConnectionGet",method:"GET",path:"/channels/connections/:connectionId",payload:{kind:"object",fields:{"accountSid":"s","createdAt":"","description":"0s","id":"s","name":"s","region":"0s","status":"s","updatedAt":""},required:["accountSid","createdAt","description","id","name","region","status","updatedAt"]}},
   "GET /channels/phone-numbers": {name:"ChannelPhoneNumberList",method:"GET",path:"/channels/phone-numbers",payload:{kind:"array",items:{kind:"object",fields:{"countryCode":"s","createdAt":"","friendlyName":"0s","id":"s","number":"s","price":"0s","region":"s","sid":"s"},required:["countryCode","createdAt","friendlyName","id","number","price","region","sid"]}}},
@@ -357,6 +358,8 @@ export const V1_RESPONSE_CONTRACT: RouteShapeManifest = {
   "POST /analytics/reports/:id/run": {name:"AnalyticsReportRunNow",method:"POST",path:"/analytics/reports/:id/run",payload:{kind:"object",fields:{"enqueued":"b","scheduleId":"s"},required:["enqueued","scheduleId"]}},
   "POST /api-key-connections": {name:"ApiKeyConnectionCreate",method:"POST",path:"/api-key-connections",payload:{kind:"object",fields:{"apiKeyConnectionId":"0s","createdAt":"","description":"0s","id":"s","name":"0s","oauthConnectionId":"0s","service":"s","status":"s","updatedAt":""},required:["apiKeyConnectionId","createdAt","description","id","name","oauthConnectionId","service","status"]}},
   "POST /assets": {name:"AssetUpload",method:"POST",path:"/assets",payload:{kind:"object",fields:{"contentType":"s","createdAt":"s","id":"s","name":"s","sizeBytes":"n","updatedAt":"0s","url":"s"},required:["contentType","createdAt","id","name","sizeBytes","updatedAt","url"]}},
+  "POST /calls/:callSid/hang-up": {name:"CallHangUp",method:"POST",path:"/calls/:callSid/hang-up",payload:{kind:"object",fields:{"callSid":"s","channel":"s","phoneLeg":"s","relay":"s"},required:["callSid","channel","phoneLeg","relay"]}},
+  "POST /calls/:callSid/listen": {name:"CallListenCreate",method:"POST",path:"/calls/:callSid/listen",payload:{kind:"object",fields:{"expiresAt":"s","expiresInSeconds":"n","listenId":"s","token":"s","websocketPath":"s"},required:["expiresAt","expiresInSeconds","listenId","token","websocketPath"]}},
   "POST /channels/connections": {name:"ChannelConnectionCreate",method:"POST",path:"/channels/connections",payload:{kind:"object",fields:{"accountSid":"s","createdAt":"","description":"0s","id":"s","name":"s","region":"0s","status":"s","updatedAt":""},required:["accountSid","createdAt","description","id","name","region","status","updatedAt"]}},
   "POST /channels/phone-numbers/buy": {name:"ChannelPhoneNumberBuy",method:"POST",path:"/channels/phone-numbers/buy",payload:{kind:"object",fields:{"countryCode":"s","createdAt":"","friendlyName":"0s","id":"s","number":"s","price":"0s","region":"s","sid":"s"},required:["countryCode","createdAt","friendlyName","id","number","price","region","sid"]}},
   "POST /channels/setup": {name:"ChannelSetupAutoProvision",method:"POST",path:"/channels/setup",payload:{kind:"object",fields:{"connectionId":"0s","ready":"b","steps":"a","type":"s"},required:["connectionId","ready","steps","type"]}},

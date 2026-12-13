@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 62 leaves, `chat attach` … `custom-model update`. */
+/** 63 leaves, `chat attach` … `custom-model update`. */
 export const CHAT_TO_CUSTOM_MODEL: Readonly<Record<string, CommandDisposition>> = {
   // ── chat ───────────────────────────────────────────────────────────────────
   // `chat send` runs the REAL agent on a REAL deployment: a model call, real
@@ -83,7 +83,9 @@ export const CHAT_TO_CUSTOM_MODEL: Readonly<Record<string, CommandDisposition>> 
   "conversation comments": "registration-only",
   "conversation get": "registration-only",
   "conversation get-metadata": "registration-only",
+  "conversation hang-up": "registration-only", // ends a live call
   "conversation list": "safe",
+  "conversation live-calls": "registration-only",
   "conversation mark-as-read": "registration-only",
   "conversation messages": "registration-only",
   "conversation recording": "registration-only",

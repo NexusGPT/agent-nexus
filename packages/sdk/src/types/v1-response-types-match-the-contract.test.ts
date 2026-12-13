@@ -749,6 +749,15 @@ export type V1ResponseAssertions = [
       MethodResult<NexusClient["conversations"]["getCallRecording"]>
     >
   >,
+  // CallHangUp  POST /public/v1/calls/:callSid/hang-up  ->  client.v1.calls.callHangUp()  (generated)
+  Expect<Equals<ResponseOf<"CallHangUp">, MethodResult<NexusClient["v1"]["calls"]["callHangUp"]>>>,
+  // CallListenCreate  POST /public/v1/calls/:callSid/listen  ->  client.v1.calls.callListenCreate()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"CallListenCreate">,
+      MethodResult<NexusClient["v1"]["calls"]["callListenCreate"]>
+    >
+  >,
   // ConversationAddComment  POST /public/v1/conversations/:conversationId/comments  ->  client.conversations.addComment()
   Expect<
     Equals<
@@ -2601,6 +2610,10 @@ export type V1ResponseAssertions = [
       ResponseOf<"CatalogModelGet">,
       MethodResult<NexusClient["v1"]["models"]["catalogModelGet"]>
     >
+  >,
+  // CallLiveList  GET /public/v1/calls/live  ->  client.v1.calls.callLiveList()  (generated)
+  Expect<
+    Equals<ResponseOf<"CallLiveList">, MethodResult<NexusClient["v1"]["calls"]["callLiveList"]>>
   >
 ];
 
@@ -2762,6 +2775,8 @@ const GATED_ROUTES = [
   "ConversationListComments",
   "ConversationGetMetadata",
   "CallRecordingGet",
+  "CallHangUp",
+  "CallListenCreate",
   "ConversationAddComment",
   "ConversationSendAgentMessage",
   "ConversationMarkAsRead",
@@ -3099,7 +3114,8 @@ const GATED_ROUTES = [
   "SkillFolderUpdateIcon",
   "SkillFolderRemoveIcon",
   "CatalogModelList",
-  "CatalogModelGet"
+  "CatalogModelGet",
+  "CallLiveList"
 ] as const;
 
 /**
@@ -3949,7 +3965,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 478;
+const GATED_ROUTE_COUNT = 481;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

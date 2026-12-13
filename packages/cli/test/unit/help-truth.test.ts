@@ -14,6 +14,7 @@ import {
   buildProgram,
   descriptorFor,
   descriptorIndex,
+  exampleParser,
   originCount,
   sdkCallsIn,
   sdkRouteIndex,
@@ -94,20 +95,16 @@ test("CONTROL: this gate and command-universe see the SAME command set", () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// THE COST GATE — the one optimisation this hook's budget rests on
+// THE COST GATE — what this hook's budget rests on
 //
-// This scan's `beforeAll` is the most expensive hook in the repository, and what
-// keeps it clear of its `hookTimeout` is a single option on a single call site:
-// the throwaway tree built per example does not record command origins, so it
-// does not capture a stack per command. Revert that one call site and the hook
-// returns to intermittently crossing its budget — with no output changed, no
-// assertion about the tree broken, and nothing anywhere to point at.
+// The scan builds TWO trees, however many examples the CLI prints: the base tree,
+// which records command origins, and one that does not, which every example is
+// parsed against. A tree per example instead is correct, invisible in every output,
+// and breaks no assertion about the tree — and it took 179 s of a 180 s `hookTimeout`
+// on a loaded CI shard, reddening pull requests that touch no file in this package.
 //
-// 🔴 THE ARMS ARE SPLIT ACROSS THREE BLOCKS ON PURPOSE. A failing assertion
-// throws, so it aborts the rest of its own block and every arm below it goes
-// unscored while the block still reds — and which arm is lost depends on the
-// mutant, not on the writing order. Deleting the counter's increment moves the
-// pin AND the floor; only one of them would ever be reported from one block.
+// 🔴 ONE ARM PER BLOCK ON PURPOSE. A failing assertion throws, so it aborts the rest
+// of its own block and every arm below it goes unscored while the block still reds.
 //
 // ⚠️ COUNTS, NEVER A DURATION. This package's suite runs on a pool whose
 // run-to-run spread is wide enough that a duration ceiling is either loose
@@ -120,11 +117,10 @@ test("CONTROL: this gate and command-universe see the SAME command set", () => {
 
 test("COST: the scan records command origins for exactly ONE tree", () => {
   // The base tree, which is the only one whose `TreeNode.file`/`.line` anything
-  // reads. Every other tree is a throwaway that reads neither.
+  // reads. The tree examples are parsed against reads neither.
   //
   // PINNED EXACTLY, and it stays correct as the CLI grows: this is a property of
-  // the algorithm — one recorded tree, one throwaway per example — so adding
-  // commands moves `programBuilds` and `stackCaptures` and cannot move this.
+  // the algorithm, so adding commands moves `stackCaptures` and cannot move this.
   // There is no ceiling here to be raised unread on a busy afternoon.
   assert.equal(
     report.buildCost.originRecordingBuilds,
@@ -133,25 +129,76 @@ test("COST: the scan records command origins for exactly ONE tree", () => {
       `of ${report.buildCost.programBuilds} trees in total, taking ` +
       `${report.buildCost.stackCaptures} stack captures.\n` +
       `EXACTLY ONE tree may record origins: the base tree in resolveCommandRoutes(), which is\n` +
-      `the only one whose source lines are ever read. A throwaway tree built per example must\n` +
-      `pass \`{ recordOrigins: false }\` — capturing a stack per command on each of them is the\n` +
-      `cost that used to put this hook over its budget, and it changes no output at all.\n` +
+      `the only one whose source lines are ever read. The tree examples are parsed against must\n` +
+      `pass \`{ recordOrigins: false }\`: capturing a stack per command is most of a build, and\n` +
+      `it changes no output at all.\n` +
       `Look for a \`buildProgram()\` in help-truth-rules.ts that has lost its option.\n`
   );
 });
 
-test("COST: the build counter observed the per-example loop at all", () => {
-  // ANTI-VACUITY FOR THE PIN ABOVE, and it is not optional. A counter that never
-  // increments reports one origin-recording build for the base tree and zero
-  // afterwards — which satisfies a pin of 1 over a loop the instrument never saw.
-  // A floor, because the number grows with the CLI and a pin here would red on
-  // every command anybody adds.
-  assert.ok(
-    report.buildCost.programBuilds > report.examplesChecked,
-    `the scan reports ${report.buildCost.programBuilds} trees built against ` +
-      `${report.examplesChecked} examples parsed. Each example builds its own tree, so the ` +
-      `count must exceed it — at or below means the counter stopped seeing the loop and the ` +
-      `pin above is being satisfied by an instrument that is not measuring anything.`
+test("COST: the scan builds exactly TWO trees, whatever the number of examples", () => {
+  // Also the ANTI-VACUITY for the pin above: a counter that stopped incrementing
+  // reads 0 here, and one that saw only the base tree reads 1.
+  assert.equal(
+    report.buildCost.programBuilds,
+    2,
+    `\n\nthe scan built ${report.buildCost.programBuilds} trees to judge ${report.examplesChecked} examples.\n` +
+      `TWO is the whole bill: the base tree, and the one tree runHelpTruthScan() hands to\n` +
+      `exampleParser(). Near the number of examples means a build per example is back, and that\n` +
+      `alone put this file's beforeAll over its hookTimeout. Fewer than two means the counter\n` +
+      `stopped counting, so the origin pin above is measuring nothing.\n`
+  );
+});
+
+// ── ONE TREE IS SOUND ONLY WHILE A PARSE INHERITS NOTHING ────────────────────
+//
+// Every example is parsed against one tree. If commander stopped putting option
+// values back between parses, an example that omits a required flag would pass on the
+// value an earlier example supplied: R1 would go quiet over exactly the defect it is
+// for, with every count in this file unchanged. Each arm parses a satisfied call and
+// then the same call unsatisfied, through the function the scan itself uses, so the
+// second is accepted only if the first leaked into it. Two arms, because a required
+// field reaches the option store by two different writers.
+
+/** The same id in both calls, so the flag under test is the only difference. */
+const PARSED_ID = "11111111-1111-4111-8111-111111111111";
+
+test("CONTROL: a required FLAG one example passes does not satisfy the next example's", async () => {
+  const parse = exampleParser(buildProgram({ recordOrigins: false }));
+  const unsatisfied = ["external-tool", "test-auth", PARSED_ID];
+
+  const first = await parse([...unsatisfied, "--operation-id", "listItems"]);
+  assert.deepEqual(
+    [first.kind, first.kind === "ok" ? first.operands : first.message],
+    ["ok", [PARSED_ID]],
+    "the satisfied call must parse, or the refusal below proves nothing"
+  );
+  const second = await parse(unsatisfied);
+  assert.equal(
+    second.kind === "refused" ? second.code : "accepted",
+    "commander.missingMandatoryOptionValue",
+    "`external-tool test-auth` without --operation-id was not refused as a missing flag after a " +
+      "call that passed it. Option values are surviving from one parse to the next, so R1 can no " +
+      "longer see a missing required flag."
+  );
+});
+
+test("CONTROL: a required field one example's --body fills does not satisfy the next example's", async () => {
+  const parse = exampleParser(buildProgram({ recordOrigins: false }));
+  const body = { name: "Extract", modelName: "gpt-4o", modelProvider: "OPEN_AI" };
+
+  const first = await parse(["task", "create", "--body", JSON.stringify(body)]);
+  assert.equal(
+    first.kind === "refused" ? first.message : "ok",
+    "ok",
+    "the satisfied call must parse, or the refusal below proves nothing"
+  );
+  const second = await parse(["task", "create", "--body", "{}"]);
+  assert.equal(
+    second.kind === "refused" ? second.code : "accepted",
+    "commander.missingMandatoryOptionValue",
+    "`task create --body {}` was not refused as missing its fields after a call whose body carried " +
+      "them. The values a body backfills are surviving from one parse to the next."
   );
 });
 
@@ -181,7 +228,7 @@ test("CONTROL: the origin recorder can be switched both on and off", () => {
     originCount(buildProgram({ recordOrigins: false })),
     0,
     "a tree built with `recordOrigins: false` still carries origins — the opt-out is a no-op, " +
-      "so the scan is paying for the side table on every throwaway tree while reporting that " +
+      "so the scan is paying for the side table on a tree that never reads it while reporting that " +
       "it is not."
   );
 });

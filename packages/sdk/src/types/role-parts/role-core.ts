@@ -181,6 +181,7 @@ export type RolePermissionSetSurface =
   | "workspaces"
   | "apps"
   | "overview"
+  | "live_call_monitor"
   | "*";
 
 // ============================================================================

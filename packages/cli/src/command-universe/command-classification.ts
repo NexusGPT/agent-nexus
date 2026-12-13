@@ -101,7 +101,7 @@ export const COMMAND_CLASSIFICATION: Readonly<Record<string, CommandDisposition>
     { file: "command-classification.access-card-api.ts", entries: ACCESS_CARD_TO_API },
     // `apps approvals decide` … `channel whatsapp-template test-send` — 73 leaves
     { file: "command-classification.apps-channel.ts", entries: APPS_TO_CHANNEL },
-    // `chat attach` … `custom-model update` — 62 leaves
+    // `chat attach` … `custom-model update` — 64 leaves
     { file: "command-classification.chat-custom-model.ts", entries: CHAT_TO_CUSTOM_MODEL },
     // `customer create` … `html-template update` — 90 leaves
     {

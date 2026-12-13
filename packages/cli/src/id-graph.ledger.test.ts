@@ -254,7 +254,11 @@ const gate = shrinkOnlyLedger({
   // through them would have the harness overwrite or erase a tenant's folder icon.
   // The rows are the residue of bound writes, as `folder update` and `external-tool
   // upload-icon` beside them are, not missing bindings.
-  ceiling: 346,
+  //
+  // 346 -> 347: `conversation hang-up <call-sid>` binds `CallHangUp`, a POST, so it is
+  // `bound-but-mutates`. It IS bound; threading a call id through it would have the harness
+  // cut off a tenant's live caller.
+  ceiling: 347,
   remedy:
     "Add a `bindCommand(...)` call to the leaf so its HTTP method is provable, or declare it " +
     "in `id-graph.leaf-residue.ts` with the refusal verbatim. Regenerating the ledger " +

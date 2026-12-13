@@ -7,9 +7,8 @@
  * as many as the rest of the CLI put together — and commander builds every
  * registered command on every invocation. So without a scope, `nexus agent list`
  * would pay to build 500 commands it can never reach. Measured on a warm process:
- * registering all of them costs about 80 ms per tree. That cost is paid at
- * startup by every command a user runs, and by every throwaway tree a gate builds
- * per example (`test/unit/help-truth-rules.ts` builds one per example it parses).
+ * registering all of them costs about 80 ms per tree, paid at startup by every
+ * command a user runs.
  *
  * ── The rule ──────────────────────────────────────────────────────────────────
  *
@@ -20,9 +19,8 @@
  *     gets the whole tree without asking, so no population can shrink because a
  *     caller forgot to opt in. That direction is the safe one on purpose.
  *   - a set of domain names — set ONCE, from an argv, before the tree is built,
- *     by the binary entry point and by a gate's per-example throwaway tree. Only
- *     the domain the command line names after `v1` is built. A command line that
- *     does not mention `v1` builds no v1 leaf at all.
+ *     by the binary entry point. Only the domain the command line names after `v1`
+ *     is built. A command line that does not mention `v1` builds no v1 leaf at all.
  *
  * Deciding BEFORE the build, rather than registering leaves lazily on dispatch,
  * is what keeps the tree consistent: every root decoration runs over exactly the

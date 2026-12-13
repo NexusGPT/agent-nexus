@@ -30,8 +30,9 @@ Notes:
   THE ID IS A CALL'S, NOT A CONVERSATION'S. It is the call.callSid that the
   call.ended and call.recording_available platform events carry (their
   recording.url is this same route). A phone call's id is Twilio's CA followed
-  by 32 hex characters; a browser or API voice session's is a UUID. No command
-  lists calls, so the id comes from that event payload.
+  by 32 hex characters; a browser or API voice session's is a UUID.
+  "nexus conversation live-calls" lists the calls still in progress; no command
+  lists ended ones, so for those the id comes from that event payload.
 
   THE URL WORKS FOR FIVE MINUTES. Fetch it directly, WITHOUT your Nexus API key
   or any Nexus header, before expiresAt; after that, run this again for a fresh

@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1184 aliases; 18 hold a part whose inferred type is not derivable from
+// 1189 aliases; 18 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -1455,6 +1455,38 @@ export type CallRecordingGetResponse = {
   url: string;
   expiresAt: string;
 };
+
+/** `CallHangUp` — path parameters. */
+export type CallHangUpPathVars = CallRecordingGetPathVars;
+
+/** `CallHangUp` — response `data`. */
+export type CallHangUpResponse = {
+  callSid: string;
+  channel: "phone" | "web";
+  relay: "acknowledged" | "not_acknowledged";
+  phoneLeg: "completed" | "already_ended" | "failed" | "not_applicable";
+};
+
+/** `CallListenCreate` — path parameters. */
+export type CallListenCreatePathVars = CallRecordingGetPathVars;
+
+/** `CallListenCreate` — response `data`. */
+export type CallListenCreateResponse = {
+  token: string;
+  listenId: string;
+  websocketPath: string;
+  expiresInSeconds: number;
+  expiresAt: string;
+};
+
+/** `CallLiveList` — response `data`. */
+export type CallLiveListResponse = {
+  callSid: string;
+  conversationId: string | null;
+  deploymentId: string;
+  channel: "phone" | "web";
+  startedAt: string;
+}[];
 
 /** `ChannelSetupGet` — query parameters. */
 export type ChannelSetupGetParams = {
@@ -6894,7 +6926,7 @@ export type RolesListPermissionSetsResponse = {
     resourceRelation: "owner" | "editor" | "viewer" | null;
     position: number;
     capabilities: ("role.create" | "role.view" | "role.update" | "role.delete" | "role.pause" | "role.resume" | "team.view" | "team.manage" | "group.view" | "group.manage" | "resource.view" | "resource.attach" | "resource.detach" | "collection_grant.view" | "collection_grant.manage" | "workspace_grant.view" | "workspace_grant.manage" | "external_tool_grant.view" | "external_tool_grant.manage" | "coverage.view" | "coverage.manage" | "board.view" | "board.manage" | "access_request.view" | "access_request.create" | "access_request.review")[];
-    surfaces: ("*" | "inbox" | "playground" | "agents" | "workflows" | "contacts" | "deployments" | "documents" | "tools" | "knowledge" | "cue" | "customer_views" | "workspaces" | "apps" | "overview")[];
+    surfaces: ("*" | "inbox" | "playground" | "agents" | "workflows" | "contacts" | "deployments" | "documents" | "tools" | "knowledge" | "cue" | "customer_views" | "workspaces" | "apps" | "overview" | "live_call_monitor")[];
     memberCount: number;
     createdAt: string;
     updatedAt: string;
@@ -7296,7 +7328,7 @@ export type RolesCreatePermissionSetBody = {
   name: string;
   resourceRelation?: "owner" | "editor" | "viewer" | null | undefined;
   capabilities?: ("role.create" | "role.view" | "role.update" | "role.delete" | "role.pause" | "role.resume" | "team.view" | "team.manage" | "group.view" | "group.manage" | "resource.view" | "resource.attach" | "resource.detach" | "collection_grant.view" | "collection_grant.manage" | "workspace_grant.view" | "workspace_grant.manage" | "external_tool_grant.view" | "external_tool_grant.manage" | "coverage.view" | "coverage.manage" | "board.view" | "board.manage" | "access_request.view" | "access_request.create" | "access_request.review")[] | undefined;
-  surfaces: ("*" | "inbox" | "playground" | "agents" | "workflows" | "contacts" | "deployments" | "documents" | "tools" | "knowledge" | "cue" | "customer_views" | "workspaces" | "apps" | "overview")[];
+  surfaces: ("*" | "inbox" | "playground" | "agents" | "workflows" | "contacts" | "deployments" | "documents" | "tools" | "knowledge" | "cue" | "customer_views" | "workspaces" | "apps" | "overview" | "live_call_monitor")[];
 };
 
 /** `RolesCreatePermissionSet` — response `data`. */
@@ -7310,7 +7342,7 @@ export type RolesCreatePermissionSetResponse = {
     resourceRelation: "owner" | "editor" | "viewer" | null;
     position: number;
     capabilities: ("role.create" | "role.view" | "role.update" | "role.delete" | "role.pause" | "role.resume" | "team.view" | "team.manage" | "group.view" | "group.manage" | "resource.view" | "resource.attach" | "resource.detach" | "collection_grant.view" | "collection_grant.manage" | "workspace_grant.view" | "workspace_grant.manage" | "external_tool_grant.view" | "external_tool_grant.manage" | "coverage.view" | "coverage.manage" | "board.view" | "board.manage" | "access_request.view" | "access_request.create" | "access_request.review")[];
-    surfaces: ("*" | "inbox" | "playground" | "agents" | "workflows" | "contacts" | "deployments" | "documents" | "tools" | "knowledge" | "cue" | "customer_views" | "workspaces" | "apps" | "overview")[];
+    surfaces: ("*" | "inbox" | "playground" | "agents" | "workflows" | "contacts" | "deployments" | "documents" | "tools" | "knowledge" | "cue" | "customer_views" | "workspaces" | "apps" | "overview" | "live_call_monitor")[];
     memberCount: number;
     createdAt: string;
     updatedAt: string;
@@ -7329,7 +7361,7 @@ export type RolesUpdatePermissionSetBody = {
   name?: string | undefined;
   resourceRelation?: "owner" | "editor" | "viewer" | null | undefined;
   capabilities?: ("role.create" | "role.view" | "role.update" | "role.delete" | "role.pause" | "role.resume" | "team.view" | "team.manage" | "group.view" | "group.manage" | "resource.view" | "resource.attach" | "resource.detach" | "collection_grant.view" | "collection_grant.manage" | "workspace_grant.view" | "workspace_grant.manage" | "external_tool_grant.view" | "external_tool_grant.manage" | "coverage.view" | "coverage.manage" | "board.view" | "board.manage" | "access_request.view" | "access_request.create" | "access_request.review")[] | undefined;
-  surfaces?: ("*" | "inbox" | "playground" | "agents" | "workflows" | "contacts" | "deployments" | "documents" | "tools" | "knowledge" | "cue" | "customer_views" | "workspaces" | "apps" | "overview")[] | undefined;
+  surfaces?: ("*" | "inbox" | "playground" | "agents" | "workflows" | "contacts" | "deployments" | "documents" | "tools" | "knowledge" | "cue" | "customer_views" | "workspaces" | "apps" | "overview" | "live_call_monitor")[] | undefined;
 };
 
 /** `RolesUpdatePermissionSet` — response `data`. */

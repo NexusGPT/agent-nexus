@@ -4,7 +4,6 @@
 // string instead of crashing on an impossible index.
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- see the note above */
 import { deriveCommandLeaves, isHiddenCommand } from "../../src/command-universe";
-import { resetV1LeafScope, scopeV1LeavesToArgv } from "../../src/commands/v1/leaf-scope";
 import { v1RouteOf } from "../../src/commands/v1/route-registry";
 import { EMPTY_JSON_DOCUMENT } from "../../src/util/json-parse-failure";
 import {
@@ -15,6 +14,7 @@ import {
   type Descriptor,
   descriptorFor,
   descriptorIndex,
+  exampleParser,
   examplesIn,
   fieldIssues,
   flagValuesIn,
@@ -23,7 +23,6 @@ import {
   invocationsIn,
   isIdFormatIssue,
   isPlaceholder,
-  parseExample,
   type ParseOutcome,
   pathVarsOf,
   registrarCount,
@@ -85,23 +84,23 @@ export interface ScanReport {
   readonly leafCount: number;
   readonly examplesChecked: number;
   /**
-   * WHAT THIS SCAN COST, IN TREES — the three counters that hold the one
-   * optimisation this suite's hook budget depends on.
+   * WHAT THIS SCAN COST, IN TREES — the three counters that hold what this suite's
+   * hook budget depends on.
    *
    * 🚨 A DELTA ACROSS THIS SCAN, never the module's running total. Whoever imported
    * `help-truth-scan` before this call may have built trees of their own, and a
    * total would silently attribute them here.
    *
-   * `originRecordingBuilds` is the load-bearing one and is exactly ONE: the base
-   * tree {@link resolveCommandRoutes} reads `TreeNode.file`/`.line` off. Every other
-   * tree is a throwaway that reads neither, and building those with the recorder
-   * armed is the defect — it is invisible in every output, breaks no assertion about
-   * the tree, and only makes the hook slower until the day it crosses its budget.
+   * `programBuilds` is exactly TWO: the base tree {@link resolveCommandRoutes} reads
+   * `TreeNode.file`/`.line` off, and the one tree every example is parsed against.
+   * `originRecordingBuilds` is exactly ONE, the base. A build per example is the
+   * defect both exist for — invisible in every output, breaking no assertion about the
+   * tree, and only making the hook slower until the day it crosses its budget.
    *
-   * ⚠️ NOT growth-sensitive, deliberately. It is a property of the ALGORITHM — one
-   * recorded tree, N throwaway ones — so adding commands to the CLI moves
-   * `programBuilds` and `stackCaptures` and cannot move this. That is what lets the
-   * gate pin it exactly instead of guessing at a ceiling nobody can maintain.
+   * ⚠️ NOT growth-sensitive, deliberately. Both are properties of the ALGORITHM, so
+   * adding commands or examples to the CLI moves `stackCaptures` and cannot move
+   * either. That is what lets the gate pin them exactly instead of guessing at a
+   * ceiling nobody can maintain.
    */
   readonly buildCost: BuildCounters;
   readonly truncated: number;
@@ -305,19 +304,12 @@ type ExampleInvocation = Invocation & { readonly example: string };
  * answer to drift.
  *
  * ── THE COST IS `buildProgram()`, NOT THE PARSING ────────────────────────────
- * Everything in THIS function is a rounding error beside R1-R4, which build one
- * commander tree per example. `parseExample` is a fraction of a millisecond a
- * call; the tree is the rest, so the scan's cost is the number of examples the
- * `--help` output prints, times what one build costs.
- *
- * A fresh tree per example is REQUIRED — commander stores parsed option values on
- * the `Command` objects, so a shared tree lets one example's arguments satisfy the
- * next example's required options and turns a real defect green. That is why the
- * split moves the cheap consumer OFF this path rather than memoising the tree
- * underneath it, and it is why the cost is attacked at what a build COSTS instead:
- * a throwaway tree passes `{ recordOrigins: false }`, which is most of a build.
- * `help-truth-scan.ts` owns that flag and the command that re-derives both sides,
- * and `help-truth.test.ts`'s COST arms are what hold the opt-out in place.
+ * A parse is a fraction of a millisecond; a build registers the whole CLI. So the
+ * rules parse every example against ONE tree, and `exampleParser` in
+ * `help-truth-scan.ts` owns why no example's arguments reach the next. A build per
+ * example was 98% of `help-truth.test.ts` — 179 s of one hook on a CI shard where
+ * this function and its assertions took 3 s — and crossed the 180 s `hookTimeout`.
+ * `help-truth.test.ts`'s COST arms pin the number of builds.
  *
  * Both populations are printed by the suite itself rather than pinned here, where
  * they would go stale reading as current: {@link ScanReport.nodeCount} and
@@ -472,6 +464,12 @@ export async function runHelpTruthScan(): Promise<ScanReport> {
   const pathOperandsJudged = new Map<string, number>();
   const pathOperandsSkipped = new Map<string, number>();
 
+  // One tree for every example: `exampleParser` owns why that is sound, and the COST
+  // arms in `help-truth.test.ts` red if a build per example comes back. It records no
+  // origins, because a parse never reads `TreeNode.file`/`.line`, and it carries every
+  // `nexus v1` domain, so no example depends on which domain its argv names.
+  const parse = exampleParser(buildProgram({ recordOrigins: false }));
+
   for (const node of nodes) {
     await yieldToEventLoop();
     const label = node.path.join(" ");
@@ -549,35 +547,7 @@ export async function runHelpTruthScan(): Promise<ScanReport> {
       if (stdin !== undefined) statedStdinDocuments++;
 
       // ── R1 — commander is the real parser; what it refuses, a reader cannot run
-      //
-      // A FRESH TREE PER EXAMPLE IS STILL LOAD-BEARING AND IS STILL BUILT.
-      // Commander stores parsed option values on the Command objects, so reusing
-      // one lets this example's arguments satisfy the next example's required
-      // options and turns a real defect green. What is dropped here is only the
-      // ORIGIN side table: `parseExample` reads `node.cmd` and `node.path` and
-      // never `node.file`/`.line`, so recording a stack frame per command buys
-      // nothing on a throwaway tree and costs most of the build.
-      //
-      // 🔴 DO NOT DROP THIS OPTION. It is the difference between this hook sitting
-      // comfortably under its `hookTimeout` and intermittently crossing it, and
-      // removing it changes no output and breaks no assertion about the tree. The
-      // COST arms in `help-truth.test.ts` are what notice; they read the counters
-      // `help-truth-scan.ts` keeps, and they red naming this line.
-      //
-      // 🔴 AND SCOPED TO THE EXAMPLE'S OWN `nexus v1` DOMAIN, the same rule the
-      // binary applies to its own argv (`src/commands/v1/leaf-scope.ts`). The
-      // generated namespace is one leaf per v1 route — as many as the rest of the
-      // CLI — so a full tree per example doubled this hook's cost and crossed its
-      // `hookTimeout`. A parse needs only the commands the argv can reach, and the
-      // reset in `finally` keeps every OTHER tree this scan builds whole.
-      scopeV1LeavesToArgv(args);
-      let program: Awaited<ReturnType<typeof buildProgram>>;
-      try {
-        program = await buildProgram({ recordOrigins: false });
-      } finally {
-        resetV1LeafScope();
-      }
-      const outcome = await parseExample(program, args, stdin ?? "");
+      const outcome = await parse(args, stdin ?? "");
       if (outcome.kind === "refused") {
         // 🚨 ONE REFUSAL IS NOT A FINDING, AND IT IS THE ONE THIS SCANNER
         // CANNOT SEE THE INPUT OF. `cat batch.json | nexus … --body -` sends a

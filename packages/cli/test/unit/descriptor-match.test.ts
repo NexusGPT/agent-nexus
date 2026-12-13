@@ -108,12 +108,10 @@ for (const c of eachOrRefuse(
 /**
  * THE ROUTE HALF ONLY, AND THAT IS WHY THIS FILE IS FAST.
  *
- * This file used to call `runHelpTruthScan()`, which also evaluates R1-R4 — one
- * rebuild of the whole commander tree per printed example, which is almost all of
- * that function's cost and orders of magnitude more than everything here. None of
- * it can change the assertion below, which reads `unresolvedCommands` alone.
- * `resolveCommandRoutes()` is the same derivation stopped one phase earlier, so
- * this file no longer pays for rules it does not assert on.
+ * `runHelpTruthScan()` also evaluates R1-R4, which parse every printed example.
+ * None of that can change the assertion below, which reads `unresolvedCommands`
+ * alone. `resolveCommandRoutes()` is the same derivation stopped one phase earlier,
+ * so this file does not pay for rules it does not assert on.
  *
  * ⚠️ IT IS THE SAME DERIVATION, NOT A SECOND ONE. `runHelpTruthScan` consumes
  * this very result, so `help-truth` and this file cannot come to different

@@ -187,8 +187,12 @@ const LEDGER: Readonly<Record<string, number>> = {
   // `nexus v1 models catalog-model-*` route leaves and the hand-written
   // `model catalog` leaf over the same two catalog routes. RAISED +12: the six
   // `nexus v1` folder-icon route leaves and the six hand-written `upload-icon` /
-  // `remove-icon` leaves over them, one surface row each.
-  "cli-surface.generated.ts": 1194,
+  // `remove-icon` leaves over them, one surface row each. RAISED +2: the
+  // `nexus v1 calls live-list` route leaf and the hand-written
+  // `conversation live-calls` over it. RAISED +1: the
+  // `nexus v1 calls listen-create` route leaf. RAISED +2: the
+  // `nexus v1 calls hang-up` route leaf and the hand-written `conversation hang-up`.
+  "cli-surface.generated.ts": 1199,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -211,7 +215,8 @@ const LEDGER: Readonly<Record<string, number>> = {
   // key its rows are printed under, so the id-thread sweep reads a producer in the
   // shape it prints. One line per list route, so the size follows the contract.
   "commands/collection.contract.generated.ts": 176,
-  "commands/conversation.contract.generated.ts": 178,
+  // GENERATED, RAISED +9: the live-call hang-up the namespace binds, one descriptor.
+  "commands/conversation.contract.generated.ts": 196,
   "commands/customer.contract.generated.ts": 151,
   // RAISED +18: the deployment-folder icon pair, bound so each leaf's method is
   // provable — one projected descriptor per bound leaf.
@@ -241,10 +246,11 @@ const LEDGER: Readonly<Record<string, number>> = {
   // threadable (a write, or a leaf with no provable method), each naming its reason.
   // RAISED +6: the six folder `upload-icon` / `remove-icon` leaves, each a bound
   // write (`bound-but-mutates`).
-  "id-graph.uncovered.generated.ts": 374,
+  "id-graph.uncovered.generated.ts": 375,
   // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf. RAISED +6:
-  // the six hand-written folder `upload-icon` / `remove-icon` leaves.
-  "json-shape.generated.ts": 508,
+  // the six hand-written folder `upload-icon` / `remove-icon` leaves. RAISED +1:
+  // `conversation live-calls`. RAISED +1: `conversation hang-up`.
+  "json-shape.generated.ts": 510,
   "probe-barrier.ts": 666
 };
 

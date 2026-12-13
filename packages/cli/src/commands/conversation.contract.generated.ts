@@ -120,6 +120,24 @@ export const CONVERSATION_UPDATE_STATUSES__BODY_RESPONSE_HANDLING = {
   ]
 } as const satisfies ContractEnum;
 
+export const CALL_HANG_UP_CONTRACT = {
+  name: "CallHangUp",
+  method: "POST",
+  route: "/public/v1/calls/:callSid/hang-up",
+  fields: [
+    { path: "PathVars.callSid", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const CALL_LIVE_LIST_CONTRACT = {
+  name: "CallLiveList",
+  method: "GET",
+  route: "/public/v1/calls/live",
+  fields: [
+
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const CALL_RECORDING_GET_CONTRACT = {
   name: "CallRecordingGet",
   method: "GET",

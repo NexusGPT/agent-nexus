@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1166 aliases asserted — 1093 EQUAL to the inference, 73 ASSIGNABLE to it
+// 1171 aliases asserted — 1098 EQUAL to the inference, 73 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 18 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -215,6 +215,11 @@ export type AssertsAssetDeleteResponse = Expect<Equals<Out<V1.AssetDeleteRespons
 export type AssertsAvatarRunwayListResponse = Expect<Equals<Out<V1.AvatarRunwayListResponse>, Out<C["AvatarRunwayList"]["Response"]["_output"]>>>;
 export type AssertsCallRecordingGetPathVars = Expect<Equals<Shape<V1.CallRecordingGetPathVars>, Shape<C["CallRecordingGet"]["PathVars"]["_input"]>>>;
 export type AssertsCallRecordingGetResponse = Expect<Equals<Out<V1.CallRecordingGetResponse>, Out<C["CallRecordingGet"]["Response"]["_output"]>>>;
+export type AssertsCallHangUpPathVars = Expect<Equals<Shape<V1.CallHangUpPathVars>, Shape<C["CallHangUp"]["PathVars"]["_input"]>>>;
+export type AssertsCallHangUpResponse = Expect<Equals<Out<V1.CallHangUpResponse>, Out<C["CallHangUp"]["Response"]["_output"]>>>;
+export type AssertsCallListenCreatePathVars = Expect<Equals<Shape<V1.CallListenCreatePathVars>, Shape<C["CallListenCreate"]["PathVars"]["_input"]>>>;
+export type AssertsCallListenCreateResponse = Expect<Equals<Out<V1.CallListenCreateResponse>, Out<C["CallListenCreate"]["Response"]["_output"]>>>;
+export type AssertsCallLiveListResponse = Expect<Equals<Out<V1.CallLiveListResponse>, Out<C["CallLiveList"]["Response"]["_output"]>>>;
 export type AssertsChannelSetupGetParams = Expect<Equals<Shape<V1.ChannelSetupGetParams>, Shape<C["ChannelSetupGet"]["Params"]["_input"]>>>;
 export type AssertsChannelSetupGetResponse = Expect<Equals<Out<V1.ChannelSetupGetResponse>, Out<C["ChannelSetupGet"]["Response"]["_output"]>>>;
 export type AssertsChannelSetupAutoProvisionBody = Expect<Equals<Shape<V1.ChannelSetupAutoProvisionBody>, Shape<C["ChannelSetupAutoProvision"]["Body"]["_input"]>>>;

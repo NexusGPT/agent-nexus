@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 515 routes across 64 contract files,
+// One method per Public API v1 route, 518 routes across 64 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -514,6 +514,27 @@ export class V1Calls extends V1Resource {
    */
   async callRecordingGet(callSid: string): Promise<T.CallRecordingGetResponse> {
     return this.http.request<T.CallRecordingGetResponse>("GET", `/calls/${encodeURIComponent(callSid)}/recording`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/calls/:callSid/hang-up` — contract route `CallHangUp`.
+   */
+  async callHangUp(callSid: string): Promise<T.CallHangUpResponse> {
+    return this.http.request<T.CallHangUpResponse>("POST", `/calls/${encodeURIComponent(callSid)}/hang-up`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/calls/:callSid/listen` — contract route `CallListenCreate`.
+   */
+  async callListenCreate(callSid: string): Promise<T.CallListenCreateResponse> {
+    return this.http.request<T.CallListenCreateResponse>("POST", `/calls/${encodeURIComponent(callSid)}/listen`, this.with());
+  }
+
+  /**
+   * `GET /public/v1/calls/live` — contract route `CallLiveList`.
+   */
+  async callLiveList(): Promise<T.CallLiveListResponse> {
+    return this.http.request<T.CallLiveListResponse>("GET", "/calls/live", this.with());
   }
 }
 
@@ -3866,7 +3887,7 @@ export class V1Api {
   readonly assets: V1Assets;
   /** 1 route(s) from `contract/avatars.ts`. */
   readonly avatars: V1Avatars;
-  /** 1 route(s) from `contract/calls.ts`. */
+  /** 4 route(s) from `contract/calls.ts`. */
   readonly calls: V1Calls;
   /** 20 route(s) from `contract/channels.ts`. */
   readonly channels: V1Channels;

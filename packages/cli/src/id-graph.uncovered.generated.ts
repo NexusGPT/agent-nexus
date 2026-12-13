@@ -133,6 +133,7 @@ export const ID_GRAPH_UNCOVERED: readonly (readonly [string, string])[] = [
   ["conversation comment", "unbound-no-provable-method"],
   ["conversation comments", "unbound-no-provable-method"],
   ["conversation get-metadata", "unbound-no-provable-method"],
+  ["conversation hang-up", "bound-but-mutates"],
   ["conversation mark-as-read", "unbound-no-provable-method"],
   ["conversation messages", "unbound-no-provable-method"],
   ["conversation send-message", "unbound-no-provable-method"],

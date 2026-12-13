@@ -1,5 +1,21 @@
 # @agent-nexus/cli
 
+## 3.3.1
+### Patch Changes
+
+- fbd1896: A signed-in member can mint a listen token, and a finished web call is a 404
+  
+  - `ZLiveCalls.Listen` is `POST /api/live-calls/:callSid/listen`, so the generated client gains
+    `liveCalls.useListen()`. It answers `LiveCallListenSessionSchema`, the object
+    `ZPublicApiV1.CallListenCreate` already answers: `CallListenSessionSchema` is now that same
+    object, with an unchanged shape. `AppFeature.LIVE_CALL_MONITOR` gates it, and its
+    description now names listening. A call that could not be looked up is a retryable `503`.
+  - Both hang-up routes answer `404` for a web call known to have already ended. It was a `503`,
+    which says the call may still be running.
+  - `nexus conversation hang-up` and `client.v1.calls.callHangUp()`: a web call that had already
+    ended now rejects with a not-found error, like an unknown call or another organization's.
+    A web call that ended only seconds ago can still answer 503 once; call again.
+
 ## 3.3.0
 ### Minor Changes
 

@@ -76,3 +76,31 @@ export function resolvePendingDeployProducers(
 
   return pending;
 }
+
+/**
+ * Whether ONE threaded leaf's own failure is the absence declared for it — the
+ * consumer half of the same declaration.
+ *
+ * A producer is not the only leaf a branch can add a route for. A leaf that
+ * TAKES an id (`<noun> <verb> <id>`) is threaded here and never by `sweep.sh`, so
+ * a new nested read is executed by this sweep alone, against the deployed API,
+ * and 404s until the branch deploys — exactly the case the declaration exists
+ * for, met one role over.
+ *
+ * Same rules as {@link resolvePendingDeployProducers}: an undeclared leaf is
+ * never asked, and only a positive `absent` admits it. `other` stays FAILED
+ * because a 401, a 500 or a 404 naming another path on a declared leaf is the
+ * regression it always was; `unmeasured` stays FAILED because nothing was asked.
+ *
+ * @returns the declared path when the failure IS that absence, else `undefined`
+ */
+export function consumerPendingDeployRoute(
+  leafPath: string,
+  transcript: string,
+  declaration: Readonly<Record<string, SweepPendingDeployRoute>>,
+  readVerdict: RouteAbsenceReader
+): string | undefined {
+  const declared = declaration[leafPath];
+  if (declared === undefined) return undefined;
+  return readVerdict(transcript, declared.route) === "absent" ? declared.route : undefined;
+}

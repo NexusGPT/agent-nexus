@@ -193,8 +193,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   // `nexus v1 calls listen-create` route leaf. RAISED +2: the
   // `nexus v1 calls hang-up` route leaf and the hand-written `conversation hang-up`.
   // RAISED +9: the nine `nexus v1 webhook-endpoints` route leaves. RAISED +5: its five
-  // delivery, replay and test route leaves.
-  "cli-surface.generated.ts": 1213,
+  // delivery, replay and test route leaves. RAISED +1: the
+  // `nexus v1 analytics-reports list-slack-channels` route leaf.
+  "cli-surface.generated.ts": 1215,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -203,7 +204,7 @@ const LEDGER: Readonly<Record<string, number>> = {
   "commands/agent.contract.generated.ts": 263,
   // GENERATED, RAISED +238: the five `analytics report` routes it now binds, each
   // carrying the structured query's own enums. Same reason as the agent contract.
-  "commands/analytics.contract.generated.ts": 407,
+  "commands/analytics.contract.generated.ts": 417,
   // +6, RAISED: one import and one `onDeprecation:` line, plus why the raw
   // `nexus api <path>` door needed wiring — it is the only way onto a route with
   // no typed command. The reporting is already its own file, so shrinking back
@@ -243,16 +244,16 @@ const LEDGER: Readonly<Record<string, number>> = {
   // took the namespace past the cap. Same reason as the workflow contract above.
   "commands/workspace.contract.generated.ts": 161,
   "docs-page.frontmatter.ts": 390,
-  "id-graph.leaf-residue.ts": 161,
   // GENERATED, RAISED +6: one row per new leaf the id-graph classifies as not
   // threadable (a write, or a leaf with no provable method), each naming its reason.
   // RAISED +6: the six folder `upload-icon` / `remove-icon` leaves, each a bound
-  // write (`bound-but-mutates`).
-  "id-graph.uncovered.generated.ts": 375,
+  // write (`bound-but-mutates`). RAISED +1: `analytics report slack-channels`,
+  // `declared-unsweepable`.
+  "id-graph.uncovered.generated.ts": 376,
   // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf. RAISED +6:
   // the six hand-written folder `upload-icon` / `remove-icon` leaves. RAISED +1:
   // `conversation live-calls`. RAISED +1: `conversation hang-up`.
-  "json-shape.generated.ts": 510,
+  "json-shape.generated.ts": 511,
   "probe-barrier.ts": 666
 };
 
@@ -270,7 +271,7 @@ const LEDGER: Readonly<Record<string, number>> = {
  * explicit decision this gate exists to buy. Draining rows lowers it in the same
  * change and passes in silence.
  */
-const LEDGER_CEILING = 22;
+const LEDGER_CEILING = 21;
 
 /** The directory this spec lives in, which IS `packages/cli/src`. */
 const SRC_ROOT = dirname(fileURLToPath(import.meta.url));

@@ -59,8 +59,9 @@ export interface DriftReport {
    */
   readonly pendingDeploy: readonly (SweepPendingDeployRoute & { readonly path: string })[];
   /**
-   * Paths declared in {@link SWEEP_ROUTES_PENDING_DEPLOY} that the sweep does not
-   * execute — renamed, deleted, or reclassified away from `safe`.
+   * Paths declared in {@link SWEEP_ROUTES_PENDING_DEPLOY} that NEITHER sweep
+   * executes — not a `safe` leaf `sweep.sh` runs and not a leaf the id-thread
+   * sweep threads: renamed, deleted, or reclassified out of both.
    *
    * Drift, exactly like {@link staleExpectedSkips}. A declaration nothing can
    * consume would sit there accepting a 404 on behalf of a leaf that no longer

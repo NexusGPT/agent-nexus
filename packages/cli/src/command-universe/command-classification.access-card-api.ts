@@ -107,6 +107,7 @@ export const ACCESS_CARD_TO_API: Readonly<Record<string, CommandDisposition>> = 
   "analytics report list": "registration-only",
   "analytics report run": "registration-only",
   "analytics report runs": "registration-only",
+  "analytics report slack-channels": "registration-only",
   "analytics report update": "registration-only",
 
   // ── api ────────────────────────────────────────────────────────────────────

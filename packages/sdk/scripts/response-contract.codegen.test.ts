@@ -138,6 +138,7 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "AnalyticsReportGet",
   "AnalyticsReportList",
   "AnalyticsReportListRuns",
+  "AnalyticsReportListSlackChannels",
   "AnalyticsReportRunNow",
   "AnalyticsReportUpdate",
   "ApiKeyConnectionCreate",

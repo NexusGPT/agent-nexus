@@ -86,6 +86,14 @@ export async function classifyCommandUniverse(): Promise<DriftReport> {
     pendingDeploy: safe
       .filter((path) => SWEEP_ROUTES_PENDING_DEPLOY[path] !== undefined)
       .map((path) => ({ path, ...SWEEP_ROUTES_PENDING_DEPLOY[path] })),
-    stalePendingDeploy: staleDeclarations(Object.keys(SWEEP_ROUTES_PENDING_DEPLOY), safe)
+    // A declaration is consumed by EITHER sweep: `sweep.sh` executes the `safe`
+    // leaves, and `scripts/id-thread-sweep.ts` executes the leaves that take an
+    // id, which are `registration-only` by construction. A declared leaf neither
+    // executes is the drift. Imported at call time, because `id-graph.walk.ts`
+    // reads the classification through the barrel this module feeds.
+    stalePendingDeploy: staleDeclarations(Object.keys(SWEEP_ROUTES_PENDING_DEPLOY), [
+      ...safe,
+      ...(await import("../id-graph")).deriveIdGraph().executable.map((leaf) => leaf.path)
+    ])
   };
 }

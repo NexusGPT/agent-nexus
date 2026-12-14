@@ -19,7 +19,8 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
       "AnalyticsReportUpdate",
       "AnalyticsReportList",
       "AnalyticsReportGet",
-      "AnalyticsReportListRuns"
+      "AnalyticsReportListRuns",
+      "AnalyticsReportListSlackChannels"
     ]
   },
   {

@@ -12,13 +12,13 @@ import type { SurfaceLeaf } from "./cli-surface.model";
  *
  * ── THE TREE TODAY ──────────────────────────────────────────────────────────
  *
- * 1298 command nodes; 1133 invocable leaves; 57 top-level commands — 57 visible, 0 hidden.
+ * 1300 command nodes; 1135 invocable leaves; 57 top-level commands — 57 visible, 0 hidden.
  * Leaves with no root-program binding: none.
  *
- *   tier         1065 STABLE, 68 UNSTABLE
- *   disposition  28 never-execute, 1038 registration-only, 62 safe, 5 safe-with-fixture
+ *   tier         1067 STABLE, 68 UNSTABLE
+ *   disposition  28 never-execute, 1040 registration-only, 62 safe, 5 safe-with-fixture
  *   --yes        124 destructive — 124 confirmable
- *   --json       486 answered, 647 abstain
+ *   --json       487 answered, 648 abstain
  *
  * ── THE TIER IS ABOUT THE PATH AND THE REQUIRED POSITIONALS ─────────────────
  *
@@ -133,6 +133,7 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "analytics report list", tier: "STABLE", module: "analytics.ts", disposition: "registration-only", args: [], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "envelope", shape: "beabb9ce8207" },
   { path: "analytics report run", tier: "STABLE", module: "analytics.ts", disposition: "registration-only", args: ["<id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "envelope", shape: "43748faccac5" },
   { path: "analytics report runs", tier: "STABLE", module: "analytics.ts", disposition: "registration-only", args: ["<id>"], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "envelope", shape: "c13da9d6ddfc" },
+  { path: "analytics report slack-channels", tier: "STABLE", module: "analytics.ts", disposition: "registration-only", args: ["<deployment-id>"], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "envelope", shape: "27ea71060f6a" },
   { path: "analytics report update", tier: "STABLE", module: "analytics.ts", disposition: "registration-only", args: ["<id>"], flags: ["--name <name>", "--cron-expression <cron>", "--timezone <tz>", "--format <format> {CSV|JSON|XLSX|PDF}", "--recipients <emails>", "--slack-deployment-id <id>", "--slack-channel-id <id>", "--webhook-url <url>", "--webhook-secret <secret>", "--view <view> {generations|traces|conversations|messages|executions|node_runs|scores|score_events}", "-m, --metric <metric...>", "-g, --group-by <dimension...>", "-f, --filter <expr...>", "--granularity <granularity> {hour|day|week|month}", "-p, --period <period> {last_24_hours|last_7_days|last_30_days|last_90_days|last_12_months|all_time}", "--order-by <alias>", "--order <order> {asc|desc}", "--limit <n>", "--status <status> {ACTIVE|PAUSED}", "--clear-slack", "--clear-webhook", "--body <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "record", shape: "e23274151159" },
   { path: "api", tier: "UNSTABLE", module: "api.ts", disposition: "never-execute", args: ["<method>", "<path>"], flags: ["--body <json>", "--file <path>", "--query <key=value...>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "a6d946e88236" },
   { path: "apps approvals decide", tier: "UNSTABLE", module: "apps.ts", disposition: "registration-only", args: ["<appId>", "<deploymentId>"], flags: ["--approve", "--reject", "--note <text>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "6fe6fad7be43" },
@@ -658,6 +659,7 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "v1 analytics-reports get", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "e965c42424d4" },
   { path: "v1 analytics-reports list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "bf0140495964" },
   { path: "v1 analytics-reports list-runs", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "7f2ad757a424" },
+  { path: "v1 analytics-reports list-slack-channels", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<deployment-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "0b737eb228f1" },
   { path: "v1 analytics-reports run-now", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "eca45d2d02c7" },
   { path: "v1 analytics-reports update", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<id>"], flags: ["--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "2c52664043d8" },
   { path: "v1 api-key-connections create", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "784135d9c2e5" },

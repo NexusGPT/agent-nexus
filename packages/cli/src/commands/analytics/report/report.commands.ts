@@ -6,6 +6,7 @@ import {
   ANALYTICS_REPORT_GET_CONTRACT,
   ANALYTICS_REPORT_LIST_CONTRACT,
   ANALYTICS_REPORT_LIST_RUNS_CONTRACT,
+  ANALYTICS_REPORT_LIST_SLACK_CHANNELS_CONTRACT,
   ANALYTICS_REPORT_UPDATE_CONTRACT
 } from "../../analytics.contract.generated";
 import { registerAnalyticsReportCreateCommand } from "./create.command";
@@ -14,6 +15,7 @@ import { registerAnalyticsReportGetCommand } from "./get.command";
 import { registerAnalyticsReportListCommand } from "./list.command";
 import { registerAnalyticsReportRunCommand } from "./run.command";
 import { registerAnalyticsReportRunsCommand } from "./runs.command";
+import { registerAnalyticsReportSlackChannelsCommand } from "./slack-channels.command";
 import { registerAnalyticsReportUpdateCommand } from "./update.command";
 
 /** `nexus analytics report …` — scheduled reports over the same views as `metrics`. */
@@ -32,7 +34,7 @@ email recipients, one Slack channel, one webhook.
   create   schedule one              update   change only the fields you name
   list     every schedule            get      one schedule, delivery and last run
   run      deliver one now           runs     past runs, row counts and errors
-  delete   remove one (asks first)
+  delete   remove one (asks first)   slack-channels   channels Slack can deliver to
 
 PAUSE RATHER THAN DELETE when a report should stop for a while:
 "analytics report update <id> --status PAUSED" keeps it and its run history.`
@@ -45,15 +47,17 @@ PAUSE RATHER THAN DELETE when a report should stop for a while:
   registerAnalyticsReportRunCommand(report, program);
   const runs = registerAnalyticsReportRunsCommand(report, program);
   registerAnalyticsReportDeleteCommand(report, program);
+  const slackChannels = registerAnalyticsReportSlackChannelsCommand(report, program);
 
   // Bound LAST, after every option exists — see `bindCommand`. The three reads
-  // are bound so their `GET` is provable: `list` is then the producer the id-thread
+  // (and `slack-channels`) are bound so their `GET` is provable: `list` is then the producer the id-thread
   // sweep calls to get a report id, and `get` and `runs` take that id.
   // `run` and `delete` are writes with no enum to check, and binding them would
   // only move them from one excluded reason to another.
   bindCommand(list, ANALYTICS_REPORT_LIST_CONTRACT);
   bindCommand(get, ANALYTICS_REPORT_GET_CONTRACT);
   bindCommand(runs, ANALYTICS_REPORT_LIST_RUNS_CONTRACT);
+  bindCommand(slackChannels, ANALYTICS_REPORT_LIST_SLACK_CHANNELS_CONTRACT);
   bindCommand(create, ANALYTICS_REPORT_CREATE_CONTRACT);
   bindCommand(update, ANALYTICS_REPORT_UPDATE_CONTRACT);
 }

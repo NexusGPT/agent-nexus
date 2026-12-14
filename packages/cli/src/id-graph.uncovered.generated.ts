@@ -72,6 +72,7 @@ export const ID_GRAPH_UNCOVERED: readonly (readonly [string, string])[] = [
   ["analytics query", "bound-but-mutates"],
   ["analytics report delete", "unbound-no-provable-method"],
   ["analytics report run", "unbound-no-provable-method"],
+  ["analytics report slack-channels", "declared-unsweepable"],
   ["analytics report update", "bound-but-mutates"],
   ["apps approvals decide", "unbound-no-provable-method"],
   ["apps approvals get", "unbound-no-provable-method"],

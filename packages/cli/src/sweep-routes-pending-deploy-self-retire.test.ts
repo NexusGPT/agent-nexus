@@ -84,6 +84,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import {
   classifyCommandUniverse,
+  COMMAND_CLASSIFICATION,
   staleDeclarations,
   SWEEP_ROUTES_PENDING_DEPLOY
 } from "./command-universe";
@@ -127,7 +128,13 @@ import { atStatement, guardedBlock, sourceCode } from "./source-code.testkit";
  * declare a route, reading as that lane's own defect. The arms wake with the next
  * entry, which is the first run on which they have anything to say.
  */
-const HAS_DECLARATION = Object.keys(SWEEP_ROUTES_PENDING_DEPLOY).length > 0;
+// A declaration `sweep.sh` executes — a `safe` leaf. A declared leaf that takes
+// an id is the id-thread sweep's, scored in `id-thread-pending-deploy.test.ts`,
+// and would leave every `sweep.sh` arm below with no leaf to drive.
+const HAS_DECLARATION = Object.keys(SWEEP_ROUTES_PENDING_DEPLOY).some(
+  (path) =>
+    COMMAND_CLASSIFICATION[path] === "safe" || COMMAND_CLASSIFICATION[path] === "safe-with-fixture"
+);
 
 const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SWEEP = join(PACKAGE_ROOT, "scripts", "sweep.sh");
@@ -350,7 +357,7 @@ describe("a declared pending-deploy route is accepted once, and retires itself",
       expect(undeclaredLeaf).not.toBe(pendingLeaf);
       // The route is spliced into an ERE. A declaration carrying a metacharacter
       // would accept far more than the one absence it names.
-      expect(pendingRoute).toMatch(/^\/[A-Za-z0-9/_.~-]+$/);
+      expect(pendingRoute).toMatch(/^(?:\/(?::[A-Za-z][A-Za-z0-9]*|[A-Za-z0-9_.~-]*))+$/);
     }
   );
 
@@ -622,8 +629,9 @@ describe("a declared pending-deploy route is accepted once, and retires itself",
   it("declares exactly the leaves the sweep executes — a declaration for anything else is drift", async () => {
     const report = await classifyCommandUniverse();
 
-    // A declaration naming a leaf that is `registration-only`, renamed or deleted
-    // would sit there accepting a 404 for whatever later takes that name.
+    // A declaration naming a leaf neither sweep executes — renamed, deleted, or a
+    // `registration-only` leaf the id-thread sweep does not thread — would sit
+    // there accepting a 404 for whatever later takes that name.
     expect(report.stalePendingDeploy).toEqual([]);
     for (const { path } of report.pendingDeploy) {
       expect(report.safe).toContain(path);

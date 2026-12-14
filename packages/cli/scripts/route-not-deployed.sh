@@ -93,7 +93,19 @@ ROUTE_NOT_DEPLOYED_PATTERN_FORMAT='"message":[[:space:]]*"Not found: Cannot [A-Z
 # reading `.*` would match every 404 there is. The set is deliberately smaller
 # than RFC 3986 allows — it is what a Public API v1 path uses — and anything
 # outside it REFUSES rather than being escaped on a best-effort basis.
-ROUTE_NOT_DEPLOYED_PATH_CHARSET='^/[A-Za-z0-9/_.~-]+$'
+#
+# `:` is admitted for ONE shape only: a whole segment spelled `:name`, the way the
+# v1 contract spells a path parameter. A sweep leaf threads a real id into that
+# segment, so the deployed API's 404 names the id and never the declared path —
+# a route with a parameter could not be declared at all without it. The segment
+# matches exactly ONE path segment (`[^/"]+`), so it cannot reach across a `/`
+# into a sibling route or past the closing quote; every literal segment still
+# binds exactly. A `:` anywhere else is REFUSED by the per-segment check below.
+ROUTE_NOT_DEPLOYED_PATH_CHARSET='^/[A-Za-z0-9/_.~:-]+$'
+
+# One declared parameter segment, and what it matches in the deployed API's 404.
+ROUTE_NOT_DEPLOYED_PARAM_SEGMENT='^:[A-Za-z][A-Za-z0-9]*$'
+ROUTE_NOT_DEPLOYED_PARAM_PATTERN='[^/"]+'
 
 # is_route_not_deployed <captured output> <declared path>
 #
@@ -105,7 +117,7 @@ ROUTE_NOT_DEPLOYED_PATH_CHARSET='^/[A-Za-z0-9/_.~-]+$'
 # collapsing it into "no match" would turn a typo in the declaration into a leaf
 # that fails for a reason nobody can read. The caller distinguishes them.
 is_route_not_deployed() {
-  local transcript="$1" route="$2" escaped pattern
+  local transcript="$1" route="$2" escaped="" pattern segment rest
 
   # An absent declaration is a clean "no", not a refusal: the caller asks this of
   # every leaf and most leaves are undeclared.
@@ -115,11 +127,23 @@ is_route_not_deployed() {
     return 2
   fi
 
-  # `.` is the one character in the charset above that is also an ERE
+  # Built one segment at a time, because a segment is the unit a parameter
+  # replaces. `.` is the one literal character in the charset that is also an ERE
   # metacharacter, so it is escaped rather than excluded — a path segment with a
   # dot in it is legitimate, and refusing one would be a gate refusing correct
-  # work.
-  escaped=${route//./\\.}
+  # work. A `:` that is not a whole `:name` segment is REFUSED here.
+  rest=${route#/}
+  while :; do
+    segment=${rest%%/*}
+    if [[ "$segment" == *:* ]]; then
+      [[ "$segment" =~ $ROUTE_NOT_DEPLOYED_PARAM_SEGMENT ]] || return 2
+      escaped+="/$ROUTE_NOT_DEPLOYED_PARAM_PATTERN"
+    else
+      escaped+="/${segment//./\\.}"
+    fi
+    [[ "$rest" == */* ]] || break
+    rest=${rest#*/}
+  done
   # shellcheck disable=SC2059
   pattern=$(printf "$ROUTE_NOT_DEPLOYED_PATTERN_FORMAT" "$escaped")
 

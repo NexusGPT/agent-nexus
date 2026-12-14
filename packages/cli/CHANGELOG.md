@@ -1,5 +1,32 @@
 # @agent-nexus/cli
 
+## 3.5.0
+### Minor Changes
+
+- 4ff4f08: The Public API v1 gains `GET /analytics/reports/slack-channels/{deploymentId}`
+  (`AnalyticsReportListSlackChannels`, scope `analytics:read`): the Slack channels a deployment's
+  bot can post a scheduled report to. It runs the same use case as the in-app report editor's
+  channel picker — the deployment must be one of the caller's organization's Slack deployments
+  with a usable bot token, or the answer is `404`. The SDK gains
+  `client.v1.analyticsReports.analyticsReportListSlackChannels(deploymentId)` and the CLI
+  `nexus v1 analytics-reports list-slack-channels <deploymentId>`.
+  
+  A signed-in console session reaches seven analytics-report routes: `AnalyticsReportList`,
+  `AnalyticsReportCreate`, `AnalyticsReportListRuns`, `AnalyticsReportRunNow`,
+  `AnalyticsReportUpdate`, `AnalyticsReportDelete` and `AnalyticsReportListSlackChannels` declare
+  `access.console`, so `@V1Route` applies `@AcceptsUserSession` to each. These are the routes the
+  in-app Analytics Reports page calls (`AnalyticsReportsView.tsx`, `ReportEditorDialog.tsx`,
+  `ReportRunHistoryDialog.tsx`, `SlackChannelField.tsx`) once its console flag switches it off
+  `/api/analytics/reports`. A session admitted here skips the route's scope check, as on the folder
+  routes; each write was admitted only because its console twin decides nothing beyond the
+  organization and its session-basis verdict is `same`. Both doors run the same use cases.
+  `AnalyticsReportGet` stays key-only: the page never calls it. API keys are unaffected, and no
+  existing request or response shape changes.
+- b4738f4: `nexus analytics report slack-channels <deployment-id>` lists the channels a Slack
+  deployment can deliver a scheduled report to — ID, name and whether the channel is
+  private — so the ID `analytics report create --slack-channel-id` takes is one command
+  away. `--json` prints the route's own `{"channels": [...]}` document.
+
 ## 3.4.0
 ### Minor Changes
 

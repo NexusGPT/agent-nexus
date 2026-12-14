@@ -258,7 +258,12 @@ const gate = shrinkOnlyLedger({
   // 346 -> 347: `conversation hang-up <call-sid>` binds `CallHangUp`, a POST, so it is
   // `bound-but-mutates`. It IS bound; threading a call id through it would have the harness
   // cut off a tenant's live caller.
-  ceiling: 347,
+  //
+  // 347 -> 348: `analytics report slack-channels <deployment-id>`, `declared-unsweepable`. It
+  // IS bound and a GET, but the route answers only for a Slack deployment with a bot token
+  // and `deployment list` offers no filter, so the threaded id 404s on ordinary tenant data —
+  // the `route-conditional-on-resource-shape` row in `id-graph.leaf-residue.ts`.
+  ceiling: 348,
   remedy:
     "Add a `bindCommand(...)` call to the leaf so its HTTP method is provable, or declare it " +
     "in `id-graph.leaf-residue.ts` with the refusal verbatim. Regenerating the ledger " +

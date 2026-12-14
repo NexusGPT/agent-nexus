@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 532 routes across 65 contract files,
+// One method per Public API v1 route, 533 routes across 65 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -378,6 +378,13 @@ export class V1AnalyticsReports extends V1Resource {
    */
   async analyticsReportList(): Promise<T.AnalyticsReportListResponse> {
     return this.http.request<T.AnalyticsReportListResponse>("GET", "/analytics/reports", this.with());
+  }
+
+  /**
+   * `GET /public/v1/analytics/reports/slack-channels/:deploymentId` — contract route `AnalyticsReportListSlackChannels`.
+   */
+  async analyticsReportListSlackChannels(deploymentId: string): Promise<T.AnalyticsReportListSlackChannelsResponse> {
+    return this.http.request<T.AnalyticsReportListSlackChannelsResponse>("GET", `/analytics/reports/slack-channels/${encodeURIComponent(deploymentId)}`, this.with());
   }
 
   /**
@@ -3978,7 +3985,7 @@ export class V1Api {
   readonly agentWorkspaces: V1AgentWorkspaces;
   /** 8 route(s) from `contract/agents.ts`. */
   readonly agents: V1Agents;
-  /** 7 route(s) from `contract/analytics-reports.ts`. */
+  /** 8 route(s) from `contract/analytics-reports.ts`. */
   readonly analyticsReports: V1AnalyticsReports;
   /** 5 route(s) from `contract/analytics.ts`. */
   readonly analytics: V1Analytics;

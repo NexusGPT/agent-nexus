@@ -10,7 +10,7 @@
 // o object, a array, 0 null. An EMPTY string is the projection declining to
 // make a claim, and matches every value.
 //
-// 532 routes: 507 with a checkable shape, 12 publishing no
+// 533 routes: 508 with a checkable shape, 12 publishing no
 // response schema, 13 whose payload has no key set to check.
 
 import type { RouteShapeManifest } from "./response-contract";
@@ -97,6 +97,7 @@ export const V1_RESPONSE_CONTRACT: RouteShapeManifest = {
   "GET /analytics/reports": {name:"AnalyticsReportList",method:"GET",path:"/analytics/reports",payload:{kind:"object",fields:{"reports":"a"},required:["reports"]}},
   "GET /analytics/reports/:id": {name:"AnalyticsReportGet",method:"GET",path:"/analytics/reports/:id",payload:{kind:"object",fields:{"createdAt":"s","cronExpression":"s","format":"s","id":"s","lastError":"0s","lastRunAt":"0s","lastRunStatus":"0s","name":"s","nextRunAt":"0s","organizationId":"s","query":"o","recipients":"a","slack":"0o","status":"s","timezone":"s","updatedAt":"0s","webhook":"0o"},required:["createdAt","cronExpression","format","id","lastError","lastRunAt","lastRunStatus","name","nextRunAt","organizationId","query","recipients","slack","status","timezone","updatedAt","webhook"]}},
   "GET /analytics/reports/:id/runs": {name:"AnalyticsReportListRuns",method:"GET",path:"/analytics/reports/:id/runs",payload:{kind:"object",fields:{"runs":"a"},required:["runs"]}},
+  "GET /analytics/reports/slack-channels/:deploymentId": {name:"AnalyticsReportListSlackChannels",method:"GET",path:"/analytics/reports/slack-channels/:deploymentId",payload:{kind:"object",fields:{"channels":"a"},required:["channels"]}},
   "GET /assets": {name:"AssetList",method:"GET",path:"/assets",payload:{kind:"array",items:{kind:"object",fields:{"contentType":"s","createdAt":"s","id":"s","name":"s","sizeBytes":"n","updatedAt":"0s","url":"s"},required:["contentType","createdAt","id","name","sizeBytes","updatedAt","url"]}}},
   "GET /assets/:assetId": {name:"AssetGet",method:"GET",path:"/assets/:assetId",payload:{kind:"object",fields:{"contentType":"s","createdAt":"s","id":"s","name":"s","sizeBytes":"n","updatedAt":"0s","url":"s"},required:["contentType","createdAt","id","name","sizeBytes","updatedAt","url"]}},
   "GET /avatars/runway": {name:"AvatarRunwayList",method:"GET",path:"/avatars/runway",payload:{kind:"object",fields:{"avatars":"a"},required:["avatars"]}},

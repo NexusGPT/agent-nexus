@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.4.0 ────────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.5.0 ────────────────────────────────────────────────────
  *
- * 1133 promised paths — 1065 STABLE, 68 UNSTABLE.
+ * 1135 promised paths — 1067 STABLE, 68 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.4.0",
+  version: "3.5.0",
   leaves: [
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
     { path: "access-card create", shape: "18251f2155ff", tier: "STABLE" },
@@ -90,6 +90,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "analytics report list", shape: "beabb9ce8207", tier: "STABLE" },
     { path: "analytics report run", shape: "43748faccac5", tier: "STABLE" },
     { path: "analytics report runs", shape: "c13da9d6ddfc", tier: "STABLE" },
+    { path: "analytics report slack-channels", shape: "27ea71060f6a", tier: "STABLE" },
     { path: "analytics report update", shape: "e23274151159", tier: "STABLE" },
     { path: "api", shape: "a6d946e88236", tier: "UNSTABLE" },
     { path: "apps approvals decide", shape: "6fe6fad7be43", tier: "UNSTABLE" },
@@ -615,6 +616,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 analytics-reports get", shape: "e965c42424d4", tier: "STABLE" },
     { path: "v1 analytics-reports list", shape: "bf0140495964", tier: "STABLE" },
     { path: "v1 analytics-reports list-runs", shape: "7f2ad757a424", tier: "STABLE" },
+    { path: "v1 analytics-reports list-slack-channels", shape: "0b737eb228f1", tier: "STABLE" },
     { path: "v1 analytics-reports run-now", shape: "eca45d2d02c7", tier: "STABLE" },
     { path: "v1 analytics-reports update", shape: "2c52664043d8", tier: "STABLE" },
     { path: "v1 api-key-connections create", shape: "784135d9c2e5", tier: "STABLE" },

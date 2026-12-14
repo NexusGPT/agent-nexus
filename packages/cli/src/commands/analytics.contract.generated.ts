@@ -372,6 +372,16 @@ export const ANALYTICS_REPORT_LIST_RUNS_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const ANALYTICS_REPORT_LIST_SLACK_CHANNELS_CONTRACT = {
+  name: "AnalyticsReportListSlackChannels",
+  method: "GET",
+  route: "/public/v1/analytics/reports/slack-channels/:deploymentId",
+  responseListKey: "channels",
+  fields: [
+    { path: "PathVars.deploymentId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const ANALYTICS_REPORT_UPDATE_CONTRACT = {
   name: "AnalyticsReportUpdate",
   method: "PATCH",

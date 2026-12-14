@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1204 aliases asserted — 1129 EQUAL to the inference, 75 ASSIGNABLE to it
+// 1206 aliases asserted — 1131 EQUAL to the inference, 75 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 19 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -182,6 +182,8 @@ export type AssertsAgentGenerateProfilePictureResponse = Expect<Equals<Out<V1.Ag
 export type AssertsAnalyticsReportCreateBody = Expect<Equals<Shape<V1.AnalyticsReportCreateBody>, Shape<C["AnalyticsReportCreate"]["Body"]["_input"]>>>;
 export type AssertsAnalyticsReportCreateResponse = Expect<Equals<Out<V1.AnalyticsReportCreateResponse>, Out<C["AnalyticsReportCreate"]["Response"]["_output"]>>>;
 export type AssertsAnalyticsReportListResponse = Expect<Equals<Out<V1.AnalyticsReportListResponse>, Out<C["AnalyticsReportList"]["Response"]["_output"]>>>;
+export type AssertsAnalyticsReportListSlackChannelsPathVars = Expect<Equals<Shape<V1.AnalyticsReportListSlackChannelsPathVars>, Shape<C["AnalyticsReportListSlackChannels"]["PathVars"]["_input"]>>>;
+export type AssertsAnalyticsReportListSlackChannelsResponse = Expect<Equals<Out<V1.AnalyticsReportListSlackChannelsResponse>, Out<C["AnalyticsReportListSlackChannels"]["Response"]["_output"]>>>;
 export type AssertsAnalyticsReportGetPathVars = Expect<Equals<Shape<V1.AnalyticsReportGetPathVars>, Shape<C["AnalyticsReportGet"]["PathVars"]["_input"]>>>;
 export type AssertsAnalyticsReportGetResponse = Expect<Equals<Out<V1.AnalyticsReportGetResponse>, Out<C["AnalyticsReportGet"]["Response"]["_output"]>>>;
 export type AssertsAnalyticsReportListRunsPathVars = Expect<Equals<Shape<V1.AnalyticsReportListRunsPathVars>, Shape<C["AnalyticsReportListRuns"]["PathVars"]["_input"]>>>;

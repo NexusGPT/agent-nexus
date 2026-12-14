@@ -50,7 +50,11 @@ import { describe, expect, it } from "vitest";
 
 import { SWEEP_ROUTES_PENDING_DEPLOY } from "./command-universe";
 import type { ThreadableLeaf } from "./id-graph.model";
-import { resolvePendingDeployProducers, type RouteAbsenceReader } from "./id-graph.pending-deploy";
+import {
+  consumerPendingDeployRoute,
+  resolvePendingDeployProducers,
+  type RouteAbsenceReader
+} from "./id-graph.pending-deploy";
 import { planThread } from "./id-graph.thread";
 import { type RouteAbsenceVerdict, routeAbsenceVerdict } from "./route-not-deployed";
 
@@ -311,5 +315,57 @@ describe("resolvePendingDeployProducers admits only a confirmed declared absence
 
   it("is EMPTY when nothing broke, however much is declared", () => {
     expect([...resolvePendingDeployProducers(new Map(), DECLARATION, says("absent"))]).toEqual([]);
+  });
+});
+
+describe("consumerPendingDeployRoute admits a threaded leaf's OWN declared absence", () => {
+  const LEAF = "analytics report slack-channels";
+  const DECLARED = "/api/public/v1/zzz-nonexistent-noun-9f3/:itemId";
+  const DECLARATION = { [LEAF]: { route: DECLARED, cause: "lands with this branch" } } as const;
+  const THREADED = cliError(
+    "Not found: Cannot GET /api/public/v1/zzz-nonexistent-noun-9f3/9b2cfccd-5d3a-4dad-8f00-1a2b3c4d5e6f",
+    "NOT_FOUND"
+  );
+
+  it("admits the leaf when the REAL shell matcher reads its 404 as the declared path", () => {
+    // The real reader, not a stub: the declared path carries a `:itemId` segment
+    // and the 404 names the threaded id, so this is the one case that proves the
+    // two meet.
+    expect(consumerPendingDeployRoute(LEAF, THREADED, DECLARATION, routeAbsenceVerdict)).toBe(
+      DECLARED
+    );
+  });
+
+  it("refuses a 404 naming a SIBLING path on the declared leaf", () => {
+    const sibling = cliError("Not found: Cannot GET /api/public/v1/zzz-other/9b2c", "NOT_FOUND");
+    expect(
+      consumerPendingDeployRoute(LEAF, sibling, DECLARATION, routeAbsenceVerdict)
+    ).toBeUndefined();
+  });
+
+  it("refuses a RESOURCE 404 from a route that IS deployed", () => {
+    const resource = cliError("Not found: Deployment not found", "NOT_FOUND");
+    expect(
+      consumerPendingDeployRoute(LEAF, resource, DECLARATION, routeAbsenceVerdict)
+    ).toBeUndefined();
+  });
+
+  it("never ASKS about an undeclared leaf", () => {
+    const asked: string[] = [];
+    const reader: RouteAbsenceReader = (_transcript, route) => {
+      asked.push(route);
+      return "absent";
+    };
+    expect(
+      consumerPendingDeployRoute("workflow get", THREADED, DECLARATION, reader)
+    ).toBeUndefined();
+    // 🚨 THE ARM: `undefined` alone is satisfied by a reader asked and answering no.
+    expect(asked).toEqual([]);
+  });
+
+  it("refuses `unmeasured` — nothing is excused on a question nobody put", () => {
+    expect(
+      consumerPendingDeployRoute(LEAF, THREADED, DECLARATION, () => "unmeasured")
+    ).toBeUndefined();
   });
 });

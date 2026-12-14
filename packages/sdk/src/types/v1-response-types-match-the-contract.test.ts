@@ -2001,6 +2001,13 @@ export type V1ResponseAssertions = [
       MethodResult<NexusClient["v1"]["analyticsReports"]["analyticsReportGet"]>
     >
   >,
+  // AnalyticsReportListSlackChannels  GET /public/v1/analytics/reports/slack-channels/:deploymentId  ->  client.v1.analyticsReports.analyticsReportListSlackChannels()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"AnalyticsReportListSlackChannels">,
+      MethodResult<NexusClient["v1"]["analyticsReports"]["analyticsReportListSlackChannels"]>
+    >
+  >,
   // AnalyticsReportListRuns  GET /public/v1/analytics/reports/:id/runs  ->  client.v1.analyticsReports.analyticsReportListRuns()  (generated)
   Expect<
     Equals<
@@ -2739,6 +2746,7 @@ const GATED_ROUTES = [
   "AnalyticsReportCreate",
   "AnalyticsReportList",
   "AnalyticsReportGet",
+  "AnalyticsReportListSlackChannels",
   "AnalyticsReportListRuns",
   "AnalyticsReportRunNow",
   "AnalyticsReportUpdate",
@@ -4077,7 +4085,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 495;
+const GATED_ROUTE_COUNT = 496;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

@@ -22,8 +22,10 @@
 import { classifyCommandUniverse } from "../src/command-universe";
 
 /**
- * What a declared pending-deploy path may contain, kept byte-identical to
- * `scripts/route-not-deployed.sh`'s own `ROUTE_NOT_DEPLOYED_PATH_CHARSET`.
+ * What a declared pending-deploy path may contain, kept in step with
+ * `scripts/route-not-deployed.sh`'s `ROUTE_NOT_DEPLOYED_PATH_CHARSET` plus its
+ * per-segment rule: literal segments from `[A-Za-z0-9_.~-]`, and a `:` only as a
+ * whole `:name` parameter segment.
  *
  * Two copies, deliberately, and this is the one that fires FIRST. The matcher
  * refuses a malformed path per-leaf, mid-sweep, after every other leaf has
@@ -34,7 +36,7 @@ import { classifyCommandUniverse } from "../src/command-universe";
  * reported by the matcher as a REFUSAL rather than as "no match", and the spec
  * asserts that direction.
  */
-const PENDING_DEPLOY_PATH = /^\/[A-Za-z0-9/_.~-]+$/;
+const PENDING_DEPLOY_PATH = /^(?:\/(?::[A-Za-z][A-Za-z0-9]*|[A-Za-z0-9_.~-]*))+$/;
 
 /**
  * The three-column line `sweep.sh` reads, TAB-separated.

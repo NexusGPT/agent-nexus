@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1223 aliases; 19 hold a part whose inferred type is not derivable from
+// 1225 aliases; 19 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -1114,6 +1114,20 @@ export type AnalyticsReportListResponse = {
   }[];
 };
 
+/** `AnalyticsReportListSlackChannels` — path parameters. */
+export type AnalyticsReportListSlackChannelsPathVars = {
+  deploymentId: string;
+};
+
+/** `AnalyticsReportListSlackChannels` — response `data`. */
+export type AnalyticsReportListSlackChannelsResponse = {
+  channels: {
+    id: string;
+    name: string;
+    isPrivate: boolean;
+  }[];
+};
+
 /** `AnalyticsReportGet` — path parameters. */
 export type AnalyticsReportGetPathVars = {
   id: string;
@@ -1946,9 +1960,7 @@ export type ChannelWhatsappTemplateDeleteResponse = {
 };
 
 /** `ChatSendMessageStream` — path parameters. */
-export type ChatSendMessageStreamPathVars = {
-  deploymentId: string;
-};
+export type ChatSendMessageStreamPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `ChatSendMessageStream` — request body. */
 export type ChatSendMessageStreamBody = {
@@ -1975,10 +1987,10 @@ export type ChatSendMessageStreamBody = {
 };
 
 /** `ChatResumeStream` — path parameters. */
-export type ChatResumeStreamPathVars = ChatSendMessageStreamPathVars;
+export type ChatResumeStreamPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `ChatStopTurn` — path parameters. */
-export type ChatStopTurnPathVars = ChatSendMessageStreamPathVars;
+export type ChatStopTurnPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `ChatStopTurn` — request body. */
 export type ChatStopTurnBody = {
@@ -1992,7 +2004,7 @@ export type ChatStopTurnResponse = {
 };
 
 /** `ChatTurnStatus` — path parameters. */
-export type ChatTurnStatusPathVars = ChatSendMessageStreamPathVars;
+export type ChatTurnStatusPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `ChatTurnStatus` — response `data`. */
 export type ChatTurnStatusResponse = {
@@ -2004,7 +2016,7 @@ export type ChatTurnStatusResponse = {
 };
 
 /** `ChatHistoryList` — path parameters. */
-export type ChatHistoryListPathVars = ChatSendMessageStreamPathVars;
+export type ChatHistoryListPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `ChatHistoryList` — query parameters.
  *
@@ -2063,7 +2075,7 @@ export type ChatHistoryListResponse = {
 };
 
 /** `ChatUploadAttachments` — path parameters. */
-export type ChatUploadAttachmentsPathVars = ChatSendMessageStreamPathVars;
+export type ChatUploadAttachmentsPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `ChatUploadAttachments` — response `data`. */
 export type ChatUploadAttachmentsResponse = {
@@ -3226,13 +3238,13 @@ export type DeploymentCreateResponse = {
 };
 
 /** `DeploymentGet` — path parameters. */
-export type DeploymentGetPathVars = ChatSendMessageStreamPathVars;
+export type DeploymentGetPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentGet` — response `data`. */
 export type DeploymentGetResponse = DeploymentCreateResponse;
 
 /** `DeploymentUpdate` — path parameters. */
-export type DeploymentUpdatePathVars = ChatSendMessageStreamPathVars;
+export type DeploymentUpdatePathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentUpdate` — request body.
  *
@@ -3253,13 +3265,13 @@ export type DeploymentUpdateBody = {
 export type DeploymentUpdateResponse = DeploymentCreateResponse;
 
 /** `DeploymentDelete` — path parameters. */
-export type DeploymentDeletePathVars = ChatSendMessageStreamPathVars;
+export type DeploymentDeletePathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentDelete` — response `data`. */
 export type DeploymentDeleteResponse = CustomModelDeleteResponse;
 
 /** `DeploymentVoiceSessionCreate` — path parameters. */
-export type DeploymentVoiceSessionCreatePathVars = ChatSendMessageStreamPathVars;
+export type DeploymentVoiceSessionCreatePathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentVoiceSessionCreate` — response `data`. */
 export type DeploymentVoiceSessionCreateResponse = {
@@ -3270,7 +3282,7 @@ export type DeploymentVoiceSessionCreateResponse = {
 };
 
 /** `DeploymentAvatarSessionCreate` — path parameters. */
-export type DeploymentAvatarSessionCreatePathVars = ChatSendMessageStreamPathVars;
+export type DeploymentAvatarSessionCreatePathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentAvatarSessionCreate` — response `data`. */
 export type DeploymentAvatarSessionCreateResponse = {
@@ -3302,7 +3314,7 @@ export type DeploymentAvatarSessionEndResponse = {
 };
 
 /** `DeploymentChatSessionCreate` — path parameters. */
-export type DeploymentChatSessionCreatePathVars = ChatSendMessageStreamPathVars;
+export type DeploymentChatSessionCreatePathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentChatSessionCreate` — request body. */
 export type DeploymentChatSessionCreateBody = {
@@ -3320,7 +3332,7 @@ export type DeploymentChatSessionCreateResponse = {
 };
 
 /** `DeploymentAnonymousChatSessionCreate` — path parameters. */
-export type DeploymentAnonymousChatSessionCreatePathVars = ChatSendMessageStreamPathVars;
+export type DeploymentAnonymousChatSessionCreatePathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentAnonymousChatSessionCreate` — request body. */
 export type DeploymentAnonymousChatSessionCreateBody = {
@@ -3340,13 +3352,13 @@ export type DeploymentAnonymousChatSessionCreateResponse = {
 };
 
 /** `DeploymentChatSessionRefresh` — path parameters. */
-export type DeploymentChatSessionRefreshPathVars = ChatSendMessageStreamPathVars;
+export type DeploymentChatSessionRefreshPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentChatSessionRefresh` — response `data`. */
 export type DeploymentChatSessionRefreshResponse = DeploymentChatSessionCreateResponse;
 
 /** `DeploymentStatistics` — path parameters. */
-export type DeploymentStatisticsPathVars = ChatSendMessageStreamPathVars;
+export type DeploymentStatisticsPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentStatistics` — response `data`. */
 export type DeploymentStatisticsResponse = {
@@ -3362,7 +3374,7 @@ export type DeploymentStatisticsResponse = {
 };
 
 /** `DeploymentGetEmbedConfig` — path parameters. */
-export type DeploymentGetEmbedConfigPathVars = ChatSendMessageStreamPathVars;
+export type DeploymentGetEmbedConfigPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentGetEmbedConfig` — response `data`. */
 export type DeploymentGetEmbedConfigResponse = {
@@ -3462,7 +3474,7 @@ export type DeploymentGetEmbedConfigResponse = {
 };
 
 /** `DeploymentUpdateEmbedConfig` — path parameters. */
-export type DeploymentUpdateEmbedConfigPathVars = ChatSendMessageStreamPathVars;
+export type DeploymentUpdateEmbedConfigPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentUpdateEmbedConfig` — request body. */
 export type DeploymentUpdateEmbedConfigBody = {
@@ -3565,7 +3577,7 @@ export type DeploymentUpdateEmbedConfigBody = {
 export type DeploymentUpdateEmbedConfigResponse = DeploymentGetEmbedConfigResponse;
 
 /** `DeploymentWhatsappTemplateList` — path parameters. */
-export type DeploymentWhatsappTemplateListPathVars = ChatSendMessageStreamPathVars;
+export type DeploymentWhatsappTemplateListPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentWhatsappTemplateList` — response `data`. */
 export type DeploymentWhatsappTemplateListResponse = ({
@@ -3625,7 +3637,7 @@ export type DeploymentWhatsappTemplateListResponse = ({
 })[];
 
 /** `DeploymentWhatsappTemplateAttach` — path parameters. */
-export type DeploymentWhatsappTemplateAttachPathVars = ChatSendMessageStreamPathVars;
+export type DeploymentWhatsappTemplateAttachPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentWhatsappTemplateAttach` — request body. */
 export type DeploymentWhatsappTemplateAttachBody = {
@@ -3744,7 +3756,7 @@ export type DeploymentWhatsappTemplateAttachResponse = {
 };
 
 /** `DeploymentWhatsappTemplateSettingsUpdate` — path parameters. */
-export type DeploymentWhatsappTemplateSettingsUpdatePathVars = ChatSendMessageStreamPathVars;
+export type DeploymentWhatsappTemplateSettingsUpdatePathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentWhatsappTemplateSettingsUpdate` — request body. */
 export type DeploymentWhatsappTemplateSettingsUpdateBody = {
@@ -4197,7 +4209,7 @@ export type DocumentReprocessResponse = {
 };
 
 /** `EmulatorCreateSession` — path parameters. */
-export type EmulatorCreateSessionPathVars = ChatSendMessageStreamPathVars;
+export type EmulatorCreateSessionPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `EmulatorCreateSession` — request body. */
 export type EmulatorCreateSessionBody = {
@@ -4222,7 +4234,7 @@ export type EmulatorCreateSessionResponse = {
 };
 
 /** `EmulatorListSessions` — path parameters. */
-export type EmulatorListSessionsPathVars = ChatSendMessageStreamPathVars;
+export type EmulatorListSessionsPathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `EmulatorListSessions` — response `data`. */
 export type EmulatorListSessionsResponse = {

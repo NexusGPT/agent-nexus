@@ -256,6 +256,31 @@ describe("the route-absence matcher accepts one declared path", () => {
     }
   });
 
+  it("ACCEPTS a `:name` segment standing for the id the sweep threaded into it", () => {
+    // The deployed API's 404 names the REAL id, never the declared `:name`, so a
+    // parameterised route could not be declared without this.
+    const declared = `${ROUTE}/:itemId/children`;
+    expect(
+      classify(routeAbsence(`${ROUTE}/9b2cfccd-5d3a-4dad-8f00-1a2b3c4d5e6f/children`), declared)
+    ).toBe(0);
+  });
+
+  it("REFUSES a `:name` segment that would have to span a `/` or an empty segment", () => {
+    // ONE segment and no more: a parameter that reached across `/` would accept
+    // a 404 from a sibling route nested under the same prefix.
+    const declared = `${ROUTE}/:itemId`;
+    expect(classify(routeAbsence(`${ROUTE}/abc/def`), declared)).toBe(1);
+    expect(classify(routeAbsence(`${ROUTE}/`), declared)).toBe(1);
+    // Every LITERAL segment still binds exactly around it.
+    expect(classify(routeAbsence(`${ROUTE}-typo/abc`), declared)).toBe(1);
+  });
+
+  it("REFUSES WITH 2 a `:` anywhere but a whole `:name` segment", () => {
+    for (const malformed of [`${ROUTE}/x:y`, `${ROUTE}/:`, `${ROUTE}/:1abc`, `${ROUTE}/:a-b`]) {
+      expect(classify(routeAbsence(ROUTE), malformed), `${malformed} was not refused`).toBe(2);
+    }
+  });
+
   it("treats a DOT in a declared path as a literal, not as a wildcard", () => {
     // `.` is the one character the charset allows that is also a regex
     // metacharacter, so it is escaped rather than excluded — refusing a path with

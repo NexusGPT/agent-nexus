@@ -7,7 +7,10 @@ import { deriveIdGraph } from "../src/id-graph";
 import { rowsFrom } from "../src/id-graph.ids";
 import type { ThreadableLeaf } from "../src/id-graph.model";
 import { type LeafOutcome, outcomeForExitCode } from "../src/id-graph.outcome";
-import { resolvePendingDeployProducers } from "../src/id-graph.pending-deploy";
+import {
+  consumerPendingDeployRoute,
+  resolvePendingDeployProducers
+} from "../src/id-graph.pending-deploy";
 import { isNotFound, raceVerdict, type ThreadedId } from "../src/id-graph.race";
 import { type LeafOutput, splitLeafOutput } from "../src/id-graph.streams";
 import { planThread } from "../src/id-graph.thread";
@@ -183,6 +186,12 @@ interface Result {
   readonly status: Status;
   readonly path: string;
   readonly note: string;
+  /**
+   * Set on a PENDING_DEPLOY for the leaf's OWN route. Its id WAS provisioned and
+   * threaded — only the route is missing — so it is not subtracted from
+   * `provisioned`, where a producer-blocked PENDING_DEPLOY (no id at all) is.
+   */
+  readonly ownRoute?: true;
 }
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
@@ -409,6 +418,26 @@ function runLeaf(
       return fromScan(leaf.path, scan(res.body), plan.args.length, res.diagnosticBytes);
     if (!isNotFound(res.code)) return fromExitCode(leaf.path, res.code, res.transcript);
 
+    // The leaf's OWN route declared absent, and this refusal IS that absence: a
+    // branch's new nested read, not yet deployed. Asked before the race check,
+    // which is about whether the ROW is gone and cannot be answered for a route
+    // that does not exist. The full transcript, never a slice: the path carries
+    // the threaded id and a truncation past it would answer `other`.
+    const pendingRoute = consumerPendingDeployRoute(
+      leaf.path,
+      res.transcript,
+      SWEEP_ROUTES_PENDING_DEPLOY,
+      routeAbsenceVerdict
+    );
+    if (pendingRoute !== undefined) {
+      return {
+        status: "PENDING_DEPLOY",
+        path: leaf.path,
+        ownRoute: true,
+        note: `its own route ${pendingRoute} is declared absent from the deployed API, and the 404 is that absence`
+      };
+    }
+
     // A not-found, which is the ONE code that could mean the row is gone. Ask
     // the producer; never infer it from the code alone.
     const verdict = raceVerdict(plan.threaded, refreshProducers(plan.threaded, bodyOf));
@@ -559,15 +588,17 @@ function main(): void {
   // branch declared" from "one of three fired and two silently stopped applying",
   // and a numerator alone is exactly what made the first coverage loss invisible.
   //
-  // It counts DECLARED PRODUCERS rather than consumers, because that is the
-  // population a reader checks the numerator against — one undeployed producer
-  // can block several consumers, so the two numbers answer different questions.
-  const pendingDeployDeclared = [...producers].filter(
-    (producer) => SWEEP_ROUTES_PENDING_DEPLOY[producer] !== undefined
-  ).length;
+  // It counts the DECLARED LEAVES this graph touches — producers, and threaded
+  // leaves whose OWN route is declared — because that is the population a reader
+  // checks the numerator against. One undeployed producer can still block several
+  // consumers, so the numerator may exceed it; the two answer different questions.
+  const pendingDeployDeclared = [
+    ...new Set([...producers, ...graph.executable.map((leaf) => leaf.path)])
+  ].filter((path) => SWEEP_ROUTES_PENDING_DEPLOY[path] !== undefined).length;
   // The leaves whose id-producer returned at least one row. `SKIPPED_NO_ID` means
-  // the producer ANSWERED and had no rows; `PENDING_DEPLOY` means its route is not
-  // there at all — so neither had an id, and both are subtracted. A vanished row,
+  // the producer ANSWERED and had no rows; a PRODUCER-blocked `PENDING_DEPLOY`
+  // means the producer's route is not there at all — so neither had an id, and
+  // both are subtracted. A leaf pending on its OWN route did have one. A vanished row,
   // a needs-input refusal and a failure all had one. See PROVISIONED_FLOOR for
   // why this is the population the floor sits on.
   //
@@ -577,7 +608,13 @@ function main(): void {
   // vouch for coverage nobody has. If a future declaration drops this below the
   // floor the run REFUSES, and that is correct: too much of the tree would be
   // unprovable to call the run a pass.
-  const provisioned = graph.executable.length - skippedNoId - pendingDeploy;
+  // Only a PRODUCER-blocked pending deploy had no id. A leaf pending on its OWN
+  // route was handed a real id by its producer, so subtracting it would claim an
+  // unprovisioned leaf that was provisioned and push the floor the wrong way.
+  const pendingDeployNoId = results.filter(
+    (result) => result.status === "PENDING_DEPLOY" && result.ownRoute !== true
+  ).length;
+  const provisioned = graph.executable.length - skippedNoId - pendingDeployNoId;
 
   if (AS_JSON) {
     process.stdout.write(

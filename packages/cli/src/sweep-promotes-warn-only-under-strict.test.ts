@@ -146,25 +146,24 @@ beforeAll(async () => {
     safeLeaves.find((leaf) => !declaredSkips.includes(leaf) && !pendingPaths.includes(leaf)) ?? "";
   if (target === "") return;
 
-  // 🔴 SEQUENTIAL, AND IT USED TO BE CONCURRENT. Five independent children
-  // sharing no state is safe in isolation and was wrong in a suite: with the
-  // pending-deploy spec's runs beside them that was ELEVEN concurrent real
-  // sweeps in one `vitest run` — each ~65 CLI leaves, so ~130 process spawns
-  // apiece — and it starved the longest file in the package.
+  // CONCURRENT, ALL FIVE AT ONCE. They are independent children sharing no state:
+  // each reads only its own environment and writes nothing but its pipes.
   //
-  // Measured: `test/id-thread/id-thread-sweep.test.ts` runs 64s ALONE on this
-  // machine and took 312s in CI under that load, ending the run
-  // `Timeout calling "onTaskUpdate"` with every test reported PASSED and
-  // `Errors 1`. birpc's 60s call deadline is hard-coded with no knob — this
-  // file's own header proves that — so there was nothing to raise.
+  // They were made sequential after eleven concurrent sweeps in one `vitest run`
+  // (five here, six in the pending-deploy spec) coincided with
+  // `test/id-thread/id-thread-sweep.test.ts` taking 312s in CI and ending
+  // `Timeout calling "onTaskUpdate"` with every test PASSED. That timeout is
+  // birpc's, and it is reached only by a worker whose event loop is BLOCKED —
+  // which that file's `spawnSync` did, and which its async `spawn` no longer can
+  // (its header carries the measurement). Every sweep here and there is awaited
+  // through an async spawn, so contention now lengthens a file rather than
+  // killing a run. The pending-deploy spec is dormant while
+  // `SWEEP_ROUTES_PENDING_DEPLOY` is empty.
   //
-  // ⚠️ THE MEASUREMENT THAT MISSED IT WAS SCOPED TO THESE TWO FILES. They were
-  // sized against each other, found to have 4.4x headroom, and both numbers were
-  // true of the pair and false of the suite. The starved file was not in the
-  // population measured, so nothing in that measurement could have shown it.
-  //
-  // Wall time becomes the SUM of five sweeps rather than the max, which the
-  // budget at the end of this hook covers. Do not put `Promise.all` back.
+  // The serial loop made this file's wall the SUM of five sweeps: 254s and 397s
+  // of `Tests: Vitest [3/3]` in runs 49103323867 and 49101617016, the second
+  // longest file in the package. Running them side by side makes it the longest
+  // single sweep, and the budget below is unchanged.
   const configured: readonly (readonly [string, Conditions])[] = [
     ["clean", { strict: true }],
     ["warn:relaxed", { strict: false, warn: [target] }],
@@ -172,11 +171,8 @@ beforeAll(async () => {
     ["fail:relaxed", { strict: false, fail: [target] }],
     ["fail:strict", { strict: true, fail: [target] }]
   ];
-  for (const [key, conditions] of configured) {
-    // `await` in the loop is the bound. The loop still yields between children,
-    // so this worker's event loop keeps turning and its own RPC replies are read.
-    outcomes.set(key, await runSweep(conditions));
-  }
+  const swept = await Promise.all(configured.map(([, conditions]) => runSweep(conditions)));
+  configured.forEach(([key], index) => outcomes.set(key, swept[index]));
   // 🚨 AN EXPLICIT BUDGET, BECAUSE THIS FILE IS NO LONGER THE ONLY ONE SPAWNING
   // SWEEPS. `vitest.config.ts` sets `hookTimeout: 180_000`, which was sized when
   // this was the one spec running a real sweep — five concurrent children, each a
@@ -195,15 +191,14 @@ beforeAll(async () => {
   // 900_000 matches the sibling's, so the two files cannot starve each other at
   // different thresholds and report different causes for one contention.
   //
-  // debt: this SIZES a bound, it does not cap concurrency. The ceiling is eleven
-  //       concurrent real sweeps across two files under vitest's parallel forks —
-  //       five here, six in the pending-deploy spec — against a measured worst
-  //       case near 135s, i.e. 4.4x headroom. A shared limiter would remove the
-  //       failure mode rather than move it, and it would be machinery needing its
-  //       own arms for exactly two callers.
-  //       Upgrade trigger: a THIRD spec that spawns real sweeps, or this hook
-  //       expiring again. Either means the headroom is gone and the limiter is the
-  //       right answer.
+  // debt: this SIZES a bound, it does not cap concurrency across files. The
+  //       ceiling is eight concurrent `sweep.sh` children under vitest's parallel
+  //       forks — five here, two in `sweep-stale-skip-needs-an-answer.test.ts`, and
+  //       one from the pending-deploy spec once it has a declaration to drive (it
+  //       runs its four serially) — beside the id-thread spec's four children of
+  //       its own runner.
+  //       A shared limiter would remove the failure mode rather than move it.
+  //       Upgrade trigger: this hook expiring again.
 }, 900_000);
 
 /** The stored outcome, or a loud failure — never a silently absent one. */

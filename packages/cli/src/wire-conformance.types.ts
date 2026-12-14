@@ -21,7 +21,7 @@
  * import `@nexus/types`. Nothing refuses an import here under its current name:
  * esbuild elides a types-only module, so `published-inputs.json` lists it inert and
  * the mirror's stripped-import audit (`classifyStrippedImports` in
- * `scripts/_lib/mirror-manifests.mjs`) does not read it. Import-free is a
+ * `packages/config/lib/mirror-manifests.mjs`) does not read it. Import-free is a
  * discipline this comment carries, not a gate — keep every declaration generic.
  */
 

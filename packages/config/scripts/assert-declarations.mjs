@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 /**
  * Fail a package build whose output is missing a file its own manifest promises.
  *
@@ -51,18 +52,35 @@
  *
  * ── Why it is a build step and not a test ──────────────────────────────────
  *
- * It has to run wherever the package is BUILT, and that is three places with
+ * It has to run wherever the package is BUILT, and that is four places with
  * nothing in common: a developer's `pnpm build`, the CI `build:packages` inside
- * postinstall, and `RUN cd packages/types && pnpm run build` in
- * `deployment/backend/Dockerfile`. A vitest spec covers none of them. Wired into
- * the build script, the assertion cannot be reached around.
+ * postinstall, `RUN cd packages/types && pnpm run build` in
+ * `deployment/backend/Dockerfile`, and the public mirror's release build. A
+ * vitest spec covers none of them. Wired into the build script, the assertion
+ * cannot be reached around.
  *
- * Zero dependencies, plain `node`, on purpose: the Docker build stage installs
- * with `--filter @nexus/backend... --ignore-scripts`, and anything this needed to
- * import would be one more thing that can be absent exactly there.
+ * ── Why it is a `bin` of `@nexus/config` and not a path ────────────────────
  *
- * Usage, from the package root:
- *   node ../../scripts/assert-declarations.mjs <outDir>
+ * Every caller depends on `@nexus/config` and runs `assert-declarations dist`,
+ * so the file is found through the dependency rather than through the repository's
+ * layout. A caller reaching it as `../config/scripts/...` would stop resolving the
+ * moment `@nexus/config` comes from the registry instead of from this workspace.
+ * Two build contexts have no installed `@nexus/config` behind that bin, and each
+ * carries this one file instead:
+ *
+ *  - the backend image installs before it copies sources, and pnpm 10 creates NO
+ *    bin shim whose target file is absent at install time (a `WARN Failed to create
+ *    bin` and exit 0), so `deployment/backend/Dockerfile` copies this file into the
+ *    install layer beside `packages/config/package.json`;
+ *  - the public mirror strips `@nexus/config`, so `scripts/_lib/mirror-stripped-bins.mjs`
+ *    rewrites the mirrored call to `node ../config/scripts/assert-declarations.mjs`
+ *    and the sync carries this file (`MIRROR_ROOT_PATHS`).
+ *
+ * Zero dependencies, plain `node`, on purpose: both of those contexts carry this
+ * file ALONE, and anything it imported would be one more thing absent exactly there.
+ *
+ * Usage, from the package root of a package that depends on `@nexus/config`:
+ *   assert-declarations <outDir>
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -198,7 +216,7 @@ function promisedTargets(manifest, outDir, cwd) {
 function main() {
   const outDir = process.argv[2];
   if (outDir === undefined) {
-    console.error("assert-declarations: usage: node assert-declarations.mjs <outDir>");
+    console.error("assert-declarations: usage: assert-declarations <outDir>");
     process.exit(2);
   }
 

@@ -1,6 +1,6 @@
 {
   "name": "@nexus/vibe-app-vendoring",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/NexusGPT/nexus.git",
@@ -24,7 +24,7 @@
     "access": "restricted"
   },
   "scripts": {
-    "build": "tsup && tsc -p tsconfig.build.json && node ../../scripts/assert-declarations.mjs dist",
+    "build": "tsup && tsc -p tsconfig.build.json && node ../config/scripts/assert-declarations.mjs dist",
     "typecheck": "node ../../node_modules/typescript7/bin/tsc --noEmit",
     "lint": "oxlint . --max-warnings 0",
     "test": "node --no-sparkplug ./node_modules/vitest/vitest.mjs run",

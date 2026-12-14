@@ -69,7 +69,31 @@ import {
  * Only rows for methods with NO hand-written SDK twin live here; a twin's row in
  * `SDK_METHODS_WITHOUT_A_CLI_COMMAND` covers its v1 method by itself.
  */
+/**
+ * PENDING, all fourteen for one reason: customer webhook endpoints and their deliveries are
+ * behind the per-organization `OUTBOUND_WEBHOOKS` flag, which is off everywhere, and the service
+ * they pass through has no production yet. `nexus v1 webhook-endpoints …` already reaches every
+ * route. A hand-written `nexus webhooks` group, with contract-bound help and Examples, ships with
+ * the change that opens the flag, as the public docs page does; that change deletes these rows.
+ */
+const WEBHOOKS_PENDING_THE_FLAG =
+  "PENDING: dark behind OUTBOUND_WEBHOOKS; `nexus webhooks` ships with the change that opens it";
+
 const V1_METHODS_WITHOUT_A_HAND_WRITTEN_COMMAND: Record<string, string> = {
+  "webhookEndpoints.webhookEventTypeList": WEBHOOKS_PENDING_THE_FLAG,
+  "webhookEndpoints.webhookEndpointCreate": WEBHOOKS_PENDING_THE_FLAG,
+  "webhookEndpoints.webhookEndpointList": WEBHOOKS_PENDING_THE_FLAG,
+  "webhookEndpoints.webhookEndpointGet": WEBHOOKS_PENDING_THE_FLAG,
+  "webhookEndpoints.webhookEndpointUpdate": WEBHOOKS_PENDING_THE_FLAG,
+  "webhookEndpoints.webhookEndpointDelete": WEBHOOKS_PENDING_THE_FLAG,
+  "webhookEndpoints.webhookEndpointEnable": WEBHOOKS_PENDING_THE_FLAG,
+  "webhookEndpoints.webhookEndpointDisable": WEBHOOKS_PENDING_THE_FLAG,
+  "webhookEndpoints.webhookEndpointRotateSecret": WEBHOOKS_PENDING_THE_FLAG,
+  "webhookEndpoints.webhookDeliveryList": WEBHOOKS_PENDING_THE_FLAG,
+  "webhookEndpoints.webhookDeliveryGet": WEBHOOKS_PENDING_THE_FLAG,
+  "webhookEndpoints.webhookDeliveryReplay": WEBHOOKS_PENDING_THE_FLAG,
+  "webhookEndpoints.webhookEndpointReplay": WEBHOOKS_PENDING_THE_FLAG,
+  "webhookEndpoints.webhookEndpointTest": WEBHOOKS_PENDING_THE_FLAG,
   // REACHED, invisibly to this scan. `nexus mcp` speaks JSON-RPC through
   // `src/util/mcp-rpc.transport.ts`, which names the path as a constant.
   "mcp.mcpRpc": "reached by `nexus mcp` through a constant path the text scan cannot follow",
@@ -98,7 +122,7 @@ const V1_METHODS_WITHOUT_A_HAND_WRITTEN_COMMAND: Record<string, string> = {
  * The ledger's size, held so a new row has to move it. Lower it with every row
  * that comes out; never raise it to admit a method that simply has no command.
  */
-const LEDGER_CEILING = 7;
+const LEDGER_CEILING = 21;
 
 /** Everything one accounting needs, so the planted control can feed its own. */
 interface ReachInput {

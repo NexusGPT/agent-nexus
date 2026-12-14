@@ -35,7 +35,7 @@ import { fileURLToPath } from "node:url";
  * `packages/cli` keeps both in `src/`. Anything in this package's `src/` that is
  * not a `.test.ts` or a `.conformance.ts` is emitted by `tsc -p
  * tsconfig.build.json` into `dist/` — the published tarball — and is classified
- * as PUBLISHABLE by the version-bump gate (`scripts/_lib/published-surface.mjs`),
+ * as PUBLISHABLE by the version-bump gate (`packages/config/lib/published-surface.mjs`),
  * so a test-only table there would ship a `.d.ts` to npm and oblige a release.
  * Here it reaches neither: `files` ships `dist` only, and tsup's entries never
  * import it.

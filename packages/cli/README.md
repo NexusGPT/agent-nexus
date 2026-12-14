@@ -3,7 +3,7 @@
 Official CLI for the [Nexus](https://nexusgpt.io) AI agent platform. Manage agents, workflows, deployments, knowledge bases, and more from your terminal.
 
 - Wraps the full [Nexus Public API v1](../sdk)
-- 57 command groups, 1119 invocable subcommands
+- 57 command groups, 1133 invocable subcommands
 - Table, record, and JSON output modes
 - Pipe-friendly: stdin input, `--json` output, composable with `jq`
 - Zero config after `nexus auth login`
@@ -933,7 +933,7 @@ bash packages/cli/scripts/sweep.sh --profile prod --json
 
 ### Release process
 
-🚨 **A release takes TWO human merges.** Your feature PR is the first. The release pull request that `release-version.yml` opens on `main` is the second, and nothing reaches npm until someone merges that one too. Waiting for a publish after a single merge is waiting for something that will not happen.
+🚨 **A release reaches npm only when a PROMOTION lands on `main`.** Your feature PR merging into `staging` publishes nothing. The release pull request `release-version.yml` opens into `staging` versions it, and the promotion that carries that version to `main` is what publishes. Waiting for a publish after your PR merges is waiting for a promotion.
 
 **1 — Declare the release inside your PR.** Add a changeset. Never touch the `version` field:
 
@@ -947,13 +947,13 @@ That writes `.changeset/<two-random-words>.md`, which you commit alongside your 
 
 Full changeset rules, including what happens when you name the wrong package: [`.changeset/README.md`](../../.changeset/README.md).
 
-**2 — `staging` merges to `main`,** carrying the changeset.
+**2 — `release-version.yml` opens the release pull request into `staging`.** A promotion begins by dispatching it on `staging` (`gh workflow run release-version.yml --repo NexusGPT/nexus --ref staging`). It runs `changeset version` on the fixed branch `release/version-packages`, cut from `staging`'s tip, force-pushes that branch, and opens or updates one PR into `staging` titled `chore(release): version packages`, with auto-merge armed as a merge commit. Until it merges, `staging` keeps its changesets, so every failed run is re-runnable.
 
-**3 — `release-version.yml` opens the release pull request.** On any push to `main` touching `.changeset/**` it runs `changeset version` on the fixed branch `release/version-packages`, force-pushes that branch, and opens or updates one PR titled `chore(release): version packages`. It writes nothing to `main`, so `main` keeps its changesets and every failed run is re-runnable.
+**3 — The release pull request merges into `staging`** once its required checks pass.
 
-**4 — A HUMAN merges that release pull request.** This is the second merge, and it is the one that publishes.
+**4 — A promotion carries it to `main`.** A person approves the promotion pull request, and `main` is fast-forwarded to that exact `staging` commit. This is the step that publishes.
 
-**5 — `mirror-public-packages.yml` syncs and tags.** That merge is a push to `main` by a real account, so `on: push` workflows fire. It copies the mirrored packages into the PUBLIC repository `NexusGPT/agent-nexus` and pushes `<package>-v<version>` whenever that tag is absent from the mirror. The tag step ensures by absence rather than by diff, so re-running it is safe and repairs a sync that died between commit and tag.
+**5 — `mirror-public-packages.yml` syncs and tags.** `main` moving is a push by a real account, so `on: push` workflows fire. It copies the mirrored packages into the PUBLIC repository `NexusGPT/agent-nexus` and pushes `<package>-v<version>` whenever that tag is absent from the mirror. The tag step ensures by absence rather than by diff, so re-running it is safe and repairs a sync that died between commit and tag.
 
 **6 — The mirror publishes with provenance.** The tag triggers `release-cli.yml` IN `NexusGPT/agent-nexus`, which builds and runs `pnpm pack && npm publish ./*.tgz --access public --provenance` under an OIDC trusted publisher — no `NPM_TOKEN`. Two things in that job look like omissions and are load-bearing:
 
@@ -993,8 +993,8 @@ curl -s https://registry.npmjs.org/@agent-nexus/cli/latest \
 
 **When a publish does not happen, work the pipeline — do not publish from a laptop.** A token publish carries no provenance, breaks the trusted-publisher posture, and the daily audit reports it as a regression that `KNOWN_GAPS` must not excuse. Find the stage that stalled instead:
 
-- **No release PR on `main`** → read the latest `release-version.yml` run. `count=0` means no changeset was ever declared; go back to step 1.
-- **Release PR merged, nothing on npm** → read the `mirror-public-packages.yml` run for that merge. Both remaining stages are idempotent and dispatchable: the mirror sync from this repository, and `release-cli.yml` in `NexusGPT/agent-nexus` with the existing `cli-v<version>` tag as its input.
+- **No release PR into `staging`** → read the latest `release-version.yml` run. `count=0` means no changeset was ever declared; go back to step 1.
+- **Release PR merged, nothing on npm** → has a promotion carrying it landed on `main`? If so, read the `mirror-public-packages.yml` run for that push. Both remaining stages are idempotent and dispatchable: the mirror sync from this repository, and `release-cli.yml` in `NexusGPT/agent-nexus` with the existing `cli-v<version>` tag as its input.
 
 ---
 

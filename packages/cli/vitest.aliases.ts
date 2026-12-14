@@ -36,7 +36,7 @@ import { fileURLToPath } from "node:url";
  * `scripts/v1-contract-projection.ts` checks its contract import against it.
  *
  * WHY THIS SITS AT THE PACKAGE ROOT, NOT IN `src/`. The mirror gate
- * (`scripts/_lib/mirror-manifests.mjs`, `classifyStrippedImports`) audits every non-test file
+ * (`packages/config/lib/mirror-manifests.mjs`, `classifyStrippedImports`) audits every non-test file
  * under `src/` that `published-inputs.json` does not list inert, and this module imports
  * `@nexus/config`, a devDependency the public mirror strips. Here it is outside the bundle's
  * tree and outside that gate's walk, as `packages/sdk/vitest.aliases.ts` is. `package.json`'s `files` ships `dist` only, and

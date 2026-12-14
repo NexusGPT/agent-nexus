@@ -192,7 +192,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   // `conversation live-calls` over it. RAISED +1: the
   // `nexus v1 calls listen-create` route leaf. RAISED +2: the
   // `nexus v1 calls hang-up` route leaf and the hand-written `conversation hang-up`.
-  "cli-surface.generated.ts": 1199,
+  // RAISED +9: the nine `nexus v1 webhook-endpoints` route leaves. RAISED +5: its five
+  // delivery, replay and test route leaves.
+  "cli-surface.generated.ts": 1213,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE

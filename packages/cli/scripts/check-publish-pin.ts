@@ -7,8 +7,8 @@
  *        … check-publish-pin.ts --pin 61fb85d2dd2041143ed5d7eba3d97af21b339faa --release-ref <sha>
  *
  * `--release-ref` is the monorepo commit being released (`github.sha` in a
- * workflow). It locates the release commit and the PR that merged it, which fix
- * the DEADLINE — see `skills-drift/publish-pin.ts`. Without it the bundle is held
+ * workflow). It locates the release commit and when `main` first held it, which
+ * fix the DEADLINE — see `skills-drift/publish-pin.ts`. Without it the bundle is held
  * to upstream HEAD by content, the strictest reading; on a runner its absence is
  * refused instead, because a workflow that forgot it would bring back the race.
  *
@@ -17,8 +17,8 @@
  * The CLI is published from the PUBLIC mirror, not from here: `main` is synced
  * into `NexusGPT/agent-nexus`, and a `cli-v<version>` tag pushed onto that
  * mirror is what its release workflow reacts to. The version itself is decided
- * in this repository by changesets — `chore(release): version packages` on
- * `main` — so the repository does already know what is published, and a check
+ * in this repository by changesets — `chore(release): version packages`, cut
+ * on `staging` and carried to `main` by a promotion — so the repository does already know what is published, and a check
  * that re-derived that would be building something that exists.
  *
  * What nothing owns is the tag push. It is the last act in this repository

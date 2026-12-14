@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.3.1 ────────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.4.0 ────────────────────────────────────────────────────
  *
- * 1119 promised paths — 1051 STABLE, 68 UNSTABLE.
+ * 1133 promised paths — 1065 STABLE, 68 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.3.1",
+  version: "3.4.0",
   leaves: [
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
     { path: "access-card create", shape: "18251f2155ff", tier: "STABLE" },
@@ -1014,6 +1014,20 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 vault secret-list", shape: "fde8839ac230", tier: "STABLE" },
     { path: "v1 vault secret-put", shape: "7f4970402ef6", tier: "STABLE" },
     { path: "v1 vibe register-app-as-tool", shape: "d58cb0c155d7", tier: "STABLE" },
+    { path: "v1 webhook-endpoints create", shape: "3cbe21011bb9", tier: "STABLE" },
+    { path: "v1 webhook-endpoints delete", shape: "4e72d9326ef9", tier: "STABLE" },
+    { path: "v1 webhook-endpoints disable", shape: "5fed1e6a5ef1", tier: "STABLE" },
+    { path: "v1 webhook-endpoints enable", shape: "9938890e54c6", tier: "STABLE" },
+    { path: "v1 webhook-endpoints get", shape: "b8f639a028e1", tier: "STABLE" },
+    { path: "v1 webhook-endpoints list", shape: "9e607fe3d284", tier: "STABLE" },
+    { path: "v1 webhook-endpoints replay", shape: "ebfaee02f521", tier: "STABLE" },
+    { path: "v1 webhook-endpoints rotate-secret", shape: "400ba1fda67e", tier: "STABLE" },
+    { path: "v1 webhook-endpoints test", shape: "a858892c7e31", tier: "STABLE" },
+    { path: "v1 webhook-endpoints update", shape: "5413acd88646", tier: "STABLE" },
+    { path: "v1 webhook-endpoints webhook-delivery-get", shape: "a51cdef9524c", tier: "STABLE" },
+    { path: "v1 webhook-endpoints webhook-delivery-list", shape: "c3a6d667021a", tier: "STABLE" },
+    { path: "v1 webhook-endpoints webhook-delivery-replay", shape: "ad49ae52bc4f", tier: "STABLE" },
+    { path: "v1 webhook-endpoints webhook-event-type-list", shape: "78bcb7e710d4", tier: "STABLE" },
     { path: "v1 workflow-batch execute", shape: "022d7be8a205", tier: "STABLE" },
     { path: "v1 workflow-builder get-node-type-schema", shape: "233c655e4ac0", tier: "STABLE" },
     { path: "v1 workflow-builder list-node-types", shape: "eb292d2ab2e8", tier: "STABLE" },

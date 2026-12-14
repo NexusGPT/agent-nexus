@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1189 aliases; 18 hold a part whose inferred type is not derivable from
+// 1223 aliases; 19 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -87,7 +87,10 @@ export type V1RecursiveOutput2 = {
 };
 
 /** A recursive contract schema, named so it can refer to itself. */
-export type V1RecursiveOutput3 = {
+export type V1RecursiveOutput3 = string | number | boolean | null | V1RecursiveOutput3[] | { [key: string]: V1RecursiveOutput3 };
+
+/** A recursive contract schema, named so it can refer to itself. */
+export type V1RecursiveOutput4 = {
   nodeId: string;
   label: string | null;
   nodeType: string | null;
@@ -100,18 +103,18 @@ export type V1RecursiveOutput3 = {
   loopIterations: {
     iteration: number;
     status: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED" | "UNKNOWN";
-    nodes: V1RecursiveOutput3[];
+    nodes: V1RecursiveOutput4[];
   }[] | null;
 };
 
 /** A recursive contract schema, named so it can refer to itself. */
-export type V1RecursiveOutput4 = {
+export type V1RecursiveOutput5 = {
   path: string;
   reference: string;
   type: unknown;
   label: string;
   source: string;
-  children: V1RecursiveOutput4[];
+  children: V1RecursiveOutput5[];
 };
 
 /** `AccessCardListByCredential` — path parameters. */
@@ -10710,6 +10713,268 @@ export type VibeRegisterAppAsToolBody = {
 /** `VibeRegisterAppAsTool` — response `data`. */
 export type VibeRegisterAppAsToolResponse = SkillsGetExternalToolResponse;
 
+/** `WebhookEventTypeList` — response `data`.
+ *
+ * Not asserted equal to the contract at `$.eventTypes[].sample{value}`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ *
+ * Not asserted equal to the contract at `$.eventTypes[].sample{value}[]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ *
+ * Not asserted equal to the contract at `$.eventTypes[].sample{value}{value}`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ */
+export type WebhookEventTypeListResponse = {
+  eventTypes: {
+    name: string;
+    description: string;
+    sample: { [key: string]: V1RecursiveOutput3 };
+  }[];
+};
+
+/** `WebhookEndpointCreate` — request body. */
+export type WebhookEndpointCreateBody = {
+  externalId: string;
+  url: string;
+  eventTypes: string[];
+};
+
+/** `WebhookEndpointCreate` — response `data`. */
+export type WebhookEndpointCreateResponse = {
+  id: string;
+  externalId: string | null;
+  url: string;
+  eventTypes: string[] | null;
+  status: "ACTIVE" | "DISABLED";
+  createdAt: string;
+  failingSince: string | null;
+  lastStatusChange: {
+    status: "ACTIVE" | "DISABLED";
+    reason: string | null;
+    at: string;
+    automatic: boolean;
+  } | null;
+  created: boolean;
+  secret: string | null;
+};
+
+/** `WebhookEndpointList` — query parameters.
+ *
+ * Narrower than the contract's inference at `$.limit` (z.coerce.number() — zod infers its input as unknown): the type it parses to.
+ */
+export type WebhookEndpointListParams = {
+  status?: "ACTIVE" | "DISABLED" | undefined;
+  limit?: number | undefined;
+  cursor?: string | undefined;
+};
+
+/** `WebhookEndpointList` — response `data`. */
+export type WebhookEndpointListResponse = {
+  items: {
+    id: string;
+    externalId: string | null;
+    url: string;
+    eventTypes: string[] | null;
+    status: "ACTIVE" | "DISABLED";
+    createdAt: string;
+    failingSince: string | null;
+    lastStatusChange: {
+      status: "ACTIVE" | "DISABLED";
+      reason: string | null;
+      at: string;
+      automatic: boolean;
+    } | null;
+  }[];
+  nextCursor: string | null;
+};
+
+/** `WebhookEndpointGet` — path parameters. */
+export type WebhookEndpointGetPathVars = {
+  endpointId: string;
+};
+
+/** `WebhookEndpointGet` — response `data`. */
+export type WebhookEndpointGetResponse = {
+  id: string;
+  externalId: string | null;
+  url: string;
+  eventTypes: string[] | null;
+  status: "ACTIVE" | "DISABLED";
+  createdAt: string;
+  failingSince: string | null;
+  lastStatusChange: {
+    status: "ACTIVE" | "DISABLED";
+    reason: string | null;
+    at: string;
+    automatic: boolean;
+  } | null;
+};
+
+/** `WebhookEndpointUpdate` — path parameters. */
+export type WebhookEndpointUpdatePathVars = WebhookEndpointGetPathVars;
+
+/** `WebhookEndpointUpdate` — request body. */
+export type WebhookEndpointUpdateBody = {
+  url?: string | undefined;
+  eventTypes?: string[] | undefined;
+};
+
+/** `WebhookEndpointUpdate` — response `data`. */
+export type WebhookEndpointUpdateResponse = WebhookEndpointGetResponse;
+
+/** `WebhookEndpointDelete` — path parameters. */
+export type WebhookEndpointDeletePathVars = WebhookEndpointGetPathVars;
+
+/** `WebhookEndpointDelete` — response `data`. */
+export type WebhookEndpointDeleteResponse = {
+  id: string;
+  deleted: true;
+};
+
+/** `WebhookEndpointEnable` — path parameters. */
+export type WebhookEndpointEnablePathVars = WebhookEndpointGetPathVars;
+
+/** `WebhookEndpointEnable` — request body. */
+export type WebhookEndpointEnableBody = {
+  reason?: string | undefined;
+};
+
+/** `WebhookEndpointEnable` — response `data`. */
+export type WebhookEndpointEnableResponse = WebhookEndpointGetResponse;
+
+/** `WebhookEndpointDisable` — path parameters. */
+export type WebhookEndpointDisablePathVars = WebhookEndpointGetPathVars;
+
+/** `WebhookEndpointDisable` — request body. */
+export type WebhookEndpointDisableBody = WebhookEndpointEnableBody;
+
+/** `WebhookEndpointDisable` — response `data`. */
+export type WebhookEndpointDisableResponse = WebhookEndpointGetResponse;
+
+/** `WebhookEndpointRotateSecret` — path parameters. */
+export type WebhookEndpointRotateSecretPathVars = WebhookEndpointGetPathVars;
+
+/** `WebhookEndpointRotateSecret` — request body. */
+export type WebhookEndpointRotateSecretBody = {
+  overlapSeconds?: number | undefined;
+};
+
+/** `WebhookEndpointRotateSecret` — response `data`. */
+export type WebhookEndpointRotateSecretResponse = {
+  secret: string;
+  previousSecretExpiresAt: string | null;
+};
+
+/** `WebhookDeliveryList` — path parameters. */
+export type WebhookDeliveryListPathVars = WebhookEndpointGetPathVars;
+
+/** `WebhookDeliveryList` — query parameters.
+ *
+ * Narrower than the contract's inference at `$.limit` (z.coerce.number() — zod infers its input as unknown): the type it parses to.
+ */
+export type WebhookDeliveryListParams = {
+  status?: "PENDING" | "DELIVERED" | "DEAD" | undefined;
+  from?: string | undefined;
+  to?: string | undefined;
+  limit?: number | undefined;
+  cursor?: string | undefined;
+};
+
+/** `WebhookDeliveryList` — response `data`. */
+export type WebhookDeliveryListResponse = {
+  items: {
+    id: string;
+    messageId: string;
+    eventType: string;
+    status: "PENDING" | "DELIVERED" | "DEAD";
+    deadReason: "EXHAUSTED" | "ENDPOINT_DISABLED" | "BODY_EXPIRED" | null;
+    createdAt: string;
+    replayable: boolean;
+    lastAttempt: {
+      attempt: number;
+      succeeded: boolean;
+      statusCode: number | null;
+      errorClass: string | null;
+      durationMs: number;
+      attemptedAt: string;
+    } | null;
+  }[];
+  nextCursor: string | null;
+};
+
+/** `WebhookDeliveryGet` — path parameters. */
+export type WebhookDeliveryGetPathVars = {
+  endpointId: string;
+  deliveryId: string;
+};
+
+/** `WebhookDeliveryGet` — response `data`. */
+export type WebhookDeliveryGetResponse = {
+  id: string;
+  messageId: string;
+  eventType: string;
+  status: "PENDING" | "DELIVERED" | "DEAD";
+  deadReason: "EXHAUSTED" | "ENDPOINT_DISABLED" | "BODY_EXPIRED" | null;
+  createdAt: string;
+  replayable: boolean;
+  lastAttempt: {
+    attempt: number;
+    succeeded: boolean;
+    statusCode: number | null;
+    errorClass: string | null;
+    durationMs: number;
+    attemptedAt: string;
+  } | null;
+  runCount: number;
+  runs: {
+    id: string;
+    createdAt: string;
+    publishedAt: string | null;
+    attempts: {
+      attempt: number;
+      succeeded: boolean;
+      statusCode: number | null;
+      errorClass: string | null;
+      durationMs: number;
+      attemptedAt: string;
+    }[];
+  }[];
+};
+
+/** `WebhookDeliveryReplay` — path parameters. */
+export type WebhookDeliveryReplayPathVars = WebhookDeliveryGetPathVars;
+
+/** `WebhookDeliveryReplay` — response `data`. */
+export type WebhookDeliveryReplayResponse = {
+  runId: string;
+};
+
+/** `WebhookEndpointReplay` — path parameters. */
+export type WebhookEndpointReplayPathVars = WebhookEndpointGetPathVars;
+
+/** `WebhookEndpointReplay` — request body. */
+export type WebhookEndpointReplayBody = {
+  from: string;
+  to: string;
+};
+
+/** `WebhookEndpointReplay` — response `data`. */
+export type WebhookEndpointReplayResponse = {
+  replayed: number;
+  expired: number;
+};
+
+/** `WebhookEndpointTest` — path parameters. */
+export type WebhookEndpointTestPathVars = WebhookEndpointGetPathVars;
+
+/** `WebhookEndpointTest` — request body. */
+export type WebhookEndpointTestBody = {
+  eventType: string;
+};
+
+/** `WebhookEndpointTest` — response `data`. */
+export type WebhookEndpointTestResponse = {
+  messageId: string;
+  deliveryId: string;
+};
+
 /** `WorkflowBatchExecute` — path parameters. */
 export type WorkflowBatchExecutePathVars = SkillsGetWorkflowPathVars;
 
@@ -11068,7 +11333,7 @@ export type WorkflowExecutionDiagnoseResponse = {
     running: number;
     skipped: number;
   };
-  nodes: V1RecursiveOutput3[];
+  nodes: V1RecursiveOutput4[];
 };
 
 /** `WorkflowExecutionGet` — path parameters. */
@@ -11378,7 +11643,7 @@ export type WorkflowOverviewGetAvailableVariablesPathVars = WorkflowNodeGetPathV
  * Not asserted equal to the contract at `$.variables[].children[]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
  */
 export type WorkflowOverviewGetAvailableVariablesResponse = {
-  variables: V1RecursiveOutput4[];
+  variables: V1RecursiveOutput5[];
 };
 
 /** `WorkflowOverviewGetOutputFormat` — path parameters. */

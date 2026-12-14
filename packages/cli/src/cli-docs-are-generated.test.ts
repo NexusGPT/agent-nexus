@@ -12,9 +12,9 @@
  * ever ran, and the hand-written copy is back.
  *
  * This spec is useless without the entry that turns its job on. In
- * `scripts/ci-affected.ts`, `content/` sits in `PATH_ONLY_PREFIXES` — classified,
+ * `scripts/ci-affected/path-classes.ts`, `content/` sits in `PATH_ONLY_PREFIXES` — classified,
  * so it never reaches the unclassified global fallback — and the `test_vitest`
- * rule names it directly:
+ * rule in `scripts/ci-affected/job-rules.ts` names it directly:
  *
  *     paths: ["content/"]
  *
@@ -22,9 +22,9 @@
  * of `collectVerifyErrors` reds `What changed` on a `PATH_ONLY_PREFIXES` entry
  * that no `JOB_RULES.paths` names, because such an entry is a silent ignore
  * wearing a classification's clothes — it would switch this file off while
- * looking deliberate. Read the pair off that file, never off this sentence:
+ * looking deliberate. Read the pair off those files, never off this sentence:
  *
- *     git grep -n 'PATH_ONLY_PREFIXES\|paths: \["content/"\]' -- scripts/ci-affected.ts
+ *     git grep -n 'PATH_ONLY_PREFIXES\|paths: \["content/"\]' -- scripts/ci-affected/
  *
  * If the `test_vitest` entry is ever removed, this file keeps passing forever by
  * never being run.

@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import {
+  MAIN_ACTIVITY_WINDOW,
   RELEASE_STALENESS_TOLERANCE_HOURS,
   releaseDeadline,
   resolveReleaseDeadline
@@ -70,34 +71,122 @@ describe("resolving the release from the monorepo", () => {
   const HISTORY = JSON.parse(
     fs.readFileSync(path.join(FIXTURES, "1.10.0-changelog-history.json"), "utf-8")
   ) as { sha: string }[];
-  const PULLS = JSON.parse(
-    fs.readFileSync(path.join(FIXTURES, "1.10.0-release-pulls.json"), "utf-8")
-  ) as unknown[];
   const REF = "c259672b55064b1a1eb85e2466b9652fb9025224";
   const HISTORY_PATH = `/commits?sha=${REF}&path=packages%2Fcli%2FCHANGELOG.md&per_page=30`;
+  const RELEASE = (HISTORY[0] as { sha: string }).sha;
+  const ACTIVITY_PATH = `/activity?ref=refs%2Fheads%2Fmain&per_page=${MAIN_ACTIVITY_WINDOW}`;
 
-  it("finds 1.10.0's release commit and #6931's merge, skipping the open #7342", async () => {
+  /**
+   * Six moves of `main`, newest first, shaped as the activity API answers. The
+   * release first arrives at index 3, stamped with #6931's real merge instant, so
+   * the resolved deadline must equal the recorded 1.10.0 one. Its neighbours are
+   * stamped so that an off-by-one in EITHER direction moves the deadline:
+   * index 2 (one too new) is a day later, so `merged − 6h` lands later; index 4
+   * (one too old, and not even carrying the release) is within 6h of the cut, so
+   * the deadline would collapse to the cut itself.
+   */
+  const MOVES = [
+    { after: "a".repeat(40), timestamp: "2026-10-09T10:00:00Z", holds: true },
+    { after: "b".repeat(40), timestamp: "2026-10-08T10:00:00Z", holds: true },
+    { after: "c".repeat(40), timestamp: "2026-10-07T07:16:48Z", holds: true },
+    { after: "d".repeat(40), timestamp: "2026-10-06T07:16:48Z", holds: true },
+    { after: "e".repeat(40), timestamp: "2026-10-05T03:00:00Z", holds: false },
+    { after: "f".repeat(40), timestamp: "2026-10-04T10:00:00Z", holds: false }
+  ];
+  const activity = (moves: typeof MOVES): unknown[] =>
+    moves.map((m) => ({
+      after: m.after,
+      before: "0".repeat(39) + "1",
+      timestamp: m.timestamp,
+      activity_type: "push",
+      actor: { login: "nbstr" }
+    }));
+  const compares = (moves: typeof MOVES): Record<string, unknown> =>
+    Object.fromEntries(
+      moves.map((m) => [
+        `/compare/${RELEASE}...${m.after}`,
+        { status: m.holds ? "ahead" : "behind" }
+      ])
+    );
+  const routes = (moves: typeof MOVES): Record<string, unknown> => ({
+    [HISTORY_PATH]: HISTORY,
+    [ACTIVITY_PATH]: activity(moves),
+    ...compares(moves)
+  });
+
+  it("dates the arrival at the EARLIEST move of main that carries the release", async () => {
+    // Must-fail: return `moves[hi]` instead of `moves[lo]`, or start the search one
+    // entry off, and the deadline moves by a day or collapses to the cut.
     const resolved = await resolveReleaseDeadline({
-      read: readerFor({ [HISTORY_PATH]: HISTORY, [`/commits/${HISTORY[0].sha}/pulls`]: PULLS }),
+      read: readerFor(routes(MOVES)),
       ref: REF,
-      now: new Date("2026-10-06T07:17:29Z")
+      now: new Date("2026-10-10T00:00:00Z")
     });
     expect(resolved.kind).toBe("ok");
     expect(resolved.kind === "ok" && resolved.deadline.at).toBe(DEADLINE_1_10_0.at);
+    expect(resolved.kind === "ok" && resolved.deadline.basis.join("\n")).toContain(
+      "main → dddddddddd"
+    );
+  });
+
+  it("uses now while the release has not reached main", async () => {
+    // Must-fail: read the arrival off any move without asking containment, and a
+    // release still on staging gets a fixed past deadline instead of now − 6h.
+    const notYet = MOVES.map((m) => ({ ...m, holds: false }));
+    const now = new Date("2026-10-10T00:00:00Z");
+    const resolved = await resolveReleaseDeadline({
+      read: readerFor(routes(notYet)),
+      ref: REF,
+      now
+    });
+    expect(resolved.kind === "ok" && resolved.deadline.at).toBe(
+      new Date(now.getTime() - RELEASE_STALENESS_TOLERANCE_HOURS * 3_600_000).toISOString()
+    );
+  });
+
+  it("is UNKNOWN, never the oldest move, when main held the release before the window", async () => {
+    // Must-fail: drop the oldest-move check and the search returns moves[n-1] as
+    // the arrival — a guessed date that can wave a stale bundle through.
+    const always = MOVES.map((m) => ({ ...m, holds: true }));
+    const resolved = await resolveReleaseDeadline({
+      read: readerFor(routes(always)),
+      ref: REF,
+      now: new Date()
+    });
+    expect(resolved).toMatchObject({ kind: "unknown", code: "MAIN_ARRIVAL_OUT_OF_WINDOW" });
+  });
+
+  it("is UNKNOWN when a containment read mid-search does not answer", async () => {
+    // Must-fail: treat an unreadable compare as `no` and the search settles on a
+    // wrong move silently. The midpoint of six moves is index 2, unstubbed here.
+    const missing = `/compare/${RELEASE}...${"c".repeat(40)}`;
+    const route = Object.fromEntries(Object.entries(routes(MOVES)).filter(([k]) => k !== missing));
+    const resolved = await resolveReleaseDeadline({
+      read: readerFor(route),
+      ref: REF,
+      now: new Date()
+    });
+    expect(resolved).toMatchObject({ kind: "unknown", code: "MAIN_CONTAINMENT_UNREADABLE" });
+  });
+
+  it("is UNKNOWN when main's activity does not answer", async () => {
+    const resolved = await resolveReleaseDeadline({
+      read: readerFor({ [HISTORY_PATH]: HISTORY }),
+      ref: REF,
+      now: new Date()
+    });
+    expect(resolved).toMatchObject({ kind: "unknown", code: "MAIN_ACTIVITY_UNREADABLE" });
   });
 
   it("skips a changelog commit that is not a release", async () => {
     const handEdit = {
-      sha: "f".repeat(40),
+      sha: "9".repeat(40),
       commit: { message: "docs(cli): fix a typo", committer: { date: "2026-10-06T00:00:00Z" } }
     };
     const resolved = await resolveReleaseDeadline({
-      read: readerFor({
-        [HISTORY_PATH]: [handEdit, ...HISTORY],
-        [`/commits/${HISTORY[0].sha}/pulls`]: PULLS
-      }),
+      read: readerFor({ ...routes(MOVES), [HISTORY_PATH]: [handEdit, ...HISTORY] }),
       ref: REF,
-      now: new Date()
+      now: new Date("2026-10-10T00:00:00Z")
     });
     expect(resolved.kind === "ok" && resolved.deadline.at).toBe(DEADLINE_1_10_0.at);
   });
@@ -109,15 +198,6 @@ describe("resolving the release from the monorepo", () => {
       now: new Date()
     });
     expect(resolved).toMatchObject({ kind: "unknown", code: "RELEASE_NOT_FOUND" });
-  });
-
-  it("is UNKNOWN when the pull request lookup does not answer", async () => {
-    const resolved = await resolveReleaseDeadline({
-      read: readerFor({ [HISTORY_PATH]: HISTORY }),
-      ref: REF,
-      now: new Date()
-    });
-    expect(resolved).toMatchObject({ kind: "unknown", code: "RELEASE_PR_UNREADABLE" });
   });
 });
 

@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 518 routes across 64 contract files,
+// One method per Public API v1 route, 532 routes across 65 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -3386,6 +3386,107 @@ export class V1Vibe extends V1Resource {
   }
 }
 
+/** Generated from `ZWebhookEndpoints` (`contract/webhook-endpoints.ts`). Mounted at `client.v1.webhookEndpoints`. */
+export class V1WebhookEndpoints extends V1Resource {
+  /**
+   * `GET /public/v1/webhook-event-types` — contract route `WebhookEventTypeList`.
+   */
+  async webhookEventTypeList(): Promise<T.WebhookEventTypeListResponse> {
+    return this.http.request<T.WebhookEventTypeListResponse>("GET", "/webhook-event-types", this.with());
+  }
+
+  /**
+   * `POST /public/v1/webhook-endpoints` — contract route `WebhookEndpointCreate`.
+   */
+  async webhookEndpointCreate(body: T.WebhookEndpointCreateBody): Promise<T.WebhookEndpointCreateResponse> {
+    return this.http.request<T.WebhookEndpointCreateResponse>("POST", "/webhook-endpoints", this.with({ body }));
+  }
+
+  /**
+   * `GET /public/v1/webhook-endpoints` — contract route `WebhookEndpointList`.
+   */
+  async webhookEndpointList(params?: T.WebhookEndpointListParams): Promise<T.WebhookEndpointListResponse> {
+    return this.http.request<T.WebhookEndpointListResponse>("GET", "/webhook-endpoints", this.with({ query: toQuery(params) }));
+  }
+
+  /**
+   * `GET /public/v1/webhook-endpoints/:endpointId` — contract route `WebhookEndpointGet`.
+   */
+  async webhookEndpointGet(endpointId: string): Promise<T.WebhookEndpointGetResponse> {
+    return this.http.request<T.WebhookEndpointGetResponse>("GET", `/webhook-endpoints/${encodeURIComponent(endpointId)}`, this.with());
+  }
+
+  /**
+   * `PATCH /public/v1/webhook-endpoints/:endpointId` — contract route `WebhookEndpointUpdate`.
+   */
+  async webhookEndpointUpdate(endpointId: string, body?: T.WebhookEndpointUpdateBody): Promise<T.WebhookEndpointUpdateResponse> {
+    return this.http.request<T.WebhookEndpointUpdateResponse>("PATCH", `/webhook-endpoints/${encodeURIComponent(endpointId)}`, this.with({ body }));
+  }
+
+  /**
+   * `DELETE /public/v1/webhook-endpoints/:endpointId` — contract route `WebhookEndpointDelete`.
+   */
+  async webhookEndpointDelete(endpointId: string): Promise<T.WebhookEndpointDeleteResponse> {
+    return this.http.request<T.WebhookEndpointDeleteResponse>("DELETE", `/webhook-endpoints/${encodeURIComponent(endpointId)}`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/webhook-endpoints/:endpointId/enable` — contract route `WebhookEndpointEnable`.
+   */
+  async webhookEndpointEnable(endpointId: string, body?: T.WebhookEndpointEnableBody): Promise<T.WebhookEndpointEnableResponse> {
+    return this.http.request<T.WebhookEndpointEnableResponse>("POST", `/webhook-endpoints/${encodeURIComponent(endpointId)}/enable`, this.with({ body }));
+  }
+
+  /**
+   * `POST /public/v1/webhook-endpoints/:endpointId/disable` — contract route `WebhookEndpointDisable`.
+   */
+  async webhookEndpointDisable(endpointId: string, body?: T.WebhookEndpointDisableBody): Promise<T.WebhookEndpointDisableResponse> {
+    return this.http.request<T.WebhookEndpointDisableResponse>("POST", `/webhook-endpoints/${encodeURIComponent(endpointId)}/disable`, this.with({ body }));
+  }
+
+  /**
+   * `POST /public/v1/webhook-endpoints/:endpointId/rotate-secret` — contract route `WebhookEndpointRotateSecret`.
+   */
+  async webhookEndpointRotateSecret(endpointId: string, body?: T.WebhookEndpointRotateSecretBody): Promise<T.WebhookEndpointRotateSecretResponse> {
+    return this.http.request<T.WebhookEndpointRotateSecretResponse>("POST", `/webhook-endpoints/${encodeURIComponent(endpointId)}/rotate-secret`, this.with({ body }));
+  }
+
+  /**
+   * `GET /public/v1/webhook-endpoints/:endpointId/deliveries` — contract route `WebhookDeliveryList`.
+   */
+  async webhookDeliveryList(endpointId: string, params?: T.WebhookDeliveryListParams): Promise<T.WebhookDeliveryListResponse> {
+    return this.http.request<T.WebhookDeliveryListResponse>("GET", `/webhook-endpoints/${encodeURIComponent(endpointId)}/deliveries`, this.with({ query: toQuery(params) }));
+  }
+
+  /**
+   * `GET /public/v1/webhook-endpoints/:endpointId/deliveries/:deliveryId` — contract route `WebhookDeliveryGet`.
+   */
+  async webhookDeliveryGet(endpointId: string, deliveryId: string): Promise<T.WebhookDeliveryGetResponse> {
+    return this.http.request<T.WebhookDeliveryGetResponse>("GET", `/webhook-endpoints/${encodeURIComponent(endpointId)}/deliveries/${encodeURIComponent(deliveryId)}`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/webhook-endpoints/:endpointId/deliveries/:deliveryId/replay` — contract route `WebhookDeliveryReplay`.
+   */
+  async webhookDeliveryReplay(endpointId: string, deliveryId: string): Promise<T.WebhookDeliveryReplayResponse> {
+    return this.http.request<T.WebhookDeliveryReplayResponse>("POST", `/webhook-endpoints/${encodeURIComponent(endpointId)}/deliveries/${encodeURIComponent(deliveryId)}/replay`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/webhook-endpoints/:endpointId/replay` — contract route `WebhookEndpointReplay`.
+   */
+  async webhookEndpointReplay(endpointId: string, body: T.WebhookEndpointReplayBody): Promise<T.WebhookEndpointReplayResponse> {
+    return this.http.request<T.WebhookEndpointReplayResponse>("POST", `/webhook-endpoints/${encodeURIComponent(endpointId)}/replay`, this.with({ body }));
+  }
+
+  /**
+   * `POST /public/v1/webhook-endpoints/:endpointId/test` — contract route `WebhookEndpointTest`.
+   */
+  async webhookEndpointTest(endpointId: string, body: T.WebhookEndpointTestBody): Promise<T.WebhookEndpointTestResponse> {
+    return this.http.request<T.WebhookEndpointTestResponse>("POST", `/webhook-endpoints/${encodeURIComponent(endpointId)}/test`, this.with({ body }));
+  }
+}
+
 /** Generated from `ZWorkflowBatch` (`contract/workflow-batch.ts`). Mounted at `client.v1.workflowBatch`. */
 export class V1WorkflowBatch extends V1Resource {
   /**
@@ -3971,6 +4072,8 @@ export class V1Api {
   readonly vault: V1Vault;
   /** 1 route(s) from `contract/vibe.ts`. */
   readonly vibe: V1Vibe;
+  /** 14 route(s) from `contract/webhook-endpoints.ts`. */
+  readonly webhookEndpoints: V1WebhookEndpoints;
   /** 1 route(s) from `contract/workflow-batch.ts`. */
   readonly workflowBatch: V1WorkflowBatch;
   /** 3 route(s) from `contract/workflow-builder.ts`. */
@@ -4051,6 +4154,7 @@ export class V1Api {
     this.userGroups = new V1UserGroups(http, defaults);
     this.vault = new V1Vault(http, defaults);
     this.vibe = new V1Vibe(http, defaults);
+    this.webhookEndpoints = new V1WebhookEndpoints(http, defaults);
     this.workflowBatch = new V1WorkflowBatch(http, defaults);
     this.workflowBuilder = new V1WorkflowBuilder(http, defaults);
     this.workflowEdges = new V1WorkflowEdges(http, defaults);

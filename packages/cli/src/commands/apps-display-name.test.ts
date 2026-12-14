@@ -180,6 +180,15 @@ describe("apps get — the Display name row", () => {
     expect(displayRow(await drive(["apps", "get", APP_ID]))).toContain("Customer Portal");
   });
 
+  // Red if this row falls back to the slug on null: `Name` already prints the
+  // slug, so the row would hide that no label is set.
+  it("prints none, never the slug, for an app with no label", async () => {
+    serve({ app: { ...APP, displayName: null }, deployability: "DEPLOYABLE", gitProject: null });
+    const row = displayRow(await drive(["apps", "get", APP_ID]));
+    expect(row).toContain("none");
+    expect(row).not.toContain("greeter");
+  });
+
   // Red if `formatDisplayName` merges undefined into null: an older server
   // that never sent the key would be reported as having no label.
   it("an absent key is unreported, never none", async () => {

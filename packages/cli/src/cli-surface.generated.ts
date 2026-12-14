@@ -12,13 +12,13 @@ import type { SurfaceLeaf } from "./cli-surface.model";
  *
  * ── THE TREE TODAY ──────────────────────────────────────────────────────────
  *
- * 1283 command nodes; 1119 invocable leaves; 57 top-level commands — 57 visible, 0 hidden.
+ * 1298 command nodes; 1133 invocable leaves; 57 top-level commands — 57 visible, 0 hidden.
  * Leaves with no root-program binding: none.
  *
- *   tier         1051 STABLE, 68 UNSTABLE
- *   disposition  28 never-execute, 1024 registration-only, 62 safe, 5 safe-with-fixture
- *   --yes        121 destructive — 121 confirmable
- *   --json       486 answered, 633 abstain
+ *   tier         1065 STABLE, 68 UNSTABLE
+ *   disposition  28 never-execute, 1038 registration-only, 62 safe, 5 safe-with-fixture
+ *   --yes        124 destructive — 124 confirmable
+ *   --json       486 answered, 647 abstain
  *
  * ── THE TIER IS ABOUT THE PATH AND THE REQUIRED POSITIONALS ─────────────────
  *
@@ -1057,6 +1057,20 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "v1 vault secret-list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "fde8839ac230" },
   { path: "v1 vault secret-put", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<provider>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "7f4970402ef6" },
   { path: "v1 vibe register-app-as-tool", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<app-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "d58cb0c155d7" },
+  { path: "v1 webhook-endpoints create", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "3cbe21011bb9" },
+  { path: "v1 webhook-endpoints delete", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<endpoint-id>"], flags: ["--yes"], aliases: [], hidden: false, confirm: "confirmable", json: "(abstains)", shape: "4e72d9326ef9" },
+  { path: "v1 webhook-endpoints disable", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<endpoint-id>"], flags: ["--yes", "--body <json>"], aliases: [], hidden: false, confirm: "confirmable", json: "(abstains)", shape: "5fed1e6a5ef1" },
+  { path: "v1 webhook-endpoints enable", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<endpoint-id>"], flags: ["--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "9938890e54c6" },
+  { path: "v1 webhook-endpoints get", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<endpoint-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "b8f639a028e1" },
+  { path: "v1 webhook-endpoints list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["--status <value> {ACTIVE|DISABLED}", "--limit <number>", "--cursor <value>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "9e607fe3d284" },
+  { path: "v1 webhook-endpoints replay", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<endpoint-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "ebfaee02f521" },
+  { path: "v1 webhook-endpoints rotate-secret", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<endpoint-id>"], flags: ["--yes", "--body <json>"], aliases: [], hidden: false, confirm: "confirmable", json: "(abstains)", shape: "400ba1fda67e" },
+  { path: "v1 webhook-endpoints test", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<endpoint-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "a858892c7e31" },
+  { path: "v1 webhook-endpoints update", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<endpoint-id>"], flags: ["--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "5413acd88646" },
+  { path: "v1 webhook-endpoints webhook-delivery-get", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<endpoint-id>", "<delivery-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "a51cdef9524c" },
+  { path: "v1 webhook-endpoints webhook-delivery-list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<endpoint-id>"], flags: ["--status <value> {PENDING|DELIVERED|DEAD}", "--from <value>", "--to <value>", "--limit <number>", "--cursor <value>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "c3a6d667021a" },
+  { path: "v1 webhook-endpoints webhook-delivery-replay", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<endpoint-id>", "<delivery-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "ad49ae52bc4f" },
+  { path: "v1 webhook-endpoints webhook-event-type-list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "78bcb7e710d4" },
   { path: "v1 workflow-batch execute", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<workflow-id>"], flags: ["--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "022d7be8a205" },
   { path: "v1 workflow-builder get-node-type-schema", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<node-type>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "233c655e4ac0" },
   { path: "v1 workflow-builder list-node-types", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "eb292d2ab2e8" },

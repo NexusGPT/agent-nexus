@@ -25,7 +25,7 @@ import {
  *
  * A spec asserting over `dist/` would have to skip when the package has not been
  * built, and a skipped arm is indistinguishable from a passing one — the same
- * reasoning `scripts/assert-declarations.mjs` gives for being a build step
+ * reasoning `packages/config/scripts/assert-declarations.mjs` gives for being a build step
  * rather than a test. This asks the question the build can only answer
  * downstream of, and needs nothing on disk but the sources.
  *

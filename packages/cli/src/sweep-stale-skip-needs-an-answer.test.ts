@@ -104,14 +104,20 @@ beforeAll(async () => {
     .map(({ path, route }) => `${path}\t${route}`)
     .join("\n");
 
-  // ANSWERED: no `STUB_SKIP_LEAVES` at all, so every declared skip's leaf comes
-  // back as a clean document — the opt-out has lifted, which is the news the
-  // mechanism exists to deliver.
-  outcomes.set("answered", await runSweep({}));
-
-  // OUTAGE: every declared skip's leaf fails with something that is NOT the
-  // policy sentence, which is what a 503 is to `is_policy_refusal`.
-  outcomes.set("outage", await runSweep({ STUB_FAIL_LEAVES: declaredSkips.join("\n") }));
+  // Both sweeps at once: independent children, each reading only its own
+  // environment. In series this file's wall was their SUM — 104s and 158s of
+  // `Tests: Vitest [3/3]` in runs 49103323867 and 49101617016.
+  const [answered, outage] = await Promise.all([
+    // ANSWERED: no `STUB_SKIP_LEAVES` at all, so every declared skip's leaf comes
+    // back as a clean document — the opt-out has lifted, which is the news the
+    // mechanism exists to deliver.
+    runSweep({}),
+    // OUTAGE: every declared skip's leaf fails with something that is NOT the
+    // policy sentence, which is what a 503 is to `is_policy_refusal`.
+    runSweep({ STUB_FAIL_LEAVES: declaredSkips.join("\n") })
+  ]);
+  outcomes.set("answered", answered);
+  outcomes.set("outage", outage);
 }, 900_000);
 
 const outcome = (key: string): Outcome => {

@@ -1,5 +1,38 @@
 # @agent-nexus/cli
 
+## 3.4.0
+### Minor Changes
+
+- 2c6612e: An organization can manage the URLs it is told its events at, over the Public API v1
+  
+  Nine routes: `GET /webhook-event-types`, and `POST`, `GET`, `GET /:endpointId`,
+  `PATCH /:endpointId`, `DELETE /:endpointId`, `POST /:endpointId/enable`,
+  `POST /:endpointId/disable` and `POST /:endpointId/rotate-secret` under `/webhook-endpoints`.
+  The feature is off until Nexus turns it on for an organization (`403 FEATURE_NOT_ENABLED`), and
+  every route but the event types needs a key with the org:admin role.
+  
+  - `@nexus/types`: the `WebhookEventTypeList` and `WebhookEndpoint*` descriptors with their
+    schemas, `WEBHOOK_ENDPOINT_V1_ERROR_CODES`, the scopes `webhook_endpoints:read` and
+    `webhook_endpoints:write`, the `outbound_webhooks` feature flag and the `webhook_endpoint.*`
+    audit events. No existing scope implies the two new ones; a wildcard reaches them.
+  - `@agent-nexus/sdk`: the generated `client.v1.webhookEndpoints` methods. Only
+    `webhookEndpointCreate` and `webhookEndpointRotateSecret` answer with a signing secret, and
+    each shows it once.
+  - `@agent-nexus/cli`: the generated `nexus v1 webhook-endpoints` commands.
+- bf85e23: An organization can read what became of its webhook events, send failed ones again, and send a test
+  
+  Five routes under `/webhook-endpoints/:endpointId`: `GET deliveries`, `GET deliveries/:deliveryId`
+  (with every attempt of every run), `POST deliveries/:deliveryId/replay`, `POST replay` with
+  `{ from, to }` (31 days at most), and `POST test` with `{ eventType }`, which sends a sample body
+  marked `test: true`. Behind the `outbound_webhooks` flag and the org:admin role, as the endpoint
+  routes are.
+  
+  - `@nexus/types`: the `WebhookDelivery*`, `WebhookEndpointReplay` and `WebhookEndpointTest`
+    descriptors, their schemas, `WEBHOOK_DELIVERY_V1_ERROR_CODES` and three `webhook_endpoint.*`
+    audit events. The scopes' consent text names the new doors.
+  - `@agent-nexus/sdk`: the generated `client.v1.webhookEndpoints` methods for the five routes.
+  - `@agent-nexus/cli`: the generated `nexus v1 webhook-endpoints` commands for them.
+
 ## 3.3.1
 ### Patch Changes
 

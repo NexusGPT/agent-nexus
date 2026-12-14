@@ -2614,6 +2614,104 @@ export type V1ResponseAssertions = [
   // CallLiveList  GET /public/v1/calls/live  ->  client.v1.calls.callLiveList()  (generated)
   Expect<
     Equals<ResponseOf<"CallLiveList">, MethodResult<NexusClient["v1"]["calls"]["callLiveList"]>>
+  >,
+  // WebhookEventTypeList  GET /public/v1/webhook-event-types  ->  client.v1.webhookEndpoints.webhookEventTypeList()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WebhookEventTypeList">,
+      MethodResult<NexusClient["v1"]["webhookEndpoints"]["webhookEventTypeList"]>
+    >
+  >,
+  // WebhookEndpointCreate  POST /public/v1/webhook-endpoints  ->  client.v1.webhookEndpoints.webhookEndpointCreate()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WebhookEndpointCreate">,
+      MethodResult<NexusClient["v1"]["webhookEndpoints"]["webhookEndpointCreate"]>
+    >
+  >,
+  // WebhookEndpointList  GET /public/v1/webhook-endpoints  ->  client.v1.webhookEndpoints.webhookEndpointList()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WebhookEndpointList">,
+      MethodResult<NexusClient["v1"]["webhookEndpoints"]["webhookEndpointList"]>
+    >
+  >,
+  // WebhookEndpointGet  GET /public/v1/webhook-endpoints/:endpointId  ->  client.v1.webhookEndpoints.webhookEndpointGet()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WebhookEndpointGet">,
+      MethodResult<NexusClient["v1"]["webhookEndpoints"]["webhookEndpointGet"]>
+    >
+  >,
+  // WebhookEndpointUpdate  PATCH /public/v1/webhook-endpoints/:endpointId  ->  client.v1.webhookEndpoints.webhookEndpointUpdate()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WebhookEndpointUpdate">,
+      MethodResult<NexusClient["v1"]["webhookEndpoints"]["webhookEndpointUpdate"]>
+    >
+  >,
+  // WebhookEndpointDelete  DELETE /public/v1/webhook-endpoints/:endpointId  ->  client.v1.webhookEndpoints.webhookEndpointDelete()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WebhookEndpointDelete">,
+      MethodResult<NexusClient["v1"]["webhookEndpoints"]["webhookEndpointDelete"]>
+    >
+  >,
+  // WebhookEndpointEnable  POST /public/v1/webhook-endpoints/:endpointId/enable  ->  client.v1.webhookEndpoints.webhookEndpointEnable()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WebhookEndpointEnable">,
+      MethodResult<NexusClient["v1"]["webhookEndpoints"]["webhookEndpointEnable"]>
+    >
+  >,
+  // WebhookEndpointDisable  POST /public/v1/webhook-endpoints/:endpointId/disable  ->  client.v1.webhookEndpoints.webhookEndpointDisable()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WebhookEndpointDisable">,
+      MethodResult<NexusClient["v1"]["webhookEndpoints"]["webhookEndpointDisable"]>
+    >
+  >,
+  // WebhookEndpointRotateSecret  POST /public/v1/webhook-endpoints/:endpointId/rotate-secret  ->  client.v1.webhookEndpoints.webhookEndpointRotateSecret()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WebhookEndpointRotateSecret">,
+      MethodResult<NexusClient["v1"]["webhookEndpoints"]["webhookEndpointRotateSecret"]>
+    >
+  >,
+  // WebhookDeliveryList  GET /public/v1/webhook-endpoints/:endpointId/deliveries  ->  client.v1.webhookEndpoints.webhookDeliveryList()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WebhookDeliveryList">,
+      MethodResult<NexusClient["v1"]["webhookEndpoints"]["webhookDeliveryList"]>
+    >
+  >,
+  // WebhookDeliveryGet  GET /public/v1/webhook-endpoints/:endpointId/deliveries/:deliveryId  ->  client.v1.webhookEndpoints.webhookDeliveryGet()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WebhookDeliveryGet">,
+      MethodResult<NexusClient["v1"]["webhookEndpoints"]["webhookDeliveryGet"]>
+    >
+  >,
+  // WebhookDeliveryReplay  POST /public/v1/webhook-endpoints/:endpointId/deliveries/:deliveryId/replay  ->  client.v1.webhookEndpoints.webhookDeliveryReplay()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WebhookDeliveryReplay">,
+      MethodResult<NexusClient["v1"]["webhookEndpoints"]["webhookDeliveryReplay"]>
+    >
+  >,
+  // WebhookEndpointReplay  POST /public/v1/webhook-endpoints/:endpointId/replay  ->  client.v1.webhookEndpoints.webhookEndpointReplay()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WebhookEndpointReplay">,
+      MethodResult<NexusClient["v1"]["webhookEndpoints"]["webhookEndpointReplay"]>
+    >
+  >,
+  // WebhookEndpointTest  POST /public/v1/webhook-endpoints/:endpointId/test  ->  client.v1.webhookEndpoints.webhookEndpointTest()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WebhookEndpointTest">,
+      MethodResult<NexusClient["v1"]["webhookEndpoints"]["webhookEndpointTest"]>
+    >
   >
 ];
 
@@ -3115,7 +3213,21 @@ const GATED_ROUTES = [
   "SkillFolderRemoveIcon",
   "CatalogModelList",
   "CatalogModelGet",
-  "CallLiveList"
+  "CallLiveList",
+  "WebhookEventTypeList",
+  "WebhookEndpointCreate",
+  "WebhookEndpointList",
+  "WebhookEndpointGet",
+  "WebhookEndpointUpdate",
+  "WebhookEndpointDelete",
+  "WebhookEndpointEnable",
+  "WebhookEndpointDisable",
+  "WebhookEndpointRotateSecret",
+  "WebhookDeliveryList",
+  "WebhookDeliveryGet",
+  "WebhookDeliveryReplay",
+  "WebhookEndpointReplay",
+  "WebhookEndpointTest"
 ] as const;
 
 /**
@@ -3965,7 +4077,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 481;
+const GATED_ROUTE_COUNT = 495;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

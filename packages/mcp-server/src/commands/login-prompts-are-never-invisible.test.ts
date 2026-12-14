@@ -223,7 +223,7 @@ const DEADLINE_MS = 2_000;
  *   1. `@nexus/types-testing` is `workspace:*` and appears in NEITHER
  *      `MIRROR_PACKAGES` ("cli sdk mcp-server") nor `MIRROR_SUPPORT_PACKAGES`
  *      ("vibe-app-vendoring") in `.github/workflows/mirror-public-packages.yml`.
- *      So `classifyManifest` in `scripts/_lib/mirror-manifests.mjs` puts it in
+ *      So `classifyManifest` in `packages/config/lib/mirror-manifests.mjs` puts it in
  *      `strip`, and the mirrored manifest loses the entry.
  *   2. It is 404 on the npm registry, so the mirror's install cannot recover it
  *      from there either. Control: `@agent-nexus/mcp-server` is 200.

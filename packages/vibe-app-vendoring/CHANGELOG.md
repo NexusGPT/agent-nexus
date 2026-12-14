@@ -1,5 +1,10 @@
 # @nexus/vibe-app-vendoring
 
+## 0.2.1
+### Patch Changes
+
+- a136eb4: The published manifest declares `@nexus/config` as a devDependency, because the `build` script now runs that package's `assert-declarations` bin. Nothing a consumer installs or imports changes.
+
 ## 0.2.0
 ### Minor Changes
 

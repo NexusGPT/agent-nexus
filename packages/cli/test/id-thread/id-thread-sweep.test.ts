@@ -35,7 +35,7 @@ import { typeStrippedScriptArgv } from "../../src/type-stripped-script";
  * function cannot: that the runner is WIRED to it, that the process exit codes
  * are what the contract says, and that the counts reach the report.
  *
- * Each case spawns the real sweep against the fake binary — about 3.7s, and 0.65s
+ * Each world spawns the real sweep against the fake binary — about 3.7s, and 0.65s
  * for the preflight case, which refuses before running any leaf. The sweep runs
  * under Node's own type stripping, not `tsx`:
  * `scripts/type-stripping/type-stripped-script.ts` at the repo root holds the
@@ -78,10 +78,10 @@ import { typeStrippedScriptArgv } from "../../src/type-stripped-script";
  *
  * ✅ ONE ARM PER `it` IS THE ONLY SHAPE THAT SAYS WHICH PROPERTY SURVIVED, AND
  * HERE IT COSTS NOTHING. The stated price of this cure is re-running the setup
- * per block, which would be real at this file's ~4s process spawn; hoisting the
- * spawn into one `beforeAll` per `describe` pays it ONCE, so N `it`s cost one
- * sweep exactly as the single block did. The spawn count is unchanged by this
- * shape — only the number of results it reports.
+ * per block, which would be real at this file's ~4s process spawn; each
+ * `describe` reads ONE stored sweep, so N `it`s cost one sweep exactly as the
+ * single block did — only the number of results it reports changes.
+ * `scheduleSweep` below owns where and when those sweeps run.
  *
  * `expect.soft` was the cheaper candidate and is refused: it does not exist
  * under jest, so the shape would not transfer to `apps/backend`; it does not
@@ -227,21 +227,109 @@ function provisionedOf(stdout: string): {
   return { provisioned: Number(line[1]), executable: Number(line[2]), floor: Number(line[3]) };
 }
 
-/** Hook budget for a `describe` whose `beforeAll` spawns ONE sweep. `hookTimeout`
- * is its own budget and does not inherit a case's, so every hook states it. */
-const ONE_SWEEP = 60_000;
-/** Two sweeps in one hook, or a sweep whose fixture writes a state directory. */
-const SLOW_SWEEP = 90_000;
+/**
+ * EVERY SWEEP THIS FILE NEEDS, DECLARED AT COLLECTION AND RUN ONCE, FOUR AT A TIME.
+ *
+ * Each `describe` registers the world it reads with {@link scheduleSweep} in its
+ * body, which vitest runs while collecting, so by the time the file-level
+ * `beforeAll` below starts the whole set is known. That hook runs the set with
+ * {@link SWEEP_CONCURRENCY} children in flight, and each `describe`'s own
+ * `beforeAll` then only awaits its stored result.
+ *
+ * It used to be one serial `await sweep(...)` per `beforeAll`, which made this
+ * file's wall the SUM of sixteen sweeps — 328s and 526s of `Tests: Vitest [3/3]`
+ * in CI runs 49103323867 and 49101617016, the longest file in the package. The
+ * spawns are async (see the file header), so running them side by side leaves the
+ * worker's loop as free as running them one after another.
+ *
+ * Two worlds were spawned twice — the total outage (`FAKE_MODE=empty`) and the
+ * below-floor run — once by the `describe` that is about them and again by the
+ * one comparing them. A stateless world is keyed by its environment and runs once;
+ * a world with a state directory is never shared, because its first read MUTATES
+ * that directory, so each registration gets its own `mkdtemp`.
+ *
+ * WHAT A FAILURE LOOKS LIKE. The file-level hook settles every sweep and never
+ * throws, so one sweep that cannot start reds only the `describe` reading it —
+ * the same blast radius the per-`describe` hook had. A sweep that hangs is bounded
+ * by {@link ALL_SWEEPS}, and then every case in the file reds, naming that hook.
+ *
+ * debt: ALL_SWEEPS bounds the set as a whole rather than each sweep, so one hung
+ *       sweep is reported against the hook and not against its `describe`.
+ *       Upgrade trigger: a hang here that cannot be attributed from the log.
+ */
+const SWEEP_CONCURRENCY = 4;
+/** The file-level hook's budget: the whole set, under a loaded runner. */
+const ALL_SWEEPS = 900_000;
+/** A `describe`'s hook only reads a settled promise. */
+const READ_STORED = 10_000;
+
+interface Registered {
+  readonly env: Readonly<Record<string, string>>;
+  /** Present when the world needs a fresh `FAKE_STATE_DIR`; never shared. */
+  readonly statePrefix: string | undefined;
+  result: Promise<Run> | undefined;
+}
+
+const registered = new Map<string, Registered>();
+
+/**
+ * Register one world and return the reader for its run. Call it in a `describe`
+ * BODY, never in a hook: the file-level hook starts only what was registered
+ * before it ran.
+ */
+function scheduleSweep(
+  env: Readonly<Record<string, string>>,
+  statePrefix?: string
+): () => Promise<Run> {
+  const key = statePrefix === undefined ? JSON.stringify(env) : `${statePrefix}#${registered.size}`;
+  let entry = registered.get(key);
+  if (entry === undefined) {
+    entry = { env, statePrefix, result: undefined };
+    registered.set(key, entry);
+  }
+  const stored = entry;
+  return () => {
+    if (stored.result === undefined) {
+      throw new Error(
+        `the sweep for ${key} was never started — the file-level hook did not reach it`
+      );
+    }
+    return stored.result;
+  };
+}
+
+async function launch(entry: Registered): Promise<Run> {
+  if (entry.statePrefix === undefined) return sweep(entry.env);
+  return sweep({ ...entry.env, FAKE_STATE_DIR: mkdtempSync(join(tmpdir(), entry.statePrefix)) });
+}
+
+beforeAll(async () => {
+  const queue = [...registered.values()];
+  const lane = async (): Promise<void> => {
+    for (let entry = queue.shift(); entry !== undefined; entry = queue.shift()) {
+      entry.result = launch(entry);
+      // Settled here so a rejection is never unhandled; the `describe` that reads
+      // this entry re-throws it in its own hook.
+      await entry.result.then(
+        () => undefined,
+        () => undefined
+      );
+    }
+  };
+  await Promise.all(Array.from({ length: SWEEP_CONCURRENCY }, lane));
+}, ALL_SWEEPS);
 
 describe("the id-thread sweep, end to end", () => {
   describe("when everything answers", () => {
     let run: Run;
     let summary: ReturnType<typeof counts>;
 
+    const stored = scheduleSweep({ FAKE_MODE: "normal" });
+
     beforeAll(async () => {
-      run = await sweep({ FAKE_MODE: "normal" });
+      run = await stored();
       summary = counts(run.stdout);
-    }, ONE_SWEEP);
+    }, READ_STORED);
 
     it("exits 0", () => {
       expect(run.code).toBe(0);
@@ -285,10 +373,12 @@ describe("the id-thread sweep, end to end", () => {
     let run: Run;
     let summary: ReturnType<typeof counts>;
 
+    const stored = scheduleSweep({ FAKE_MODE: "badshape" });
+
     beforeAll(async () => {
-      run = await sweep({ FAKE_MODE: "badshape" });
+      run = await stored();
       summary = counts(run.stdout);
-    }, ONE_SWEEP);
+    }, READ_STORED);
 
     it("exits 1", () => {
       expect(run.code).toBe(1);
@@ -309,10 +399,12 @@ describe("the id-thread sweep, end to end", () => {
     let run: Run;
     let summary: ReturnType<typeof counts>;
 
+    const stored = scheduleSweep({ FAKE_MODE: "empty" });
+
     beforeAll(async () => {
-      run = await sweep({ FAKE_MODE: "empty" });
+      run = await stored();
       summary = counts(run.stdout);
-    }, ONE_SWEEP);
+    }, READ_STORED);
 
     it("exits 7", () => {
       expect(run.code).toBe(7);
@@ -345,9 +437,11 @@ describe("the id-thread sweep, end to end", () => {
     // reason.
     let run: Run;
 
+    const stored = scheduleSweep({ FAKE_MODE: "unreachable" });
+
     beforeAll(async () => {
-      run = await sweep({ FAKE_MODE: "unreachable" });
-    }, ONE_SWEEP);
+      run = await stored();
+    }, READ_STORED);
 
     it("exits 4", () => {
       expect(run.code).toBe(4);
@@ -370,13 +464,15 @@ describe("the id-thread sweep, end to end", () => {
     let run: Run;
     let summary: ReturnType<typeof counts>;
 
+    const stored = scheduleSweep({
+      FAKE_MODE: "normal",
+      FAKE_REFUSE_LEAVES: "asset get:5:CLI_INVALID_ARGUMENTS,collection get:5:VALIDATION_ERROR"
+    });
+
     beforeAll(async () => {
-      run = await sweep({
-        FAKE_MODE: "normal",
-        FAKE_REFUSE_LEAVES: "asset get:5:CLI_INVALID_ARGUMENTS,collection get:5:VALIDATION_ERROR"
-      });
+      run = await stored();
       summary = counts(run.stdout);
-    }, ONE_SWEEP);
+    }, READ_STORED);
 
     it("exits 1", () => {
       expect(run.code).toBe(1);
@@ -432,15 +528,18 @@ describe("a row deleted between the list call and the read", () => {
     let run: Run;
     let summary: ReturnType<typeof counts>;
 
-    beforeAll(async () => {
-      const state = mkdtempSync(join(tmpdir(), "id-thread-race-"));
-      run = await sweep({
+    const stored = scheduleSweep(
+      {
         FAKE_MODE: "normal",
-        FAKE_VANISH_PRODUCERS: "agent list",
-        FAKE_STATE_DIR: state
-      });
+        FAKE_VANISH_PRODUCERS: "agent list"
+      },
+      "id-thread-race-"
+    );
+
+    beforeAll(async () => {
+      run = await stored();
       summary = counts(run.stdout);
-    }, SLOW_SWEEP);
+    }, READ_STORED);
 
     it("exits 0", () => {
       expect(run.code).toBe(0);
@@ -484,18 +583,20 @@ describe("a row deleted between the list call and the read", () => {
     let run: Run;
     let summary: ReturnType<typeof counts>;
 
-    // ONE spawn for every arm below. `hookTimeout` is its own budget and does not
-    // inherit the 90_000 the cases carry, so it is stated here.
-    beforeAll(async () => {
-      const state = mkdtempSync(join(tmpdir(), "id-thread-race-last-"));
-      run = await sweep({
+    // ONE spawn for every arm below, read from the file-level hook's store.
+    const stored = scheduleSweep(
+      {
         FAKE_MODE: "normal",
         FAKE_VANISH_PRODUCERS: "agent list",
-        FAKE_VANISH_LEAVES_NOTHING: "1",
-        FAKE_STATE_DIR: state
-      });
+        FAKE_VANISH_LEAVES_NOTHING: "1"
+      },
+      "id-thread-race-last-"
+    );
+
+    beforeAll(async () => {
+      run = await stored();
       summary = counts(run.stdout);
-    }, SLOW_SWEEP);
+    }, READ_STORED);
 
     it("reports SKIPPED_ID_VANISHED for agent-collection list", () => {
       expect(run.stdout).toMatch(/^SKIPPED_ID_VANISHED\s+agent-collection list/m);
@@ -537,13 +638,15 @@ describe("a row deleted between the list call and the read", () => {
     let run: Run;
     let summary: ReturnType<typeof counts>;
 
+    const stored = scheduleSweep({
+      FAKE_MODE: "normal",
+      FAKE_REFUSE_LEAVES: "collection get:4:NOT_FOUND"
+    });
+
     beforeAll(async () => {
-      run = await sweep({
-        FAKE_MODE: "normal",
-        FAKE_REFUSE_LEAVES: "collection get:4:NOT_FOUND"
-      });
+      run = await stored();
       summary = counts(run.stdout);
-    }, SLOW_SWEEP);
+    }, READ_STORED);
 
     it("exits 1", () => {
       expect(run.code).toBe(1);
@@ -596,16 +699,19 @@ describe("a producer re-read that comes back unreadable", () => {
   let run: Run;
   let summary: ReturnType<typeof counts>;
 
-  beforeAll(async () => {
-    const state = mkdtempSync(join(tmpdir(), "id-thread-unreadable-"));
-    run = await sweep({
+  const stored = scheduleSweep(
+    {
       FAKE_MODE: "normal",
       FAKE_VANISH_PRODUCERS: "agent list",
-      FAKE_UNREADABLE_REREAD: "agent list",
-      FAKE_STATE_DIR: state
-    });
+      FAKE_UNREADABLE_REREAD: "agent list"
+    },
+    "id-thread-unreadable-"
+  );
+
+  beforeAll(async () => {
+    run = await stored();
     summary = counts(run.stdout);
-  }, SLOW_SWEEP);
+  }, READ_STORED);
 
   // 🔴 THE WHOLE ASSERTION. Nothing here may be called an empty producer: the
   // run holds `agent list`'s good body and never stopped holding it.
@@ -694,14 +800,16 @@ describe("the provisioned floor", () => {
     let summary: ReturnType<typeof counts>;
     let provisioned: ReturnType<typeof provisionedOf>;
 
+    const stored = scheduleSweep({
+      FAKE_MODE: "normal",
+      FAKE_EMPTY_PRODUCERS: BELOW_FLOOR_PRODUCERS
+    });
+
     beforeAll(async () => {
-      run = await sweep({
-        FAKE_MODE: "normal",
-        FAKE_EMPTY_PRODUCERS: BELOW_FLOOR_PRODUCERS
-      });
+      run = await stored();
       summary = counts(run.stdout);
       provisioned = provisionedOf(run.stdout);
-    }, ONE_SWEEP);
+    }, READ_STORED);
 
     it("reports the provisioned population it landed on", () => {
       expect(provisioned).toEqual({ provisioned: 9, executable: 35, floor: 10 });
@@ -740,14 +848,16 @@ describe("the provisioned floor", () => {
     let summary: ReturnType<typeof counts>;
     let provisioned: ReturnType<typeof provisionedOf>;
 
+    const stored = scheduleSweep({
+      FAKE_MODE: "normal",
+      FAKE_EMPTY_PRODUCERS: AT_FLOOR_PRODUCERS
+    });
+
     beforeAll(async () => {
-      run = await sweep({
-        FAKE_MODE: "normal",
-        FAKE_EMPTY_PRODUCERS: AT_FLOOR_PRODUCERS
-      });
+      run = await stored();
       summary = counts(run.stdout);
       provisioned = provisionedOf(run.stdout);
-    }, ONE_SWEEP);
+    }, READ_STORED);
 
     it("sits exactly on the floor, so the comparison is `<` and not `<=`", () => {
       expect(provisioned.provisioned).toBe(provisioned.floor);
@@ -774,16 +884,19 @@ describe("the provisioned floor", () => {
     let run: Run;
     let summary: ReturnType<typeof counts>;
 
-    beforeAll(async () => {
-      const state = mkdtempSync(join(tmpdir(), "id-thread-floor-race-"));
-      run = await sweep({
+    const stored = scheduleSweep(
+      {
         FAKE_MODE: "normal",
         FAKE_VANISH_PRODUCERS: BELOW_FLOOR_PRODUCERS,
-        FAKE_VANISH_LEAVES_NOTHING: "1",
-        FAKE_STATE_DIR: state
-      });
+        FAKE_VANISH_LEAVES_NOTHING: "1"
+      },
+      "id-thread-floor-race-"
+    );
+
+    beforeAll(async () => {
+      run = await stored();
       summary = counts(run.stdout);
-    }, SLOW_SWEEP);
+    }, READ_STORED);
 
     it("counts 26 rows as vanished", () => {
       expect(summary.vanished).toBe(26);
@@ -830,10 +943,12 @@ describe("the provisioned floor", () => {
     let run: Run;
     let summary: ReturnType<typeof counts>;
 
+    const stored = scheduleSweep({ FAKE_MODE: "normal", FAKE_EMPTY_PRODUCERS: "tracks list" });
+
     beforeAll(async () => {
-      run = await sweep({ FAKE_MODE: "normal", FAKE_EMPTY_PRODUCERS: "tracks list" });
+      run = await stored();
       summary = counts(run.stdout);
-    }, ONE_SWEEP);
+    }, READ_STORED);
 
     it("exits 0", () => {
       expect(run.code).toBe(0);
@@ -877,13 +992,16 @@ describe("the provisioned floor", () => {
     let outage: Run;
     let thin: Run;
 
+    const storedOutage = scheduleSweep({ FAKE_MODE: "empty" });
+    const storedThin = scheduleSweep({
+      FAKE_MODE: "normal",
+      FAKE_EMPTY_PRODUCERS: BELOW_FLOOR_PRODUCERS
+    });
+
     beforeAll(async () => {
-      outage = await sweep({ FAKE_MODE: "empty" });
-      thin = await sweep({
-        FAKE_MODE: "normal",
-        FAKE_EMPTY_PRODUCERS: BELOW_FLOOR_PRODUCERS
-      });
-    }, SLOW_SWEEP);
+      outage = await storedOutage();
+      thin = await storedThin();
+    }, READ_STORED);
 
     it("gives the outage 7", () => {
       expect(outage.code).toBe(7);
@@ -922,14 +1040,16 @@ describe("the provisioned floor", () => {
     let run: Run;
     let summary: ReturnType<typeof counts>;
 
+    const stored = scheduleSweep({
+      FAKE_MODE: "normal",
+      FAKE_EMPTY_PRODUCERS: BELOW_FLOOR_PRODUCERS,
+      FAKE_FAIL_LEAVES: "asset get"
+    });
+
     beforeAll(async () => {
-      run = await sweep({
-        FAKE_MODE: "normal",
-        FAKE_EMPTY_PRODUCERS: BELOW_FLOOR_PRODUCERS,
-        FAKE_FAIL_LEAVES: "asset get"
-      });
+      run = await stored();
       summary = counts(run.stdout);
-    }, ONE_SWEEP);
+    }, READ_STORED);
 
     it("counts the failure", () => {
       expect(summary.failed).toBe(1);

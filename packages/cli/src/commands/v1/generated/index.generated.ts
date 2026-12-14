@@ -62,6 +62,7 @@ import { TRACKS_ROUTES } from "./tracks.generated";
 import { USER_GROUPS_ROUTES } from "./user-groups.generated";
 import { VAULT_ROUTES } from "./vault.generated";
 import { VIBE_ROUTES } from "./vibe.generated";
+import { WEBHOOK_ENDPOINTS_ROUTES } from "./webhook-endpoints.generated";
 import { WORKFLOW_BATCH_ROUTES } from "./workflow-batch.generated";
 import { WORKFLOW_BUILDER_ROUTES } from "./workflow-builder.generated";
 import { WORKFLOW_EDGES_ROUTES } from "./workflow-edges.generated";
@@ -129,6 +130,7 @@ export const V1_ROUTE_COMMANDS: readonly V1RouteCommand[] = [
   ...USER_GROUPS_ROUTES,
   ...VAULT_ROUTES,
   ...VIBE_ROUTES,
+  ...WEBHOOK_ENDPOINTS_ROUTES,
   ...WORKFLOW_BATCH_ROUTES,
   ...WORKFLOW_BUILDER_ROUTES,
   ...WORKFLOW_EDGES_ROUTES,

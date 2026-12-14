@@ -25,9 +25,9 @@
  * ## Why the question is "as of the release", never "as of now"
  *
  * This gate used to demand that the pin BE upstream head at the instant the
- * mirror sync ran. That instant is minutes after a human merges the release PR,
- * and the pin reaches the release through a PR to `staging`, a promotion and the
- * release PR — a path measured in hours to days. Upstream changes what an install
+ * mirror sync ran. That instant is minutes after `main` moves, and the pin reaches
+ * the release through a PR to `staging`, the version PR and a promotion — a path
+ * measured in hours to days. Upstream changes what an install
  * writes far faster than that: over 2026-09-22 → 10-06, 68 of 71 non-merge
  * upstream commits touched a file the bundle ships, and the chance that NOTHING
  * shipping landed inside a window was 0.58 over 6 hours, 0.15 over 24 and 0.01
@@ -44,15 +44,17 @@
  *
  *     deadline = max(cut, merged − RELEASE_STALENESS_TOLERANCE_HOURS)
  *
- *   `cut`     when `release-version.yml` built the release commit — it regenerates
- *             the bundle at upstream head in that same commit, so this half holds
- *             by construction unless the regeneration silently did not happen.
- *   `merged`  when a human merged the release PR (now, before it merges). The
- *             tolerance is how long a release PR may sit after its cut before the
- *             content it misses counts as stale: 1.3.0 is refused because its
- *             missing fix landed 19h20m before the merge, far outside it.
+ *   `cut`     when `release-version.yml` built the release commit on `staging` — it
+ *             regenerates the bundle at upstream head in that same commit, so this
+ *             half holds by construction unless the regeneration silently did not
+ *             happen.
+ *   `merged`  when `main` first held the release commit, read off `main`'s own ref
+ *             history (now, before it arrives). The tolerance is how long a
+ *             release may sit after its cut before the content it misses counts as
+ *             stale: 1.3.0 is refused because its missing fix landed 19h20m before
+ *             its release merged, far outside it.
  *
- * The deadline is FIXED once the release has merged, so the race is gone: a
+ * The deadline is FIXED once the release is on `main`, so the race is gone: a
  * refreshed pin that reaches `main` later satisfies it permanently, however fast
  * upstream keeps moving afterwards. Content that landed after the deadline is
  * named in the report and ships in the next release.
@@ -431,7 +433,7 @@ export async function checkPublishPin(params: {
           ]
         : []),
       "",
-      "The deadline is fixed once the release has merged, so ONE refresh that reaches main",
+      "The deadline is fixed once the release is on main, so ONE refresh that reaches main",
       "satisfies it, however far upstream moves meanwhile. Refresh the bundle:",
       `  ${PIN_REFRESH_COMMAND}`,
       "  git add packages/cli/skills-nexus.lock packages/cli/src/skills-content.generated.*",

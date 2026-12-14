@@ -8,7 +8,10 @@
  *
  *   gh api repos/NexusGPT/claude-code-skills-nexus/compare/<pin>...<head>
  *   gh api "repos/NexusGPT/nexus/commits?sha=<ref>&path=packages%2Fcli%2FCHANGELOG.md&per_page=30"
- *   gh api repos/NexusGPT/nexus/commits/<release commit>/pulls
+ *
+ * `main`'s arrival moves are synthetic, built in `release-deadline.test.ts`:
+ * 1.10.0 reached `main` through a merge-commit release PR, and the activity
+ * shape the code reads is the same for that and for a fast-forward promotion.
  *
  *   1.3.0    pin 61fb85d2dd (read from the published tarball), upstream head
  *            ec5acadf30 when it shipped. Release commit b3acecb596, cut

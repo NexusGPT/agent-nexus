@@ -224,13 +224,46 @@ const unsatisfied = (leaf: string): RegExp => new RegExp(`UNSATISFIED\\s+${leaf}
 const staleFor = (leaf: string): RegExp => new RegExp(`STALE\\s+${leaf} —`);
 const skippedFor = (leaf: string): RegExp => new RegExp(`skipped ${leaf} —`);
 
+/** Every seed run this file reads, keyed by the scenario its case is about. */
+const SCENARIOS = {
+  declaredStillRefused: { STUB_POLICY: DECLARED_FIXTURE_LEAF },
+  declaredAnswersEmpty: { STUB_EMPTY: DECLARED_FIXTURE_LEAF },
+  declaredErrors: { STUB_ERROR: DECLARED_FIXTURE_LEAF },
+  undeclaredRefused: { STUB_POLICY: UNDECLARED_FIXTURE_LEAF },
+  undeclaredEmpty: { STUB_EMPTY: UNDECLARED_FIXTURE_LEAF }
+} as const satisfies Record<string, Record<string, string>>;
+
+type Scenario = keyof typeof SCENARIOS;
+
+const seededRuns = new Map<Scenario, Run>();
+
+/** The stored run, or a loud failure — never a silently absent one. */
+function seeded(scenario: Scenario): Run {
+  const run = seededRuns.get(scenario);
+  if (run === undefined) {
+    throw new Error(`no seed was run for "${scenario}" — the hook did not reach it.`);
+  }
+  return run;
+}
+
 describe("the seed subtracts a declared policy skip, and only a live one", () => {
+  // ALL FIVE SEEDS RUN HERE, AT ONCE, AND EACH CASE READS ITS OWN. Each seed is a
+  // real `seed-sweep-fixtures.sh` run that derives its lists through `tsx` twice;
+  // awaited one per case they made this file's wall their SUM — 169s and 266s of
+  // `Tests: Vitest [3/3]` in runs 49103323867 and 49101617016, with single cases
+  // at 41-64s against the 120s `testTimeout`. They share nothing but the stub
+  // file, which they only read. `seed()` never rejects — a failing run is a
+  // `Run` with its status — so one bad scenario reds only the case reading it.
   beforeAll(async () => {
     const dir = mkdtempSync(join(tmpdir(), "seed-policy-skip-"));
     stubPath = join(dir, "nexus-stub.sh");
     writeFileSync(stubPath, STUB);
     chmodSync(stubPath, 0o755);
-  });
+
+    const scenarios = Object.keys(SCENARIOS) as Scenario[];
+    const runs = await Promise.all(scenarios.map((scenario) => seed(SCENARIOS[scenario])));
+    scenarios.forEach((scenario, index) => seededRuns.set(scenario, runs[index]));
+  }, 900_000);
 
   it("has a leaf in the intersection — an empty one makes every case below vacuous", async () => {
     // The control on the whole file. Both scenarios stub `DECLARED_FIXTURE_LEAF`
@@ -246,10 +279,10 @@ describe("the seed subtracts a declared policy skip, and only a live one", () =>
     expect(report.expectedSkips).not.toContain(UNDECLARED_FIXTURE_LEAF);
   });
 
-  it("SUBTRACTS a declared leaf that is STILL refused by policy — exit 0", async () => {
+  it("SUBTRACTS a declared leaf that is STILL refused by policy — exit 0", () => {
     // The permanently-red case, which is what this change is for. Nothing this
     // script can write satisfies the leaf, and the repository has said so.
-    const run = await seed({ STUB_POLICY: DECLARED_FIXTURE_LEAF });
+    const run = seeded("declaredStillRefused");
 
     expect(run.output).toMatch(skippedFor(DECLARED_FIXTURE_LEAF));
     expect(run.output).not.toMatch(unsatisfied(DECLARED_FIXTURE_LEAF));
@@ -262,14 +295,14 @@ describe("the seed subtracts a declared policy skip, and only a live one", () =>
 
   // ── The three that must stay RED ─────────────────────────────────────────
 
-  it("FAILS a declared leaf that ANSWERS and is empty, naming BOTH problems", async () => {
+  it("FAILS a declared leaf that ANSWERS and is empty, naming BOTH problems", () => {
     // 🔴 THE CASE THE UNCONDITIONAL SUBTRACTION LOSES. The organization was
     // opted back in, so the refusal has lifted: the fixture is genuinely
     // unsatisfied AND the declaration is now excusing nothing. Reporting only
     // the fixture leaves a live declaration ready to excuse the next leaf that
     // goes dark, which is the coverage-loss-with-no-event this mechanism exists
     // to make visible.
-    const run = await seed({ STUB_EMPTY: DECLARED_FIXTURE_LEAF });
+    const run = seeded("declaredAnswersEmpty");
 
     expect(run.output).toMatch(unsatisfied(DECLARED_FIXTURE_LEAF));
     expect(run.output).toMatch(staleFor(DECLARED_FIXTURE_LEAF));
@@ -280,12 +313,12 @@ describe("the seed subtracts a declared policy skip, and only a live one", () =>
     expect(run.status).toBeGreaterThan(0);
   });
 
-  it("does NOT call a declared leaf's 500 a stale declaration", async () => {
+  it("does NOT call a declared leaf's 500 a stale declaration", () => {
     // An outage says nothing about a feature flag. Reporting it as stale sends
     // a reader to delete a line that is still true, and the next run re-reds
     // with no declaration left to excuse it — so `empty` and `error` must not
     // merge, which is why the classifier has four states and not two.
-    const run = await seed({ STUB_ERROR: DECLARED_FIXTURE_LEAF });
+    const run = seeded("declaredErrors");
 
     expect(run.output).toMatch(unsatisfied(DECLARED_FIXTURE_LEAF));
     expect(run.output).not.toMatch(staleFor(DECLARED_FIXTURE_LEAF));
@@ -293,13 +326,13 @@ describe("the seed subtracts a declared policy skip, and only a live one", () =>
     expect(run.status).toBeGreaterThan(0);
   });
 
-  it("does NOT subtract a policy refusal nobody declared", async () => {
+  it("does NOT subtract a policy refusal nobody declared", () => {
     // The phrase says the refusal is POLICY. It does not say anyone accepted the
     // coverage loss, and only `SWEEP_EXPECTED_SKIPS` carries that. Subtracting on
     // the phrase alone is the blanket amnesty — a leaf could go dark and this
     // script would report a clean seed over it forever. `sweep.sh` fails an
     // undeclared skip for exactly this reason; so does this.
-    const run = await seed({ STUB_POLICY: UNDECLARED_FIXTURE_LEAF });
+    const run = seeded("undeclaredRefused");
 
     expect(run.output).toContain("UNDECLARED policy refusal");
     expect(run.output).not.toMatch(skippedFor(UNDECLARED_FIXTURE_LEAF));
@@ -307,12 +340,12 @@ describe("the seed subtracts a declared policy skip, and only a live one", () =>
     expect(run.status).toBeGreaterThan(0);
   });
 
-  it("still fails an ordinary empty leaf that nobody declared", async () => {
+  it("still fails an ordinary empty leaf that nobody declared", () => {
     // The pre-existing contract, asserted here because the change adds branches
     // ahead of it: a `safe-with-fixture` leaf that answers and holds nothing is
     // the failure this whole disposition exists for, and it must survive every
     // subtraction added in front of it.
-    const run = await seed({ STUB_EMPTY: UNDECLARED_FIXTURE_LEAF });
+    const run = seeded("undeclaredEmpty");
 
     expect(run.output).toMatch(unsatisfied(UNDECLARED_FIXTURE_LEAF));
     expect(run.output).not.toMatch(staleFor(UNDECLARED_FIXTURE_LEAF));

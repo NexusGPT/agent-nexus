@@ -6,8 +6,8 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1171 aliases asserted — 1098 EQUAL to the inference, 73 ASSIGNABLE to it
-// (a request type narrowed on purpose; see `Assignable` below). 18 not asserted, because part of the schema's inferred
+// 1204 aliases asserted — 1129 EQUAL to the inference, 75 ASSIGNABLE to it
+// (a request type narrowed on purpose; see `Assignable` below). 19 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
 //   ToolGetResponse: $.config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -25,6 +25,7 @@
 //   HtmlMessageTemplateUpdateBody: $.inputSchema{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
 //   HtmlMessageTemplateUpdateResponse: $.inputSchema{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
 //   ToolDiscoveryExecuteBody: $.input{value} — z.any() infers `any`, which this SDK never publishes
+//   WebhookEventTypeListResponse: $.eventTypes[].sample{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $.eventTypes[].sample{value}[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $.eventTypes[].sample{value}{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
 //   WorkflowExecutionDiagnoseResponse: $.nodes[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $.nodes[].loopIterations[].nodes[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
 //   WorkflowOverviewGetAvailableVariablesResponse: $.variables[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $.variables[].children[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
 //
@@ -1101,6 +1102,39 @@ export type AssertsVaultSecretDeleteResponse = Expect<Equals<Out<V1.VaultSecretD
 export type AssertsVibeRegisterAppAsToolPathVars = Expect<Equals<Shape<V1.VibeRegisterAppAsToolPathVars>, Shape<C["VibeRegisterAppAsTool"]["PathVars"]["_input"]>>>;
 export type AssertsVibeRegisterAppAsToolBody = Expect<Equals<Shape<V1.VibeRegisterAppAsToolBody>, Shape<C["VibeRegisterAppAsTool"]["Body"]["_input"]>>>;
 export type AssertsVibeRegisterAppAsToolResponse = Expect<Equals<Out<V1.VibeRegisterAppAsToolResponse>, Out<C["VibeRegisterAppAsTool"]["Response"]["_output"]>>>;
+export type AssertsWebhookEndpointCreateBody = Expect<Equals<Shape<V1.WebhookEndpointCreateBody>, Shape<C["WebhookEndpointCreate"]["Body"]["_input"]>>>;
+export type AssertsWebhookEndpointCreateResponse = Expect<Equals<Out<V1.WebhookEndpointCreateResponse>, Out<C["WebhookEndpointCreate"]["Response"]["_output"]>>>;
+export type AssertsWebhookEndpointListParams = Expect<Assignable<Shape<V1.WebhookEndpointListParams>, Shape<C["WebhookEndpointList"]["Params"]["_input"]>>>;
+export type AssertsWebhookEndpointListResponse = Expect<Equals<Out<V1.WebhookEndpointListResponse>, Out<C["WebhookEndpointList"]["Response"]["_output"]>>>;
+export type AssertsWebhookEndpointGetPathVars = Expect<Equals<Shape<V1.WebhookEndpointGetPathVars>, Shape<C["WebhookEndpointGet"]["PathVars"]["_input"]>>>;
+export type AssertsWebhookEndpointGetResponse = Expect<Equals<Out<V1.WebhookEndpointGetResponse>, Out<C["WebhookEndpointGet"]["Response"]["_output"]>>>;
+export type AssertsWebhookEndpointUpdatePathVars = Expect<Equals<Shape<V1.WebhookEndpointUpdatePathVars>, Shape<C["WebhookEndpointUpdate"]["PathVars"]["_input"]>>>;
+export type AssertsWebhookEndpointUpdateBody = Expect<Equals<Shape<V1.WebhookEndpointUpdateBody>, Shape<C["WebhookEndpointUpdate"]["Body"]["_input"]>>>;
+export type AssertsWebhookEndpointUpdateResponse = Expect<Equals<Out<V1.WebhookEndpointUpdateResponse>, Out<C["WebhookEndpointUpdate"]["Response"]["_output"]>>>;
+export type AssertsWebhookEndpointDeletePathVars = Expect<Equals<Shape<V1.WebhookEndpointDeletePathVars>, Shape<C["WebhookEndpointDelete"]["PathVars"]["_input"]>>>;
+export type AssertsWebhookEndpointDeleteResponse = Expect<Equals<Out<V1.WebhookEndpointDeleteResponse>, Out<C["WebhookEndpointDelete"]["Response"]["_output"]>>>;
+export type AssertsWebhookEndpointEnablePathVars = Expect<Equals<Shape<V1.WebhookEndpointEnablePathVars>, Shape<C["WebhookEndpointEnable"]["PathVars"]["_input"]>>>;
+export type AssertsWebhookEndpointEnableBody = Expect<Equals<Shape<V1.WebhookEndpointEnableBody>, Shape<C["WebhookEndpointEnable"]["Body"]["_input"]>>>;
+export type AssertsWebhookEndpointEnableResponse = Expect<Equals<Out<V1.WebhookEndpointEnableResponse>, Out<C["WebhookEndpointEnable"]["Response"]["_output"]>>>;
+export type AssertsWebhookEndpointDisablePathVars = Expect<Equals<Shape<V1.WebhookEndpointDisablePathVars>, Shape<C["WebhookEndpointDisable"]["PathVars"]["_input"]>>>;
+export type AssertsWebhookEndpointDisableBody = Expect<Equals<Shape<V1.WebhookEndpointDisableBody>, Shape<C["WebhookEndpointDisable"]["Body"]["_input"]>>>;
+export type AssertsWebhookEndpointDisableResponse = Expect<Equals<Out<V1.WebhookEndpointDisableResponse>, Out<C["WebhookEndpointDisable"]["Response"]["_output"]>>>;
+export type AssertsWebhookEndpointRotateSecretPathVars = Expect<Equals<Shape<V1.WebhookEndpointRotateSecretPathVars>, Shape<C["WebhookEndpointRotateSecret"]["PathVars"]["_input"]>>>;
+export type AssertsWebhookEndpointRotateSecretBody = Expect<Equals<Shape<V1.WebhookEndpointRotateSecretBody>, Shape<C["WebhookEndpointRotateSecret"]["Body"]["_input"]>>>;
+export type AssertsWebhookEndpointRotateSecretResponse = Expect<Equals<Out<V1.WebhookEndpointRotateSecretResponse>, Out<C["WebhookEndpointRotateSecret"]["Response"]["_output"]>>>;
+export type AssertsWebhookDeliveryListPathVars = Expect<Equals<Shape<V1.WebhookDeliveryListPathVars>, Shape<C["WebhookDeliveryList"]["PathVars"]["_input"]>>>;
+export type AssertsWebhookDeliveryListParams = Expect<Assignable<Shape<V1.WebhookDeliveryListParams>, Shape<C["WebhookDeliveryList"]["Params"]["_input"]>>>;
+export type AssertsWebhookDeliveryListResponse = Expect<Equals<Out<V1.WebhookDeliveryListResponse>, Out<C["WebhookDeliveryList"]["Response"]["_output"]>>>;
+export type AssertsWebhookDeliveryGetPathVars = Expect<Equals<Shape<V1.WebhookDeliveryGetPathVars>, Shape<C["WebhookDeliveryGet"]["PathVars"]["_input"]>>>;
+export type AssertsWebhookDeliveryGetResponse = Expect<Equals<Out<V1.WebhookDeliveryGetResponse>, Out<C["WebhookDeliveryGet"]["Response"]["_output"]>>>;
+export type AssertsWebhookDeliveryReplayPathVars = Expect<Equals<Shape<V1.WebhookDeliveryReplayPathVars>, Shape<C["WebhookDeliveryReplay"]["PathVars"]["_input"]>>>;
+export type AssertsWebhookDeliveryReplayResponse = Expect<Equals<Out<V1.WebhookDeliveryReplayResponse>, Out<C["WebhookDeliveryReplay"]["Response"]["_output"]>>>;
+export type AssertsWebhookEndpointReplayPathVars = Expect<Equals<Shape<V1.WebhookEndpointReplayPathVars>, Shape<C["WebhookEndpointReplay"]["PathVars"]["_input"]>>>;
+export type AssertsWebhookEndpointReplayBody = Expect<Equals<Shape<V1.WebhookEndpointReplayBody>, Shape<C["WebhookEndpointReplay"]["Body"]["_input"]>>>;
+export type AssertsWebhookEndpointReplayResponse = Expect<Equals<Out<V1.WebhookEndpointReplayResponse>, Out<C["WebhookEndpointReplay"]["Response"]["_output"]>>>;
+export type AssertsWebhookEndpointTestPathVars = Expect<Equals<Shape<V1.WebhookEndpointTestPathVars>, Shape<C["WebhookEndpointTest"]["PathVars"]["_input"]>>>;
+export type AssertsWebhookEndpointTestBody = Expect<Equals<Shape<V1.WebhookEndpointTestBody>, Shape<C["WebhookEndpointTest"]["Body"]["_input"]>>>;
+export type AssertsWebhookEndpointTestResponse = Expect<Equals<Out<V1.WebhookEndpointTestResponse>, Out<C["WebhookEndpointTest"]["Response"]["_output"]>>>;
 export type AssertsWorkflowBatchExecutePathVars = Expect<Equals<Shape<V1.WorkflowBatchExecutePathVars>, Shape<C["WorkflowBatchExecute"]["PathVars"]["_input"]>>>;
 export type AssertsWorkflowBatchExecuteBody = Expect<Equals<Shape<V1.WorkflowBatchExecuteBody>, Shape<C["WorkflowBatchExecute"]["Body"]["_input"]>>>;
 export type AssertsWorkflowBatchExecuteResponse = Expect<Equals<Out<V1.WorkflowBatchExecuteResponse>, Out<C["WorkflowBatchExecute"]["Response"]["_output"]>>>;

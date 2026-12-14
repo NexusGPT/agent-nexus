@@ -69,7 +69,7 @@
  * avoid. `scripts/__tests__/published-imports-resolve.spec.ts` covers the
  * predicate itself against synthetic input, which needs no build.
  *
- * Zero dependencies, plain `node`, matching `assert-declarations.mjs` beside it:
+ * Zero dependencies, plain `node`, matching `packages/config/scripts/assert-declarations.mjs`:
  * anything imported here is one more thing that can be absent in a stripped
  * install.
  *
@@ -80,7 +80,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { builtinModules } from "node:module";
 
-import { isEntrypoint } from "./_lib/is-entrypoint.mjs";
+import { isEntrypoint } from "../packages/config/lib/is-entrypoint.mjs";
 import { blankCommentsAndLiterals, stripComments } from "../packages/config/lib/strip-comments.mjs";
 
 /**

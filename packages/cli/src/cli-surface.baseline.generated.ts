@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.5.0 ────────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.6.0 ────────────────────────────────────────────────────
  *
- * 1135 promised paths — 1067 STABLE, 68 UNSTABLE.
+ * 1143 promised paths — 1075 STABLE, 68 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.5.0",
+  version: "3.6.0",
   leaves: [
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
     { path: "access-card create", shape: "18251f2155ff", tier: "STABLE" },
@@ -200,6 +200,8 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "collection update", shape: "2e99fe93339c", tier: "STABLE" },
     { path: "conversation assign", shape: "c50a6bcfb4cc", tier: "STABLE" },
     { path: "conversation assigned-users", shape: "98d8918077fd", tier: "STABLE" },
+    { path: "conversation call", shape: "20315d7c9094", tier: "STABLE" },
+    { path: "conversation call-details", shape: "c7c11c873611", tier: "STABLE" },
     { path: "conversation close", shape: "b9cf54cafe35", tier: "STABLE" },
     { path: "conversation comment", shape: "43fde2e45d19", tier: "STABLE" },
     { path: "conversation comments", shape: "9d7bb53184c2", tier: "STABLE" },
@@ -261,6 +263,8 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "deployment template settings", shape: "6515c1d1f4f1", tier: "STABLE" },
     { path: "deployment template update", shape: "7b0d1797524a", tier: "STABLE" },
     { path: "deployment update", shape: "a7c841cc54c3", tier: "STABLE" },
+    { path: "deployment voice-preview", shape: "082a0f2e12bb", tier: "STABLE" },
+    { path: "deployment voices", shape: "1170fd31392e", tier: "STABLE" },
     { path: "docs search", shape: "3e54585684fe", tier: "STABLE" },
     { path: "document add-website", shape: "09b8acba66cd", tier: "STABLE" },
     { path: "document children", shape: "4439256772c7", tier: "STABLE" },
@@ -625,6 +629,8 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 assets list", shape: "33b9aed764b4", tier: "STABLE" },
     { path: "v1 assets upload", shape: "be25445b55ef", tier: "STABLE" },
     { path: "v1 avatars runway-list", shape: "ee9483fc67a1", tier: "STABLE" },
+    { path: "v1 calls create", shape: "02f82191087e", tier: "STABLE" },
+    { path: "v1 calls get", shape: "fe49dd794a01", tier: "STABLE" },
     { path: "v1 calls hang-up", shape: "a521aedbeade", tier: "STABLE" },
     { path: "v1 calls listen-create", shape: "67b4b2ca5363", tier: "STABLE" },
     { path: "v1 calls live-list", shape: "ef8ae4247a06", tier: "STABLE" },
@@ -718,7 +724,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 deployments statistics", shape: "e6cb28b5837c", tier: "STABLE" },
     { path: "v1 deployments update", shape: "f8e711396da0", tier: "STABLE" },
     { path: "v1 deployments update-embed-config", shape: "8535198c4188", tier: "STABLE" },
-    { path: "v1 deployments voice-session-create", shape: "70d3b1bfbf0b", tier: "STABLE" },
+    { path: "v1 deployments voice-session-create", shape: "d076e61be5d1", tier: "STABLE" },
     { path: "v1 deployments whatsapp-template-attach", shape: "693ec972f501", tier: "STABLE" },
     { path: "v1 deployments whatsapp-template-detach", shape: "12a50099f9f7", tier: "STABLE" },
     { path: "v1 deployments whatsapp-template-list", shape: "d6486b03e654", tier: "STABLE" },
@@ -1016,6 +1022,8 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 vault secret-list", shape: "fde8839ac230", tier: "STABLE" },
     { path: "v1 vault secret-put", shape: "7f4970402ef6", tier: "STABLE" },
     { path: "v1 vibe register-app-as-tool", shape: "d58cb0c155d7", tier: "STABLE" },
+    { path: "v1 voices list", shape: "9df1d1491fe3", tier: "STABLE" },
+    { path: "v1 voices preview", shape: "297a7e34c55f", tier: "STABLE" },
     { path: "v1 webhook-endpoints create", shape: "3cbe21011bb9", tier: "STABLE" },
     { path: "v1 webhook-endpoints delete", shape: "4e72d9326ef9", tier: "STABLE" },
     { path: "v1 webhook-endpoints disable", shape: "5fed1e6a5ef1", tier: "STABLE" },

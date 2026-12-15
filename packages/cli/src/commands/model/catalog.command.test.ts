@@ -90,6 +90,14 @@ describe("model catalog", () => {
     expect(JSON.parse(stdout)).toEqual({ data: [TEXT_ROW] });
   });
 
+  // Reds when the flag is parsed and not sent: the caller would get every modality back.
+  it("sends --modality to the list route", async () => {
+    await runJson(["model", "catalog", "--modality", "REALTIME_AUDIO"]);
+    expect(fakeClient.v1.models.catalogModelList.mock.calls).toEqual([
+      [{ modality: "REALTIME_AUDIO" }]
+    ]);
+  });
+
   // Reds when the list branch also runs for an id, or the id is not forwarded.
   it("with a model id, reads that one model by its modelId", async () => {
     await runJson(["model", "catalog", "gpt-4.1"]);

@@ -29,7 +29,7 @@
  * cannot tell a specifier from a sentence ABOUT one — in a comment, or in a
  * string.
  *
- * - `scripts/assert-published-imports.mjs` reads the published declarations and
+ * - `packages/config/scripts/assert-published-imports.mjs` reads the published declarations and
  *   requires every specifier to resolve for a consumer.
  * - `apps/backend/scripts/assert-dist-specifiers.mjs` reads the compiled backend
  *   and refuses a lazy load whose quoted argument starts with a workspace
@@ -530,20 +530,36 @@ export function codePositionsOf(text, options) {
 }
 
 /**
- * `pattern` as a fresh global regex: a string matches literally, a regex keeps its
- * own flags apart from `y`, which would stop the one-character advance.
+ * A search for `pattern` from an offset: a string is found literally, a regex keeps its own
+ * flags apart from `y`, which would stop the one-character advance. Both answer in the shape
+ * `RegExp.prototype.exec` does.
  *
  * @param {string | RegExp} pattern
- * @returns {RegExp}
+ * @returns {(text: string, from: number) => RegExpExecArray | null}
  */
-function globalPattern(pattern) {
+function searchFor(pattern) {
   if (typeof pattern === "string") {
     if (pattern.length === 0)
       throw new TypeError("matchesInCode: an empty pattern has no head to judge");
-    return new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+    return (text, from) => {
+      const index = text.indexOf(pattern, from);
+      if (index === -1) return null;
+      /** @type {[string]} */
+      const found = [pattern];
+      return Object.assign(found, { index, input: text, groups: undefined });
+    };
   }
-  const flags = pattern.flags.replace(/[gy]/g, "");
-  return new RegExp(pattern.source, `${flags}g`);
+  const regex = new RegExp(pattern.source, `${pattern.flags.replace(/[gy]/g, "")}g`);
+  return (text, from) => {
+    regex.lastIndex = from;
+    const match = regex.exec(text);
+    if (match !== null && match[0].length === 0) {
+      throw new TypeError(
+        `matchesInCode: ${regex} matched the empty string, which has no head to judge`
+      );
+    }
+    return match;
+  };
 }
 
 /**
@@ -558,21 +574,15 @@ function globalPattern(pattern) {
  */
 export function matchesInCode(text, pattern, options) {
   const isCode = codePositionsOf(text, options);
-  const regex = globalPattern(pattern);
+  const search = searchFor(pattern);
   /** @type {RegExpExecArray[]} */
   const kept = [];
-  for (let match = regex.exec(text); match !== null; match = regex.exec(text)) {
-    if (match[0].length === 0) {
-      throw new TypeError(
-        `matchesInCode: ${regex} matched the empty string, which has no head to judge`
-      );
-    }
-    if (isCode(match.index, match[0].length)) {
-      kept.push(match);
-      regex.lastIndex = match.index + match[0].length;
-    } else {
-      regex.lastIndex = match.index + 1;
-    }
+  for (let match = search(text, 0); match !== null; ) {
+    const { index } = match;
+    const { length } = match[0];
+    const isAtCode = isCode(index, length);
+    if (isAtCode) kept.push(match);
+    match = search(text, index + (isAtCode ? length : 1));
   }
   return kept;
 }
@@ -589,15 +599,9 @@ export function matchesInCode(text, pattern, options) {
  */
 export function firstMatchInCode(text, pattern, options) {
   const isCode = codePositionsOf(text, options);
-  const regex = globalPattern(pattern);
-  for (let match = regex.exec(text); match !== null; match = regex.exec(text)) {
-    if (match[0].length === 0) {
-      throw new TypeError(
-        `firstMatchInCode: ${regex} matched the empty string, which has no head to judge`
-      );
-    }
+  const search = searchFor(pattern);
+  for (let match = search(text, 0); match !== null; match = search(text, match.index + 1)) {
     if (isCode(match.index, match[0].length)) return match;
-    regex.lastIndex = match.index + 1;
   }
   return null;
 }

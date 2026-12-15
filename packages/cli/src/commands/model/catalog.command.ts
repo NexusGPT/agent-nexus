@@ -1,14 +1,20 @@
 import type { Command } from "commander";
 
 import { createClient } from "../../client";
+import { bindCommand, enumOption } from "../../contract-binding";
 import { handleError } from "../../errors";
 import { printList, printRecord } from "../../output";
+import {
+  CATALOG_MODEL_LIST__PARAMS_MODALITY,
+  CATALOG_MODEL_LIST_CONTRACT
+} from "../model.contract.generated";
 import { catalogColumns, catalogFields } from "./catalog-fields";
 
 const MODEL_CATALOG_HELP = `
 Examples:
   $ nexus model catalog
   $ nexus model catalog --json
+  $ nexus model catalog --modality REALTIME_AUDIO
   $ nexus model catalog gpt-4.1
   $ nexus model catalog gpt-4.1 --json
 
@@ -34,21 +40,35 @@ Notes:
   minute of audio, or per thousand characters. --json carries every rate,
   including the cache and audio token rates the table folds away.
 
-  THERE ARE NO FILTER FLAGS AND NO PAGINATION. Filter client-side —
-    $ nexus model catalog --json | jq -r '.data[] | select(.modality == "SPEECH") | .modelId'`;
+  THE MODELS A VOICE CALL RUNS ON are --modality REALTIME_AUDIO. Each one's
+  voices are "nexus deployment voices --provider <p> --model <modelId>", where
+  the provider is the row's protocol: OPENAI_REALTIME is openai, GEMINI_LIVE is
+  gemini, GPT_LIVE is gpt-live.
+
+  THERE IS NO PAGINATION, AND --modality IS THE ONLY FILTER. It is ignored
+  with a model id. Anything finer is client-side —
+    $ nexus model catalog --json | jq -r '.data[] | select(.provider == "OPEN_AI") | .modelId'`;
 
 /** `nexus model catalog [model-id]` — the platform catalog, or one model of it. */
 export function registerModelCatalogCommand(model: Command, program: Command): Command {
-  return model
+  const catalog = model
     .command("catalog")
     .description("List the platform model catalog, every modality, or show one model")
     .argument("[model-id]", "A catalog modelId (e.g. gpt-4.1); omit to list the whole catalog")
+    .addOption(
+      enumOption(
+        "--modality <modality>",
+        "Only models of this modality",
+        CATALOG_MODEL_LIST__PARAMS_MODALITY
+      )
+    )
     .addHelpText("after", MODEL_CATALOG_HELP)
-    .action(async (modelId: string | undefined) => {
+    .action(async (modelId: string | undefined, opts) => {
       try {
         const client = createClient(program.optsWithGlobals());
         if (modelId === undefined) {
-          printList(await client.v1.models.catalogModelList(), undefined, catalogColumns());
+          const models = await client.v1.models.catalogModelList({ modality: opts.modality });
+          printList(models, undefined, catalogColumns());
           return;
         }
         const catalogModel = await client.v1.models.catalogModelGet(modelId);
@@ -57,4 +77,8 @@ export function registerModelCatalogCommand(model: Command, program: Command): C
         process.exitCode = handleError(err);
       }
     });
+
+  // Bound LAST, after every option exists and after the hand-written prose.
+  bindCommand(catalog, CATALOG_MODEL_LIST_CONTRACT);
+  return catalog;
 }

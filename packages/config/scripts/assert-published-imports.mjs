@@ -74,14 +74,14 @@
  * install.
  *
  * Usage, from the package root:
- *   node ../../scripts/assert-published-imports.mjs <outDir>
+ *   assert-published-imports <outDir>
  */
 import fs from "node:fs";
 import path from "node:path";
 import { builtinModules } from "node:module";
 
-import { isEntrypoint } from "../packages/config/lib/is-entrypoint.mjs";
-import { blankCommentsAndLiterals, stripComments } from "../packages/config/lib/strip-comments.mjs";
+import { isEntrypoint } from "../lib/is-entrypoint.mjs";
+import { blankCommentsAndLiterals, stripComments } from "../lib/strip-comments.mjs";
 
 /**
  * File extensions whose contents a consumer resolves through.
@@ -317,7 +317,7 @@ function main() {
         `  ZERO module specifiers in any of them. A package whose own entry point imports\n` +
         `  nothing is possible; an extractor that stopped matching looks exactly the same, and\n` +
         `  it reports every future leak as clean. Check moduleSpecifiers() in\n` +
-        `  scripts/assert-published-imports.mjs against one of the emitted files.`
+        `  packages/config/scripts/assert-published-imports.mjs against one of the emitted files.`
     );
     process.exit(1);
   }

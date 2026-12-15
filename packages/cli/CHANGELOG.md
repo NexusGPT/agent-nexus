@@ -1,5 +1,15 @@
 # @agent-nexus/cli
 
+## 3.6.0
+### Minor Changes
+
+- a9d3eaf: `nexus conversation call-details <call-sid>` reads one call back — what it ran on, its state, duration,
+  price and transcript — and `nexus v1 calls get <call-sid>` reaches the same route raw.
+- 881291e: `nexus v1 voices list --provider <openai|gemini|gpt-live>` lists a model's voices and
+  `nexus v1 voices preview --body ./body.json` returns an audio sample. `nexus v1 calls create
+  --body ./body.json` places an outbound call with optional per-call `overrides` (prompt, first
+  message, language, voice, tools); a deployment voice session create accepts the same overrides.
+
 ## 3.5.0
 ### Minor Changes
 

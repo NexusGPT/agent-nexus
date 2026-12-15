@@ -157,7 +157,7 @@ export interface BlockedAudit {
  *
  *   · the ledger converts it;
  *   · `UNCONTRACTED_NAMESPACES` records that its leaves call no v1 route;
- *   · a `BLOCKED_DESCRIPTORS` record names a leaf under it — which is how `model`
+ *   · a `BLOCKED_DESCRIPTORS` record names a leaf under it — which is how `avatar`
  *     and `auth` are accounted for, both on `no-projected-fields`.
  *
  * HIDDEN COMMANDS ARE EXCLUDED, through `isHiddenCommand` rather than a name

@@ -25,6 +25,7 @@ export const CONFIRMS_BEFORE_ACTING: readonly string[] = [
   "channel whatsapp-template delete",
   "claude-code install",
   "collection delete",
+  "conversation call",
   "credential delete",
   "custom-model delete",
   "customer delete",

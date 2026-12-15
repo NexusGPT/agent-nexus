@@ -351,7 +351,7 @@ describe("createBrowserChatClient — the reporter and its manifest are ONE pair
     });
     // The reason is asserted as the substring naming the remedy, read off
     // `http-client.ts`'s `reportContract`. It is spelled as BARE PROSE there
-    // and must stay that way: `scripts/assert-published-imports.mjs` scans the
+    // and must stay that way: `packages/config/scripts/assert-published-imports.mjs` scans the
     // emitted bundle for module specifiers, so writing it as an import reads as
     // this package importing itself and fails the build.
     expect(reports[0]?.reason).toContain(

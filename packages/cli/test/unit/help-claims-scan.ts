@@ -4,9 +4,6 @@
 // crashing on an impossible index, which is the false finding this gate exists
 // to avoid. `help-truth-rules.ts` carries the same disable for the same reason.
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- see the note above */
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { ALL_SCOPES, ZPublicApiV1 } from "@nexus/types/public-api-v1";
 
@@ -56,10 +53,8 @@ import {
  *      shipped Zod schema, probed by parsing values through it. Reaches only as
  *      far as the route resolves, and only in ONE direction — see below.
  *   3. `Needs the "<scope>" scope.` names the scope the route actually demands.
- *      Oracle: the backend's own v1 controllers — files this package does not own
- *      and did not write — read for the `@V1Route(ZPublicApiV1.<Name>)` each
- *      handler carries, and that descriptor's `access.server.scope`, which is
- *      exactly the scope `@V1Route` applies at the guard.
+ *      Oracle: the route descriptor's `access.server.scope`, which is exactly the
+ *      scope the backend's `@V1Route` applies at the guard.
  *
  * ══════════════════════════════════════════════════════════════════════════════
  * THE BLIND SPOTS, NAMED RATHER THAN LEFT TO BE DISCOVERED
@@ -84,11 +79,11 @@ import {
  *   a slug may not START with a hyphen, and a probe built from the stated class
  *   would report that correct regex as a defect. The descriptions were corrected
  *   by hand instead, and a positional rule stays a reader's job.
- * - Rule 3's oracle is a REGEX OVER BACKEND SOURCE, so a refactor that changes
- *   how those controllers are written empties the index rather than reddening
- *   it. {@link ClaimReport.backendRoutesIndexed} is the floor that catches that,
- *   and the gate asserts a known route resolves to a known scope AND that a
- *   route which cannot exist resolves to nothing.
+ * - Rule 3's oracle is the CONTRACT, so it cannot see a handler that departs from
+ *   its descriptor; the backend's own specs refuse that one.
+ *   {@link ClaimReport.routesIndexed} is the floor under the index, and the gate
+ *   asserts a known route resolves to a known scope AND that a route which cannot
+ *   exist resolves to nothing.
  * - Rule 2's DEFAULT arm barely reaches a request BODY, and the reason is
  *   structural rather than a gap to close. It reads a default by parsing `{}`,
  *   which any schema carrying another required field refuses — so the arm is
@@ -137,61 +132,34 @@ export interface ClaimReport {
   /** Scope claims whose route did not resolve, with the reason. */
   readonly scopeClaimsAbstained: readonly string[];
   /** Routes the backend controller scan indexed. The floor for rule 3's oracle. */
-  readonly backendRoutesIndexed: number;
-  readonly backendControllersRead: number;
+  readonly routesIndexed: number;
   /** Commands the tree walk saw. Guards against a collapsed population. */
   readonly leafCount: number;
   readonly nodeCount: number;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// THE ORACLE FOR RULE 3 — the backend's own v1 controllers
+// THE ORACLE FOR RULE 3 — the v1 contract's own access declarations
 // ─────────────────────────────────────────────────────────────────────────────
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-/** `apps/backend/src/public/v1` — read as TEXT, exactly as the SDK scan is. */
-export const BACKEND_V1_SRC = path.resolve(HERE, "../../../../apps/backend/src/public/v1");
-
-/** Every descriptor, by name, to resolve the one a handler's `@V1Route` names. */
-const DESCRIPTORS = new Map(Object.entries(ZPublicApiV1));
-
 /**
- * `METHOD /public/v1/<path>` → the scope its handler demands.
+ * `METHOD /public/v1/<path>` → the scope the route demands of an API key.
  *
- * The KEY is read off the backend's own verb and `@Controller` path, so it joins
- * a {@link Descriptor}'s `method` and `path` with no normalisation step to get
- * wrong. The SCOPE is the one the handler's `@V1Route(ZPublicApiV1.<Name>)`
- * applies — that descriptor's `access.server.scope` — because the backend takes
- * it from there and nowhere else.
+ * Read off the contract, which is where the backend takes it from: `@V1Route` applies the
+ * descriptor's own method, path and `access.server.scope`, and the backend's
+ * `v1-handlers-take-access-from-the-contract.spec.ts` and
+ * `nexus-api-contracts-name-a-live-route.spec.ts` refuse a handler that serves anything else.
  *
- * ⚠️ A DECORATOR IS ONLY READ WHEN NO OTHER ROUTE DECORATOR SITS BETWEEN IT AND
- * ITS VERB. A `@V1AnonymousRoute` admits no API key and declares no scope, and it
- * is deliberately not indexed: a handler with no scope is not a handler whose
- * scope is the empty string.
+ * A route that admits no API key declares no scope and is not indexed: a route with no scope
+ * is not a route whose scope is the empty string.
  */
-export function backendScopeIndex(): { index: Map<string, string>; controllers: number } {
+export function routeScopeIndex(): Map<string, string> {
   const index = new Map<string, string>();
-  let controllers = 0;
-  for (const entry of readdirSync(BACKEND_V1_SRC, { withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith(".controller.ts")) continue;
-    controllers++;
-    const text = readFileSync(path.join(BACKEND_V1_SRC, entry.name), "utf8");
-    const base = /@Controller\(\s*["'`]([^"'`]*)["'`]\s*\)/.exec(text)?.[1];
-    if (base === undefined) continue;
-    const routes =
-      /@V1Route\(\s*ZPublicApiV1\.(\w+)\s*\)([\s\S]{0,400}?)@(Get|Post|Put|Patch|Delete)\(\s*(?:["'`]([^"'`]*)["'`])?\s*\)/g;
-    for (const m of text.matchAll(routes)) {
-      const [, name, between, verb, sub] = m;
-      // Another verb between the decorator and this one means they belong to
-      // different handlers and this pairing is an artefact of the window size.
-      if (/@(Get|Post|Put|Patch|Delete)\(/.test(between ?? "")) continue;
-      const access = DESCRIPTORS.get(name ?? "")?.access;
-      if (access === undefined || !("server" in access)) continue;
-      const full = `/${[base, sub ?? ""].filter((s) => s !== "").join("/")}`.replace(/\/+/g, "/");
-      index.set(`${verb!.toUpperCase()} ${full}`, access.server.scope);
-    }
+  for (const { method, path, access } of Object.values(ZPublicApiV1)) {
+    if ("server" in access && access.server !== undefined)
+      index.set(`${method} ${path}`, access.server.scope);
   }
-  return { index, controllers };
+  return index;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -330,7 +298,7 @@ export async function runHelpClaimScan(): Promise<ClaimReport> {
   const descriptors = descriptorIndex();
   const sdkRoutes = sdkRouteIndex();
   const trie = commandTrie(nodes);
-  const { index: scopeOfRoute, controllers } = backendScopeIndex();
+  const scopeOfRoute = routeScopeIndex();
   const knownScopes = new Set<string>(ALL_SCOPES);
 
   const violations: ClaimViolation[] = [];
@@ -529,8 +497,7 @@ export async function runHelpClaimScan(): Promise<ClaimReport> {
     boundsAbstained,
     scopeClaimsJudged,
     scopeClaimsAbstained,
-    backendRoutesIndexed: scopeOfRoute.size,
-    backendControllersRead: controllers,
+    routesIndexed: scopeOfRoute.size,
     leafCount: nodes.filter((n) => n.isLeaf).length,
     nodeCount: nodes.length
   };

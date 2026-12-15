@@ -2,6 +2,8 @@ import { Command } from "commander";
 
 import { registerConversationAssignCommand } from "./conversation/assign.command";
 import { registerConversationAssignedUsersCommand } from "./conversation/assigned-users.command";
+import { registerConversationCallCommand } from "./conversation/call.command";
+import { registerConversationCallDetailsCommand } from "./conversation/call-details.command";
 import { registerConversationCloseCommand } from "./conversation/close.command";
 import { registerConversationCommentCommand } from "./conversation/comment.command";
 import { registerConversationCommentsCommand } from "./conversation/comments.command";
@@ -61,7 +63,8 @@ Read hasMore where it exists and never derive "that was the last page" from a
 row count. "conversation comments" is unpaginated and also carries no meta.
 
 Reads need conversations:read, writes conversations:write, "close" needs
-conversations:delete, and "hang-up" needs voice_sessions:execute.`
+conversations:delete, and "call" and "hang-up" need voice_sessions:execute.
+"call-details" reads one call back and needs conversations:read.`
   );
 
   registerConversationListCommand(conversation, program);
@@ -72,6 +75,8 @@ conversations:delete, and "hang-up" needs voice_sessions:execute.`
   registerConversationUpdateTopicCommand(conversation, program);
   registerConversationLiveCallsCommand(conversation, program);
   registerConversationRecordingCommand(conversation, program);
+  registerConversationCallCommand(conversation, program);
+  registerConversationCallDetailsCommand(conversation, program);
   registerConversationHangUpCommand(conversation, program);
   registerConversationGetMetadataCommand(conversation, program);
   registerConversationUpdateMetadataCommand(conversation, program);

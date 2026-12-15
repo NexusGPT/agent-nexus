@@ -1,5 +1,5 @@
 /**
- * Part 3 of 4 of the contract-help rollout list, `external-tool` through `execution` — DATA ONLY.
+ * Part 3 of 5 of the contract-help rollout list, `ticket` through `agent-skill` — DATA ONLY.
  *
  * `contract-help.ledger.ts` concatenates the parts in order into
  * `GENERATED_NAMESPACE_LEDGER`; its header owns the rules. This file imports
@@ -8,139 +8,141 @@
  */
 export const CONTRACT_HELP_LEDGER_PART_3 = [
   {
-    namespace: "external-tool",
+    namespace: "ticket",
+    descriptors: ["TicketCreate", "TicketList", "TicketUpdate"]
+  },
+  {
+    namespace: "tool",
+    descriptors: ["ToolDiscoverySearch", "ToolDiscoverySkills"]
+  },
+  {
+    namespace: "tracing",
     descriptors: [
-      "SkillsCreateExternalTool",
-      "SkillsDeleteExternalTool",
-      "SkillsGetExternalTool",
-      "SkillsListExternalTools",
-      "SkillsTestExternalTool",
-      "SkillsUpdateExternalTool",
-      "SkillsUploadExternalToolIcon"
+      "TracingAnalyticsCostBreakdown",
+      "TracingAnalyticsExport",
+      "TracingAnalyticsTimeline",
+      "TracingExportBulk",
+      "TracingExportTrace",
+      "TracingListGenerations",
+      "TracingListTraces"
     ]
   },
   {
-    namespace: "agent-collection",
-    descriptors: ["AgentCollectionList"]
+    namespace: "version",
+    descriptors: ["VersionList"]
   },
   {
-    namespace: "asset",
-    descriptors: ["AssetDelete", "AssetGet", "AssetList", "AssetUpload"]
-  },
-  {
-    namespace: "cloud-import",
+    namespace: "role",
     descriptors: [
-      "CloudImportBrowse",
-      "CloudImportItems",
-      "CloudImportListProviders",
-      "CloudImportSearch"
+      "RoleAccessRequestsCreate",
+      "RoleAccessRequestsReview",
+      "RoleCreationRequestsList",
+      "RoleCreationRequestsReview",
+      "RoleDeletionRequestsList",
+      "RoleDeletionRequestsReview",
+      "RoleJobTypesCreate",
+      "RoleJobTypesUpdate",
+      "RolesAttachResource",
+      "RolesDetachResource",
+      "RolesCreateBoard",
+      "RolesCreatePermissionSet",
+      "RolesDeleteBoard",
+      "RolesListAccessRequests",
+      "RolesListBoards",
+      "RolesMoveBoardCard",
+      "RolesReorderBoards",
+      "RolesTransitionSystemLifecycle",
+      "RolesUpdateBoard",
+      "RolesUpdatePermissionSet",
+      "RolesUpsertMember"
     ]
   },
   {
-    namespace: "cue",
+    namespace: "agent-tool",
     descriptors: [
-      "CueTranscriptsListConversations",
-      "CueTranscriptsGetTranscript",
-      "CueTranscriptsExport"
+      "ToolAttachCollection",
+      "ToolCreate",
+      "ToolDelete",
+      "ToolGet",
+      "ToolList",
+      "ToolUpdate"
     ]
   },
   {
-    // The headless chat surface. Two descriptors, one per HOP: the mint spends
-    // the org API key, the stream spends the token it returns. `chat send`
-    // performs both, so it binds the STREAM descriptor — the one whose body a
-    // caller composes — and `chat session` binds the mint.
-    //
-    // `ChatSendMessageStream` and `ChatResumeStream` are `rawResponse` routes.
-    // The binding is about the REQUEST slots (route, required fields,
-    // `--print-contract`), which a stream has exactly like any other route;
-    // nothing here describes the response.
-    //
-    // The control half — stop, status, resume, history — takes the stream's own token, so its
-    // descriptors sit here, not in a namespace of their own: one conversation, one credential.
-    namespace: "chat",
+    namespace: "collection",
     descriptors: [
-      "ChatSendMessageStream",
-      "ChatResumeStream",
-      "ChatHistoryList",
-      "ChatUploadAttachments",
-      "ChatStopTurn",
-      "ChatTurnStatus",
-      "DeploymentChatSessionCreate"
+      "SkillsAttachCollectionDocuments",
+      "SkillsCreateCollection",
+      "SkillsDeleteCollection",
+      "SkillsGetCollection",
+      "SkillsGetCollectionStatistics",
+      "SkillsListCollectionDocuments",
+      "SkillsListCollections",
+      "SkillsQueryCollection",
+      "SkillsRemoveCollectionDocument",
+      "SkillsSearchCollection",
+      "SkillsSearchMultipleCollections",
+      "SkillsUpdateCollection"
     ]
   },
   {
-    namespace: "docs",
-    descriptors: ["DocsSearch"]
-  },
-  {
-    namespace: "emulator",
+    namespace: "folder",
     descriptors: [
-      "EmulatorCreateSession",
-      "EmulatorDeleteScenario",
-      "EmulatorDeleteSession",
-      "EmulatorGetScenario",
-      "EmulatorListScenarios",
-      "EmulatorListSessions",
-      "EmulatorSaveScenario"
+      "FolderAssignAgent",
+      "FolderCreate",
+      "FolderDelete",
+      "FolderList",
+      "FolderRemoveIcon",
+      "FolderUpdate",
+      "FolderUpdateIcon"
     ]
   },
   {
-    namespace: "html-template",
-    descriptors: ["HtmlMessageTemplateCreate", "HtmlMessageTemplateGet", "HtmlMessageTemplateList"]
-  },
-  {
-    namespace: "task-eval",
+    namespace: "skill-folder",
     descriptors: [
-      "EvaluationCreate",
-      "EvaluationDatasetUpload",
-      "EvaluationFormats",
-      "EvaluationJudges",
-      "EvaluationList"
+      "SkillFolderAssign",
+      "SkillFolderCreate",
+      "SkillFolderDelete",
+      "SkillFolderList",
+      "SkillFolderRemoveIcon",
+      "SkillFolderUpdate",
+      "SkillFolderUpdateIcon"
     ]
   },
   {
-    // `customer list` is NOT here: its three enums are query parameters with no
-    // flag and the leaf carries no `--body`, so it stays in BLOCKED_DESCRIPTORS.
-    // Every other leaf in this namespace declares no enum at all and gains route,
-    // required fields and `--print-contract` from the binding.
-    namespace: "customer",
+    namespace: "template",
+    descriptors: ["SkillsCreateDocumentTemplate", "SkillsListDocumentTemplates"]
+  },
+  {
+    namespace: "user-group",
     descriptors: [
-      "CustomerAddNote",
-      "CustomerCreate",
-      "CustomerDelete",
-      "CustomerGet",
-      "CustomerGetByExternalId",
-      "CustomerList",
-      "CustomerUpdate"
+      "UserGroupsAddMember",
+      "UserGroupsCreate",
+      "UserGroupsDelete",
+      "UserGroupsList",
+      "UserGroupsRemoveMember",
+      "UserGroupsUpdate"
     ]
   },
   {
-    // `WorkflowExecutionPollByToken` is not here, and that is the
-    // one-leaf-two-descriptors decision taken at the call site: `execution poll`
-    // switches route on `--token`, `bindCommand` takes one shape, and the two
-    // descriptors differ only in which id they take. The default branch binds.
-    //
-    // `execution list` IS here now. `--sort-by` and `--order` were added rather
-    // than deferred: unbound, the leaf's `--status` hand-typed its five values
-    // in a description and refused nothing, and one absent flag was holding
-    // back three ready enums.
-    //
-    // `WorkflowExecutionListForWorkflow` is the same leaf's OTHER route —
-    // `--workflow-id` switches it — so it takes the `channel setup` treatment
-    // rather than a second ledger entry: one leaf, one shape, the twin recorded
-    // in BLOCKED_DESCRIPTORS. Both routes carry the same three enums, so the
-    // bound branch offers exactly what the twin would.
-    namespace: "execution",
+    namespace: "workspace",
     descriptors: [
-      "WorkflowExecutionCancel",
-      "WorkflowExecutionDiagnose",
-      "WorkflowExecutionExport",
-      "WorkflowExecutionGet",
-      "WorkflowExecutionGetNodeResult",
-      "WorkflowExecutionGetOutput",
-      "WorkflowExecutionList",
-      "WorkflowExecutionPoll",
-      "WorkflowExecutionRetryNode"
+      "WorkspaceCreate",
+      "WorkspaceDelete",
+      "WorkspaceFileHistory",
+      "WorkspaceFolderArchive",
+      "WorkspaceList",
+      "WorkspaceListFolder",
+      "WorkspaceMintMountCredentials",
+      "WorkspaceRename",
+      "WorkspaceRestore",
+      "WorkspaceRevert",
+      "WorkspaceSearch",
+      "WorkspaceUploadBatch"
     ]
+  },
+  {
+    namespace: "agent-skill",
+    descriptors: ["AgentSkillCreate", "AgentSkillList"]
   }
 ] as const;

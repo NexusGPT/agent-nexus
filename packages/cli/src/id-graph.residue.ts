@@ -66,6 +66,17 @@ export const RESIDUE: readonly ResidueEntry[] = [
       "bearer URL to the audio, so staying unresolved keeps it out of a live sweep's output."
   },
   {
+    leaf: "conversation call-details",
+    param: "callSid",
+    reason: "external-key",
+    because:
+      "The same call id `conversation recording` takes. It reaches a caller in the response of " +
+      "`conversation call`, which dials a real phone number and so is never run by a sweep, or " +
+      "inside the `call.*` event payloads. `GET /calls/live` lists in-progress calls, but it is " +
+      "a sibling route rather than the collection `/calls/:callSid` hangs from, and no route " +
+      "lists ended calls, so neither derivation rule can produce the id."
+  },
+  {
     leaf: "workflow node validate-variables",
     param: "nodeId",
     reason: "payload-field",

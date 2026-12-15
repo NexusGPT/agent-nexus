@@ -105,13 +105,18 @@ function renderMethod(m: MethodPlan): string {
   }
   if (m.params) opts.push("query: toQuery(params)");
   // Every call goes through `this.with(…)`, which lays the options bound by
-  // `client.v1.withRequestOptions(…)` — a chat-session token, say — underneath.
-  const optsText = `, this.with(${opts.length ? `{ ${opts.join(", ")} }` : ""})`;
+  // `client.v1.withRequestOptions(…)` — a chat-session token, say — underneath. A route
+  // that declares `longRunning` goes through `withLongDeadline` instead.
+  const bind = d.longRunning ? "withLongDeadline" : "with";
+  const optsText = `, this.${bind}(${opts.length ? `{ ${opts.join(", ")} }` : ""})`;
   const call = `${JSON.stringify(d.method)}, ${pathLiteral(m)}${optsText}`;
 
   let result: string;
   let invocation: string;
   const notes: string[] = [];
+  if (d.longRunning) {
+    notes.push(`Waits up to \`LONG_RUNNING_TIMEOUT_MS\`: ${d.longRunning.because}.`);
+  }
   switch (m.call.kind) {
     case "json":
       result = `T.${m.call.result}`;

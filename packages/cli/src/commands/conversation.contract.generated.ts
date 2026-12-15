@@ -18,6 +18,14 @@
 import type { ContractEnum } from "../contract-binding";
 import type { ProjectedDescriptor } from "../contract-help.render";
 
+export const CALL_CREATE__BODY_OVERRIDES_PROMPT_MODE = {
+  path: "CallCreate.Body.overrides.prompt.mode",
+  contractValues: [
+    "replace",
+    "append"
+  ]
+} as const satisfies ContractEnum;
+
 export const CONVERSATION_GET__PARAMS_SATISFACTION = {
   path: "ConversationGet.Params.satisfaction",
   contractValues: [
@@ -119,6 +127,35 @@ export const CONVERSATION_UPDATE_STATUSES__BODY_RESPONSE_HANDLING = {
     "MANUAL"
   ]
 } as const satisfies ContractEnum;
+
+export const CALL_CREATE_CONTRACT = {
+  name: "CallCreate",
+  method: "POST",
+  route: "/public/v1/calls",
+  fields: [
+    { path: "Body.deploymentId", slot: "Body", type: "string", required: true, depth: 0 },
+    { path: "Body.toPhoneNumber", slot: "Body", type: "string", required: true, depth: 0 },
+    { path: "Body.overrides", slot: "Body", type: "object", required: false, depth: 0 },
+    { path: "Body.overrides.prompt", slot: "Body", type: "object", required: false, depth: 1 },
+    { path: "Body.overrides.prompt.mode", slot: "Body", type: "string", required: true, depth: 2, enumValues: ["replace", "append"] },
+    { path: "Body.overrides.prompt.text", slot: "Body", type: "string", required: true, depth: 2 },
+    { path: "Body.overrides.firstMessage", slot: "Body", type: "string", required: false, depth: 1 },
+    { path: "Body.overrides.language", slot: "Body", type: "string", required: false, depth: 1 },
+    { path: "Body.overrides.voice", slot: "Body", type: "unknown", required: false, depth: 1 },
+    { path: "Body.overrides.tools", slot: "Body", type: "object", required: false, depth: 1 },
+    { path: "Body.overrides.tools.agentToolConfigIds", slot: "Body", type: "array", required: true, depth: 2 },
+    { path: "Body.notes", slot: "Body", type: "string", required: false, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const CALL_GET_CONTRACT = {
+  name: "CallGet",
+  method: "GET",
+  route: "/public/v1/calls/:callSid",
+  fields: [
+    { path: "PathVars.callSid", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
 
 export const CALL_HANG_UP_CONTRACT = {
   name: "CallHangUp",

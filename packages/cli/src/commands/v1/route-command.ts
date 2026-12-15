@@ -49,6 +49,8 @@ export interface V1RouteCommand {
   readonly upload: { readonly multiple: boolean; readonly field: string } | null;
   /** `raw` answers an undecoded body; `page` carries paging meta; the rest are JSON. */
   readonly result: "json" | "page" | "raw" | "unknown";
+  /** Present when the route runs a model or waits on a third party before it answers. */
+  readonly longRunning?: true;
   /** One runnable invocation, every positional and required input sampled from the contract. */
   readonly example: string;
 }

@@ -1,4 +1,4 @@
-import type { HttpClient, RequestOptions } from "@agent-nexus/sdk";
+import { type HttpClient, LONG_RUNNING_TIMEOUT_MS, type RequestOptions } from "@agent-nexus/sdk";
 
 import { invalidInput } from "../../errors";
 import { buildUploadForm } from "../../util/multipart";
@@ -13,7 +13,9 @@ import type { V1RouteCommand } from "./route-command";
  * path parameters through `encodeURIComponent`, query values flattened the way
  * `toQuery` flattens them, and an upload as multipart under the field the
  * contract names, with the `--body` keys as text parts beside the file. A raw
- * route answers an undecoded `Response` exactly as the SDK's `openStream` does.
+ * route answers an undecoded `Response` exactly as the SDK's `openStream` does, and a
+ * route that runs a model waits as long as the SDK's method does. `--timeout` still wins:
+ * the client lays its own deadline over a request's.
  */
 
 type QueryValue = NonNullable<RequestOptions["query"]>[string];
@@ -87,7 +89,8 @@ export async function sendV1Route(
   const options: RequestOptions = {
     body: routeBody(entry, request),
     query: routeQuery(request.query),
-    chatSessionToken: request.chatSessionToken
+    chatSessionToken: request.chatSessionToken,
+    ...(entry.longRunning && { timeoutMs: LONG_RUNNING_TIMEOUT_MS })
   };
   if (entry.result === "raw") {
     return { kind: "raw", response: await http.openStream(entry.method, path, options) };

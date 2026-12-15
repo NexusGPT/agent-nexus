@@ -59,6 +59,8 @@ export interface V1RouteModel {
   body: { optional: boolean } | null;
   upload: { multiple: boolean; field: string } | null;
   call: MethodPlan["call"]["kind"];
+  /** The contract declares `longRunning`: the route runs a model or a third party before it answers. */
+  longRunning: boolean;
   /** One runnable invocation, values sampled from the contract — see {@link exampleOf}. */
   example: string;
 }
@@ -310,7 +312,8 @@ function routeModel(domain: DomainPlan, method: MethodPlan, operation: string): 
         : null,
     body: method.body ? { optional: method.body.optional } : null,
     upload: method.multipart,
-    call: method.call.kind
+    call: method.call.kind,
+    longRunning: d.longRunning !== undefined
   };
   return { ...model, example: exampleOf(model, method) };
 }

@@ -67,6 +67,7 @@ function renderEntry(r: V1RouteModel): string {
     `body: ${r.body === null ? "null" : `{ required: ${!r.body.optional} }`}`,
     `upload: ${r.upload === null ? "null" : `{ multiple: ${r.upload.multiple}, field: ${JSON.stringify(r.upload.field)} }`}`,
     `result: ${JSON.stringify(r.call)}`,
+    ...(r.longRunning ? ["longRunning: true"] : []),
     `example: ${JSON.stringify(r.example)}`
   ];
   return `  { ${fields.join(", ")} }`;

@@ -1,5 +1,5 @@
 /**
- * Part 1 of 4 of the contract-help rollout list, `analytics` through `phone-number` — DATA ONLY.
+ * Part 1 of 5 of the contract-help rollout list, `analytics` through `document` — DATA ONLY.
  *
  * `contract-help.ledger.ts` concatenates the parts in order into
  * `GENERATED_NAMESPACE_LEDGER`; its header owns the rules. This file imports
@@ -48,7 +48,11 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
       // The deployment-folder icon pair, bound so each leaf's method is provable:
       // both write, so the id-graph files them as `bound-but-mutates`.
       "DeploymentFolderRemoveIcon",
-      "DeploymentFolderUpdateIcon"
+      "DeploymentFolderUpdateIcon",
+      // The voice picker pair, `deployment voices` and `deployment voice-preview`: the
+      // voices a model speaks in, and a spoken sample of one as raw audio.
+      "VoiceList",
+      "VoicePreview"
     ]
   },
   {
@@ -113,7 +117,9 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
       "ConversationUpdateStatuses",
       "CallLiveList",
       "CallRecordingGet",
-      "CallHangUp"
+      "CallHangUp",
+      "CallCreate",
+      "CallGet"
     ]
   },
   {
@@ -126,23 +132,5 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
       "DocumentListChildren",
       "DocumentPreview"
     ]
-  },
-  {
-    namespace: "permissions",
-    descriptors: [
-      "PermissionsGrant",
-      "PermissionsListResourceAccess",
-      "PermissionsRevoke",
-      "PermissionsUpdateResourceTypeVisibility",
-      "PermissionsCheck",
-      "PermissionsRevokeImpact",
-      "PermissionsUpdateRelation",
-      "PermissionsUpdateOrgSettings",
-      "PermissionsListAccessible"
-    ]
-  },
-  {
-    namespace: "phone-number",
-    descriptors: ["PhoneNumberSearchAvailable"]
   }
 ] as const;

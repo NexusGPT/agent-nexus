@@ -72,6 +72,7 @@
     "src/commands/contract-help.ledger.part-2.ts",
     "src/commands/contract-help.ledger.part-3.ts",
     "src/commands/contract-help.ledger.part-4.ts",
+    "src/commands/contract-help.ledger.part-5.ts",
     "src/commands/contract-help.ledger.ts",
     "src/commands/contract-help.namespaces.ts",
     "src/commands/contract-help/blocked-descriptors.ts",

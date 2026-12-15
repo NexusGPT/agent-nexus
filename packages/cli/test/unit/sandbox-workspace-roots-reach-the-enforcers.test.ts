@@ -46,50 +46,23 @@
  * A declaration nothing reads is the reassuring shape of this defect, and the arms below
  * exist because `hook_core.py` cannot report it. They read the ENFORCERS.
  */
-import fs from "node:fs";
-import path from "node:path";
 
-import { CUE_ORG_SANDBOX_MOUNT_ROOT, CUE_SHARED_WORKSPACE_SIBLING_ROOT } from "@nexus/types/domain";
+import {
+  CODE_INTERPRETER_SANDBOX_MOUNT_ROOT,
+  CUE_ORG_SANDBOX_MOUNT_ROOT,
+  CUE_SHARED_WORKSPACE_SIBLING_ROOT
+} from "@nexus/types/domain";
 import { describe, expect, it } from "vitest";
 
 import { getHookFiles, getSettingsJson } from "../../src/skills-content.generated";
 
-/**
- * `packages/cli/test/unit` -> the monorepo root.
- *
+/*
  * This file lives under `test/` rather than `src/` because it imports
  * `@nexus/types`, and `src/wire-types-bundle.test.ts` refuses that for every file
  * under `src/` that is not a `*.conformance.ts` — the gate that keeps the types
  * package, its Zod runtime and the generated Prisma enums out of the published
- * CLI bundle. `test/` is where this package's other `@nexus/types` consumers
- * already live, and `vitest.config.ts` runs both trees.
+ * CLI bundle.
  */
-const REPO_ROOT = path.resolve(__dirname, "..", "..", "..", "..");
-
-/**
- * The code-interpreter root, read out of the backend rather than imported.
- *
- * `SANDBOX_MOUNT_ROOT` is declared in `apps/backend`, which this package does not and
- * should not depend on. Copying its value here would reproduce the exact defect this file
- * exists to catch, one repository closer. So the declaration is READ, and a read that
- * finds nothing THROWS rather than returning a default — an absent third root would
- * otherwise shrink the checked set to two and pass.
- */
-function readCodeInterpreterRoot(): string {
-  const declPath = path.join(
-    REPO_ROOT,
-    "apps/backend/src/chats/code-interpreter/sandbox-mount-key.ts"
-  );
-  const source = fs.readFileSync(declPath, "utf8");
-  const match = /export const SANDBOX_MOUNT_ROOT\s*=\s*"([^"]+)"/.exec(source);
-  if (!match) {
-    throw new Error(
-      `SANDBOX_MOUNT_ROOT not found in ${declPath}. It was renamed, moved, or respelled — ` +
-        "which silently drops a mount root from this check. Fix the pattern, do not delete it."
-    );
-  }
-  return match[1];
-}
 
 /**
  * Written out by hand, for the reason `mount-roots-share-one-parent.spec.ts` gives: a
@@ -99,7 +72,7 @@ function readCodeInterpreterRoot(): string {
 const DECLARED_ROOTS = [
   CUE_ORG_SANDBOX_MOUNT_ROOT,
   CUE_SHARED_WORKSPACE_SIBLING_ROOT,
-  readCodeInterpreterRoot()
+  CODE_INTERPRETER_SANDBOX_MOUNT_ROOT
 ] as const;
 
 function bundledHookFile(hookPath: string): string {
@@ -207,13 +180,6 @@ describe("sandbox workspace roots reach the shipped enforcers", () => {
         expect(other.startsWith(`${root}/`)).toBe(false);
       }
     }
-  });
-
-  it("reads the backend's own root rather than a copy of it", () => {
-    // The control for `readCodeInterpreterRoot`. A regex that silently matched nothing
-    // would have thrown above; this proves it matched the RIGHT thing, so a passing run
-    // cannot mean "the pattern found some other string".
-    expect(readCodeInterpreterRoot()).toBe("/mnt/workspaces");
   });
 
   it("every declared root is known to the bundled enforcers", () => {

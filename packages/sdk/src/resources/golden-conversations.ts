@@ -1,3 +1,4 @@
+import { LONG_RUNNING_TIMEOUT_MS } from "../timeouts";
 import type {
   AcceptGoldenCandidateBody,
   AddGoldenUserTurnBody,
@@ -77,7 +78,9 @@ export class GoldenConversationsResource extends BaseResource {
   async generate(conversationId: string): Promise<GenerateGoldenCandidateResult> {
     return this.http.request<GenerateGoldenCandidateResult>(
       "POST",
-      `/prompt-eval/golden-conversations/${encodeURIComponent(conversationId)}/generate`
+      `/prompt-eval/golden-conversations/${encodeURIComponent(conversationId)}/generate`,
+      // Runs the real agent over the replayed conversation before it answers.
+      { timeoutMs: LONG_RUNNING_TIMEOUT_MS }
     );
   }
 

@@ -1,5 +1,6 @@
 import type { HttpClient, RequestOptions } from "../http-client";
 import { BaseResource } from "../resources/base-resource";
+import { LONG_RUNNING_TIMEOUT_MS } from "../timeouts";
 
 /**
  * Per-call request settings a caller can bind onto the generated client —
@@ -50,5 +51,17 @@ export abstract class V1Resource extends BaseResource {
    */
   protected with(options: RequestOptions = {}): RequestOptions {
     return mergeRequestOptions<RequestOptions>(this.defaults, options);
+  }
+
+  /**
+   * {@link with}, for a route whose contract declares `longRunning`. The long deadline is the
+   * route's default, so it sits UNDER the bound options: a caller who bound a `timeoutMs`
+   * of their own keeps it.
+   */
+  protected withLongDeadline(options: RequestOptions = {}): RequestOptions {
+    return mergeRequestOptions<RequestOptions>(
+      { timeoutMs: LONG_RUNNING_TIMEOUT_MS },
+      this.with(options)
+    );
   }
 }

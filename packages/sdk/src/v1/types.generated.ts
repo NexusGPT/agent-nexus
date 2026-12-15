@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1225 aliases; 19 hold a part whose inferred type is not derivable from
+// 1234 aliases; 19 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -1462,10 +1462,101 @@ export type AvatarRunwayListResponse = {
   }[];
 };
 
-/** `CallRecordingGet` — path parameters. */
-export type CallRecordingGetPathVars = {
+/** `CallCreate` — request body. */
+export type CallCreateBody = {
+  deploymentId: string;
+  toPhoneNumber: string;
+  overrides?: {
+    prompt?: {
+      mode: "replace" | "append";
+      text: string;
+    } | undefined;
+    firstMessage?: string | undefined;
+    language?: string | undefined;
+    voice?: {
+      provider: "openai";
+      model?: string | undefined;
+      voiceId: string;
+    } | {
+      provider: "gemini";
+      model?: string | undefined;
+      voiceId: string;
+    } | {
+      provider: "gpt-live";
+      model?: string | undefined;
+      voiceId: string;
+    } | undefined;
+    tools?: {
+      agentToolConfigIds: string[];
+    } | undefined;
+  } | undefined;
+  notes?: string | undefined;
+};
+
+/** `CallCreate` — response `data`. */
+export type CallCreateResponse = {
+  callSid: string;
+  sessionId: string;
+};
+
+/** `CallGet` — path parameters. */
+export type CallGetPathVars = {
   callSid: string;
 };
+
+/** `CallGet` — response `data`. */
+export type CallGetResponse = {
+  callSid: string;
+  sessionId: string;
+  deploymentId: string | null;
+  conversationId: string | null;
+  direction: "inbound" | "outbound";
+  from: string | null;
+  to: string | null;
+  startedAt: string;
+  state: "in_progress" | "ended" | "missed";
+  endReason: string | null;
+  endedAt: string | null;
+  durationSeconds: number | null;
+  priceUsd: number | null;
+  served: {
+    provider: string | null;
+    model: string | null;
+    voiceId: string | null;
+    language: string | null;
+    promptVersionId: string | null;
+    tools: string[];
+  } | null;
+  overrides: {
+    prompt?: {
+      mode: "replace" | "append";
+      text: string;
+    } | undefined;
+    firstMessage?: string | undefined;
+    language?: string | undefined;
+    voice?: {
+      provider: "openai";
+      model?: string | undefined;
+      voiceId: string;
+    } | {
+      provider: "gemini";
+      model?: string | undefined;
+      voiceId: string;
+    } | {
+      provider: "gpt-live";
+      model?: string | undefined;
+      voiceId: string;
+    } | undefined;
+    tools?: {
+      agentToolConfigIds: string[];
+    } | undefined;
+  } | null;
+  transcript: string | null;
+  messageCount: number;
+};
+
+/** `CallRecordingGet` — path parameters. */
+export type CallRecordingGetPathVars = CallGetPathVars;
 
 /** `CallRecordingGet` — response `data`. */
 export type CallRecordingGetResponse = {
@@ -1474,7 +1565,7 @@ export type CallRecordingGetResponse = {
 };
 
 /** `CallHangUp` — path parameters. */
-export type CallHangUpPathVars = CallRecordingGetPathVars;
+export type CallHangUpPathVars = CallGetPathVars;
 
 /** `CallHangUp` — response `data`. */
 export type CallHangUpResponse = {
@@ -1485,7 +1576,7 @@ export type CallHangUpResponse = {
 };
 
 /** `CallListenCreate` — path parameters. */
-export type CallListenCreatePathVars = CallRecordingGetPathVars;
+export type CallListenCreatePathVars = CallGetPathVars;
 
 /** `CallListenCreate` — response `data`. */
 export type CallListenCreateResponse = {
@@ -3272,6 +3363,34 @@ export type DeploymentDeleteResponse = CustomModelDeleteResponse;
 
 /** `DeploymentVoiceSessionCreate` — path parameters. */
 export type DeploymentVoiceSessionCreatePathVars = AnalyticsReportListSlackChannelsPathVars;
+
+/** `DeploymentVoiceSessionCreate` — request body. */
+export type DeploymentVoiceSessionCreateBody = {
+  overrides?: {
+    prompt?: {
+      mode: "replace" | "append";
+      text: string;
+    } | undefined;
+    firstMessage?: string | undefined;
+    language?: string | undefined;
+    voice?: {
+      provider: "openai";
+      model?: string | undefined;
+      voiceId: string;
+    } | {
+      provider: "gemini";
+      model?: string | undefined;
+      voiceId: string;
+    } | {
+      provider: "gpt-live";
+      model?: string | undefined;
+      voiceId: string;
+    } | undefined;
+    tools?: {
+      agentToolConfigIds: string[];
+    } | undefined;
+  } | undefined;
+};
 
 /** `DeploymentVoiceSessionCreate` — response `data`. */
 export type DeploymentVoiceSessionCreateResponse = {
@@ -5322,6 +5441,11 @@ export type ModelListResponse = {
   deprecated: boolean;
   source: "system" | "custom";
 }[];
+
+/** `CatalogModelList` — query parameters. */
+export type CatalogModelListParams = {
+  modality?: "TEXT" | "REALTIME_AUDIO" | "TRANSCRIPTION" | "SPEECH" | undefined;
+};
 
 /** `CatalogModelList` — response `data`. */
 export type CatalogModelListResponse = {
@@ -10724,6 +10848,48 @@ export type VibeRegisterAppAsToolBody = {
 
 /** `VibeRegisterAppAsTool` — response `data`. */
 export type VibeRegisterAppAsToolResponse = SkillsGetExternalToolResponse;
+
+/** `VoiceList` — query parameters.
+ *
+ * Narrower than the contract's inference at `$.page` (z.coerce.number() — zod infers its input as unknown): the type it parses to.
+ *
+ * Narrower than the contract's inference at `$.limit` (z.coerce.number() — zod infers its input as unknown): the type it parses to.
+ */
+export type VoiceListParams = {
+  provider: "openai" | "gemini" | "gpt-live";
+  model: string;
+  search?: string | undefined;
+  language?: string | undefined;
+  page?: number | undefined;
+  limit?: number | undefined;
+};
+
+/** `VoiceList` — response `data`. */
+export type VoiceListResponse = {
+  provider: "openai" | "gemini" | "gpt-live";
+  model: string;
+  voices: {
+    id: string;
+    name: string;
+    language: string | null;
+    accent: string | null;
+    gender: "female" | "male" | "neutral" | null;
+    description: string | null;
+    preview: "available" | "unavailable";
+  }[];
+  total: number;
+  page: number;
+  limit: number;
+  hasMore: boolean;
+  source: "static" | "live" | "stale" | "builtin";
+};
+
+/** `VoicePreview` — request body. */
+export type VoicePreviewBody = {
+  provider: "openai" | "gemini" | "gpt-live";
+  model: string;
+  voiceId: string;
+};
 
 /** `WebhookEventTypeList` — response `data`.
  *

@@ -158,7 +158,7 @@ function relativeLoadsOfNexusTypes(file: string, code: string): string[] {
  * This is a claim about SOURCE. `UNPUBLISHABLE` also happens to match the
  * `exclude` list in `tsconfig.build.json`, and nothing keeps those two in step —
  * a third suffix added here leaves this spec green while the declaration build
- * emits a `.d.ts` naming `@nexus/types`. `scripts/assert-published-imports.mjs`,
+ * emits a `.d.ts` naming `@nexus/types`. `packages/config/scripts/assert-published-imports.mjs`,
  * wired into the `build` script, covers the emitted output directly, so adding a
  * suffix here needs no matching edit anywhere: the build says whether the
  * published declarations still resolve.

@@ -108,7 +108,7 @@ interface Packed {
  * this worker's event loop for the whole child — an event-loop heartbeat read
  * ONE 35,835 ms stretch on the Endurance — and vitest's worker RPC rejects any
  * call left unanswered past 60s, ending the run with every test passed and no
- * file named. `scripts/test-runner/event-loop-stall-guard.ts` carries the
+ * file named. `packages/types-testing/src/event-loop-stall-guard.ts` carries the
  * mechanism, and `scripts/__tests__/cli-tests-run-no-new-sync-child-process.spec.ts`
  * refuses a new synchronous child process in this package's tests.
  */

@@ -11,7 +11,7 @@ import { synthesizeArgv } from "./synthesize-argv";
  *
  * Most of a driven command settles in microtasks, so a thousand runs back to back
  * never reach the poll phase, and vitest's worker RPC answers nothing until they
- * do. `scripts/test-runner/event-loop-stall-guard.ts` refuses a hook span over a
+ * do. `packages/types-testing/src/event-loop-stall-guard.ts` refuses a hook span over a
  * third of that RPC's 60 s timeout, and this scan crossed it — 20,622 ms of CPU in
  * one span — once no run timed out any more, because the eight-second timers were
  * what had been breaking the loop up. A macrotask per leaf is the only yield that

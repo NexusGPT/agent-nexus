@@ -56,8 +56,7 @@
  */
 
 import { writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
 import { Command } from "commander";
 
@@ -65,12 +64,19 @@ import { ZPublicApiV1 } from "../../types/src/api/public/v1/index";
 import { discoverRootRegistrars } from "../src/command-universe";
 import { allRouteIds } from "../src/util/route-id";
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-
-const OUTPUT = join(
-  REPO_ROOT,
-  "apps/backend/src/known-issues/domain/value-objects/cli-route-ids.generated.ts"
-);
+/**
+ * Where the artifact lands, named by the caller. The consumer owns that file, so its path is
+ * written once, in the root `generate:cli-route-inventory` script that joins the two, and this
+ * package names no directory outside itself.
+ */
+function outputPath(): string {
+  const [path, ...extra] = process.argv.slice(2);
+  if (path === undefined || extra.length > 0) {
+    console.error("usage: tsx scripts/generate-route-inventory.ts <output.ts>");
+    process.exit(2);
+  }
+  return resolve(path);
+}
 
 /**
  * A floor, not a target.
@@ -121,6 +127,7 @@ ${routeIds.map((id) => `  ${JSON.stringify(id)}`).join(",\n")}
 }
 
 async function main(): Promise<void> {
+  const output = outputPath();
   const routeIds = await deriveRouteIds();
 
   if (routeIds.length < MINIMUM_PLAUSIBLE_ROUTES) {
@@ -156,8 +163,8 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  writeFileSync(OUTPUT, render(routeIds), "utf8");
-  console.log(`✓ ${routeIds.length} route id(s) written to ${relative(REPO_ROOT, OUTPUT)}`);
+  writeFileSync(output, render(routeIds), "utf8");
+  console.log(`✓ ${routeIds.length} route id(s) written to ${output}`);
 }
 
 void main();

@@ -10,15 +10,15 @@
  *   guard reads, and it is read here directly;
  * - by HAND — a handler that reads the token's header itself (the refresh
  *   exchange, whose contract admits a browser holding nothing because the token
- *   it presents is its body, not its credential). That is a fact of the handler
- *   and not of the contract, so the controllers are read as text for it: the CLI
- *   cannot import a NestJS controller.
+ *   it presents is its body, not its credential). `access` cannot say that, so the
+ *   contract package lists those routes by name, and a backend spec holds that list
+ *   equal to the handlers.
  */
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
-
 import type { HttpClient, RequestOptions } from "@agent-nexus/sdk";
-import { ZPublicApiV1 } from "@nexus/types/public-api-v1";
+import {
+  V1_ROUTES_READING_THE_CHAT_SESSION_HEADER,
+  ZPublicApiV1
+} from "@nexus/types/public-api-v1";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -28,14 +28,6 @@ import {
 import { V1_ROUTE_COMMANDS } from "../../src/commands/v1/generated/index.generated";
 import type { V1RouteCommand } from "../../src/commands/v1/route-command";
 import { sendV1Route } from "../../src/commands/v1/send-v1-route";
-import { stripTsComments } from "../../src/util/strip-ts-comments";
-
-const CONTROLLERS = path.resolve(__dirname, "../../../../apps/backend/src/public/v1");
-
-/** One handler's slice starts at the decorator naming its descriptor. */
-const HANDLER_START = /(?=@V1(?:Anonymous)?Route\(ZPublicApiV1\.)/;
-const DESCRIPTOR = /^@V1(?:Anonymous)?Route\(ZPublicApiV1\.(\w+)\)/;
-const READS_THE_HEADER = /@Headers\(CHAT_SESSION_TOKEN_HEADER\)/;
 
 function routesAdmittingTheTokenByContract(): string[] {
   return Object.entries(ZPublicApiV1)
@@ -43,20 +35,13 @@ function routesAdmittingTheTokenByContract(): string[] {
     .map(([name]) => name);
 }
 
-function routesReadingTheHeader(): string[] {
-  const found: string[] = [];
-  for (const file of readdirSync(CONTROLLERS).filter((f) => f.endsWith(".controller.ts"))) {
-    const source = stripTsComments(readFileSync(path.join(CONTROLLERS, file), "utf8"));
-    for (const handler of source.split(HANDLER_START).slice(1)) {
-      const name = DESCRIPTOR.exec(handler)?.[1];
-      if (name !== undefined && READS_THE_HEADER.test(handler)) found.push(name);
-    }
-  }
-  return found;
-}
-
 function routesAdmittingTheToken(): string[] {
-  return [...new Set([...routesAdmittingTheTokenByContract(), ...routesReadingTheHeader()])].sort();
+  return [
+    ...new Set([
+      ...routesAdmittingTheTokenByContract(),
+      ...V1_ROUTES_READING_THE_CHAT_SESSION_HEADER
+    ])
+  ].sort();
 }
 
 const entry = (route: string): V1RouteCommand => {
@@ -73,12 +58,12 @@ describe("chat-session routes", () => {
   });
 
   it("read both sources, so neither can silently empty", () => {
-    // Floors, one per source. Killed by a contract read that matched no arm
-    // (the first) or a controller read that split on a decorator no handler
-    // carries (the second) — either would shrink the union above and red it,
-    // but only these say WHICH half went dark.
+    // A floor for the contract half, and a known name for the listed one: a name no
+    // descriptor carries would join the union above as a route that does not exist.
     expect(routesAdmittingTheTokenByContract()).toContain("ChatSendMessageStream");
-    expect(routesReadingTheHeader()).toEqual(["DeploymentChatSessionRefresh"]);
+    expect(Object.keys(ZPublicApiV1)).toEqual(
+      expect.arrayContaining([...V1_ROUTES_READING_THE_CHAT_SESSION_HEADER])
+    );
   });
 
   it("refuse without the token, and say which variable to set", () => {

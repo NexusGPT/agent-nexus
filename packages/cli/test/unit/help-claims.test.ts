@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
-  backendScopeIndex,
   type ClaimReport,
   commandTrie,
+  routeScopeIndex,
   runHelpClaimScan
 } from "./help-claims-scan";
-import { buildProgram, descriptorIndex, walkTree } from "./help-truth-scan";
+import { buildProgram, walkTree } from "./help-truth-scan";
 
 /**
  * THE GATE OVER `help-claims-scan.ts`. Zero violations, and every floor met.
@@ -58,9 +58,8 @@ const MEASURED = {
   bounds: 20,
   /** Cut from 25 scope claims joined to a backend route, measured 2026-08-20. */
   scopeClaims: 20,
-  /** Cut from 470 routes across 64 controllers, measured 2026-08-20. */
-  backendRoutes: 400,
-  backendControllers: 50,
+  /** Cut from 470 routes, measured 2026-08-20. */
+  routes: 400,
   /** Cut from 501 leaves in the tree, measured 2026-08-20. */
   leaves: 400
 } as const;
@@ -93,9 +92,8 @@ describe("a help sentence's mechanical referents resolve", () => {
     expect(report.scopeClaimsJudged).toBeGreaterThanOrEqual(MEASURED.scopeClaims);
   });
 
-  it("FLOOR 4 — rule 3's backend oracle is populated", () => {
-    expect(report.backendControllersRead).toBeGreaterThanOrEqual(MEASURED.backendControllers);
-    expect(report.backendRoutesIndexed).toBeGreaterThanOrEqual(MEASURED.backendRoutes);
+  it("FLOOR 4 — rule 3's scope oracle is populated", () => {
+    expect(report.routesIndexed).toBeGreaterThanOrEqual(MEASURED.routes);
   });
 
   it("FLOOR 5 — the tree the scan walked is the whole tree", () => {
@@ -114,25 +112,12 @@ describe("a help sentence's mechanical referents resolve", () => {
     expect(trie.children.get("tracks")?.children.has("redy")).toBe(false);
   });
 
-  it("CONTROL 2 — the backend scope index found the right thing, and not everything", () => {
-    const { index } = backendScopeIndex();
+  it("CONTROL 2 — the scope index found the right thing, and not everything", () => {
+    const index = routeScopeIndex();
     expect(index.get("GET /public/v1/tracks/ready")).toBe("tracks:read");
     expect(index.get("POST /public/v1/tracks/tasks/:taskId/toggle")).toBe("track_tasks:write");
     expect(index.get("DELETE /public/v1/tracks/:trackId/memory/:key")).toBe("track_memory:delete");
     expect(index.has("GET /public/v1/a-route-that-cannot-exist")).toBe(false);
-  });
-
-  it("CONTROL 3 — the backend index and the v1 contract describe the same routes", () => {
-    // Neither side is a copy of the other: one is read off NestJS decorators in
-    // `apps/backend`, the other off the Zod descriptors in `@nexus/types`. An
-    // overlap this large is what makes the join in rule 3 meaningful; a refactor
-    // that breaks either spelling drops it.
-    const { index } = backendScopeIndex();
-    const contract = new Set(
-      [...descriptorIndex().values()].map((d) => `${d.method.toUpperCase()} ${d.path}`)
-    );
-    const shared = [...index.keys()].filter((k) => contract.has(k));
-    expect(shared.length).toBeGreaterThanOrEqual(MEASURED.backendRoutes);
   });
 
   // ── ABSTENTIONS — reported, because an abstention is not a pass ─────────────

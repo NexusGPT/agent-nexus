@@ -1,49 +1,27 @@
-import fs from "node:fs";
-import path from "node:path";
-
+import { CHAT_ATTACHMENT_MEDIA_TYPES } from "@nexus/types/domain";
 import { describe, expect, it } from "vitest";
 
 import {
   ALTERNATE_SPELLINGS,
   attachmentMediaType,
   DECLARABLE_MEDIA_TYPES
-} from "./attachment-media-type";
+} from "../../src/commands/chat/attachment-media-type";
 
 /**
- * THE TYPES `chat attach` DECLARES ARE THE ROUTE'S OWN ALLOW-LIST — read off the
- * backend file as TEXT, because the CLI ships standalone and cannot import it.
+ * THE TYPES `chat attach` DECLARES ARE THE ROUTE'S OWN ALLOW-LIST, the one constant the
+ * backend's `UploadConfig` refuses against.
  *
  * Both directions are pinned. A type the table declares and the route does not
  * list would be refused as an `ERROR` row with nothing stored; a type the route
  * adds and the table never declares is a file the command refuses that the
  * server would have taken. One arm per block, so each mutation is scored by the
  * arm aimed at it.
+ *
+ * Under `test/` because `src/wire-types-bundle.test.ts` refuses `@nexus/types` in `src/`.
  */
 
-const UPLOAD_CONFIG = path.resolve(
-  __dirname,
-  "../../../../../apps/backend/src/knowledge/domain/value-objects/upload-config.vo.ts"
-);
-
-/** The quoted entries of `defaultAllowedTypes`, and nothing outside that array literal. */
-function routeAllowList(): string[] {
-  const text = fs.readFileSync(UPLOAD_CONFIG, "utf8");
-  const start = text.indexOf("const defaultAllowedTypes = [");
-  const end = text.indexOf("];", start);
-  if (start < 0 || end < 0) return [];
-  return [...text.slice(start, end).matchAll(/"([a-z0-9.+-]+\/[a-z0-9.+-]+)"/g)].map(
-    (match) => match[1] ?? ""
-  );
-}
-
 describe("chat attach declares exactly the route's media types", () => {
-  const allowed = routeAllowList();
-
-  // CONTROL — the parse reached the array and a known member is in it, so an
-  // empty or misplaced read cannot pass the two set arms below as vacuous.
-  it("CONTROL: the route's allow-list was read, and holds application/pdf", () => {
-    expect(allowed).toContain("application/pdf");
-  });
+  const allowed: readonly string[] = CHAT_ATTACHMENT_MEDIA_TYPES;
 
   // Declaring `.pdf` as `application/octet-stream` — the defect this table
   // exists for — reds this arm.

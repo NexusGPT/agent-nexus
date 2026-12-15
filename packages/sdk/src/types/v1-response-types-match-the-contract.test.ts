@@ -749,6 +749,12 @@ export type V1ResponseAssertions = [
       MethodResult<NexusClient["conversations"]["getCallRecording"]>
     >
   >,
+  // CallGet  GET /public/v1/calls/:callSid  ->  client.v1.calls.callGet()  (generated)
+  Expect<Equals<ResponseOf<"CallGet">, MethodResult<NexusClient["v1"]["calls"]["callGet"]>>>,
+  // CallCreate  POST /public/v1/calls  ->  client.v1.calls.callCreate()  (generated)
+  Expect<Equals<ResponseOf<"CallCreate">, MethodResult<NexusClient["v1"]["calls"]["callCreate"]>>>,
+  // VoiceList  GET /public/v1/voices  ->  client.v1.voices.voiceList()  (generated)
+  Expect<Equals<ResponseOf<"VoiceList">, MethodResult<NexusClient["v1"]["voices"]["voiceList"]>>>,
   // CallHangUp  POST /public/v1/calls/:callSid/hang-up  ->  client.v1.calls.callHangUp()  (generated)
   Expect<Equals<ResponseOf<"CallHangUp">, MethodResult<NexusClient["v1"]["calls"]["callHangUp"]>>>,
   // CallListenCreate  POST /public/v1/calls/:callSid/listen  ->  client.v1.calls.callListenCreate()  (generated)
@@ -2883,6 +2889,9 @@ const GATED_ROUTES = [
   "CallRecordingGet",
   "CallHangUp",
   "CallListenCreate",
+  "CallCreate",
+  "CallGet",
+  "VoiceList",
   "ConversationAddComment",
   "ConversationSendAgentMessage",
   "ConversationMarkAsRead",
@@ -4085,7 +4094,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 496;
+const GATED_ROUTE_COUNT = 499;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

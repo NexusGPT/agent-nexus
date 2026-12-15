@@ -62,6 +62,8 @@ export const CUSTOMER_TO_HTML_TEMPLATE: Readonly<Record<string, CommandDispositi
   "deployment template settings": "registration-only",
   "deployment template update": "registration-only",
   "deployment update": "registration-only",
+  "deployment voice-preview": "registration-only", // answers raw audio
+  "deployment voices": "registration-only", // needs a provider and a model
 
   // ── docs ───────────────────────────────────────────────────────────────────
   "docs search": "never-execute", // interactive topic browser

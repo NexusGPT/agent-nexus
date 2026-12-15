@@ -1,5 +1,16 @@
 # @agent-nexus/sdk
 
+## 6.6.0
+### Minor Changes
+
+- a9d3eaf: `client.v1.calls.callGet(callSid)` reads one call back: the provider, model, voice, language, prompt
+  version and tools it actually ran on, the overrides it was placed with, and its state, duration, price
+  and transcript.
+- 881291e: `client.v1.voices.voiceList` lists a model's voices and `client.v1.voices.voicePreview` returns an
+  audio sample. `client.v1.calls.callCreate` places an outbound call, and a deployment voice session
+  create takes a body; both accept per-session `overrides` (prompt, first message, language, voice,
+  tools) that apply to that session only and leave the deployment's settings untouched.
+
 ## 6.5.0
 ### Minor Changes
 

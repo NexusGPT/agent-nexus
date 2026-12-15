@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 533 routes across 65 contract files,
+// One method per Public API v1 route, 537 routes across 66 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -358,9 +358,11 @@ export class V1Agents extends V1Resource {
 
   /**
    * `POST /public/v1/agents/:agentId/generate-profile-picture` — contract route `AgentGenerateProfilePicture`.
+   *
+   * Waits up to `LONG_RUNNING_TIMEOUT_MS`: an image model draws the picture.
    */
   async agentGenerateProfilePicture(agentId: string, body?: T.AgentGenerateProfilePictureBody): Promise<T.AgentGenerateProfilePictureResponse> {
-    return this.http.request<T.AgentGenerateProfilePictureResponse>("POST", `/agents/${encodeURIComponent(agentId)}/generate-profile-picture`, this.with({ body }));
+    return this.http.request<T.AgentGenerateProfilePictureResponse>("POST", `/agents/${encodeURIComponent(agentId)}/generate-profile-picture`, this.withLongDeadline({ body }));
   }
 }
 
@@ -516,6 +518,20 @@ export class V1Avatars extends V1Resource {
 
 /** Generated from `ZCalls` (`contract/calls.ts`). Mounted at `client.v1.calls`. */
 export class V1Calls extends V1Resource {
+  /**
+   * `POST /public/v1/calls` — contract route `CallCreate`.
+   */
+  async callCreate(body: T.CallCreateBody): Promise<T.CallCreateResponse> {
+    return this.http.request<T.CallCreateResponse>("POST", "/calls", this.with({ body }));
+  }
+
+  /**
+   * `GET /public/v1/calls/:callSid` — contract route `CallGet`.
+   */
+  async callGet(callSid: string): Promise<T.CallGetResponse> {
+    return this.http.request<T.CallGetResponse>("GET", `/calls/${encodeURIComponent(callSid)}`, this.with());
+  }
+
   /**
    * `GET /public/v1/calls/:callSid/recording` — contract route `CallRecordingGet`.
    */
@@ -1155,8 +1171,8 @@ export class V1Deployments extends V1Resource {
   /**
    * `POST /public/v1/deployments/:deploymentId/voice-session` — contract route `DeploymentVoiceSessionCreate`.
    */
-  async deploymentVoiceSessionCreate(deploymentId: string): Promise<T.DeploymentVoiceSessionCreateResponse> {
-    return this.http.request<T.DeploymentVoiceSessionCreateResponse>("POST", `/deployments/${encodeURIComponent(deploymentId)}/voice-session`, this.with());
+  async deploymentVoiceSessionCreate(deploymentId: string, body?: T.DeploymentVoiceSessionCreateBody): Promise<T.DeploymentVoiceSessionCreateResponse> {
+    return this.http.request<T.DeploymentVoiceSessionCreateResponse>("POST", `/deployments/${encodeURIComponent(deploymentId)}/voice-session`, this.with({ body }));
   }
 
   /**
@@ -1605,9 +1621,11 @@ export class V1ExternalTools extends V1Resource {
 
   /**
    * `POST /public/v1/skills/external-tools/:externalToolId/test` — contract route `SkillsTestExternalTool`.
+   *
+   * Waits up to `LONG_RUNNING_TIMEOUT_MS`: a round trip to somebody else's API.
    */
   async skillsTestExternalTool(externalToolId: string, body: T.SkillsTestExternalToolBody): Promise<T.SkillsTestExternalToolResponse> {
-    return this.http.request<T.SkillsTestExternalToolResponse>("POST", `/skills/external-tools/${encodeURIComponent(externalToolId)}/test`, this.with({ body }));
+    return this.http.request<T.SkillsTestExternalToolResponse>("POST", `/skills/external-tools/${encodeURIComponent(externalToolId)}/test`, this.withLongDeadline({ body }));
   }
 }
 
@@ -1650,9 +1668,11 @@ export class V1GoldenConversations extends V1Resource {
 
   /**
    * `POST /public/v1/prompt-eval/golden-conversations/:conversationId/generate` — contract route `GoldenConversationGenerate`.
+   *
+   * Waits up to `LONG_RUNNING_TIMEOUT_MS`: replays the conversation and runs the agent for a candidate reply.
    */
   async goldenConversationGenerate(conversationId: string): Promise<T.GoldenConversationGenerateResponse> {
-    return this.http.request<T.GoldenConversationGenerateResponse>("POST", `/prompt-eval/golden-conversations/${encodeURIComponent(conversationId)}/generate`, this.with());
+    return this.http.request<T.GoldenConversationGenerateResponse>("POST", `/prompt-eval/golden-conversations/${encodeURIComponent(conversationId)}/generate`, this.withLongDeadline());
   }
 
   /**
@@ -1816,8 +1836,8 @@ export class V1Models extends V1Resource {
   /**
    * `GET /public/v1/models/catalog` — contract route `CatalogModelList`.
    */
-  async catalogModelList(): Promise<T.CatalogModelListResponse> {
-    return this.http.request<T.CatalogModelListResponse>("GET", "/models/catalog", this.with());
+  async catalogModelList(params?: T.CatalogModelListParams): Promise<T.CatalogModelListResponse> {
+    return this.http.request<T.CatalogModelListResponse>("GET", "/models/catalog", this.with({ query: toQuery(params) }));
   }
 
   /**
@@ -1943,9 +1963,11 @@ export class V1PhoneNumbers extends V1Resource {
 export class V1PromptAssistant extends V1Resource {
   /**
    * `POST /public/v1/prompt-assistant/chat` — contract route `PromptAssistantChat`.
+   *
+   * Waits up to `LONG_RUNNING_TIMEOUT_MS`: the assistant runs its own model calls before it replies.
    */
   async promptAssistantChat(body: T.PromptAssistantChatBody): Promise<T.PromptAssistantChatResponse> {
-    return this.http.request<T.PromptAssistantChatResponse>("POST", "/prompt-assistant/chat", this.with({ body }));
+    return this.http.request<T.PromptAssistantChatResponse>("POST", "/prompt-assistant/chat", this.withLongDeadline({ body }));
   }
 
   /**
@@ -2731,9 +2753,11 @@ export class V1Skills extends V1Resource {
 
   /**
    * `POST /public/v1/skills/tasks/:taskId/execute` — contract route `SkillsExecuteTask`.
+   *
+   * Waits up to `LONG_RUNNING_TIMEOUT_MS`: runs the task's model and answers with its output.
    */
   async skillsExecuteTask(taskId: string, body: T.SkillsExecuteTaskBody): Promise<T.SkillsExecuteTaskResponse> {
-    return this.http.request<T.SkillsExecuteTaskResponse>("POST", `/skills/tasks/${encodeURIComponent(taskId)}/execute`, this.with({ body }));
+    return this.http.request<T.SkillsExecuteTaskResponse>("POST", `/skills/tasks/${encodeURIComponent(taskId)}/execute`, this.withLongDeadline({ body }));
   }
 
   /**
@@ -2971,9 +2995,11 @@ export class V1ToolDiscovery extends V1Resource {
 
   /**
    * `POST /public/v1/tools/:toolId/execute` — contract route `ToolDiscoveryExecute`.
+   *
+   * Waits up to `LONG_RUNNING_TIMEOUT_MS`: runs the action against the third party and answers with its result.
    */
   async toolDiscoveryExecute(toolId: string, body: T.ToolDiscoveryExecuteBody): Promise<T.ToolDiscoveryExecuteResponse> {
-    return this.http.request<T.ToolDiscoveryExecuteResponse>("POST", `/tools/${encodeURIComponent(toolId)}/execute`, this.with({ body }));
+    return this.http.request<T.ToolDiscoveryExecuteResponse>("POST", `/tools/${encodeURIComponent(toolId)}/execute`, this.withLongDeadline({ body }));
   }
 }
 
@@ -3393,6 +3419,27 @@ export class V1Vibe extends V1Resource {
   }
 }
 
+/** Generated from `ZVoices` (`contract/voices.ts`). Mounted at `client.v1.voices`. */
+export class V1Voices extends V1Resource {
+  /**
+   * `GET /public/v1/voices` — contract route `VoiceList`.
+   */
+  async voiceList(params: T.VoiceListParams): Promise<T.VoiceListResponse> {
+    return this.http.request<T.VoiceListResponse>("GET", "/voices", this.with({ query: toQuery(params) }));
+  }
+
+  /**
+   * `POST /public/v1/voices/preview` — contract route `VoicePreview`.
+   *
+   * Waits up to `LONG_RUNNING_TIMEOUT_MS`: the first listen of a voice records its sample.
+   *
+   * Returns the undecoded `Response` (audio/mpeg, audio/wav); the caller owns its body.
+   */
+  async voicePreview(body: T.VoicePreviewBody): Promise<Response> {
+    return this.http.openStream("POST", "/voices/preview", this.withLongDeadline({ body }));
+  }
+}
+
 /** Generated from `ZWebhookEndpoints` (`contract/webhook-endpoints.ts`). Mounted at `client.v1.webhookEndpoints`. */
 export class V1WebhookEndpoints extends V1Resource {
   /**
@@ -3751,9 +3798,11 @@ export class V1WorkflowOverview extends V1Resource {
 export class V1WorkflowTesting extends V1Resource {
   /**
    * `POST /public/v1/workflows/:workflowId/nodes/:nodeId/test` — contract route `WorkflowTestingTestNode`.
+   *
+   * Waits up to `LONG_RUNNING_TIMEOUT_MS`: runs the node and answers with its output.
    */
   async workflowTestingTestNode(workflowId: string, nodeId: string, body?: T.WorkflowTestingTestNodeBody): Promise<T.WorkflowTestingTestNodeResponse> {
-    return this.http.request<T.WorkflowTestingTestNodeResponse>("POST", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/test`, this.with({ body }));
+    return this.http.request<T.WorkflowTestingTestNodeResponse>("POST", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/test`, this.withLongDeadline({ body }));
   }
 
   /**
@@ -3995,7 +4044,7 @@ export class V1Api {
   readonly assets: V1Assets;
   /** 1 route(s) from `contract/avatars.ts`. */
   readonly avatars: V1Avatars;
-  /** 4 route(s) from `contract/calls.ts`. */
+  /** 6 route(s) from `contract/calls.ts`. */
   readonly calls: V1Calls;
   /** 20 route(s) from `contract/channels.ts`. */
   readonly channels: V1Channels;
@@ -4079,6 +4128,8 @@ export class V1Api {
   readonly vault: V1Vault;
   /** 1 route(s) from `contract/vibe.ts`. */
   readonly vibe: V1Vibe;
+  /** 2 route(s) from `contract/voices.ts`. */
+  readonly voices: V1Voices;
   /** 14 route(s) from `contract/webhook-endpoints.ts`. */
   readonly webhookEndpoints: V1WebhookEndpoints;
   /** 1 route(s) from `contract/workflow-batch.ts`. */
@@ -4161,6 +4212,7 @@ export class V1Api {
     this.userGroups = new V1UserGroups(http, defaults);
     this.vault = new V1Vault(http, defaults);
     this.vibe = new V1Vibe(http, defaults);
+    this.voices = new V1Voices(http, defaults);
     this.webhookEndpoints = new V1WebhookEndpoints(http, defaults);
     this.workflowBatch = new V1WorkflowBatch(http, defaults);
     this.workflowBuilder = new V1WorkflowBuilder(http, defaults);

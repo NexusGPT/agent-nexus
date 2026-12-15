@@ -19,7 +19,7 @@
   // file with it in src/, and that spec passes while this program emits a
   // `.d.ts` naming a package the consumer cannot resolve.
   //
-  // What closes it is not a third copy of the list. `scripts/assert-published-imports.mjs`
+  // What closes it is not a third copy of the list. `packages/config/scripts/assert-published-imports.mjs`
   // runs after this program, on the `build` script, and asserts the property
   // itself: every module specifier in the emitted output must be relative, a Node
   // builtin, or a package this manifest declares as a runtime dependency. So the

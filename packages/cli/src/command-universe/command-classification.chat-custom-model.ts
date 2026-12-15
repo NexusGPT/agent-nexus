@@ -78,6 +78,8 @@ export const CHAT_TO_CUSTOM_MODEL: Readonly<Record<string, CommandDisposition>> 
   // ── conversation ───────────────────────────────────────────────────────────
   "conversation assign": "registration-only",
   "conversation assigned-users": "registration-only",
+  "conversation call": "registration-only", // rings a real phone and is billed
+  "conversation call-details": "registration-only", // needs a real call id
   "conversation close": "registration-only",
   "conversation comment": "registration-only",
   "conversation comments": "registration-only",

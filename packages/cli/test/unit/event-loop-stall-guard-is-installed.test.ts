@@ -1,9 +1,10 @@
+import { STALL_GUARD_INSTALLED } from "@nexus/types-testing/event-loop-stall-guard";
 import { describe, expect, it } from "vitest";
 
 /**
  * THE REPOSITORY'S EVENT-LOOP STALL GUARD RUNS IN THIS PACKAGE'S WORKERS.
  *
- * `vitest.config.ts` lists `scripts/test-runner/event-loop-stall-guard.setup.ts`
+ * `vitest.config.ts` lists `test/event-loop-stall-guard.setup.ts`
  * in `setupFiles`. A wrong path, a dropped line or a config that stopped being
  * the one `pnpm test` loads would leave every spec here green and the guard off —
  * and the defect it exists for is a red that names no file, so its absence would
@@ -14,16 +15,13 @@ import { describe, expect, it } from "vitest";
  * is proven by `scripts/__tests__/event-loop-stall-guard.spec.ts` against the same
  * module. What is proven HERE is only that this package's run installs it.
  *
- * The marker is read by its registered symbol rather than imported: importing
- * `scripts/test-runner/` would pull it into this package's tsc programs, which
- * compile under this package's settings, not the scripts'.
+ * The marker is read by the symbol the guard exports, the one the setup file sets.
  */
-const STALL_GUARD_INSTALLED = Symbol.for("nexus.event-loop-stall-guard");
 
 describe("the event-loop stall guard is installed, and yielding, in this worker", () => {
   it("left its marker here, with the bound it enforces", () => {
     // 20000 ms is a third of vitest's 60000 ms RPC timeout, and 5000 a quarter of
-    // that; `scripts/test-runner/event-loop-stall-budget.ts` derives both and its
+    // that; `packages/types-testing/src/event-loop-stall-budget.ts` derives both and its
     // own spec pins them to the installed vitest.
     expect(Reflect.get(globalThis, STALL_GUARD_INSTALLED)).toEqual({
       boundCpuMs: 20_000,

@@ -37,6 +37,7 @@ export interface V1DescriptorView {
   rawResponse?: { contentTypes: readonly string[] };
   noResponse?: { because: string };
   multipart?: { field: string; multiple: boolean };
+  longRunning?: { because: string };
 }
 
 /** One contract file. */
@@ -84,7 +85,7 @@ function toDescriptor(name: string, raw: unknown): V1DescriptorView | null {
     Body: asSchema(raw.Body, `${name}.Body`),
     Response: asSchema(raw.Response, `${name}.Response`)
   };
-  const { rawResponse, noResponse, multipart } = raw;
+  const { rawResponse, noResponse, multipart, longRunning } = raw;
   if (isRecord(rawResponse) && Array.isArray(rawResponse.contentTypes)) {
     view.rawResponse = { contentTypes: rawResponse.contentTypes.map(String) };
   }
@@ -93,6 +94,12 @@ function toDescriptor(name: string, raw: unknown): V1DescriptorView | null {
   }
   if (isRecord(multipart) && typeof multipart.field === "string") {
     view.multipart = { field: multipart.field, multiple: multipart.multiple === true };
+  }
+  if (longRunning !== undefined) {
+    if (!isRecord(longRunning) || typeof longRunning.because !== "string") {
+      throw new Error(`${name}.longRunning is present and says no reason`);
+    }
+    view.longRunning = { because: longRunning.because };
   }
   return view;
 }

@@ -1,5 +1,6 @@
 import type { HttpClient } from "../http-client";
 import { appendFilePart } from "../multipart";
+import { LONG_RUNNING_TIMEOUT_MS } from "../timeouts";
 import type {
   AgentDetail,
   AgentSummary,
@@ -136,6 +137,10 @@ export class AgentsResource extends BaseResource {
     agentId: string,
     body?: { customPrompt?: string }
   ): Promise<{ profilePicture: string; sizes: Record<string, string> }> {
-    return this.http.request("POST", `/agents/${agentId}/generate-profile-picture`, { body });
+    return this.http.request("POST", `/agents/${agentId}/generate-profile-picture`, {
+      body,
+      // An image model draws the picture before the route can answer.
+      timeoutMs: LONG_RUNNING_TIMEOUT_MS
+    });
   }
 }

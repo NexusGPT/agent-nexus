@@ -77,10 +77,10 @@
  *     "nobody got to it" must never be spellable as "it cannot be done".
  *
  * One shape stops a NAMESPACE rather than a descriptor: `no-projected-fields`.
- * `ModelList` is `GET /public/v1/models` with no path, query or body, so the
- * generator refuses to write a module for a namespace holding only descriptors
- * like it — every flag bound to one would be offered no values whatever.
- * `model` and `auth` are that class: `auth` reaches only `MeGet` and
+ * `AvatarRunwayList` is `GET /public/v1/avatars/runway` with no parameter, query
+ * or body, so the generator refuses to write a module for a namespace holding
+ * only descriptors like it — every flag bound to one would be offered no values
+ * whatever. `avatar` and `auth` are that class: `auth` reaches only `MeGet` and
  * `MeListOrganizations`, and both project nothing either.
  */
 

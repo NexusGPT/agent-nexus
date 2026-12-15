@@ -168,6 +168,34 @@ describe("the deadline a request runs under", () => {
     );
     expect(notYet).toBeNull();
   });
+
+  // Measured on staging: the first listen of a voice records its sample, and one voice took
+  // over 30 s, so the caller was told the request timed out and the sample was stored anyway.
+  // Reds if the generator renders a `longRunning` route through `with`.
+  it("does NOT abort the generated `voicePreview` at 30 s, and aborts it at the long deadline", async () => {
+    const body = { provider: "gpt-live", model: "gpt-live-1.1", voiceId: "flitz" } as const;
+    const stillRecording = await timeoutAfter(
+      clientThatNeverAnswers().v1.voices.voicePreview(body),
+      DEFAULT_REQUEST_TIMEOUT_MS
+    );
+    expect(stillRecording).toBeNull();
+
+    const err = await timeoutAfter(
+      clientThatNeverAnswers().v1.voices.voicePreview(body),
+      LONG_RUNNING_TIMEOUT_MS
+    );
+    expect(err?.timeoutMs).toBe(LONG_RUNNING_TIMEOUT_MS);
+  });
+
+  // Reds if `withLongDeadline` lays the route's deadline over the bound options.
+  it("keeps a deadline the caller bound on the generated client", async () => {
+    const bound = clientThatNeverAnswers().v1.withRequestOptions({ timeoutMs: 5_000 });
+    const err = await timeoutAfter(
+      bound.skills.skillsExecuteTask("task-uuid", { input: "…" }),
+      5_000
+    );
+    expect(err?.timeoutMs).toBe(5_000);
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -232,6 +260,8 @@ function methodsDeclaringLongRunning(): string[] {
  *     templating, not generation in the sense this deadline is about.
  */
 const LONG_RUNNING_OPERATIONS = [
+  "agents.generateProfilePicture",
+  "golden-conversations.generate",
   "prompt-assistant.chat",
   "skills.executeTask",
   "skills.testExternalTool",
@@ -239,7 +269,32 @@ const LONG_RUNNING_OPERATIONS = [
   "workflows.testNode"
 ].sort();
 
+/**
+ * The generated methods that take the long deadline. Each is a route whose contract declares
+ * `longRunning`: the hand-written operations above, plus `voicePreview`, which has no
+ * hand-written twin.
+ */
+const GENERATED_LONG_RUNNING_METHODS = [
+  "agentGenerateProfilePicture",
+  "goldenConversationGenerate",
+  "promptAssistantChat",
+  "skillsExecuteTask",
+  "skillsTestExternalTool",
+  "toolDiscoveryExecute",
+  "voicePreview",
+  "workflowTestingTestNode"
+];
+
 describe("the set of long-running operations", () => {
+  // Reds when a contract route gains or loses `longRunning` without this list moving.
+  it("is the same for the generated client, plus the route only it has", () => {
+    const source = readFileSync(join(__dirname, "v1", "resources.generated.ts"), "utf8");
+    const methods = [
+      ...source.matchAll(/^ {2}async (\w+)\([^\n]*\n[^\n]*this\.withLongDeadline\(/gm)
+    ];
+    expect(methods.map(([, name]) => name).sort()).toEqual(GENERATED_LONG_RUNNING_METHODS);
+  });
+
   it("is exactly the routes that run a model or wait on a third party", () => {
     expect(methodsDeclaringLongRunning()).toEqual(LONG_RUNNING_OPERATIONS);
   });

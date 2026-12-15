@@ -42,15 +42,11 @@ export default defineConfig({
     // carries the mechanism; `test/unit/event-loop-stall-guard-is-installed.test.ts`
     // proves this line put it in the worker.
     //
-    // A PATH, not an import, so this config still LOADS where `scripts/` is absent.
-    // debt: the agent-nexus mirror ships no `scripts/test-runner/`, so a `vitest run`
-    //       there fails at setup rather than running unguarded. Nothing there runs
-    //       vitest today — its workflows are e2e shell flows, the sweep and releases.
-    //       Upgrade trigger: the mirror starts running this suite; the guard then
-    //       moves into `@nexus/config/test-runner/`, as the V8 workaround did.
-    setupFiles: [
-      path.resolve(__dirname, "../../scripts/test-runner/event-loop-stall-guard.setup.ts")
-    ],
+    // debt: the agent-nexus mirror strips `@nexus/types-testing`, so a `vitest run` there
+    //       fails at setup rather than running unguarded. Nothing there runs vitest today —
+    //       its workflows are e2e shell flows, the sweep and releases.
+    //       Upgrade trigger: the mirror starts running this suite.
+    setupFiles: [path.resolve(__dirname, "test/event-loop-stall-guard.setup.ts")],
     // `test/unit/help-truth.test.ts` and `descriptor-match.test.ts` build the
     // WHOLE command tree and scan every leaf's `--help` in a `beforeAll`, which
     // runs for tens of seconds. Under `tsx --test` that was free: node:test

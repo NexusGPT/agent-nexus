@@ -30,6 +30,7 @@ import { registerFolderCommands } from "../folder";
 import { registerHtmlMessageTemplateCommands } from "../html-message-template";
 import { registerKnownIssuesCommand } from "../known-issues";
 import { registerMcpServerCommands } from "../mcp-server";
+import { registerModelCommands } from "../model";
 import { registerPermissionsCommands } from "../permissions";
 import { registerPhoneNumberCommands } from "../phone-number";
 import { registerPromptCommands } from "../prompt";
@@ -119,5 +120,6 @@ export const NAMESPACE_REGISTRARS: Record<GeneratedNamespaceName, (program: Comm
   prompt: registerPromptCommands,
   eval: registerEvalCommands,
   "mcp-server": registerMcpServerCommands,
+  model: registerModelCommands,
   vault: registerVaultCommands
 };

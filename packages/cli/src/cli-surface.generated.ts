@@ -12,13 +12,13 @@ import type { SurfaceLeaf } from "./cli-surface.model";
  *
  * ── THE TREE TODAY ──────────────────────────────────────────────────────────
  *
- * 1300 command nodes; 1135 invocable leaves; 57 top-level commands — 57 visible, 0 hidden.
+ * 1309 command nodes; 1143 invocable leaves; 57 top-level commands — 57 visible, 0 hidden.
  * Leaves with no root-program binding: none.
  *
- *   tier         1067 STABLE, 68 UNSTABLE
- *   disposition  28 never-execute, 1040 registration-only, 62 safe, 5 safe-with-fixture
- *   --yes        124 destructive — 124 confirmable
- *   --json       487 answered, 648 abstain
+ *   tier         1075 STABLE, 68 UNSTABLE
+ *   disposition  28 never-execute, 1048 registration-only, 62 safe, 5 safe-with-fixture
+ *   --yes        125 destructive — 125 confirmable
+ *   --json       488 answered, 655 abstain
  *
  * ── THE TIER IS ABOUT THE PATH AND THE REQUIRED POSITIONALS ─────────────────
  *
@@ -243,6 +243,8 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "collection update", tier: "STABLE", module: "collection.ts", disposition: "registration-only", args: ["<id>"], flags: ["--display-name <name>", "--description <text>", "--k <number>", "--reranker <model> {cohere-rerank-4-fast|bge-reranker-v2-m3|pinecone-rerank-v0}", "--body <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "2e99fe93339c" },
   { path: "conversation assign", tier: "STABLE", module: "conversation.ts", disposition: "registration-only", args: ["<id>"], flags: ["--user-ids <ids...>", "--clear"], aliases: [], hidden: false, confirm: null, json: "success", shape: "c50a6bcfb4cc" },
   { path: "conversation assigned-users", tier: "STABLE", module: "conversation.ts", disposition: "registration-only", args: ["<id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "record", shape: "98d8918077fd" },
+  { path: "conversation call", tier: "STABLE", module: "conversation.ts", disposition: "registration-only", args: [], flags: ["--yes", "!--deployment-id <id>", "!--to-phone-number <number>", "--overrides <json-or-file>", "--notes <text>", "--print-contract"], aliases: [], hidden: false, confirm: "confirmable", json: "record", shape: "20315d7c9094" },
+  { path: "conversation call-details", tier: "STABLE", module: "conversation.ts", disposition: "registration-only", args: ["<call-sid>"], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "c7c11c873611" },
   { path: "conversation close", tier: "STABLE", module: "conversation.ts", disposition: "registration-only", args: ["<id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "success", shape: "b9cf54cafe35" },
   { path: "conversation comment", tier: "STABLE", module: "conversation.ts", disposition: "registration-only", args: ["<id>"], flags: ["!--body <text-or-->"], aliases: [], hidden: false, confirm: null, json: "success", shape: "43fde2e45d19" },
   { path: "conversation comments", tier: "STABLE", module: "conversation.ts", disposition: "registration-only", args: ["<id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "list", shape: "9d7bb53184c2" },
@@ -304,6 +306,8 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "deployment template settings", tier: "STABLE", module: "deployment.ts", disposition: "registration-only", args: ["<deploymentId>"], flags: ["--allow-dynamic-templates <bool>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "6515c1d1f4f1" },
   { path: "deployment template update", tier: "STABLE", module: "deployment.ts", disposition: "registration-only", args: ["<deploymentId>", "<templateId>"], flags: ["--name <name>", "--description <text>", "--variables <json>", "--enable-multi-language", "--no-multi-language", "--template-group <json>", "--enable-dynamic-size", "--no-dynamic-size", "--carousel-template-group <json>", "--single-item-card-template-id <id>", "--single-item-card-template-group <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "7b0d1797524a" },
   { path: "deployment update", tier: "STABLE", module: "deployment.ts", disposition: "registration-only", args: ["<id>"], flags: ["--name <name>", "--description <text>", "--agent-id <id>", "--active <bool>", "--body <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "a7c841cc54c3" },
+  { path: "deployment voice-preview", tier: "STABLE", module: "deployment.ts", disposition: "registration-only", args: [], flags: ["!--provider <provider> {openai|gemini|gpt-live}", "!--model <model>", "!--voice-id <id>", "--output <file>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "082a0f2e12bb" },
+  { path: "deployment voices", tier: "STABLE", module: "deployment.ts", disposition: "registration-only", args: [], flags: ["!--provider <provider> {openai|gemini|gpt-live}", "!--model <model>", "--search <query>", "--language <code>", "--page <number>", "--limit <number>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "1170fd31392e" },
   { path: "docs search", tier: "STABLE", module: "docs.ts", disposition: "never-execute", args: ["<query>"], flags: ["--limit <n>", "--section <section>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "3e54585684fe" },
   { path: "document add-website", tier: "STABLE", module: "document.ts", disposition: "registration-only", args: [], flags: ["--url <url>", "--mode <mode> {sitemap|crawl}", "--metadata <key=value...>", "--body <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "09b8acba66cd" },
   { path: "document children", tier: "STABLE", module: "document.ts", disposition: "registration-only", args: ["<id>"], flags: ["--page <number>", "--limit <number>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "list", shape: "4439256772c7" },
@@ -391,7 +395,7 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "mcp-server get", tier: "STABLE", module: "mcp-server.ts", disposition: "registration-only", args: ["<serverId>"], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "envelope", shape: "c57ff19fc64b" },
   { path: "mcp-server list", tier: "STABLE", module: "mcp-server.ts", disposition: "safe", args: [], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "envelope", shape: "ec3f2cb478b9" },
   { path: "mcp-server sync", tier: "STABLE", module: "mcp-server.ts", disposition: "registration-only", args: ["<serverId>"], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "envelope", shape: "481778aa4d5e" },
-  { path: "model catalog", tier: "STABLE", module: "model.ts", disposition: "safe", args: ["[model-id]"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "6fd49d8aaf8b" },
+  { path: "model catalog", tier: "STABLE", module: "model.ts", disposition: "safe", args: ["[model-id]"], flags: ["--modality <modality> {TEXT|REALTIME_AUDIO|TRANSCRIPTION|SPEECH}", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "c35f32bb60b5" },
   { path: "model list", tier: "STABLE", module: "model.ts", disposition: "safe", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "list", shape: "37bb0947614a" },
   { path: "permissions access", tier: "STABLE", module: "permissions.ts", disposition: "registration-only", args: ["<resource-type> {agent|workflow|credential|access_card|template|document|deployment|feature|vibe_app|track}", "<resource-id>"], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "envelope", shape: "1cc529b64a0d" },
   { path: "permissions check", tier: "STABLE", module: "permissions.ts", disposition: "registration-only", args: [], flags: ["--resource-type <type> {agent|workflow|credential|access_card|template|document|deployment|feature|vibe_app|track}", "--resource-id <id>", "--required-relation <relation> {owner|editor|viewer}", "--body <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "record", shape: "92f6be3ab5ba" },
@@ -668,6 +672,8 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "v1 assets list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["--page <number>", "--limit <number>", "--search <value>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "33b9aed764b4" },
   { path: "v1 assets upload", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--file <path>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "be25445b55ef" },
   { path: "v1 avatars runway-list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "ee9483fc67a1" },
+  { path: "v1 calls create", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "02f82191087e" },
+  { path: "v1 calls get", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<call-sid>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "fe49dd794a01" },
   { path: "v1 calls hang-up", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<call-sid>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "a521aedbeade" },
   { path: "v1 calls listen-create", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<call-sid>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "67b4b2ca5363" },
   { path: "v1 calls live-list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "ef8ae4247a06" },
@@ -761,7 +767,7 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "v1 deployments statistics", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<deployment-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "e6cb28b5837c" },
   { path: "v1 deployments update", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<deployment-id>"], flags: ["--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "f8e711396da0" },
   { path: "v1 deployments update-embed-config", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<deployment-id>"], flags: ["--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "8535198c4188" },
-  { path: "v1 deployments voice-session-create", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<deployment-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "70d3b1bfbf0b" },
+  { path: "v1 deployments voice-session-create", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<deployment-id>"], flags: ["--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "d076e61be5d1" },
   { path: "v1 deployments whatsapp-template-attach", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<deployment-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "693ec972f501" },
   { path: "v1 deployments whatsapp-template-detach", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<deployment-id>", "<template-id>"], flags: ["--yes"], aliases: [], hidden: false, confirm: "confirmable", json: "(abstains)", shape: "12a50099f9f7" },
   { path: "v1 deployments whatsapp-template-list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<deployment-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "d6486b03e654" },
@@ -841,7 +847,7 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "v1 me get", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "a706386b3ad9" },
   { path: "v1 me list-organizations", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "ef120fee8eb9" },
   { path: "v1 models catalog-model-get", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<model-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "7df3fe4b0c82" },
-  { path: "v1 models catalog-model-list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "a33f453c64d2" },
+  { path: "v1 models catalog-model-list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["--modality <value> {TEXT|REALTIME_AUDIO|TRANSCRIPTION|SPEECH}"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "125add7e59ba" },
   { path: "v1 models list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "59ba18cd77cf" },
   { path: "v1 permissions check", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "fefa47f49d49" },
   { path: "v1 permissions get-org-settings", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "1ddb64e22059" },
@@ -1059,6 +1065,8 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "v1 vault secret-list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "fde8839ac230" },
   { path: "v1 vault secret-put", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<provider>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "7f4970402ef6" },
   { path: "v1 vibe register-app-as-tool", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<app-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "d58cb0c155d7" },
+  { path: "v1 voices list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--provider <value> {openai|gemini|gpt-live}", "!--model <value>", "--search <value>", "--language <value>", "--page <number>", "--limit <number>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "9df1d1491fe3" },
+  { path: "v1 voices preview", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>", "--output <file>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "297a7e34c55f" },
   { path: "v1 webhook-endpoints create", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "3cbe21011bb9" },
   { path: "v1 webhook-endpoints delete", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<endpoint-id>"], flags: ["--yes"], aliases: [], hidden: false, confirm: "confirmable", json: "(abstains)", shape: "4e72d9326ef9" },
   { path: "v1 webhook-endpoints disable", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<endpoint-id>"], flags: ["--yes", "--body <json>"], aliases: [], hidden: false, confirm: "confirmable", json: "(abstains)", shape: "5fed1e6a5ef1" },

@@ -670,7 +670,7 @@ export class HttpClient {
       // every other unscorable read gets, naming the one import that fixes it.
       // 🔴 THE WORDING IS CONSTRAINED AND THE CONSTRAINT IS NOT COSMETIC. This
       // string survives verbatim into `dist/index.js`, and
-      // `scripts/assert-published-imports.mjs` scans the emitted bundles for
+      // `packages/config/scripts/assert-published-imports.mjs` scans the emitted bundles for
       // module specifiers — it preserves string literals on purpose, so a
       // reason spelled `... from "@agent-nexus/sdk/v1-response-contract"` reads
       // as this package importing ITSELF and FAILS THE BUILD. (It did; that is

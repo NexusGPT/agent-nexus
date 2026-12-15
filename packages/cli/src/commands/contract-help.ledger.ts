@@ -90,6 +90,7 @@ import { CONTRACT_HELP_LEDGER_PART_1 } from "./contract-help.ledger.part-1";
 import { CONTRACT_HELP_LEDGER_PART_2 } from "./contract-help.ledger.part-2";
 import { CONTRACT_HELP_LEDGER_PART_3 } from "./contract-help.ledger.part-3";
 import { CONTRACT_HELP_LEDGER_PART_4 } from "./contract-help.ledger.part-4";
+import { CONTRACT_HELP_LEDGER_PART_5 } from "./contract-help.ledger.part-5";
 
 /** One converted namespace and the `ZPublicApiV1` keys its leaves call. */
 export interface LedgerEntry {
@@ -103,7 +104,8 @@ export const GENERATED_NAMESPACE_LEDGER = [
   ...CONTRACT_HELP_LEDGER_PART_1,
   ...CONTRACT_HELP_LEDGER_PART_2,
   ...CONTRACT_HELP_LEDGER_PART_3,
-  ...CONTRACT_HELP_LEDGER_PART_4
+  ...CONTRACT_HELP_LEDGER_PART_4,
+  ...CONTRACT_HELP_LEDGER_PART_5
 ] as const satisfies readonly LedgerEntry[];
 
 /**

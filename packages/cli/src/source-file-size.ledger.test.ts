@@ -195,7 +195,7 @@ const LEDGER: Readonly<Record<string, number>> = {
   // RAISED +9: the nine `nexus v1 webhook-endpoints` route leaves. RAISED +5: its five
   // delivery, replay and test route leaves. RAISED +1: the
   // `nexus v1 analytics-reports list-slack-channels` route leaf.
-  "cli-surface.generated.ts": 1215,
+  "cli-surface.generated.ts": 1223,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -219,11 +219,11 @@ const LEDGER: Readonly<Record<string, number>> = {
   // shape it prints. One line per list route, so the size follows the contract.
   "commands/collection.contract.generated.ts": 176,
   // GENERATED, RAISED +9: the live-call hang-up the namespace binds, one descriptor.
-  "commands/conversation.contract.generated.ts": 196,
+  "commands/conversation.contract.generated.ts": 233,
   "commands/customer.contract.generated.ts": 151,
   // RAISED +18: the deployment-folder icon pair, bound so each leaf's method is
   // provable — one projected descriptor per bound leaf.
-  "commands/deployment.contract.generated.ts": 341,
+  "commands/deployment.contract.generated.ts": 385,
   "commands/eval.contract.generated.ts": 221,
   "commands/help-suggestions.ledger.ts": 2258,
   // GENERATED, RAISED +168: the five `permissions` routes it now binds. Same reason as
@@ -253,7 +253,7 @@ const LEDGER: Readonly<Record<string, number>> = {
   // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf. RAISED +6:
   // the six hand-written folder `upload-icon` / `remove-icon` leaves. RAISED +1:
   // `conversation live-calls`. RAISED +1: `conversation hang-up`.
-  "json-shape.generated.ts": 511,
+  "json-shape.generated.ts": 512,
   "probe-barrier.ts": 666
 };
 

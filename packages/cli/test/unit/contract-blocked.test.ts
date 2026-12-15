@@ -155,14 +155,14 @@ test("the census FIRES on an unaccounted namespace, and skips a hidden one", () 
   const probe = new Command();
   probe.command("agent"); // in the ledger
   probe.command("upgrade"); // in UNCONTRACTED_NAMESPACES
-  probe.command("model"); // accounted for by a BLOCKED_DESCRIPTORS leaf
+  probe.command("avatar"); // accounted for by a BLOCKED_DESCRIPTORS leaf
   probe.command("brand-new-thing"); // in nothing
   probe.command("secret-alias", { hidden: true }); // in nothing, and invisible
 
   const census = censusNamespaces(probe);
   assert.deepEqual(census.converted, ["agent"]);
   assert.deepEqual(census.uncontracted, ["upgrade"]);
-  assert.deepEqual(census.blockedOnly, ["model"]);
+  assert.deepEqual(census.blockedOnly, ["avatar"]);
   // The hidden one must NOT appear. The real tree carries no hidden command, so
   // this probe is the ONLY place the exclusion is exercised at all — without
   // `secret-alias` here, a census that counted hidden commands would be green.

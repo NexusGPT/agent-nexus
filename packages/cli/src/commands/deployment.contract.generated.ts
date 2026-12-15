@@ -141,6 +141,24 @@ export const DEPLOYMENT_WHATSAPP_TEMPLATE_ATTACH__BODY_TYPE = {
   ]
 } as const satisfies ContractEnum;
 
+export const VOICE_LIST__PARAMS_PROVIDER = {
+  path: "VoiceList.Params.provider",
+  contractValues: [
+    "openai",
+    "gemini",
+    "gpt-live"
+  ]
+} as const satisfies ContractEnum;
+
+export const VOICE_PREVIEW__BODY_PROVIDER = {
+  path: "VoicePreview.Body.provider",
+  contractValues: [
+    "openai",
+    "gemini",
+    "gpt-live"
+  ]
+} as const satisfies ContractEnum;
+
 export const DEPLOYMENT_AVATAR_SESSION_CREATE_CONTRACT = {
   name: "DeploymentAvatarSessionCreate",
   method: "POST",
@@ -337,5 +355,31 @@ export const DEPLOYMENT_WHATSAPP_TEMPLATE_ATTACH_CONTRACT = {
     { path: "Body.singleItemCardTemplateGroup.availableTemplates", slot: "Body", type: "array", required: true, depth: 1 },
     { path: "Body.singleItemCardTemplateGroup.availableTemplates[].language", slot: "Body", type: "string", required: true, depth: 2 },
     { path: "Body.singleItemCardTemplateGroup.availableTemplates[].templateId", slot: "Body", type: "string", required: true, depth: 2 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const VOICE_LIST_CONTRACT = {
+  name: "VoiceList",
+  method: "GET",
+  route: "/public/v1/voices",
+  responseListKey: "voices",
+  fields: [
+    { path: "Params.provider", slot: "Params", type: "string", required: true, depth: 0, enumValues: ["openai", "gemini", "gpt-live"] },
+    { path: "Params.model", slot: "Params", type: "string", required: true, depth: 0 },
+    { path: "Params.search", slot: "Params", type: "string", required: false, depth: 0 },
+    { path: "Params.language", slot: "Params", type: "string", required: false, depth: 0 },
+    { path: "Params.page", slot: "Params", type: "integer", required: false, depth: 0 },
+    { path: "Params.limit", slot: "Params", type: "integer", required: false, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const VOICE_PREVIEW_CONTRACT = {
+  name: "VoicePreview",
+  method: "POST",
+  route: "/public/v1/voices/preview",
+  fields: [
+    { path: "Body.provider", slot: "Body", type: "string", required: true, depth: 0, enumValues: ["openai", "gemini", "gpt-live"] },
+    { path: "Body.model", slot: "Body", type: "string", required: true, depth: 0 },
+    { path: "Body.voiceId", slot: "Body", type: "string", required: true, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;

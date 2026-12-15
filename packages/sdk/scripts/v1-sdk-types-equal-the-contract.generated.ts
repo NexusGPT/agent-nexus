@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1206 aliases asserted — 1131 EQUAL to the inference, 75 ASSIGNABLE to it
+// 1215 aliases asserted — 1139 EQUAL to the inference, 76 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 19 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -216,6 +216,10 @@ export type AssertsAssetGetResponse = Expect<Equals<Out<V1.AssetGetResponse>, Ou
 export type AssertsAssetDeletePathVars = Expect<Equals<Shape<V1.AssetDeletePathVars>, Shape<C["AssetDelete"]["PathVars"]["_input"]>>>;
 export type AssertsAssetDeleteResponse = Expect<Equals<Out<V1.AssetDeleteResponse>, Out<C["AssetDelete"]["Response"]["_output"]>>>;
 export type AssertsAvatarRunwayListResponse = Expect<Equals<Out<V1.AvatarRunwayListResponse>, Out<C["AvatarRunwayList"]["Response"]["_output"]>>>;
+export type AssertsCallCreateBody = Expect<Equals<Shape<V1.CallCreateBody>, Shape<C["CallCreate"]["Body"]["_input"]>>>;
+export type AssertsCallCreateResponse = Expect<Equals<Out<V1.CallCreateResponse>, Out<C["CallCreate"]["Response"]["_output"]>>>;
+export type AssertsCallGetPathVars = Expect<Equals<Shape<V1.CallGetPathVars>, Shape<C["CallGet"]["PathVars"]["_input"]>>>;
+export type AssertsCallGetResponse = Expect<Equals<Out<V1.CallGetResponse>, Out<C["CallGet"]["Response"]["_output"]>>>;
 export type AssertsCallRecordingGetPathVars = Expect<Equals<Shape<V1.CallRecordingGetPathVars>, Shape<C["CallRecordingGet"]["PathVars"]["_input"]>>>;
 export type AssertsCallRecordingGetResponse = Expect<Equals<Out<V1.CallRecordingGetResponse>, Out<C["CallRecordingGet"]["Response"]["_output"]>>>;
 export type AssertsCallHangUpPathVars = Expect<Equals<Shape<V1.CallHangUpPathVars>, Shape<C["CallHangUp"]["PathVars"]["_input"]>>>;
@@ -402,6 +406,7 @@ export type AssertsDeploymentUpdateResponse = Expect<Equals<Out<V1.DeploymentUpd
 export type AssertsDeploymentDeletePathVars = Expect<Equals<Shape<V1.DeploymentDeletePathVars>, Shape<C["DeploymentDelete"]["PathVars"]["_input"]>>>;
 export type AssertsDeploymentDeleteResponse = Expect<Equals<Out<V1.DeploymentDeleteResponse>, Out<C["DeploymentDelete"]["Response"]["_output"]>>>;
 export type AssertsDeploymentVoiceSessionCreatePathVars = Expect<Equals<Shape<V1.DeploymentVoiceSessionCreatePathVars>, Shape<C["DeploymentVoiceSessionCreate"]["PathVars"]["_input"]>>>;
+export type AssertsDeploymentVoiceSessionCreateBody = Expect<Equals<Shape<V1.DeploymentVoiceSessionCreateBody>, Shape<C["DeploymentVoiceSessionCreate"]["Body"]["_input"]>>>;
 export type AssertsDeploymentVoiceSessionCreateResponse = Expect<Equals<Out<V1.DeploymentVoiceSessionCreateResponse>, Out<C["DeploymentVoiceSessionCreate"]["Response"]["_output"]>>>;
 export type AssertsDeploymentAvatarSessionCreatePathVars = Expect<Equals<Shape<V1.DeploymentAvatarSessionCreatePathVars>, Shape<C["DeploymentAvatarSessionCreate"]["PathVars"]["_input"]>>>;
 export type AssertsDeploymentAvatarSessionCreateResponse = Expect<Equals<Out<V1.DeploymentAvatarSessionCreateResponse>, Out<C["DeploymentAvatarSessionCreate"]["Response"]["_output"]>>>;
@@ -597,6 +602,7 @@ export type AssertsMcpRpcResponse = Expect<Equals<Out<V1.McpRpcResponse>, Out<C[
 export type AssertsMeGetResponse = Expect<Equals<Out<V1.MeGetResponse>, Out<C["MeGet"]["Response"]["_output"]>>>;
 export type AssertsMeListOrganizationsResponse = Expect<Equals<Out<V1.MeListOrganizationsResponse>, Out<C["MeListOrganizations"]["Response"]["_output"]>>>;
 export type AssertsModelListResponse = Expect<Equals<Out<V1.ModelListResponse>, Out<C["ModelList"]["Response"]["_output"]>>>;
+export type AssertsCatalogModelListParams = Expect<Equals<Shape<V1.CatalogModelListParams>, Shape<C["CatalogModelList"]["Params"]["_input"]>>>;
 export type AssertsCatalogModelListResponse = Expect<Equals<Out<V1.CatalogModelListResponse>, Out<C["CatalogModelList"]["Response"]["_output"]>>>;
 export type AssertsCatalogModelGetPathVars = Expect<Equals<Shape<V1.CatalogModelGetPathVars>, Shape<C["CatalogModelGet"]["PathVars"]["_input"]>>>;
 export type AssertsCatalogModelGetResponse = Expect<Equals<Out<V1.CatalogModelGetResponse>, Out<C["CatalogModelGet"]["Response"]["_output"]>>>;
@@ -1104,6 +1110,9 @@ export type AssertsVaultSecretDeleteResponse = Expect<Equals<Out<V1.VaultSecretD
 export type AssertsVibeRegisterAppAsToolPathVars = Expect<Equals<Shape<V1.VibeRegisterAppAsToolPathVars>, Shape<C["VibeRegisterAppAsTool"]["PathVars"]["_input"]>>>;
 export type AssertsVibeRegisterAppAsToolBody = Expect<Equals<Shape<V1.VibeRegisterAppAsToolBody>, Shape<C["VibeRegisterAppAsTool"]["Body"]["_input"]>>>;
 export type AssertsVibeRegisterAppAsToolResponse = Expect<Equals<Out<V1.VibeRegisterAppAsToolResponse>, Out<C["VibeRegisterAppAsTool"]["Response"]["_output"]>>>;
+export type AssertsVoiceListParams = Expect<Assignable<Shape<V1.VoiceListParams>, Shape<C["VoiceList"]["Params"]["_input"]>>>;
+export type AssertsVoiceListResponse = Expect<Equals<Out<V1.VoiceListResponse>, Out<C["VoiceList"]["Response"]["_output"]>>>;
+export type AssertsVoicePreviewBody = Expect<Equals<Shape<V1.VoicePreviewBody>, Shape<C["VoicePreview"]["Body"]["_input"]>>>;
 export type AssertsWebhookEndpointCreateBody = Expect<Equals<Shape<V1.WebhookEndpointCreateBody>, Shape<C["WebhookEndpointCreate"]["Body"]["_input"]>>>;
 export type AssertsWebhookEndpointCreateResponse = Expect<Equals<Out<V1.WebhookEndpointCreateResponse>, Out<C["WebhookEndpointCreate"]["Response"]["_output"]>>>;
 export type AssertsWebhookEndpointListParams = Expect<Assignable<Shape<V1.WebhookEndpointListParams>, Shape<C["WebhookEndpointList"]["Params"]["_input"]>>>;

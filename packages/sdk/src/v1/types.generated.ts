@@ -2234,6 +2234,7 @@ export type CloudImportBrowseResponse = {
     providerMetadata?: { [key: string]: unknown } | undefined;
   }[];
   nextPageToken?: string | undefined;
+  incompleteSearch?: boolean | undefined;
 };
 
 /** `CloudImportSearch` — path parameters. */

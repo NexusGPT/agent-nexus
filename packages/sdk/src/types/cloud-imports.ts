@@ -22,6 +22,12 @@ export interface CloudItem {
 export interface CloudItemPage {
   items: CloudItem[];
   nextPageToken?: string;
+  /**
+   * `true` when the provider searched only part of what the account reaches — Google Drive
+   * leaving some shared drives unsearched — so items that match may be missing from this page.
+   * Absent when the page is known to be whole.
+   */
+  incompleteSearch?: boolean;
 }
 
 /**

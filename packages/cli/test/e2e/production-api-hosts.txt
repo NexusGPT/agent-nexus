@@ -1,0 +1,4 @@
+api.nexusgpt.io
+api.gpt.nexus
+api-production.gpt.nexus
+api.us.gpt.nexus

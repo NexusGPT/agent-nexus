@@ -150,37 +150,41 @@ dump_diagnostics() {
 # of the others straight through, and this suite CREATES `nexus_e2e_*` agents,
 # deployments and collections in whatever tenant it reaches.
 #
-# So the list is never typed here. It is read from that config by the one reader
-# that owns it, `scripts/_lib/production-api-hosts.mjs`, through
-# `scripts/print-production-api-hosts.mjs` — the same reader the reaper
-# (`scripts/cli-e2e-reap-orphans.mjs`) imports. A typed copy is the list that
-# lags: `api.us.gpt.nexus` was declared production and this guard would have
-# accepted it. A reader that cannot establish the set REFUSES the run rather
-# than matching against a short list.
+# So the list is never typed here. It is `production-api-hosts.txt` beside this
+# file, generated from that config by `scripts/print-production-api-hosts.mjs` —
+# the same reader the reaper (`scripts/cli-e2e-reap-orphans.mjs`) imports — and
+# `scripts/__tests__/cli-e2e-triggers.spec.ts` reds the moment the two differ, so
+# the copy cannot lag a new region or host.
+#
+# 🚨 IT IS A FILE IN THIS DIRECTORY, NOT A CALL TO THAT SCRIPT, because this suite
+# also runs in the public mirror (NexusGPT/agent-nexus), which holds `packages/`
+# and neither `scripts/` nor `deployment/config.yml`. Reaching out of the package
+# here fails every flow there before it tests anything, while this repository's own
+# run stays green; that spec runs a copy of this directory alone to catch it. A
+# missing or empty list REFUSES the run.
 #
 # ⚠️ WIDENING THIS TO THE REGISTRABLE DOMAIN IS NOT THE FIX AND IS WORSE THAN
 # THE HOLE. The match below is a SUBSTRING test, and `api-staging.gpt.nexus`
 # contains `gpt.nexus` — so a `gpt.nexus` entry would refuse the staging target
 # this suite exists to run against. The reader returns full hostnames only.
-PROD_HOSTS_READER="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)/scripts/print-production-api-hosts.mjs"
+PROD_HOSTS_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/production-api-hosts.txt"
 
-# Fill PROD_API_HOSTS from the reader, or refuse the run. Exit 2 on any failure:
+# Fill PROD_API_HOSTS from the list, or refuse the run. Exit 2 on any failure:
 # an empty or unreadable list is a guard that cannot name production.
 resolve_prod_api_hosts() {
-  local out
-  if ! out="$(node "${PROD_HOSTS_READER}")"; then
-    echo "ERROR: could not read the production host list (${PROD_HOSTS_READER}); refusing to run." >&2
+  if [[ ! -r "${PROD_HOSTS_FILE}" ]]; then
+    echo "ERROR: could not read the production host list (${PROD_HOSTS_FILE}); refusing to run." >&2
     exit 2
   fi
   PROD_API_HOSTS=()
   local host
-  while IFS= read -r host; do
+  while IFS= read -r host || [[ -n "${host}" ]]; do
     if [[ -n "${host}" ]]; then
       PROD_API_HOSTS+=("${host}")
     fi
-  done <<< "${out}"
+  done < "${PROD_HOSTS_FILE}"
   if (( ${#PROD_API_HOSTS[@]} == 0 )); then
-    echo "ERROR: the production host list is empty (${PROD_HOSTS_READER}); refusing to run." >&2
+    echo "ERROR: the production host list is empty (${PROD_HOSTS_FILE}); refusing to run." >&2
     exit 2
   fi
 }

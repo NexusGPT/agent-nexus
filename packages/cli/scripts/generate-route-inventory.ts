@@ -46,21 +46,22 @@
  * the CLI against this script's own argv. `command-universe.ts` owns that
  * reasoning; `deriveCommandModules()` makes the same choice for the same reason.
  *
- * ── WHY THE CONTRACT IS IMPORTED BY SOURCE PATH ──────────────────────────────
+ * ── WHY THE CONTRACT IS READ FROM SOURCE ─────────────────────────────────────
  *
- * Same reason `v1-contract-projection.ts` does it: `@nexus/types/public-api-v1`
- * resolves to `dist/` under the `node` condition, so importing it that way makes
- * this generator depend on another package's build and read a stale schema when
- * that build is behind. It is the same object either way, which is what keeps
- * the refusal below honest.
+ * `@nexus/types/public-api-v1` names `dist/` under the `node` condition, so a run
+ * that resolves it that way reads another package's build and a stale schema when
+ * that build is behind. The package script runs `tsx --conditions=source`, and the
+ * first import below refuses any run that did not.
  */
+
+import "@nexus/config/lib/public-api-v1-reads-source.cjs";
 
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import { ZPublicApiV1 } from "@nexus/types/public-api-v1";
 import { Command } from "commander";
 
-import { ZPublicApiV1 } from "../../types/src/api/public/v1/index";
 import { discoverRootRegistrars } from "../src/command-universe";
 import { allRouteIds } from "../src/util/route-id";
 

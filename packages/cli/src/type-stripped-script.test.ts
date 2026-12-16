@@ -39,13 +39,11 @@ describe("tsconfig.strip.json", () => {
     files?: unknown;
   };
 
-  it("typechecks exactly the scripts the specs strip-run, and the hook they load", () => {
+  it("typechecks exactly the scripts the specs strip-run", () => {
     // A script launched through the helper and missing here is typechecked by no
     // erasable-only program, so a parameter property in its graph reaches a spec
     // as a runtime refusal instead of a typecheck error.
-    expect([...(strip.files as string[])].sort()).toEqual(
-      [...TYPE_STRIPPED_SCRIPTS, RESOLVE_HOOK].sort()
-    );
+    expect([...(strip.files as string[])].sort()).toEqual([...TYPE_STRIPPED_SCRIPTS].sort());
   });
 
   it("allows erasable syntax only", () => {
@@ -58,7 +56,7 @@ describe("the resolve hook", () => {
 
   /** Run `main.ts` under stripping, with or without the hook. */
   const run = (withHook: boolean): { code: number | null; stdout: string; stderr: string } => {
-    const hook = ["--import", pathToFileURL(join(PACKAGE_ROOT, RESOLVE_HOOK)).href];
+    const hook = ["--import", pathToFileURL(RESOLVE_HOOK).href];
     const result = spawnSync(
       process.execPath,
       [

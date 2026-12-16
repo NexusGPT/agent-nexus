@@ -42,8 +42,7 @@
 // broad. `tsc --listFiles` above is the same population from the compiler the `typecheck`
 // script runs.
 //
-// `files` is `TYPE_STRIPPED_SCRIPTS` plus `RESOLVE_HOOK`, both from
-// `src/type-stripped-script.ts`; `src/type-stripped-script.test.ts` refuses the two
+// `files` is `TYPE_STRIPPED_SCRIPTS`, from `src/type-stripped-script.ts`; `src/type-stripped-script.test.ts` refuses the two
 // disagreeing.
 {
   "extends": "./tsconfig.json",
@@ -59,7 +58,6 @@
   "files": [
     "scripts/check-publish-pin.ts",
     "scripts/generate-cli-docs.ts",
-    "scripts/id-thread-sweep.ts",
-    "../../scripts/type-stripping/resolve-extensionless.hook.ts"
+    "scripts/id-thread-sweep.ts"
   ]
 }

@@ -5,8 +5,7 @@
 // ships, and hold the gate that keeps it honest. Real code that no gate read.
 //
 // `rootDir` is dropped rather than widened: this config never emits, and
-// `src`'s rootDir would reject `../../types/src/**` with TS6059 — which is the
-// whole point of the relative import the projector deliberately uses.
+// `src`'s rootDir would reject the contract's source with TS6059.
 //
 // Same arrangement, and the same reasoning, as `packages/cli/tsconfig.test.json`.
 {

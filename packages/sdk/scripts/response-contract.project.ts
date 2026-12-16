@@ -1,9 +1,12 @@
+import "@nexus/config/lib/public-api-v1-reads-source.cjs";
+
 import {
   JSON_TYPE_CODES,
   projectV1ResponseShapes,
   type V1PayloadShape,
   type V1RouteShape
-} from "../../types/src/api/public/v1/response-shape";
+} from "@nexus/types/public-api-v1";
+
 import type { PayloadShape, RouteShape, RouteShapeManifest } from "../src/response-contract";
 import type { Equals, Expect } from "../src/v1-contract-equality";
 
@@ -25,12 +28,8 @@ import type { Equals, Expect } from "../src/v1-contract-equality";
  * MATCHER. `wire-types-bundle.test.ts` matches unpublishable modules by the
  * `.test.ts` / `.conformance.ts` suffix, and this file carries neither — it does
  * not need to, because that gate's population is `src/` and this file is outside
- * it. Renaming this file to carry a suffix would buy nothing. Nor would moving
- * it into `src/` be caught for you: the import below is a RELATIVE path into
- * `packages/types/`, and that gate's package-name matcher cannot see a relative
- * specifier. The arm that CAN see it is
- * `no publishable module reaches @nexus/types by a relative path` in that same
- * gate, and it is what refuses this file if it is ever moved under `src/`.
+ * it. Renaming this file to carry a suffix would buy nothing. Moved into `src/`,
+ * it would be refused by that gate for the `@nexus/types` import above.
  *
  * That directory is the reason the manifest is GENERATED rather than computed.
  * `@nexus/types` pulls Zod and the generated Prisma enums, Zod does not resolve

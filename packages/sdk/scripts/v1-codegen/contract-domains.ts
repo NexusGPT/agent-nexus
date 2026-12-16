@@ -1,30 +1,20 @@
-import fs from "node:fs";
-import path from "node:path";
-import { pathToFileURL } from "node:url";
+import "@nexus/config/lib/public-api-v1-reads-source.cjs";
 
-import { ZPublicApiV1 } from "../../../types/src/api/public/v1/contract";
+import { V1_CONTRACT_DOMAINS, ZPublicApiV1 } from "@nexus/types/public-api-v1";
+
 import type { ZodLike } from "./zod-to-ts";
 
 /**
- * The v1 contract, read as DOMAINS — one per file under
- * `packages/types/src/api/public/v1/contract/` — because a domain is what becomes
- * one generated resource class.
+ * The v1 contract, read as DOMAINS, because a domain is what becomes one generated
+ * resource class. `V1_CONTRACT_DOMAINS` is the contract package's own grouping; this
+ * reads it through the package's published entry and never through its files, so the
+ * generator runs in any repository that installs the package.
  *
- * `ZPublicApiV1` is the flat spread of those files and loses the grouping, and the
- * domain objects are not exported from any entry, so they are read off the
- * directory. The directory is not trusted to be complete: {@link loadV1Domains}
- * REFUSES unless the union of the domains is exactly `ZPublicApiV1`'s key set, in
- * both directions — a stray file, a domain left out of the spread, or a renamed
- * export would otherwise give a generated client that silently disagrees with the
- * contract the server validates against.
- *
- * The import is RELATIVE into `packages/types/src`, for the same reason
- * `../response-contract.project.ts`'s is: this file lives in `scripts/`, which the
- * published build never reads.
+ * The grouping is not trusted to be complete: {@link loadV1Domains} REFUSES unless the
+ * union of the domains is exactly `ZPublicApiV1`'s key set, in both directions, so a
+ * generated client can never silently disagree with the contract the server validates
+ * against.
  */
-
-const CONTRACT_DIR = path.resolve(__dirname, "../../../types/src/api/public/v1/contract");
-
 /** One descriptor, as far as the generator reads one. */
 export interface V1DescriptorView {
   name: string;
@@ -104,35 +94,23 @@ function toDescriptor(name: string, raw: unknown): V1DescriptorView | null {
   return view;
 }
 
-/** Every domain file, in file-name order, each descriptor in declaration order. */
+/** Every domain, in file-name order, each descriptor in declaration order. */
 export async function loadV1Domains(): Promise<V1Domain[]> {
-  const files = fs
-    .readdirSync(CONTRACT_DIR)
-    .filter((f) => f.endsWith(".ts") && f !== "index.ts" && !f.endsWith(".test.ts"))
-    .sort();
-  if (files.length === 0) throw new Error(`no contract files under ${CONTRACT_DIR}`);
-
-  const domains: V1Domain[] = [];
-  for (const file of files) {
-    const mod: Record<string, unknown> = await import(
-      pathToFileURL(path.join(CONTRACT_DIR, file)).href
-    );
-    const exports: [string, Record<string, unknown>][] = [];
-    for (const [key, value] of Object.entries(mod)) {
-      if (key.startsWith("Z") && isRecord(value)) exports.push([key, value]);
-    }
+  const domains = Object.entries(V1_CONTRACT_DOMAINS).map(([file, parts]): V1Domain => {
+    const exports = Object.entries(parts);
     if (exports.length !== 1) {
-      throw new Error(
-        `${file}: expected exactly one Z-prefixed descriptor object, found ` +
-          `${exports.length} (${exports.map(([k]) => k).join(", ")})`
-      );
+      throw new Error(`${file}: expected exactly one descriptor object, found ${exports.length}`);
     }
     const [exportName, value] = exports[0];
     const descriptors = Object.entries(value)
       .map(([name, raw]) => toDescriptor(name, raw))
       .filter((d): d is V1DescriptorView => d !== null);
-    domains.push({ file: file.replace(/\.ts$/, ""), exportName, descriptors });
-  }
+    return { file, exportName, descriptors };
+  });
+  if (domains.length === 0) throw new Error("the contract package declares no domain");
+  // By file name, extension included: `analytics-reports.ts` sorts before `analytics.ts`. The
+  // generated client is in this order, and another one would rewrite it for nothing.
+  domains.sort((a, b) => (`${a.file}.ts` < `${b.file}.ts` ? -1 : 1));
 
   assertCovers(domains);
   return domains;

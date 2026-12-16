@@ -1,18 +1,7 @@
-// ⚠️ THE SOURCE, BY RELATIVE PATH — never the `@nexus/types/public-api-v1`
-// specifier. See "WHY THIS IMPORT IS NOT THE PACKAGE SPECIFIER" below; changing
-// it back reintroduces a false green that no gate in this repo can see.
-import { existsSync, realpathSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import "@nexus/config/lib/public-api-v1-reads-source.cjs";
 
+import { ZPublicApiV1 } from "@nexus/types/public-api-v1";
 import { z } from "zod";
-
-import { ZPublicApiV1 } from "../../types/src/api/public/v1/index";
-import { WORKSPACE_SOURCE_ALIASES } from "../vitest.aliases";
-import { responseListKeyOf } from "./response-list-key";
-
-/** `packages/cli`, this script's package. */
-const CLI_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 /**
  * THE ONE READ of the Public API v1 Zod contract in this package, and it happens
@@ -38,43 +27,16 @@ const CLI_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
  *
  * A build-time script has neither constraint, and the CLI never imports it.
 
- * ── 🚨 WHY THIS IMPORT IS NOT THE PACKAGE SPECIFIER ─────────────────────────
+ * ── WHICH COPY OF THE CONTRACT THIS READS ───────────────────────────────────
  *
- * `@nexus/types`' exports map for `./public-api-v1` declares a `node` condition
- * pointing at `dist/` and a `default` pointing at `src/`. `tsx` applies `node`.
- * So `import … from "@nexus/types/public-api-v1"` in this script read the BUILT
- * package, and every value this projection emitted was as old as the last
- * `packages/types` build.
- *
- * That is not merely a staleness risk, it is a FALSE GREEN in the gate that is
- * supposed to catch staleness. `scripts/generated-drift.mjs` re-runs this
- * generator and requires no diff against the committed artifact. Both sides went
- * through the same resolution, so with a stale `dist` the check regenerated stale
- * output, compared it to committed stale output, found no difference, and
- * reported the artifact current. The one condition that makes the gate's input
- * wrong was the one condition the gate could not observe. Measured: with
- * `INSTAGRAM` removed from the built copy only, the drift check passed while the
- * source said otherwise.
- *
- * Reading the source removes the assumption instead of checking it. `dist` is
- * never consulted, so its freshness cannot matter, and the generator works in a
- * fresh clone with nothing built. It also makes this script agree with `tsc`,
- * which already resolves `@nexus/types` through the `default`/source condition
- * here (`moduleResolution: "bundler"`) — before this, typecheck and codegen were
- * reading two different copies of the same contract.
- *
- * TWO ALTERNATIVES WERE WORSE:
- *   · Make the generator depend on a `packages/types` build in the turbo graph.
- *     It only holds for invocations that go through turbo, and `generated-drift`
- *     shells out to `pnpm --filter … run gen:contract-help` directly — as does
- *     anyone running the script by hand. It closes one path and leaves the hole
- *     open in the others, while adding a build to every drift run.
- *   · Assert `dist` is newer than its sources. Git does not preserve mtimes, so
- *     a fresh clone or a branch switch orders them arbitrarily: the check would
- *     fail on correct trees and pass on stale ones. A heuristic guarding a
- *     dependency we can simply not have.
- *
- * `checkContractSource()` below keeps the relative path honest.
+ * The package specifier, mapped to the SOURCE. Under node's own conditions it points at
+ * `dist/`, so a bare `tsx` projected whatever was last built, and the drift check that
+ * re-runs this generator read the same stale copy and called the artifact current.
+ * Measured: with `INSTAGRAM` removed from the built copy only, that check passed.
+ * The workspace manifest gives the entry a `source` condition, the package scripts run `tsx
+ * --conditions=source`, and the first import (`@nexus/config/lib/public-api-v1-reads-source.cjs`)
+ * refuses a run that does not land on the source, before the contract loads. A published manifest carries no `source`
+ * condition, so where this package is installed the installed version is the contract.
  *
  * `zod` is a devDependency of `packages/cli`, declared for this script. It never
  * reaches the published binary: `dependencies` is `commander` alone, and
@@ -125,6 +87,7 @@ import {
   type Slot,
   SLOTS
 } from "../src/contract-help.render";
+import { responseListKeyOf } from "./response-list-key";
 
 export { type ProjectedDescriptor, type ProjectedField, type Slot, SLOTS };
 
@@ -155,47 +118,6 @@ const DESCRIPTORS = ZPublicApiV1 as Record<string, unknown>;
 function isDescriptor(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && "method" in value && "path" in value;
 }
-
-/**
- * The relative import above must name the SAME file `vitest.aliases.ts` maps the
- * package specifier to.
- *
- * Two resolutions of one contract already caused this file's worst bug. That
- * table is the repo's single answer to "where is the source of a workspace
- * package", `vitest.config.ts` and `workspace-imports-stay-aliased.test.ts`
- * already read it, and a relative path that quietly stops agreeing with it puts
- * the generator back on a different copy from everything else. Throws rather
- * than warns: a warning on a build-time script scrolls past.
- */
-export function checkContractSource(cliRoot: string, declared: string | undefined): void {
-  if (declared === undefined) {
-    throw new Error(
-      `WORKSPACE_SOURCE_ALIASES no longer declares "@nexus/types/public-api-v1". This script ` +
-        `imports the contract source by relative path and that table is what keeps the path honest.`
-    );
-  }
-
-  // The table's values are absolute paths the derivation resolved through `realpathSync`.
-  // `cliRoot` comes from this module's own URL, which a runner that preserves symlinks
-  // (`--preserve-symlinks`) leaves as the checkout was REACHED — so both sides go through
-  // `realpathSync` before they are compared, one convention for both, never the raw path
-  // against the resolved one.
-  const imported = resolve(cliRoot, "..", "types", "src", "api", "public", "v1", "index.ts");
-  if (!existsSync(imported)) {
-    throw new Error(`The contract source does not exist at ${imported}.`);
-  }
-
-  if (realpathSync(declared) !== realpathSync(imported)) {
-    throw new Error(
-      `The contract source moved. This script imports:\n  ${realpathSync(imported)}\n` +
-        `WORKSPACE_SOURCE_ALIASES declares:\n  ${realpathSync(declared)}\n` +
-        `Point the import at the declared path, or the generator reads a different copy of the ` +
-        `contract from the one vitest and tsc read.`
-    );
-  }
-}
-
-checkContractSource(CLI_ROOT, WORKSPACE_SOURCE_ALIASES["@nexus/types/public-api-v1"]);
 
 /** Every descriptor key the contract composes, sorted. Ordering is never left to iteration. */
 export function descriptorNames(): string[] {

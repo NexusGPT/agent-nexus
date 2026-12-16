@@ -100,7 +100,12 @@ describe("nexus credential --help", () => {
       // …and on a live VibeAppCredentialBinding…
       "CREDENTIAL_STILL_BOUND",
       // …and revokes at Pipedream BEFORE the local delete, keeping the row on 502.
-      "REVOKED UPSTREAM BEFORE ANYTHING LOCAL HAPPENS"
+      "REVOKED UPSTREAM BEFORE ANYTHING LOCAL HAPPENS",
+      // The answer's providerAccess can be "kept", and this command prints only its
+      // own confirmation, so the help names the command that prints the answer.
+      "CAN BE DELETED WHILE NEXUS KEEPS ITS ACCESS AT THE PROVIDER",
+      "nexus v1 credentials delete <id>",
+      "manageAccessUrl"
     ]);
   });
 

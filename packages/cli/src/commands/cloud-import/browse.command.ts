@@ -34,8 +34,13 @@ Notes:
 
   A PAGE IS NOT THE WHOLE FOLDER. When the output ends with a --page-token line,
   more items exist; pass that token back to continue. In --json the same thing
-  appears as nextPageToken, and a listing that ignores it looks complete when it
-  is not.
+  appears as meta.nextPageToken, and a listing that ignores it looks complete
+  when it is not.
+
+  THE LAST PAGE CAN STILL BE MISSING ITEMS. Google Drive sometimes looks through
+  only part of what the account reaches. The output then says "The provider did
+  not search every file", and --json carries meta.incompleteSearch: true. The
+  field is absent otherwise, and is never false.
 
   Notion has no folders in the Drive sense — use
   "nexus cloud-import search notion" instead.`

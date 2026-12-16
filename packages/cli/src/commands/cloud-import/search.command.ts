@@ -43,7 +43,14 @@ Notes:
   SHAREPOINT SEARCHES THE WHOLE DRIVE, recursively, unless --folder-id narrows
   it — it is not limited to one folder's immediate children.
 
-  Paginated like browse: continue with the --page-token the output prints.`
+  Paginated like browse: continue with the --page-token the output prints. In
+  --json it is meta.nextPageToken.
+
+  NO MATCH IS NOT PROOF THAT NO FILE MATCHES. Google Drive can leave some shared
+  drives unsearched. The output then says "The provider did not search every
+  file", and --json carries meta.incompleteSearch: true: matching files may be
+  missing. Narrow the search, with --folder-id for instance, and run it again.
+  The field is absent otherwise, and is never false.`
     )
     .action(async (provider: string, opts) => {
       try {

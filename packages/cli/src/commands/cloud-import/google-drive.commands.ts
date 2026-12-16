@@ -41,7 +41,10 @@ Notes:
   app and pass --connection-id.
 
   --folder-id defaults to "root". Paginated: continue with the --page-token the
-  output prints.`
+  output prints.
+
+  ITEMS CAN BE MISSING WHEN THE OUTPUT SAYS "The provider did not search every
+  file". In --json that is meta.incompleteSearch: true.`
     )
     .action(async (opts) => {
       try {

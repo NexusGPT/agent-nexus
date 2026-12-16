@@ -354,7 +354,30 @@ const CLAIMS: readonly HelpClaim[] = [
     register: registerCloudImportCommands,
     namespace: "cloud-import",
     path: ["browse"],
-    phrases: ["THIS IS WHERE ITEM IDS COME FROM", "A PAGE IS NOT THE WHOLE FOLDER"]
+    phrases: [
+      "THIS IS WHERE ITEM IDS COME FROM",
+      "A PAGE IS NOT THE WHOLE FOLDER",
+      "The provider did not search every file",
+      "meta.incompleteSearch: true"
+    ]
+  },
+  {
+    what: "cloud-import search says an empty answer can be an unfinished search",
+    register: registerCloudImportCommands,
+    namespace: "cloud-import",
+    path: ["search"],
+    phrases: [
+      "NO MATCH IS NOT PROOF THAT NO FILE MATCHES",
+      "The provider did not search every file",
+      "meta.incompleteSearch: true"
+    ]
+  },
+  {
+    what: "cloud-import google-drive list-files names the unfinished listing",
+    register: registerCloudImportCommands,
+    namespace: "cloud-import",
+    path: ["google-drive", "list-files"],
+    phrases: ["The provider did not search every file", "meta.incompleteSearch: true"]
   }
 ];
 

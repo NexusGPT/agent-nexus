@@ -45,6 +45,23 @@ Notes:
   Pipedream refuses you get 502 and NOTHING was deleted — the credential still
   works. Retry; the retry is idempotent.
 
+  AN OAUTH CONNECTION CAN BE DELETED WHILE NEXUS KEEPS ITS ACCESS AT THE
+  PROVIDER, AND THIS COMMAND DOES NOT TELL YOU. The delete revokes the access
+  when it can, and a revocation that FAILS is the same 502 with nothing deleted.
+  When there is no revocation to make, the credential is deleted and the access
+  is kept: Microsoft lets no app end its own access, the account is still
+  connected elsewhere in Nexus, the connection named no account, Nexus holds no
+  token the provider would accept, or this deployment does not reach the
+  provider. "Credential deleted." prints in every case, with or without --json.
+
+  TO SEE WHICH, DELETE WITH "nexus v1 credentials delete <id>" INSTEAD. Only the
+  delete itself answers it, so there is nothing to read back afterwards. That
+  command prints the API's providerAccess:
+    null               no OAuth access to end (an API key, a Pipedream account)
+    status "revoked"   the provider no longer lets Nexus in
+    status "kept"      it still does. reason and message say why, and
+                       manageAccessUrl is where the account holder ends it.
+
   --yes IS REQUIRED IN A SCRIPT. With no terminal to answer on, this REFUSES
   and exits non-zero rather than acting.`
     )

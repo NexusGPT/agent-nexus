@@ -1,5 +1,27 @@
 # @agent-nexus/sdk
 
+## 6.7.0
+### Minor Changes
+
+- 4eedf45: `client.v1.models.catalogModelList()` takes an optional `{ modality }`. `REALTIME_AUDIO` is the models a
+  voice call or web voice session runs on.
+- bc85d6b: `CloudItemPage`, answered by `cloudImports.browse()` and `cloudImports.search()`, gains an
+  optional `incompleteSearch`: `true` when the provider searched only part of what the account
+  reaches (Google Drive leaving some shared drives unsearched), so items that match may be missing
+  from the page. It mirrors the Public API v1 contract's `CloudItemPageSchema`.
+
+### Patch Changes
+
+- 6d4d9aa: The generated client waits for slow routes. `client.v1` methods for a route that runs a model or a third
+  party before it answers stopped at 30 s; they now wait up to 10 minutes, as their hand-written twins do:
+  `voicePreview`, `promptAssistantChat`, `skillsExecuteTask`, `skillsTestExternalTool`, `toolDiscoveryExecute`
+  and `workflowTestingTestNode`. Generating a profile picture and generating a golden conversation's candidate
+  reply wait the same way, on both `client.v1` and the named resources. A `timeout` you set still wins.
+- 5f2f052: `@nexus/config` ships an `assert-published-imports` bin: run as `assert-published-imports <outDir>` at the end of a build,
+  it refuses a published file that imports a package its consumer cannot resolve. `@nexus/types-testing` carries the
+  event-loop stall guard, its budget and its meter; a runner binds it with `installStallGuard({ beforeAll, … })`. The SDK
+  builds through the bin, with no change to what it publishes.
+
 ## 6.6.0
 ### Minor Changes
 

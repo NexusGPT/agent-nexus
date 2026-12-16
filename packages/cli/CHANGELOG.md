@@ -1,5 +1,21 @@
 # @agent-nexus/cli
 
+## 3.7.0
+### Minor Changes
+
+- 4eedf45: `nexus model catalog --modality <modality>` lists one modality. `--modality REALTIME_AUDIO` is the models a
+  voice call runs on, and the help says which `nexus deployment voices --provider` each one belongs to.
+- bc85d6b: The `nexus cloud-import` commands that list files (`browse`, `search`, and each provider's
+  `list-files`) carry `incompleteSearch` in the `--json` document's `meta`, beside `nextPageToken`,
+  when the provider reports that its search did not cover every file. In table mode the listing says
+  so under the rows.
+
+### Patch Changes
+
+- 6d4d9aa: `nexus deployment voice-preview` no longer stops at 30 s. The first listen of a voice records its sample and
+  can take longer. `nexus agent generate-profile-picture` and the `nexus v1` commands for routes that run a
+  model wait the same way. `--timeout` still overrides it.
+
 ## 3.6.0
 ### Minor Changes
 

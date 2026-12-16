@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.6.0 ────────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.7.0 ────────────────────────────────────────────────────
  *
  * 1143 promised paths — 1075 STABLE, 68 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.6.0",
+  version: "3.7.0",
   leaves: [
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
     { path: "access-card create", shape: "18251f2155ff", tier: "STABLE" },
@@ -352,7 +352,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "mcp-server get", shape: "c57ff19fc64b", tier: "STABLE" },
     { path: "mcp-server list", shape: "ec3f2cb478b9", tier: "STABLE" },
     { path: "mcp-server sync", shape: "481778aa4d5e", tier: "STABLE" },
-    { path: "model catalog", shape: "6fd49d8aaf8b", tier: "STABLE" },
+    { path: "model catalog", shape: "c35f32bb60b5", tier: "STABLE" },
     { path: "model list", shape: "37bb0947614a", tier: "STABLE" },
     { path: "permissions access", shape: "1cc529b64a0d", tier: "STABLE" },
     { path: "permissions check", shape: "92f6be3ab5ba", tier: "STABLE" },
@@ -804,7 +804,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 me get", shape: "a706386b3ad9", tier: "STABLE" },
     { path: "v1 me list-organizations", shape: "ef120fee8eb9", tier: "STABLE" },
     { path: "v1 models catalog-model-get", shape: "7df3fe4b0c82", tier: "STABLE" },
-    { path: "v1 models catalog-model-list", shape: "a33f453c64d2", tier: "STABLE" },
+    { path: "v1 models catalog-model-list", shape: "125add7e59ba", tier: "STABLE" },
     { path: "v1 models list", shape: "59ba18cd77cf", tier: "STABLE" },
     { path: "v1 permissions check", shape: "fefa47f49d49", tier: "STABLE" },
     { path: "v1 permissions get-org-settings", shape: "1ddb64e22059", tier: "STABLE" },

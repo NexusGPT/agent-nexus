@@ -7,9 +7,13 @@ import type {
   ReleasePhoneNumberResponse,
   SearchAvailablePhoneNumbersParams
 } from "../types/phone-numbers";
+import { V1PhoneNumbers } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 export class PhoneNumbersResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1PhoneNumbers(this.http);
+
   /**
    * Search numbers available to purchase.
    *
@@ -19,9 +23,7 @@ export class PhoneNumbersResource extends BaseResource {
   async searchAvailable(
     params: SearchAvailablePhoneNumbersParams
   ): Promise<AvailablePhoneNumber[]> {
-    return this.http.request<AvailablePhoneNumber[]>("GET", "/phone-numbers/available", {
-      query: params as Record<string, string | number | boolean | undefined>
-    });
+    return this.v1.phoneNumberSearchAvailable(params);
   }
 
   /**
@@ -32,7 +34,7 @@ export class PhoneNumbersResource extends BaseResource {
    * @returns The purchased number in its stored form.
    */
   async buy(body: BuyPhoneNumberBody): Promise<PhoneNumber> {
-    return this.http.request<PhoneNumber>("POST", "/phone-numbers/buy", { body });
+    return this.v1.phoneNumberBuy(body);
   }
 
   /**
@@ -42,9 +44,7 @@ export class PhoneNumbersResource extends BaseResource {
    * rather than assuming a single call returns every number.
    */
   async list(params?: ListPhoneNumbersParams): Promise<PageResponse<PhoneNumber>> {
-    return this.http.requestPage<PhoneNumber>("GET", "/phone-numbers", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.phoneNumberList(params);
   }
 
   /**
@@ -54,7 +54,7 @@ export class PhoneNumbersResource extends BaseResource {
    * @returns The number.
    */
   async get(phoneNumberId: string): Promise<PhoneNumber> {
-    return this.http.request<PhoneNumber>("GET", `/phone-numbers/${phoneNumberId}`);
+    return this.v1.phoneNumberGet(phoneNumberId);
   }
 
   /**
@@ -66,9 +66,6 @@ export class PhoneNumbersResource extends BaseResource {
    *   `false` means the number is gone in Nexus but may still be billed.
    */
   async release(phoneNumberId: string): Promise<ReleasePhoneNumberResponse> {
-    return this.http.request<ReleasePhoneNumberResponse>(
-      "DELETE",
-      `/phone-numbers/${phoneNumberId}`
-    );
+    return this.v1.phoneNumberRelease(phoneNumberId);
   }
 }

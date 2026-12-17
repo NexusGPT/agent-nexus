@@ -194,7 +194,23 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await h.assign({ deploymentId: "d", folderId: null });
     await g.deploymentFolderAssign({ deploymentId: "d", folderId: null });
 
-    expect(hand.sent.length).toBe(5);
+    // Pinned to the literal requests rather than only to each other: the hand-written
+    // resource now delegates to the generated one, so equality alone would hold whatever
+    // either sent.
+    const sentAs = (method: string, url: string, body: string | null) => ({
+      method,
+      url: `https://example.invalid/api/public/v1${url}`,
+      body,
+      formKeys: null,
+      credential: "api-key"
+    });
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/deployment-folders", null),
+      sentAs("POST", "/deployment-folders", '{"name":"n"}'),
+      sentAs("PATCH", "/deployment-folders/f-1", '{"name":"m"}'),
+      sentAs("DELETE", "/deployment-folders/f-1", null),
+      sentAs("POST", "/deployment-folders/assign", '{"deploymentId":"d","folderId":null}')
+    ]);
     expect(gen.sent).toEqual(hand.sent);
   });
 
@@ -208,7 +224,9 @@ describe("the generated v1 client sends what the hand-written resources send", (
     const genPage = await g.phoneNumberList({ page: 2, limit: 1 });
 
     expect(gen.sent).toEqual(hand.sent);
-    expect(hand.sent[0]?.url).toContain("page=2");
+    expect(hand.sent.map((sent) => [sent.method, sent.url])).toEqual([
+      ["GET", "https://example.invalid/api/public/v1/phone-numbers?page=2&limit=1"]
+    ]);
     expect(genPage).toEqual(handPage);
     expect(handPage.meta.paging).toBe("has-more");
   });

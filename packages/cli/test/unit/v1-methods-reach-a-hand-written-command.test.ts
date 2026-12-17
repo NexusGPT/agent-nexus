@@ -60,6 +60,7 @@ import {
   routeCallPattern,
   type SdkResourceMethod
 } from "../../src/sdk-resource-scan";
+import { delegatesTo, readV1Mounts } from "./sdk-v1-delegation";
 
 /**
  * `client.v1` methods no hand-written command reaches, on purpose or pending.
@@ -154,6 +155,9 @@ function entryFor(population: readonly V1RouteCommand[], qualified: string): V1R
 /** Hand-written resource → its receiver off the client (`agents.tools`). */
 const RECEIVERS = readSdkResourceReceivers();
 
+/** `client.v1.<resource>` → the generated class mounted there. */
+const V1_MOUNTS = readV1Mounts();
+
 /** How each v1 method stands: reached, or the hand-written twins that send its route. */
 function accountFor(input: ReachInput): Map<string, { reached: boolean; twins: string[] }> {
   const called = calledOnReceiver(input.cliSources, RECEIVERS.values());
@@ -164,7 +168,10 @@ function accountFor(input: ReachInput): Map<string, { reached: boolean; twins: s
   const verdicts = new Map<string, { reached: boolean; twins: string[] }>();
   for (const entry of input.population) {
     const route = routeCallPattern(entry.method, entry.path);
-    const senders = input.sdkMethods.filter((m) => route.test(m.body));
+    const v1Class = V1_MOUNTS.get(entry.sdkResource);
+    const senders = input.sdkMethods.filter(
+      (m) => route.test(m.body) || delegatesTo(m, v1Class, entry.sdkMethod)
+    );
     const reached =
       called(`v1.${entry.sdkResource}`, entry.sdkMethod) ||
       input.cliSources.some((source) => route.test(source)) ||
@@ -235,6 +242,14 @@ describe("every generated client.v1 method reaches a hand-written command", () =
     // `nexus ticket list --all-orgs` → `tickets.listAcrossOrganizations` → this route.
     const verdict = verdicts.get("tickets.ticketListAcrossOrganizations");
     expect(verdict?.twins).toContain("tickets.listAcrossOrganizations");
+    expect(verdict?.reached).toBe(true);
+  });
+
+  it("CONTROL: a hand-written method that delegates to client.v1 is that route's twin", () => {
+    // `phoneNumbers.release` is `return this.v1.phoneNumberRelease(id)` and sends no
+    // route of its own. Drop the delegation arm from `senders` and this reds.
+    const verdict = verdicts.get("phoneNumbers.phoneNumberRelease");
+    expect(verdict?.twins).toEqual(["phoneNumbers.release"]);
     expect(verdict?.reached).toBe(true);
   });
 

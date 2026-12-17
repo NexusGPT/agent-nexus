@@ -42,6 +42,13 @@ export interface SdkResourceMethod {
    * REACHED, never toward a phantom gap.
    */
   readonly body: string;
+  /**
+   * The generated `V1<Name>` class this resource delegates to, from its one
+   * `v1 = new V1<Name>(this.http)` field — or `null` when it sends its own
+   * requests. A delegating method's body names `this.v1.<generated>(` rather than
+   * a route, so {@link delegatesTo} is how a gate reads which route it sends.
+   */
+  readonly delegate: string | null;
 }
 
 /** `cloud-imports.ts` → `cloudImports`, matching the client's property name. */
@@ -75,13 +82,15 @@ export function readSdkResourceMethods(): SdkResourceMethod[] {
   return files.flatMap((file) => {
     const source = stripTsComments(readFileSync(join(SDK_RESOURCES, file), "utf-8"));
     const resource = toResourceName(basename(file, ".ts"));
+    const delegate = /\bv1\s*=\s*new\s+(V1[A-Za-z][A-Za-z0-9]*)\s*\(/.exec(source)?.[1] ?? null;
     const matches = [...source.matchAll(PUBLIC_METHOD)].filter(
       ([, name]) => name !== "constructor"
     );
     return matches.map((match, index) => ({
       resource,
       method: match[1],
-      body: source.slice(match.index, matches[index + 1]?.index ?? source.length)
+      body: source.slice(match.index, matches[index + 1]?.index ?? source.length),
+      delegate
     }));
   });
 }

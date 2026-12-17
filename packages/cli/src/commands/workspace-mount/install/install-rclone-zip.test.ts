@@ -39,7 +39,19 @@ async function zipWith(member: string, content: string): Promise<Uint8Array> {
 const sha = (bytes: Uint8Array): string => createHash("sha256").update(bytes).digest("hex");
 
 /**
- * The real `unzip`, and canned answers for everything else. The inherited
+ * The command behind the `unzip` call the installer made. A Windows host has no `unzip` of
+ * its own, so there the same member is unpacked by the tar Windows ships: the cases below are
+ * about what the installer does around the extractor, and the rename they drive is real NTFS.
+ */
+const extractorFor = (file: string, args: readonly string[]): [string, string[]] => {
+  if (process.platform !== "win32") return [file, [...args]];
+  const [zip = "", member = "", , dir = ""] = args.slice(3);
+  const tar = path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe");
+  return [tar, ["-xf", zip, "-C", dir, "--strip-components=1", member]];
+};
+
+/**
+ * The real extractor, and canned answers for everything else. The inherited
  * environment carries credentials, so a spec can prove none reaches `unzip`.
  */
 const io = (
@@ -51,7 +63,7 @@ const io = (
   const realUnzip: DepsIo["run"] = (file, args, env): RunOutcome => {
     runs.push([file, ...args]);
     envs.push(env);
-    execFileSync(file, [...args], { env, stdio: "ignore" });
+    execFileSync(...extractorFor(file, args), { env, stdio: "ignore" });
     return { ok: true };
   };
   return {

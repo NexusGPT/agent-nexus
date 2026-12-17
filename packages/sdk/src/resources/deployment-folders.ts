@@ -7,6 +7,7 @@ import type {
   ListDeploymentFoldersResponse,
   UpdateDeploymentFolderBody
 } from "../types/deployment-folders";
+import { V1DeploymentFolders } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -16,13 +17,16 @@ import { BaseResource } from "./base-resource";
  * placed in a folder with `assign()`.
  */
 export class DeploymentFoldersResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1DeploymentFolders(this.http);
+
   /**
    * List all deployment folders and their assignments.
    *
    * @returns All folders and a flat list of deployment-to-folder assignments.
    */
   async list(): Promise<ListDeploymentFoldersResponse> {
-    return this.http.request<ListDeploymentFoldersResponse>("GET", "/deployment-folders");
+    return this.v1.deploymentFolderList();
   }
 
   /**
@@ -32,7 +36,7 @@ export class DeploymentFoldersResource extends BaseResource {
    * @returns The created folder.
    */
   async create(body: CreateDeploymentFolderBody): Promise<DeploymentFolder> {
-    return this.http.request<DeploymentFolder>("POST", "/deployment-folders", { body });
+    return this.v1.deploymentFolderCreate(body);
   }
 
   /**
@@ -43,9 +47,7 @@ export class DeploymentFoldersResource extends BaseResource {
    * @returns The updated folder.
    */
   async update(folderId: string, body: UpdateDeploymentFolderBody): Promise<DeploymentFolder> {
-    return this.http.request<DeploymentFolder>("PATCH", `/deployment-folders/${folderId}`, {
-      body
-    });
+    return this.v1.deploymentFolderUpdate(folderId, body);
   }
 
   /**
@@ -57,7 +59,7 @@ export class DeploymentFoldersResource extends BaseResource {
    * @returns Confirmation carrying the deleted folder's id.
    */
   async delete(folderId: string): Promise<DeleteResponse> {
-    return this.http.request<DeleteResponse>("DELETE", `/deployment-folders/${folderId}`);
+    return this.v1.deploymentFolderDelete(folderId);
   }
 
   /**
@@ -67,10 +69,6 @@ export class DeploymentFoldersResource extends BaseResource {
    * @returns Confirmation of the assignment.
    */
   async assign(body: AssignDeploymentToFolderBody): Promise<AssignDeploymentToFolderResponse> {
-    return this.http.request<AssignDeploymentToFolderResponse>(
-      "POST",
-      "/deployment-folders/assign",
-      { body }
-    );
+    return this.v1.deploymentFolderAssign(body);
   }
 }

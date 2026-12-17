@@ -159,6 +159,8 @@ describe("nexus asset delete surfaces objectRemoved", () => {
 
     await run(["asset", "delete", ASSET_ID, "--yes"]);
 
-    expect(request).toHaveBeenCalledWith("DELETE", `/assets/${ASSET_ID}`);
+    // The third argument is the generated client's per-call options: empty, because
+    // `client.assets` is built with no request defaults.
+    expect(request).toHaveBeenCalledWith("DELETE", `/assets/${ASSET_ID}`, {});
   });
 });

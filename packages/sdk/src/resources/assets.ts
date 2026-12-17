@@ -1,6 +1,6 @@
-import { appendFilePart } from "../multipart";
 import type { Asset, AssetDeleteResult, ListAssetsParams } from "../types/assets";
 import type { PageResponse } from "../types/common";
+import { V1Assets } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -13,6 +13,9 @@ import { BaseResource } from "./base-resource";
  * Accessed via `client.assets`.
  */
 export class AssetsResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1Assets(this.http);
+
   /**
    * Upload a file as a new asset.
    *
@@ -31,9 +34,7 @@ export class AssetsResource extends BaseResource {
    * ```
    */
   async upload(file: Blob, fileName?: string): Promise<Asset> {
-    const formData = new FormData();
-    appendFilePart(formData, "file", file, fileName);
-    return this.http.request<Asset>("POST", "/assets", { body: formData });
+    return this.v1.assetUpload(file, fileName);
   }
 
   /**
@@ -42,9 +43,7 @@ export class AssetsResource extends BaseResource {
    * @param params - Optional pagination and name search.
    */
   async list(params?: ListAssetsParams): Promise<PageResponse<Asset>> {
-    return this.http.requestPage<Asset>("GET", "/assets", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.assetList(params);
   }
 
   /**
@@ -53,7 +52,7 @@ export class AssetsResource extends BaseResource {
    * @param assetId - The asset's UUID.
    */
   async get(assetId: string): Promise<Asset> {
-    return this.http.request<Asset>("GET", `/assets/${assetId}`);
+    return this.v1.assetGet(assetId);
   }
 
   /**
@@ -82,6 +81,6 @@ export class AssetsResource extends BaseResource {
    * ```
    */
   async delete(assetId: string): Promise<AssetDeleteResult> {
-    return this.http.request<AssetDeleteResult>("DELETE", `/assets/${assetId}`);
+    return this.v1.assetDelete(assetId);
   }
 }

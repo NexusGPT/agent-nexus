@@ -38,6 +38,7 @@ export function sdkRouteIndex(): Map<string, { method: string; path: string }> {
   }
   if (classOf.size === 0) throw new Error("no `this.x = new XResource(` assignments in client.ts");
 
+  const generated = generatedClassRoutes();
   const routes = new Map<string, Map<string, { method: string; path: string }>>();
   const dir = path.join(SDK_SRC, "resources");
   for (const file of readdirSync(dir)) {
@@ -46,6 +47,9 @@ export function sdkRouteIndex(): Map<string, { method: string; path: string }> {
     for (const [cls, bodyText] of classBodies(text)) {
       const methods = routes.get(cls) ?? new Map<string, { method: string; path: string }>();
       for (const [name, route] of methodRoutes(bodyText)) methods.set(name, route);
+      for (const [name, route] of delegatedRoutes(bodyText, generated)) {
+        if (!methods.has(name)) methods.set(name, route);
+      }
       routes.set(cls, methods);
     }
   }
@@ -101,8 +105,7 @@ export function sdkRouteIndex(): Map<string, { method: string; path: string }> {
 function v1RouteIndex(clientText: string): Map<string, { method: string; path: string }> {
   const mount = /this\.([A-Za-z][\w]*)\s*=\s*new\s+V1Api\s*\(/.exec(clientText);
   if (!mount) throw new Error("no `this.x = new V1Api(` assignment in client.ts");
-  const text = readFileSync(path.join(SDK_SRC, "v1", "resources.generated.ts"), "utf8");
-  const bodies = new Map(classBodies(text, /class\s+(V1[A-Za-z][\w]*)\b[^{]*\{/g));
+  const bodies = generatedClassBodies();
   const api = bodies.get("V1Api");
   if (api === undefined) throw new Error("no `class V1Api` in v1/resources.generated.ts");
 
@@ -116,6 +119,48 @@ function v1RouteIndex(clientText: string): Map<string, { method: string; path: s
   }
   if (out.size === 0) throw new Error("the generated `client.v1` surface resolved no routes");
   return out;
+}
+
+/** `V1<Name>` class → its body, out of `v1/resources.generated.ts`. */
+function generatedClassBodies(): Map<string, string> {
+  const text = readFileSync(path.join(SDK_SRC, "v1", "resources.generated.ts"), "utf8");
+  return new Map(classBodies(text, /class\s+(V1[A-Za-z][\w]*)\b[^{]*\{/g));
+}
+
+/** `V1<Name>` class → method → the `(VERB, path)` it sends. */
+function generatedClassRoutes(): Map<string, Map<string, { method: string; path: string }>> {
+  const out = new Map<string, Map<string, { method: string; path: string }>>();
+  for (const [cls, body] of generatedClassBodies()) out.set(cls, new Map(methodRoutes(body)));
+  return out;
+}
+
+/**
+ * Each method of a hand-written resource that DELEGATES to the generated client →
+ * the route the generated method sends.
+ *
+ * A resource that delegates declares one field, `private readonly v1 = new
+ * V1<Name>(this.http)`, and each method body is `return this.v1.<generated>(…)`.
+ * It sends no `this.http.request*` of its own, so {@link methodRoutes} finds
+ * nothing and the method read as UNRESOLVED. The route is the generated method's,
+ * read off the CLASS the field holds — never by name across every class, because
+ * two generated classes may share a method name.
+ */
+function* delegatedRoutes(
+  bodyText: string,
+  generated: Map<string, Map<string, { method: string; path: string }>>
+): Generator<[string, { method: string; path: string }]> {
+  const field = /\bv1\s*=\s*new\s+(V1[A-Za-z][\w]*)\s*\(/.exec(bodyText);
+  if (!field) return;
+  const target = generated.get(field[1]!);
+  if (target === undefined)
+    throw new Error(`delegate class ${field[1]} is not in resources.generated.ts`);
+  for (const [name, from, to] of methodRanges(bodyText)) {
+    const call = /this\.v1\.([a-z][\w]*)\s*\(/.exec(bodyText.slice(from, to));
+    if (!call) continue;
+    const route = target.get(call[1]!);
+    if (route === undefined) throw new Error(`${field[1]} has no method ${call[1]}`);
+    yield [name, route];
+  }
 }
 
 /** Each method of one class body → the `(VERB, path)` its `this.http.request*` sends. */

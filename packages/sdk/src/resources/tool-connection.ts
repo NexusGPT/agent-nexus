@@ -7,6 +7,7 @@ import type {
   DeleteToolCredentialResponse,
   HandshakeStatusResponse
 } from "../types/tool-connection";
+import { V1ToolConnection } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -26,6 +27,8 @@ import { BaseResource } from "./base-resource";
  * ```
  */
 export class ToolConnectionResource extends BaseResource {
+  private readonly v1 = new V1ToolConnection(this.http);
+
   /**
    * Initiate a tool connection via OAuth or create an HTTP credential directly.
    *
@@ -40,11 +43,7 @@ export class ToolConnectionResource extends BaseResource {
     toolId: string,
     body: ConnectToolBody
   ): Promise<ConnectToolOAuthResponse | ConnectToolHttpResponse> {
-    return this.http.request<ConnectToolOAuthResponse | ConnectToolHttpResponse>(
-      "POST",
-      `/tools/${toolId}/connect`,
-      { body }
-    );
+    return this.v1.toolConnectionConnect(toolId, body);
   }
 
   /**
@@ -54,10 +53,7 @@ export class ToolConnectionResource extends BaseResource {
    * @returns Current handshake status and connection ID if completed.
    */
   async pollStatus(handshakeId: string): Promise<HandshakeStatusResponse> {
-    return this.http.request<HandshakeStatusResponse>(
-      "GET",
-      `/tools/connect/${handshakeId}/status`
-    );
+    return this.v1.toolConnectionGetHandshakeStatus(handshakeId);
   }
 
   /**
@@ -70,11 +66,7 @@ export class ToolConnectionResource extends BaseResource {
     toolId: string,
     body: CreatePipedreamCredentialBody
   ): Promise<CreatePipedreamCredentialResponse> {
-    return this.http.request<CreatePipedreamCredentialResponse>(
-      "POST",
-      `/tools/${toolId}/credentials`,
-      { body }
-    );
+    return this.v1.toolConnectionCreatePipedreamCredential(toolId, body);
   }
 
   /**
@@ -122,9 +114,6 @@ export class ToolConnectionResource extends BaseResource {
     toolId: string,
     credentialId: string
   ): Promise<DeleteToolCredentialResponse> {
-    return this.http.request<DeleteToolCredentialResponse>(
-      "DELETE",
-      `/tools/${toolId}/credentials/${credentialId}`
-    );
+    return this.v1.toolConnectionDeleteCredential(toolId, credentialId);
   }
 }

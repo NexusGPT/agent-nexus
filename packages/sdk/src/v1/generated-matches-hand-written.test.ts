@@ -17,6 +17,7 @@ import {
   type AgentToolsResource,
   AgentToolsResource as AgentToolsResourceImpl
 } from "../resources/agent-tools";
+import { type AgentsResource, AgentsResource as AgentsResourceImpl } from "../resources/agents";
 import {
   type AnalyticsResource,
   AnalyticsResource as AnalyticsResourceImpl
@@ -66,12 +67,24 @@ import {
   type KnownIssuesResource,
   KnownIssuesResource as KnownIssuesResourceImpl
 } from "../resources/known-issues";
+import {
+  type McpServersResource,
+  McpServersResource as McpServersResourceImpl
+} from "../resources/mcp-servers";
 import { type MeResource, MeResource as MeResourceImpl } from "../resources/me";
 import { type ModelsResource, ModelsResource as ModelsResourceImpl } from "../resources/models";
+import {
+  type PermissionsResource,
+  PermissionsResource as PermissionsResourceImpl
+} from "../resources/permissions";
 import {
   type PhoneNumbersResource,
   PhoneNumbersResource as PhoneNumbersResourceImpl
 } from "../resources/phone-numbers";
+import {
+  type PromptAssistantResource,
+  PromptAssistantResource as PromptAssistantResourceImpl
+} from "../resources/prompt-assistant";
 import {
   type PromptEvalRunsResource,
   PromptEvalRunsResource as PromptEvalRunsResourceImpl
@@ -82,15 +95,24 @@ import {
   SkillFoldersResource as SkillFoldersResourceImpl
 } from "../resources/skill-folders";
 import { type TicketsResource, TicketsResource as TicketsResourceImpl } from "../resources/tickets";
+import {
+  type ToolConnectionResource,
+  ToolConnectionResource as ToolConnectionResourceImpl
+} from "../resources/tool-connection";
 import { type TracingResource, TracingResource as TracingResourceImpl } from "../resources/tracing";
 import {
   type UserGroupsResource,
   UserGroupsResource as UserGroupsResourceImpl
 } from "../resources/user-groups";
+import { type VaultResource, VaultResource as VaultResourceImpl } from "../resources/vault";
 import {
   type VersionsResource,
   VersionsResource as VersionsResourceImpl
 } from "../resources/versions";
+import {
+  type WorkflowExecutionsResource,
+  WorkflowExecutionsResource as WorkflowExecutionsResourceImpl
+} from "../resources/workflow-executions";
 import type { Equals, Expect } from "../v1-contract-equality";
 import {
   type V1AccessCards,
@@ -99,6 +121,8 @@ import {
   V1AgentCollections as V1AgentCollectionsImpl,
   type V1AgentFolders,
   V1AgentFolders as V1AgentFoldersImpl,
+  type V1Agents,
+  V1Agents as V1AgentsImpl,
   type V1AgentSkills,
   V1AgentSkills as V1AgentSkillsImpl,
   type V1AgentTools,
@@ -134,12 +158,18 @@ import {
   V1HtmlMessageTemplates as V1HtmlMessageTemplatesImpl,
   type V1KnownIssues,
   V1KnownIssues as V1KnownIssuesImpl,
+  type V1McpServers,
+  V1McpServers as V1McpServersImpl,
   type V1Me,
   V1Me as V1MeImpl,
   type V1Models,
   V1Models as V1ModelsImpl,
+  type V1Permissions,
+  V1Permissions as V1PermissionsImpl,
   type V1PhoneNumbers,
   V1PhoneNumbers as V1PhoneNumbersImpl,
+  type V1PromptAssistant,
+  V1PromptAssistant as V1PromptAssistantImpl,
   type V1PromptEvalRuns,
   V1PromptEvalRuns as V1PromptEvalRunsImpl,
   type V1Scores,
@@ -148,10 +178,16 @@ import {
   V1SkillFolders as V1SkillFoldersImpl,
   type V1Tickets,
   V1Tickets as V1TicketsImpl,
+  type V1ToolConnection,
+  V1ToolConnection as V1ToolConnectionImpl,
   type V1Tracing,
   V1Tracing as V1TracingImpl,
   type V1UserGroups,
-  V1UserGroups as V1UserGroupsImpl
+  V1UserGroups as V1UserGroupsImpl,
+  type V1Vault,
+  V1Vault as V1VaultImpl,
+  type V1WorkflowExecutions,
+  V1WorkflowExecutions as V1WorkflowExecutionsImpl
 } from "./resources.generated";
 
 /**
@@ -183,6 +219,10 @@ import {
  * | `agentTools` | reads, delete, attachCollection — `create`/`update` stay hand-written |
  * | `agentSkills` | reads, update, delete, the ZIP upload — `create` stays hand-written |
  * | `analytics` | `query` — the overview, feedback and structured reads stay hand-written |
+ * | `agents` | a list, CRUD, duplicate — the picture upload and generation stay hand-written |
+ * | `mcpServers`, `permissions`, `vault`, `toolConnection` | small reads and writes |
+ * | `promptAssistant` | chat and threads — `awaitThread` composes them |
+ * | `workflowExecutions` | lists, reads, retry, cancel, polls, export — `diagnose` composes them |
  * | `phoneNumbers` | a paged list (`PageResponse<T>`), a bounded search, CRUD |
  * | `assets` | a multipart file upload, get, delete, and a paged list |
  *
@@ -715,6 +755,150 @@ export type AgentSkillsParity = [
 
 export type AnalyticsParity = [
   Expect<Equals<AnalyticsResource["query"], V1Analytics["analyticsQuery"]>>
+];
+
+// ─── agents, mcpServers, permissions, promptAssistant, toolConnection, vault,
+// workflowExecutions ─────────────────────────────────────────────────────────
+
+export type AgentsParity = [
+  Expect<Equals<AgentsResource["list"], V1Agents["agentList"]>>,
+  Expect<Equals<AgentsResource["get"], V1Agents["agentGet"]>>,
+  Expect<Equals<Equals<AgentsResource["create"], V1Agents["agentCreate"]>, false>>,
+  Expect<CallerSafe<AgentsResource["create"], V1Agents["agentCreate"]>>,
+  Expect<Equals<Equals<AgentsResource["update"], V1Agents["agentUpdate"]>, false>>,
+  Expect<CallerSafe<AgentsResource["update"], V1Agents["agentUpdate"]>>,
+  Expect<Equals<AgentsResource["delete"], V1Agents["agentDelete"]>>,
+  Expect<Equals<AgentsResource["duplicate"], V1Agents["agentDuplicate"]>>
+];
+
+export type McpServersParity = [
+  Expect<Equals<McpServersResource["list"], V1McpServers["mcpServerList"]>>,
+  Expect<Equals<McpServersResource["get"], V1McpServers["mcpServerGet"]>>,
+  Expect<Equals<McpServersResource["sync"], V1McpServers["mcpServerSync"]>>,
+  Expect<Equals<Equals<McpServersResource["callTool"], V1McpServers["mcpServerToolCall"]>, false>>,
+  Expect<CallerSafe<McpServersResource["callTool"], V1McpServers["mcpServerToolCall"]>>
+];
+
+export type PermissionsParity = [
+  Expect<
+    Equals<
+      PermissionsResource["listResourceAccess"],
+      V1Permissions["permissionsListResourceAccess"]
+    >
+  >,
+  Expect<Equals<PermissionsResource["grant"], V1Permissions["permissionsGrant"]>>,
+  Expect<Equals<PermissionsResource["revoke"], V1Permissions["permissionsRevoke"]>>,
+  Expect<Equals<PermissionsResource["getOrgSettings"], V1Permissions["permissionsGetOrgSettings"]>>,
+  Expect<
+    Equals<
+      PermissionsResource["updateResourceTypeVisibility"],
+      V1Permissions["permissionsUpdateResourceTypeVisibility"]
+    >
+  >
+];
+
+export type PromptAssistantParity = [
+  Expect<Equals<PromptAssistantResource["chat"], V1PromptAssistant["promptAssistantChat"]>>,
+  Expect<
+    Equals<PromptAssistantResource["listThreads"], V1PromptAssistant["promptAssistantListThreads"]>
+  >,
+  Expect<
+    Equals<PromptAssistantResource["getThread"], V1PromptAssistant["promptAssistantGetThread"]>
+  >,
+  Expect<
+    Equals<
+      PromptAssistantResource["deleteThread"],
+      V1PromptAssistant["promptAssistantDeleteThread"]
+    >
+  >
+];
+
+export type ToolConnectionParity = [
+  Expect<Equals<ToolConnectionResource["connect"], V1ToolConnection["toolConnectionConnect"]>>,
+  Expect<
+    Equals<
+      ToolConnectionResource["pollStatus"],
+      V1ToolConnection["toolConnectionGetHandshakeStatus"]
+    >
+  >,
+  Expect<
+    Equals<
+      ToolConnectionResource["createPipedreamCredential"],
+      V1ToolConnection["toolConnectionCreatePipedreamCredential"]
+    >
+  >,
+  Expect<
+    Equals<
+      ToolConnectionResource["deleteCredential"],
+      V1ToolConnection["toolConnectionDeleteCredential"]
+    >
+  >
+];
+
+export type VaultParity = [
+  Expect<Equals<VaultResource["listProviders"], V1Vault["vaultProviderList"]>>,
+  Expect<Equals<VaultResource["listSecrets"], V1Vault["vaultSecretList"]>>,
+  Expect<Equals<VaultResource["setSecret"], V1Vault["vaultSecretPut"]>>,
+  Expect<Equals<VaultResource["deleteSecret"], V1Vault["vaultSecretDelete"]>>
+];
+
+export type WorkflowExecutionsParity = [
+  Expect<
+    Equals<
+      Equals<WorkflowExecutionsResource["list"], V1WorkflowExecutions["workflowExecutionList"]>,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<WorkflowExecutionsResource["list"], V1WorkflowExecutions["workflowExecutionList"]>
+  >,
+  Expect<
+    Equals<
+      Equals<
+        WorkflowExecutionsResource["listByWorkflow"],
+        V1WorkflowExecutions["workflowExecutionListForWorkflow"]
+      >,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<
+      WorkflowExecutionsResource["listByWorkflow"],
+      V1WorkflowExecutions["workflowExecutionListForWorkflow"]
+    >
+  >,
+  Expect<Equals<WorkflowExecutionsResource["get"], V1WorkflowExecutions["workflowExecutionGet"]>>,
+  Expect<
+    Equals<
+      WorkflowExecutionsResource["getNodeResult"],
+      V1WorkflowExecutions["workflowExecutionGetNodeResult"]
+    >
+  >,
+  Expect<
+    Equals<
+      WorkflowExecutionsResource["getOutput"],
+      V1WorkflowExecutions["workflowExecutionGetOutput"]
+    >
+  >,
+  Expect<
+    Equals<
+      WorkflowExecutionsResource["retryNode"],
+      V1WorkflowExecutions["workflowExecutionRetryNode"]
+    >
+  >,
+  Expect<
+    Equals<WorkflowExecutionsResource["cancel"], V1WorkflowExecutions["workflowExecutionCancel"]>
+  >,
+  Expect<Equals<WorkflowExecutionsResource["poll"], V1WorkflowExecutions["workflowExecutionPoll"]>>,
+  Expect<
+    Equals<
+      WorkflowExecutionsResource["pollByToken"],
+      V1WorkflowExecutions["workflowExecutionPollByToken"]
+    >
+  >,
+  Expect<
+    Equals<WorkflowExecutionsResource["export"], V1WorkflowExecutions["workflowExecutionExport"]>
+  >
 ];
 
 // ─── The arm that must NOT compile — proof the checks above can bite ────────
@@ -1427,6 +1611,168 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await skills.uploadZip("a-1", "s-1", new Blob(["z"]), "named.zip");
 
     expect(names).toEqual(["skill.zip", "named.zip"]);
+  });
+
+  it("agents, mcpServers, permissions, vault, toolConnection: same requests", async () => {
+    const hand = recordingHttp({});
+    const gen = recordingHttp({});
+    const ha = new AgentsResourceImpl(hand.http);
+    const ga = new V1AgentsImpl(gen.http);
+    const hm = new McpServersResourceImpl(hand.http);
+    const gm = new V1McpServersImpl(gen.http);
+    const hp = new PermissionsResourceImpl(hand.http);
+    const gp = new V1PermissionsImpl(gen.http);
+    const hv = new VaultResourceImpl(hand.http);
+    const gv = new V1VaultImpl(gen.http);
+    const ht = new ToolConnectionResourceImpl(hand.http);
+    const gt = new V1ToolConnectionImpl(gen.http);
+    const agent = { firstName: "F", lastName: "L", role: "r" };
+    const call = { toolName: "t", expectedSchemaHash: "h" };
+    const grant = {
+      resourceType: "agent" as const,
+      resourceId: "a-1",
+      subjectType: "user" as const,
+      subjectId: "u-1",
+      relation: "viewer" as const
+    };
+    const revoke = {
+      resourceType: "agent" as const,
+      resourceId: "a-1",
+      subjectType: "user" as const,
+      subjectId: "u-1"
+    };
+    const visibility = { resourceType: "agent" as const, visibility: "closed" as const };
+
+    await ha.list({ limit: 2 });
+    await ga.agentList({ limit: 2 });
+    await ha.get("a-1");
+    await ga.agentGet("a-1");
+    await ha.create(agent);
+    await ga.agentCreate(agent);
+    await ha.update("a-1", { firstName: "G" });
+    await ga.agentUpdate("a-1", { firstName: "G" });
+    await ha.delete("a-1");
+    await ga.agentDelete("a-1");
+    await ha.duplicate("a-1");
+    await ga.agentDuplicate("a-1");
+    await hm.list();
+    await gm.mcpServerList();
+    await hm.get("m-1");
+    await gm.mcpServerGet("m-1");
+    await hm.sync("m-1");
+    await gm.mcpServerSync("m-1");
+    await hm.callTool("m-1", call);
+    await gm.mcpServerToolCall("m-1", call);
+    await hp.listResourceAccess("agent", "a-1");
+    await gp.permissionsListResourceAccess("agent", "a-1");
+    await hp.grant(grant);
+    await gp.permissionsGrant(grant);
+    await hp.revoke(revoke);
+    await gp.permissionsRevoke(revoke);
+    await hp.getOrgSettings();
+    await gp.permissionsGetOrgSettings();
+    await hp.updateResourceTypeVisibility(visibility);
+    await gp.permissionsUpdateResourceTypeVisibility(visibility);
+    await hv.listProviders();
+    await gv.vaultProviderList();
+    await hv.listSecrets();
+    await gv.vaultSecretList();
+    await hv.setSecret("openai", { secrets: { key: "v" } });
+    await gv.vaultSecretPut("openai", { secrets: { key: "v" } });
+    await hv.deleteSecret("openai");
+    await gv.vaultSecretDelete("openai");
+    await ht.connect("tl-1", { authType: "oauth" });
+    await gt.toolConnectionConnect("tl-1", { authType: "oauth" });
+    await ht.pollStatus("hs-1");
+    await gt.toolConnectionGetHandshakeStatus("hs-1");
+    await ht.createPipedreamCredential("tl-1", { accountId: "acc" });
+    await gt.toolConnectionCreatePipedreamCredential("tl-1", { accountId: "acc" });
+    await ht.deleteCredential("tl-1", "cr-1");
+    await gt.toolConnectionDeleteCredential("tl-1", "cr-1");
+
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/agents?limit=2", null),
+      sentAs("GET", "/agents/a-1", null),
+      sentAs("POST", "/agents", JSON.stringify(agent)),
+      sentAs("PATCH", "/agents/a-1", '{"firstName":"G"}'),
+      sentAs("DELETE", "/agents/a-1", null),
+      sentAs("POST", "/agents/a-1/duplicate", null),
+      sentAs("GET", "/mcp-servers", null),
+      sentAs("GET", "/mcp-servers/m-1", null),
+      sentAs("POST", "/mcp-servers/m-1/sync", null),
+      sentAs("POST", "/mcp-servers/m-1/tools/call", JSON.stringify(call)),
+      sentAs("GET", "/permissions/agent/a-1/access", null),
+      sentAs("POST", "/permissions/grant", JSON.stringify(grant)),
+      sentAs("POST", "/permissions/revoke", JSON.stringify(revoke)),
+      sentAs("GET", "/permissions/org-settings", null),
+      sentAs("PATCH", "/permissions/org-settings/resource-type", JSON.stringify(visibility)),
+      sentAs("GET", "/vault/providers", null),
+      sentAs("GET", "/vault/secrets", null),
+      sentAs("PUT", "/vault/secrets/openai", '{"secrets":{"key":"v"}}'),
+      sentAs("DELETE", "/vault/secrets/openai", null),
+      sentAs("POST", "/tools/tl-1/connect", '{"authType":"oauth"}'),
+      sentAs("GET", "/tools/connect/hs-1/status", null),
+      sentAs("POST", "/tools/tl-1/credentials", '{"accountId":"acc"}'),
+      sentAs("DELETE", "/tools/tl-1/credentials/cr-1", null)
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("promptAssistant and workflowExecutions: same requests", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const hp = new PromptAssistantResourceImpl(hand.http);
+    const gp = new V1PromptAssistantImpl(gen.http);
+    const hw = new WorkflowExecutionsResourceImpl(hand.http);
+    const gw = new V1WorkflowExecutionsImpl(gen.http);
+    const chat = { message: "m", mode: "agent" as const };
+
+    await hp.chat(chat);
+    await gp.promptAssistantChat(chat);
+    await hp.listThreads({ limit: 1 });
+    await gp.promptAssistantListThreads({ limit: 1 });
+    await hp.getThread("th-1");
+    await gp.promptAssistantGetThread("th-1");
+    await hp.deleteThread("th-1");
+    await gp.promptAssistantDeleteThread("th-1");
+    await hw.list({ limit: 1 });
+    await gw.workflowExecutionList({ limit: 1 });
+    await hw.listByWorkflow("w-1", { limit: 1 });
+    await gw.workflowExecutionListForWorkflow("w-1", { limit: 1 });
+    await hw.get("e-1");
+    await gw.workflowExecutionGet("e-1");
+    await hw.getNodeResult("e-1", "n-1");
+    await gw.workflowExecutionGetNodeResult("e-1", "n-1");
+    await hw.getOutput("e-1");
+    await gw.workflowExecutionGetOutput("e-1");
+    await hw.retryNode("e-1", "n-1");
+    await gw.workflowExecutionRetryNode("e-1", "n-1");
+    await hw.cancel("e-1");
+    await gw.workflowExecutionCancel("e-1");
+    await hw.poll("e-1");
+    await gw.workflowExecutionPoll("e-1");
+    await hw.pollByToken("pt-1");
+    await gw.workflowExecutionPollByToken("pt-1");
+    await hw.export("e-1");
+    await gw.workflowExecutionExport("e-1");
+
+    expect(hand.sent).toEqual([
+      sentAs("POST", "/prompt-assistant/chat", JSON.stringify(chat)),
+      sentAs("GET", "/prompt-assistant/threads?limit=1", null),
+      sentAs("GET", "/prompt-assistant/threads/th-1", null),
+      sentAs("DELETE", "/prompt-assistant/threads/th-1", null),
+      sentAs("GET", "/workflows/executions?limit=1", null),
+      sentAs("GET", "/workflows/w-1/executions?limit=1", null),
+      sentAs("GET", "/workflows/executions/e-1", null),
+      sentAs("GET", "/workflows/executions/e-1/nodes/n-1", null),
+      sentAs("GET", "/workflows/executions/e-1/output", null),
+      sentAs("POST", "/workflows/executions/e-1/nodes/n-1/retry", null),
+      sentAs("POST", "/workflows/executions/e-1/cancel", null),
+      sentAs("GET", "/workflows/executions/e-1/poll", null),
+      sentAs("GET", "/workflows/executions/poll/pt-1", null),
+      sentAs("POST", "/workflows/executions/e-1/export", null)
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
   });
 
   it("phoneNumbers: the paged list sends the same query and returns the same page", async () => {

@@ -5,6 +5,7 @@ import type {
   ListMcpServersResponse,
   SyncMcpServerResponse
 } from "../types/mcp-servers";
+import { V1McpServers } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -53,6 +54,8 @@ import { BaseResource } from "./base-resource";
  * a permission check, and a server is free to put it on a tool that deletes.
  */
 export class McpServersResource extends BaseResource {
+  private readonly v1 = new V1McpServers(this.http);
+
   /**
    * Every MCP server this organization has registered.
    *
@@ -69,7 +72,7 @@ export class McpServersResource extends BaseResource {
    * per-status tool counts. Tools themselves are on {@link get}.
    */
   async list(): Promise<ListMcpServersResponse> {
-    return this.http.request<ListMcpServersResponse>("GET", `/mcp-servers`);
+    return this.v1.mcpServerList();
   }
 
   /**
@@ -86,7 +89,7 @@ export class McpServersResource extends BaseResource {
    * @returns The server, its tools in every status, and the three drift lists.
    */
   async get(serverId: string): Promise<GetMcpServerResponse> {
-    return this.http.request<GetMcpServerResponse>("GET", `/mcp-servers/${serverId}`);
+    return this.v1.mcpServerGet(serverId);
   }
 
   /**
@@ -129,7 +132,7 @@ export class McpServersResource extends BaseResource {
    * PREVIOUS discovery produced — poll {@link get} for the new ones.
    */
   async sync(serverId: string): Promise<SyncMcpServerResponse> {
-    return this.http.request<SyncMcpServerResponse>("POST", `/mcp-servers/${serverId}/sync`);
+    return this.v1.mcpServerSync(serverId);
   }
 
   /**
@@ -172,10 +175,6 @@ export class McpServersResource extends BaseResource {
     serverId: string,
     body: CallMcpServerToolBody
   ): Promise<CallMcpServerToolResponse> {
-    return this.http.request<CallMcpServerToolResponse>(
-      "POST",
-      `/mcp-servers/${serverId}/tools/call`,
-      { body }
-    );
+    return this.v1.mcpServerToolCall(serverId, body);
   }
 }

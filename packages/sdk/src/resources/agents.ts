@@ -10,6 +10,7 @@ import type {
   UploadProfilePictureResponse
 } from "../types/agents";
 import type { DeleteResponse, PageResponse } from "../types/common";
+import { V1Agents } from "../v1/resources.generated";
 import { AgentSkillsResource } from "./agent-skills";
 import { AgentToolsResource } from "./agent-tools";
 import { BaseResource } from "./base-resource";
@@ -24,6 +25,8 @@ import { VersionsResource } from "./versions";
  * code-interpreter agent (`client.agents.skills`).
  */
 export class AgentsResource extends BaseResource {
+  private readonly v1 = new V1Agents(this.http);
+
   /** Sub-resource for managing agent tool configurations. */
   public readonly tools: AgentToolsResource;
 
@@ -47,9 +50,7 @@ export class AgentsResource extends BaseResource {
    * @returns Paginated list of agent summaries.
    */
   async list(params?: ListAgentsParams): Promise<PageResponse<AgentSummary>> {
-    return this.http.requestPage<AgentSummary>("GET", "/agents", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.agentList(params);
   }
 
   /**
@@ -59,7 +60,7 @@ export class AgentsResource extends BaseResource {
    * @returns Full agent detail including prompt, behaviour rules, and model configuration.
    */
   async get(agentId: string): Promise<AgentDetail> {
-    return this.http.request<AgentDetail>("GET", `/agents/${agentId}`);
+    return this.v1.agentGet(agentId);
   }
 
   /**
@@ -69,7 +70,7 @@ export class AgentsResource extends BaseResource {
    * @returns The created agent detail.
    */
   async create(body: CreateAgentBody): Promise<AgentDetail> {
-    return this.http.request<AgentDetail>("POST", "/agents", { body });
+    return this.v1.agentCreate(body);
   }
 
   /**
@@ -80,7 +81,7 @@ export class AgentsResource extends BaseResource {
    * @returns The updated agent detail.
    */
   async update(agentId: string, body: UpdateAgentBody): Promise<AgentDetail> {
-    return this.http.request<AgentDetail>("PATCH", `/agents/${agentId}`, { body });
+    return this.v1.agentUpdate(agentId, body);
   }
 
   /**
@@ -90,7 +91,7 @@ export class AgentsResource extends BaseResource {
    * @returns Confirmation with the deleted agent's ID.
    */
   async delete(agentId: string): Promise<DeleteResponse> {
-    return this.http.request<DeleteResponse>("DELETE", `/agents/${agentId}`);
+    return this.v1.agentDelete(agentId);
   }
 
   /**
@@ -100,7 +101,7 @@ export class AgentsResource extends BaseResource {
    * @returns The newly created agent detail.
    */
   async duplicate(agentId: string): Promise<AgentDetail> {
-    return this.http.request<AgentDetail>("POST", `/agents/${agentId}/duplicate`);
+    return this.v1.agentDuplicate(agentId);
   }
 
   /**

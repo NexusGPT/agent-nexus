@@ -9,6 +9,7 @@ import type {
   UpdateResourceTypeVisibilityBody,
   UpdateResourceTypeVisibilityResponse
 } from "../types/permissions";
+import { V1Permissions } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -21,6 +22,8 @@ import { BaseResource } from "./base-resource";
  * therefore still fail to read it back until a grant says otherwise.
  */
 export class PermissionsResource extends BaseResource {
+  private readonly v1 = new V1Permissions(this.http);
+
   /**
    * List every grant currently written against one resource.
    *
@@ -34,10 +37,7 @@ export class PermissionsResource extends BaseResource {
     resourceType: GenericGrantResourceType,
     resourceId: string
   ): Promise<ListResourceAccessResponse> {
-    return this.http.request<ListResourceAccessResponse>(
-      "GET",
-      `/permissions/${resourceType}/${resourceId}/access`
-    );
+    return this.v1.permissionsListResourceAccess(resourceType, resourceId);
   }
 
   /**
@@ -47,7 +47,7 @@ export class PermissionsResource extends BaseResource {
    * @returns The new grant row's id and creation timestamp.
    */
   async grant(body: GrantPermissionBody): Promise<GrantPermissionResponse> {
-    return this.http.request<GrantPermissionResponse>("POST", "/permissions/grant", { body });
+    return this.v1.permissionsGrant(body);
   }
 
   /**
@@ -58,7 +58,7 @@ export class PermissionsResource extends BaseResource {
    * @returns How many grant rows were removed.
    */
   async revoke(body: RevokePermissionBody): Promise<RevokePermissionResponse> {
-    return this.http.request<RevokePermissionResponse>("POST", "/permissions/revoke", { body });
+    return this.v1.permissionsRevoke(body);
   }
 
   /**
@@ -70,7 +70,7 @@ export class PermissionsResource extends BaseResource {
    * @returns The global default, the stored per-type overrides, and what each type resolves to.
    */
   async getOrgSettings(): Promise<OrgPermissionSettings> {
-    return this.http.request<OrgPermissionSettings>("GET", "/permissions/org-settings");
+    return this.v1.permissionsGetOrgSettings();
   }
 
   /**
@@ -82,10 +82,6 @@ export class PermissionsResource extends BaseResource {
   async updateResourceTypeVisibility(
     body: UpdateResourceTypeVisibilityBody
   ): Promise<UpdateResourceTypeVisibilityResponse> {
-    return this.http.request<UpdateResourceTypeVisibilityResponse>(
-      "PATCH",
-      "/permissions/org-settings/resource-type",
-      { body }
-    );
+    return this.v1.permissionsUpdateResourceTypeVisibility(body);
   }
 }

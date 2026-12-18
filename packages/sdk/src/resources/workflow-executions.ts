@@ -12,6 +12,7 @@ import type {
   ListExecutionsParams,
   RetryNodeResponse
 } from "../types/workflow-executions";
+import { V1WorkflowExecutions } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -21,6 +22,8 @@ import { BaseResource } from "./base-resource";
  * on a run in progress use `poll()` or `pollByToken()`.
  */
 export class WorkflowExecutionsResource extends BaseResource {
+  private readonly v1 = new V1WorkflowExecutions(this.http);
+
   /**
    * List real end-to-end runs across every workflow.
    *
@@ -35,9 +38,7 @@ export class WorkflowExecutionsResource extends BaseResource {
    * @returns Paginated list of execution summaries.
    */
   async list(params?: ListExecutionsParams): Promise<PageResponse<ExecutionSummary>> {
-    return this.http.requestPage<ExecutionSummary>("GET", "/workflows/executions", {
-      query: params as Record<string, string | number | boolean | undefined>
-    });
+    return this.v1.workflowExecutionList(params);
   }
 
   /**
@@ -51,9 +52,7 @@ export class WorkflowExecutionsResource extends BaseResource {
     workflowId: string,
     params?: ListExecutionsForWorkflowParams
   ): Promise<PageResponse<ExecutionSummary>> {
-    return this.http.requestPage<ExecutionSummary>("GET", `/workflows/${workflowId}/executions`, {
-      query: params as Record<string, string | number | boolean | undefined>
-    });
+    return this.v1.workflowExecutionListForWorkflow(workflowId, params);
   }
 
   /**
@@ -63,7 +62,7 @@ export class WorkflowExecutionsResource extends BaseResource {
    * @returns The execution.
    */
   async get(executionId: string): Promise<ExecutionDetail> {
-    return this.http.request<ExecutionDetail>("GET", `/workflows/executions/${executionId}`);
+    return this.v1.workflowExecutionGet(executionId);
   }
 
   /**
@@ -96,10 +95,7 @@ export class WorkflowExecutionsResource extends BaseResource {
    * @returns That node's result.
    */
   async getNodeResult(executionId: string, nodeId: string): Promise<ExecutionNodeResult> {
-    return this.http.request<ExecutionNodeResult>(
-      "GET",
-      `/workflows/executions/${executionId}/nodes/${nodeId}`
-    );
+    return this.v1.workflowExecutionGetNodeResult(executionId, nodeId);
   }
 
   /**
@@ -109,7 +105,7 @@ export class WorkflowExecutionsResource extends BaseResource {
    * @returns The output payload and its type discriminator.
    */
   async getOutput(executionId: string): Promise<ExecutionOutput> {
-    return this.http.request<ExecutionOutput>("GET", `/workflows/executions/${executionId}/output`);
+    return this.v1.workflowExecutionGetOutput(executionId);
   }
 
   /**
@@ -146,10 +142,7 @@ export class WorkflowExecutionsResource extends BaseResource {
    * @returns Acknowledgement. The retry runs asynchronously — poll for progress.
    */
   async retryNode(executionId: string, nodeId: string): Promise<RetryNodeResponse> {
-    return this.http.request<RetryNodeResponse>(
-      "POST",
-      `/workflows/executions/${executionId}/nodes/${nodeId}/retry`
-    );
+    return this.v1.workflowExecutionRetryNode(executionId, nodeId);
   }
 
   /**
@@ -161,10 +154,7 @@ export class WorkflowExecutionsResource extends BaseResource {
    *   back as an HTTP error, not as `success: false`.
    */
   async cancel(executionId: string): Promise<CancelExecutionResponse> {
-    return this.http.request<CancelExecutionResponse>(
-      "POST",
-      `/workflows/executions/${executionId}/cancel`
-    );
+    return this.v1.workflowExecutionCancel(executionId);
   }
 
   /**
@@ -175,10 +165,7 @@ export class WorkflowExecutionsResource extends BaseResource {
    * @returns Status and, once finished, the output payload.
    */
   async poll(executionId: string): Promise<ExecutionPollResponse> {
-    return this.http.request<ExecutionPollResponse>(
-      "GET",
-      `/workflows/executions/${executionId}/poll`
-    );
+    return this.v1.workflowExecutionPoll(executionId);
   }
 
   /**
@@ -188,10 +175,7 @@ export class WorkflowExecutionsResource extends BaseResource {
    * @returns Status and, once finished, the output payload.
    */
   async pollByToken(pollingToken: string): Promise<ExecutionPollResponse> {
-    return this.http.request<ExecutionPollResponse>(
-      "GET",
-      `/workflows/executions/poll/${pollingToken}`
-    );
+    return this.v1.workflowExecutionPollByToken(pollingToken);
   }
 
   /**
@@ -201,9 +185,6 @@ export class WorkflowExecutionsResource extends BaseResource {
    * @returns A URL to fetch the export from, and when it expires.
    */
   async export(executionId: string): Promise<ExportExecutionResponse> {
-    return this.http.request<ExportExecutionResponse>(
-      "POST",
-      `/workflows/executions/${executionId}/export`
-    );
+    return this.v1.workflowExecutionExport(executionId);
   }
 }

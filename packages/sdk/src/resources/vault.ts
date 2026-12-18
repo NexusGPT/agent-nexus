@@ -5,6 +5,7 @@ import type {
   SetVaultSecretBody,
   VaultSecretMetadata
 } from "../types/vault";
+import { V1Vault } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -39,6 +40,8 @@ import { BaseResource } from "./base-resource";
  * organization's traffic onto another account.
  */
 export class VaultResource extends BaseResource {
+  private readonly v1 = new V1Vault(this.http);
+
   /**
    * List the providers a secret can be stored for, and the field names each
    * one's secret takes.
@@ -49,7 +52,7 @@ export class VaultResource extends BaseResource {
    *   organization; it says nothing about what this one has stored.
    */
   async listProviders(): Promise<ListVaultProvidersResponse> {
-    return this.http.request<ListVaultProvidersResponse>("GET", `/vault/providers`);
+    return this.v1.vaultProviderList();
   }
 
   /**
@@ -61,7 +64,7 @@ export class VaultResource extends BaseResource {
    *   a stored value.
    */
   async listSecrets(): Promise<ListVaultSecretsResponse> {
-    return this.http.request<ListVaultSecretsResponse>("GET", `/vault/secrets`);
+    return this.v1.vaultSecretList();
   }
 
   /**
@@ -85,11 +88,7 @@ export class VaultResource extends BaseResource {
    *   `VAULT_SECRET_POOL_MANAGED`. See `VaultErrorCode`.
    */
   async setSecret(provider: string, body: SetVaultSecretBody): Promise<VaultSecretMetadata> {
-    return this.http.request<VaultSecretMetadata>(
-      "PUT",
-      `/vault/secrets/${encodeURIComponent(provider)}`,
-      { body }
-    );
+    return this.v1.vaultSecretPut(provider, body);
   }
 
   /**
@@ -108,9 +107,6 @@ export class VaultResource extends BaseResource {
    *   `VAULT_SECRET_POOL_MANAGED`.
    */
   async deleteSecret(provider: string): Promise<DeleteVaultSecretResponse> {
-    return this.http.request<DeleteVaultSecretResponse>(
-      "DELETE",
-      `/vault/secrets/${encodeURIComponent(provider)}`
-    );
+    return this.v1.vaultSecretDelete(provider);
   }
 }

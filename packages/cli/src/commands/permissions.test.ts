@@ -65,7 +65,8 @@ describe("permissions access", () => {
   it("reads the access list off the resource-scoped path", async () => {
     await run(["permissions", "access", "agent", RESOURCE_ID]);
 
-    expect(request).toHaveBeenCalledWith("GET", `/permissions/agent/${RESOURCE_ID}/access`);
+    // The SDK delegates to the generated client, which passes its request options (`{}`) third.
+    expect(request).toHaveBeenCalledWith("GET", `/permissions/agent/${RESOURCE_ID}/access`, {});
   });
 
   it("refuses a resource type the API does not serve, without calling it", async () => {
@@ -323,7 +324,8 @@ describe("permissions org settings", () => {
   it("reads the org settings off the singular path", async () => {
     await run(["permissions", "org-settings"]);
 
-    expect(request).toHaveBeenCalledWith("GET", "/permissions/org-settings");
+    // The SDK delegates to the generated client, which passes its request options (`{}`) third.
+    expect(request).toHaveBeenCalledWith("GET", "/permissions/org-settings", {});
   });
 
   it("shows the EFFECTIVE map in table mode, not only the stored overrides", async () => {

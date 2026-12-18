@@ -1,6 +1,6 @@
 import { NexusApiError } from "../errors";
-import { LONG_RUNNING_TIMEOUT_MS } from "../timeouts";
 import type { PageResponse } from "../types/common";
+import { V1PromptAssistant } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 export interface PromptAssistantChatBody {
@@ -236,14 +236,10 @@ const DEFAULT_WAIT_INTERVAL_MS = 2_000;
 const DEFAULT_WAIT_MAX_INTERVAL_MS = 15_000;
 
 export class PromptAssistantResource extends BaseResource {
+  private readonly v1 = new V1PromptAssistant(this.http);
+
   async chat(body: PromptAssistantChatBody): Promise<PromptAssistantChatResponse> {
-    return this.http.request<PromptAssistantChatResponse>("POST", "/prompt-assistant/chat", {
-      body,
-      // The assistant runs its own LLM calls before replying — minutes, not
-      // seconds. The CLI states a longer deadline still for `prompt-assistant
-      // chat`; this is the floor every other SDK caller now gets.
-      timeoutMs: LONG_RUNNING_TIMEOUT_MS
-    });
+    return this.v1.promptAssistantChat(body);
   }
 
   /**
@@ -254,16 +250,11 @@ export class PromptAssistantResource extends BaseResource {
   async listThreads(
     params?: ListPromptAssistantThreadsParams
   ): Promise<PageResponse<PromptAssistantThreadSummary>> {
-    return this.http.requestPage<PromptAssistantThreadSummary>("GET", "/prompt-assistant/threads", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.promptAssistantListThreads(params);
   }
 
   async getThread(threadId: string): Promise<PromptAssistantThreadResponse> {
-    return this.http.request<PromptAssistantThreadResponse>(
-      "GET",
-      `/prompt-assistant/threads/${threadId}`
-    );
+    return this.v1.promptAssistantGetThread(threadId);
   }
 
   /**
@@ -319,10 +310,7 @@ export class PromptAssistantResource extends BaseResource {
   }
 
   async deleteThread(threadId: string): Promise<DeletePromptAssistantThreadResponse> {
-    return this.http.request<DeletePromptAssistantThreadResponse>(
-      "DELETE",
-      `/prompt-assistant/threads/${threadId}`
-    );
+    return this.v1.promptAssistantDeleteThread(threadId);
   }
 
   /**

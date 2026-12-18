@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.7.0 ────────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.8.0 ────────────────────────────────────────────────────
  *
  * 1143 promised paths — 1075 STABLE, 68 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.7.0",
+  version: "3.8.0",
   leaves: [
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
     { path: "access-card create", shape: "18251f2155ff", tier: "STABLE" },
@@ -50,13 +50,13 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "admin vibe-tenant-cluster force-converge", shape: "cc41f495c1fa", tier: "UNSTABLE" },
     { path: "admin vibe-tenant-cluster provision", shape: "c3c1782649e6", tier: "UNSTABLE" },
     { path: "admin vibe-tenant-cluster request-server-roll", shape: "2ba3ac9e7444", tier: "UNSTABLE" },
-    { path: "agent create", shape: "66a39a7faad6", tier: "STABLE" },
+    { path: "agent create", shape: "088eaf376aea", tier: "STABLE" },
     { path: "agent delete", shape: "1d1b32b62f25", tier: "STABLE" },
     { path: "agent duplicate", shape: "a895387dc781", tier: "STABLE" },
     { path: "agent generate-profile-picture", shape: "7971974f9eb0", tier: "STABLE" },
     { path: "agent get", shape: "966260faad7d", tier: "STABLE" },
     { path: "agent list", shape: "05c8ef52235a", tier: "STABLE" },
-    { path: "agent update", shape: "175c068d549a", tier: "STABLE" },
+    { path: "agent update", shape: "5a1519ad15d5", tier: "STABLE" },
     { path: "agent upload-profile-picture", shape: "4e5a71821cb5", tier: "STABLE" },
     { path: "agent workspace attach", shape: "b0022b07fe00", tier: "STABLE" },
     { path: "agent workspace detach", shape: "7e4448a87aff", tier: "STABLE" },
@@ -373,7 +373,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "prompt graph", shape: "e6bb1764a7e9", tier: "STABLE" },
     { path: "prompt history", shape: "2241039fd498", tier: "STABLE" },
     { path: "prompt promote", shape: "82cfe361b902", tier: "STABLE" },
-    { path: "prompt save", shape: "04f27aa8f72a", tier: "STABLE" },
+    { path: "prompt save", shape: "f436c1743cc9", tier: "STABLE" },
     { path: "prompt variant archive", shape: "cd45a5270103", tier: "STABLE" },
     { path: "prompt variant create", shape: "a01775077ab6", tier: "STABLE" },
     { path: "prompt variant list", shape: "2c2408d4e809", tier: "STABLE" },
@@ -841,7 +841,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 prompt-variants prompt-compare", shape: "429ef5b11376", tier: "STABLE" },
     { path: "v1 prompt-variants prompt-graph", shape: "223a45610162", tier: "STABLE" },
     { path: "v1 prompt-variants rename", shape: "889fd9dfc1d4", tier: "STABLE" },
-    { path: "v1 prompt-variants save-version", shape: "ef339de9ed60", tier: "STABLE" },
+    { path: "v1 prompt-variants save-version", shape: "55e5f922cf28", tier: "STABLE" },
     { path: "v1 prompt-variants version-list", shape: "f7733f4a0812", tier: "STABLE" },
     { path: "v1 roles access-requests-create", shape: "01eb1655eb69", tier: "STABLE" },
     { path: "v1 roles access-requests-review", shape: "4fb119327f82", tier: "STABLE" },

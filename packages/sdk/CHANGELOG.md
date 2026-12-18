@@ -1,5 +1,26 @@
 # @agent-nexus/sdk
 
+## 6.8.0
+### Minor Changes
+
+- af6a7f6: An agent can have two call prompts beside its main one: one added on the calls it receives, one on
+  the calls it places. `agent create`, `agent update` and `prompt save` take `--inbound-call-prompt`
+  and `--outbound-call-prompt`, and the API, the SDK and `version get` read and write
+  `inboundCallPrompt` and `outboundCallPrompt`. A prompt left out of a write is kept; an empty value
+  removes it. `prompt compare` diffs all three and names the prompt each change is in.
+- 5781518: The model catalog's `protocol` gains `GEMINI_LIVE_INTERACTIONS`, Google's Live Interactions API. No
+  model carries it yet.
+
+### Patch Changes
+
+- 27c8ddc: `client.folders`, `client.accessCards`, `client.userGroups` and `client.scores` now delegate every method to the generated `client.v1` resource. Public method names and signatures are unchanged. Path ids are now percent-encoded, so an id containing a reserved character reaches the route intact.
+- b5a255e: An HTML message template response now always carries `description`, `inputSchema` and `updatedAt`, `null` when unset: the public v1 contract types them as present and nullable rather than optional, which is what the server has always sent. `client.htmlMessageTemplates` `list`, `get`, `delete`, `render` and `fill` now delegate to the generated `client.v1` resource, with method names and signatures unchanged and path ids percent-encoded. `create` and `update` stay as they were.
+- 48bed73: `client.skillFolders`, `client.documentTemplateFolders`, `client.customModels` and `client.customers` now delegate every method to the generated `client.v1` resource. Public method names and signatures are unchanged. Path ids are now percent-encoded, so an id containing a reserved character reaches the route intact.
+- 3ca3708: `client.deploymentFolders`, `client.phoneNumbers` and `client.assets` now call the generated `client.v1` methods
+  instead of carrying their own request code. Their signatures and the requests they send are unchanged, except that
+  an id in a URL path is now percent-encoded, as every `client.v1` method encodes it.
+- a372d35: `client.tickets` (all but `listAcrossOrganizations`), `client.goldenConversations`, `client.promptEvalRuns`, `client.models`, `client.me` and `client.knownIssues` now delegate to the generated `client.v1` resources. Public method names and signatures are unchanged. Path ids are now percent-encoded, so an id containing a reserved character reaches the route intact.
+
 ## 6.7.0
 ### Minor Changes
 

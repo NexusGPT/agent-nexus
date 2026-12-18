@@ -1,5 +1,24 @@
 # @agent-nexus/cli
 
+## 3.8.0
+### Minor Changes
+
+- af6a7f6: An agent can have two call prompts beside its main one: one added on the calls it receives, one on
+  the calls it places. `agent create`, `agent update` and `prompt save` take `--inbound-call-prompt`
+  and `--outbound-call-prompt`, and the API, the SDK and `version get` read and write
+  `inboundCallPrompt` and `outboundCallPrompt`. A prompt left out of a write is kept; an empty value
+  removes it. `prompt compare` diffs all three and names the prompt each change is in.
+
+### Patch Changes
+
+- ba44c8f: `nexus credential delete --help` says that Nexus can keep its access at the provider after an OAuth
+  credential is deleted, and that `nexus v1 credentials delete <id>` prints which happened. The help of
+  `nexus cloud-import browse`, `search` and `google-drive list-files` says when Google Drive left files
+  unsearched, and that `--json` reports it as `meta.incompleteSearch`.
+- a7a171a: `nexus workflow node update --help` no longer lists a webhookTrigger among the nodes whose
+  `runOutput` is writable. The server never stored it there, and the API now strips it from writes
+  and reads like on any other node; a webhook trigger's seed is `exampleData`.
+
 ## 3.7.0
 ### Minor Changes
 

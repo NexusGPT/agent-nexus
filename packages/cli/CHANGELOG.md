@@ -1,5 +1,10 @@
 # @agent-nexus/cli
 
+## 3.9.0
+### Minor Changes
+
+- a6b82ef: Every model in `GET /public/v1/models/catalog` now carries a `voice` block. On a `REALTIME_AUDIO` model it names the `provider` to pass to `GET /public/v1/voices` and to a deployment's or a call's voice settings, the `voicesPath` that lists the model's voices with their languages, and whether a web voice deployment (`web`) and a phone deployment (`phone`) may run it; on every other model it is `null`. So a voice model added to the catalog is pickable by an integration with no release on either side, and nobody has to map a protocol to a voice provider by hand. `nexus model catalog <model-id>` prints it as a Voice line.
+
 ## 3.8.0
 ### Minor Changes
 

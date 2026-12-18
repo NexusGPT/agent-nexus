@@ -1,5 +1,16 @@
 # @agent-nexus/sdk
 
+## 6.9.0
+### Minor Changes
+
+- a6b82ef: Every model in `GET /public/v1/models/catalog` now carries a `voice` block. On a `REALTIME_AUDIO` model it names the `provider` to pass to `GET /public/v1/voices` and to a deployment's or a call's voice settings, the `voicesPath` that lists the model's voices with their languages, and whether a web voice deployment (`web`) and a phone deployment (`phone`) may run it; on every other model it is `null`. So a voice model added to the catalog is pickable by an integration with no release on either side, and nobody has to map a protocol to a voice provider by hand. `nexus model catalog <model-id>` prints it as a Voice line.
+
+### Patch Changes
+
+- 9a313a8: `client.agentTools` (`list`, `get`, `delete`, `attachCollection`), `client.agentSkills` (`list`, `get`, `update`, `delete`, `uploadZip`, `getDownloadUrl`) and `client.analytics.query` now delegate to the generated `client.v1` resources. Public method names and signatures are unchanged, and `uploadZip` still names a bare `Blob` `skill.zip`. Path ids are now percent-encoded. `agentTools.create`/`update`, `agentSkills.create` and the other analytics reads keep their hand-written request: their parameters are wider than the contract's, so routing them through the generated client would refuse calls that compile today.
+- 6b03003: `client.agents` (all but `uploadProfilePicture` and `generateProfilePicture`), `client.mcpServers`, `client.permissions`, `client.promptAssistant` (all but `awaitThread`, which composes the others), `client.toolConnection`, `client.vault` and `client.workflowExecutions` (all but `diagnose`, which composes the others) now delegate to the generated `client.v1` resources. Public method names and signatures are unchanged. Path ids are now percent-encoded, so an id containing a reserved character reaches the route intact.
+- 5f3388e: `client.agentCollections`, `client.avatars`, `client.cueTranscripts` (all but `export`), `client.versions`, `client.apiKeyConnections`, `client.docs`, `client.credentials` and `client.tracing` now delegate to the generated `client.v1` resources. Public method names and signatures are unchanged. Path ids are now percent-encoded, so an id containing a reserved character reaches the route intact.
+
 ## 6.8.0
 ### Minor Changes
 

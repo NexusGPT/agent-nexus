@@ -47,7 +47,7 @@
  * `main` / `module` / `types` / `typings` / `bin` are read because a resolver and
  * npm reach those without any exports map at all. A target outside `outDir` is
  * not this gate's business — the workspace `default: "./src/..."` conditions are
- * source, and `scripts/assert-published-closure.mjs` is what refuses a target
+ * source, and `packages/config/scripts/assert-published-closure.mjs` is what refuses a target
  * outside `files`.
  *
  * ── Why it is a build step and not a test ──────────────────────────────────

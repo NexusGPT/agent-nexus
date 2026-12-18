@@ -6,28 +6,30 @@ import type {
   SkillFolder,
   UpdateSkillFolderBody
 } from "../types/skill-folders";
+import { V1SkillFolders } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 export class SkillFoldersResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1SkillFolders(this.http);
+
   async list(): Promise<ListSkillFoldersResponse> {
-    return this.http.request<ListSkillFoldersResponse>("GET", "/skill-folders");
+    return this.v1.skillFolderList();
   }
 
   async create(body: CreateSkillFolderBody): Promise<SkillFolder> {
-    return this.http.request<SkillFolder>("POST", "/skill-folders", { body });
+    return this.v1.skillFolderCreate(body);
   }
 
   async update(folderId: string, body: UpdateSkillFolderBody): Promise<SkillFolder> {
-    return this.http.request<SkillFolder>("PATCH", `/skill-folders/${folderId}`, { body });
+    return this.v1.skillFolderUpdate(folderId, body);
   }
 
   async delete(folderId: string): Promise<{ id: string; deleted: true }> {
-    return this.http.request<{ id: string; deleted: true }>("DELETE", `/skill-folders/${folderId}`);
+    return this.v1.skillFolderDelete(folderId);
   }
 
   async assign(body: AssignSkillToFolderBody): Promise<AssignSkillToFolderResponse> {
-    return this.http.request<AssignSkillToFolderResponse>("POST", "/skill-folders/assign", {
-      body
-    });
+    return this.v1.skillFolderAssign(body);
   }
 }

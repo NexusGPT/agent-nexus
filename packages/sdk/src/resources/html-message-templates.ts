@@ -10,23 +10,30 @@ import type {
   RenderHtmlMessageTemplateResponse,
   UpdateHtmlMessageTemplateBody
 } from "../types/html-message-templates";
+import { V1HtmlMessageTemplates } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
  * HTML message templates: org-owned HTML + Handlebars templates, filled by the
  * agent at runtime and rendered as rich messages in the embed deployment.
+ *
+ * Every read, `delete`, `render` and `fill` delegates to the generated
+ * `client.v1.htmlMessageTemplates`. `create` and `update` stay hand-written: their bodies
+ * take `inputSchema` as an opaque `Record<string, unknown>`, which the generated body's
+ * `ParameterSetup` type refuses, so routing them through it would break every caller that
+ * builds an input schema the type cannot see into.
  */
 export class HtmlMessageTemplatesResource extends BaseResource {
+  private readonly v1 = new V1HtmlMessageTemplates(this.http);
+
   /** List the organization's HTML message templates (summary view). */
   async list(params?: ListHtmlMessageTemplatesParams): Promise<ListHtmlMessageTemplatesResponse> {
-    return this.http.request<ListHtmlMessageTemplatesResponse>("GET", "/html-message-templates", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.htmlMessageTemplateList(params);
   }
 
   /** Get a single template including its Handlebars source. */
   async get(templateId: string): Promise<HtmlMessageTemplate> {
-    return this.http.request<HtmlMessageTemplate>("GET", `/html-message-templates/${templateId}`);
+    return this.v1.htmlMessageTemplateGet(templateId);
   }
 
   /** Create an HTML message template. */
@@ -48,10 +55,7 @@ export class HtmlMessageTemplatesResource extends BaseResource {
 
   /** Delete an HTML message template. */
   async delete(templateId: string): Promise<DeleteHtmlMessageTemplateResponse> {
-    return this.http.request<DeleteHtmlMessageTemplateResponse>(
-      "DELETE",
-      `/html-message-templates/${templateId}`
-    );
+    return this.v1.htmlMessageTemplateDelete(templateId);
   }
 
   /** Render the template with caller-provided data; returns sanitized HTML. */
@@ -59,11 +63,7 @@ export class HtmlMessageTemplatesResource extends BaseResource {
     templateId: string,
     body: RenderHtmlMessageTemplateBody = {}
   ): Promise<RenderHtmlMessageTemplateResponse> {
-    return this.http.request<RenderHtmlMessageTemplateResponse>(
-      "POST",
-      `/html-message-templates/${templateId}/render`,
-      { body }
-    );
+    return this.v1.htmlMessageTemplateRender(templateId, body);
   }
 
   /** Let the agent fill the template's input schema from context, then render. */
@@ -71,10 +71,6 @@ export class HtmlMessageTemplatesResource extends BaseResource {
     templateId: string,
     body: FillHtmlMessageTemplateBody
   ): Promise<FillHtmlMessageTemplateResponse> {
-    return this.http.request<FillHtmlMessageTemplateResponse>(
-      "POST",
-      `/html-message-templates/${templateId}/fill`,
-      { body }
-    );
+    return this.v1.htmlMessageTemplateFill(templateId, body);
   }
 }

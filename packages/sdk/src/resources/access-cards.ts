@@ -5,35 +5,34 @@ import type {
   DeleteAccessCardResponse,
   UpdateAccessCardBody
 } from "../types/access-cards";
+import { V1AccessCards } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 export class AccessCardsResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1AccessCards(this.http);
+
   async listByCredential(credentialId: string): Promise<{ accessCards: AccessCard[] }> {
-    return this.http.request<{ accessCards: AccessCard[] }>(
-      "GET",
-      `/credentials/${credentialId}/cards`
-    );
+    return this.v1.accessCardListByCredential(credentialId);
   }
 
   async create(credentialId: string, body: CreateAccessCardBody): Promise<AccessCard> {
-    return this.http.request<AccessCard>("POST", `/credentials/${credentialId}/cards`, { body });
+    return this.v1.accessCardCreate(credentialId, body);
   }
 
   async get(accessCardId: string): Promise<AccessCard> {
-    return this.http.request<AccessCard>("GET", `/access-cards/${accessCardId}`);
+    return this.v1.accessCardGet(accessCardId);
   }
 
   async update(accessCardId: string, body: UpdateAccessCardBody): Promise<AccessCard> {
-    return this.http.request<AccessCard>("PATCH", `/access-cards/${accessCardId}`, { body });
+    return this.v1.accessCardUpdate(accessCardId, body);
   }
 
   async delete(accessCardId: string): Promise<DeleteAccessCardResponse> {
-    return this.http.request<DeleteAccessCardResponse>("DELETE", `/access-cards/${accessCardId}`);
+    return this.v1.accessCardDelete(accessCardId);
   }
 
   async availableActions(credentialId: string): Promise<AvailableActionsResponse> {
-    return this.http.request<AvailableActionsResponse>("GET", "/access-cards/available-actions", {
-      query: { credentialId }
-    });
+    return this.v1.accessCardAvailableActions({ credentialId });
   }
 }

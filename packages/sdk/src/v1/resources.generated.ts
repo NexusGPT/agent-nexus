@@ -2098,7 +2098,7 @@ export class V1PromptVariants extends V1Resource {
   /**
    * `POST /public/v1/agents/:agentId/prompt-variants/:variantRef/versions` — contract route `PromptVariantSaveVersion`.
    */
-  async promptVariantSaveVersion(agentId: string, variantRef: string, body: T.PromptVariantSaveVersionBody): Promise<T.PromptVariantSaveVersionResponse> {
+  async promptVariantSaveVersion(agentId: string, variantRef: string, body?: T.PromptVariantSaveVersionBody): Promise<T.PromptVariantSaveVersionResponse> {
     return this.http.request<T.PromptVariantSaveVersionResponse>("POST", `/agents/${encodeURIComponent(agentId)}/prompt-variants/${encodeURIComponent(variantRef)}/versions`, this.with({ body }));
   }
 

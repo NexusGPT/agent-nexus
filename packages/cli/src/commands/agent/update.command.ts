@@ -1,6 +1,7 @@
 import type { Command } from "commander";
 
 import { enumOption } from "../../contract-binding";
+import { inboundCallPromptOption, outboundCallPromptOption } from "../../util/call-prompt-flags";
 import { PROMPT_FLAG_HELP } from "../../util/prompt-flag-help";
 import {
   AGENT_UPDATE__BODY_MODEL,
@@ -34,9 +35,11 @@ export function registerAgentUpdateCommand(agent: Command, program: Command): Co
       "Attach a custom model (BYOM) — needs --model-name and --model-provider too"
     )
     .option("--prompt <file-or-->", PROMPT_FLAG_HELP.system)
+    .addOption(inboundCallPromptOption())
+    .addOption(outboundCallPromptOption())
     .option(
       "--no-publish",
-      "With --prompt: write the draft WITHOUT publishing it, so the live version keeps serving"
+      "With a prompt flag: write the draft WITHOUT publishing it, so the live version keeps serving"
     )
     .option("--body <json>", "Request body as JSON, .json file, or '-' for stdin")
     .addHelpText("after", AGENT_UPDATE_HELP)

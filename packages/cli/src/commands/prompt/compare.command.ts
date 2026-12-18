@@ -29,7 +29,9 @@ Notes:
   AN EMPTY "changes" ARRAY MEANS IDENTICAL TEXT — right after a fork it is
   the proof the copy was exact, not a failure to diff.
   The diff is over the serialized markdown, line by line: "remove" lines count
-  positions in --a, "add" lines count positions in --b.`
+  positions in --a, "add" lines count positions in --b.
+  ALL THREE PROMPTS ARE COMPARED. Each change names its own in "prompt" — main,
+  inboundCall or outboundCall — and counts lines within that prompt.`
     )
     .action(async (opts: { agentId: string; a: string; b: string }) => {
       try {
@@ -48,7 +50,8 @@ Notes:
           }
           for (const change of result.changes) {
             const sign = change.op === "add" ? "+" : "-";
-            console.log(`${sign} [${change.line}] ${change.text}`);
+            const where = change.prompt === "main" ? "" : `${change.prompt} `;
+            console.log(`${sign} [${where}${change.line}] ${change.text}`);
           }
         });
       } catch (err) {

@@ -20,6 +20,9 @@ Notes:
   that round-trip is exact and does not double-wrap. Do NOT strip the
   directives, and do not expect prose you can diff against hand-written
   markdown.
+  A VERSION HOLDS THREE PROMPTS: the main one, and the two added on calls the
+  agent receives and on calls it places. Either call prompt is null when the
+  version has none.
   Production is a fact about the AGENT, not about the row: this prints
   Production yes/no by comparing the version to the agent's current published
   one, so the same version can read yes today and no tomorrow.
@@ -43,6 +46,8 @@ export function registerVersionGetCommand(version: Command, program: Command): v
           { key: "type", label: "Type" },
           { key: "isProduction", label: "Production", format: (v) => (v ? "yes" : "no") },
           { key: "prompt", label: "Prompt" },
+          { key: "inboundCallPrompt", label: "Inbound call prompt" },
+          { key: "outboundCallPrompt", label: "Outbound call prompt" },
           { key: "createdAt", label: "Created" }
         ]);
       } catch (err) {

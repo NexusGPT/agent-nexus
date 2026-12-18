@@ -78,9 +78,21 @@ export interface RenamePromptVariantBody {
   name: string;
 }
 
+/**
+ * Request body for `client.promptVariants.saveVersion()`. Send at least one of the three prompts:
+ * one left out is taken from the variant as it stands.
+ */
 export interface SavePromptVariantVersionBody {
-  /** The prompt, as markdown. */
-  prompt: string;
+  /** The main prompt, as markdown. */
+  prompt?: string;
+  /**
+   * Added to `prompt` on calls the agent receives (markdown). Left out, it stays as it is; `null` or a blank string removes it.
+   */
+  inboundCallPrompt?: string | null;
+  /**
+   * Added to `prompt` on calls the agent places (markdown). Left out, it stays as it is; `null` or a blank string removes it.
+   */
+  outboundCallPrompt?: string | null;
   name?: string;
   description?: string;
 }
@@ -143,6 +155,8 @@ export interface ComparePromptRef {
 }
 
 export interface ComparePromptChange {
+  /** Which of the version's three prompts the line is in. Lines are counted within it. */
+  prompt: "main" | "inboundCall" | "outboundCall";
   /** `remove` counts lines of a, `add` counts lines of b; `line` is 1-based. */
   op: "add" | "remove";
   line: number;
@@ -152,6 +166,6 @@ export interface ComparePromptChange {
 export interface ComparePromptResult {
   a: ComparePromptRef;
   b: ComparePromptRef;
-  /** Empty when the two refs hold identical prompt text. */
+  /** The main prompt's first, then the call prompts'. Empty when all three are identical. */
   changes: ComparePromptChange[];
 }

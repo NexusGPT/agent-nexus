@@ -1,5 +1,6 @@
 import type { HttpClient } from "../http-client";
 import type { ModelSummary } from "../types/models";
+import { V1Models } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -9,6 +10,9 @@ import { BaseResource } from "./base-resource";
  * used when creating or updating agents.
  */
 export class ModelsResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1Models(this.http);
+
   constructor(http: HttpClient) {
     super(http);
   }
@@ -39,6 +43,6 @@ export class ModelsResource extends BaseResource {
    * @returns Model summaries with identifiers, providers, and capabilities.
    */
   async list(): Promise<ModelSummary[]> {
-    return this.http.request<ModelSummary[]>("GET", "/models");
+    return this.v1.modelList();
   }
 }

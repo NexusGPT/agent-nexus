@@ -16,6 +16,9 @@ Notes:
   its production version, so every conversation carries on with the old text
   while this reports success. Follow it with
   "nexus version publish <agent-id> <version-id>" to actually roll back.
+  ALL THREE PROMPTS MOVE TOGETHER. The draft takes the version's main, inbound
+  call and outbound call prompts, so a call prompt the version does not have is
+  REMOVED from the draft.
   IT SAVES NOTHING FIRST. The draft it overwrites is not checkpointed and not
   recoverable — run "nexus version create <agent-id>" before this if the
   current draft matters.

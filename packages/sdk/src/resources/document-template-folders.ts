@@ -7,6 +7,7 @@ import type {
   ListDocumentTemplateFoldersResponse,
   UpdateDocumentTemplateFolderBody
 } from "../types/document-template-folders";
+import { V1DocumentTemplateFolders } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -16,16 +17,16 @@ import { BaseResource } from "./base-resource";
  * is placed in a folder with `assign()`.
  */
 export class DocumentTemplateFoldersResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1DocumentTemplateFolders(this.http);
+
   /**
    * List all document template folders and their assignments.
    *
    * @returns All folders and a flat list of template-to-folder assignments.
    */
   async list(): Promise<ListDocumentTemplateFoldersResponse> {
-    return this.http.request<ListDocumentTemplateFoldersResponse>(
-      "GET",
-      "/document-template-folders"
-    );
+    return this.v1.documentTemplateFolderList();
   }
 
   /**
@@ -35,9 +36,7 @@ export class DocumentTemplateFoldersResource extends BaseResource {
    * @returns The created folder.
    */
   async create(body: CreateDocumentTemplateFolderBody): Promise<DocumentTemplateFolder> {
-    return this.http.request<DocumentTemplateFolder>("POST", "/document-template-folders", {
-      body
-    });
+    return this.v1.documentTemplateFolderCreate(body);
   }
 
   /**
@@ -51,11 +50,7 @@ export class DocumentTemplateFoldersResource extends BaseResource {
     folderId: string,
     body: UpdateDocumentTemplateFolderBody
   ): Promise<DocumentTemplateFolder> {
-    return this.http.request<DocumentTemplateFolder>(
-      "PATCH",
-      `/document-template-folders/${folderId}`,
-      { body }
-    );
+    return this.v1.documentTemplateFolderUpdate(folderId, body);
   }
 
   /**
@@ -67,7 +62,7 @@ export class DocumentTemplateFoldersResource extends BaseResource {
    * @returns Confirmation carrying the deleted folder's id.
    */
   async delete(folderId: string): Promise<DeleteResponse> {
-    return this.http.request<DeleteResponse>("DELETE", `/document-template-folders/${folderId}`);
+    return this.v1.documentTemplateFolderDelete(folderId);
   }
 
   /**
@@ -77,10 +72,6 @@ export class DocumentTemplateFoldersResource extends BaseResource {
    * @returns Confirmation of the assignment.
    */
   async assign(body: AssignTemplateToFolderBody): Promise<AssignTemplateToFolderResponse> {
-    return this.http.request<AssignTemplateToFolderResponse>(
-      "POST",
-      "/document-template-folders/assign",
-      { body }
-    );
+    return this.v1.documentTemplateFolderAssign(body);
   }
 }

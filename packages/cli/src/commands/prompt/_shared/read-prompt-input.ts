@@ -53,6 +53,8 @@ export async function readPromptInput(opts: {
     }
     return fs.readFileSync(opts.file, "utf-8");
   }
-  process.exitCode = refuse("A prompt is required: pass --file <path> or --text <string>.");
+  process.exitCode = refuse(
+    "A prompt is required: pass --file <path>, --text <string>, --inbound-call-prompt or --outbound-call-prompt."
+  );
   return undefined;
 }

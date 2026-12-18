@@ -760,6 +760,8 @@ export type VersionGetResponse = {
     lastName: string | null;
   } | null;
   prompt: string | null;
+  inboundCallPrompt: string | null;
+  outboundCallPrompt: string | null;
 };
 
 /** `VersionCreateCheckpoint` — path parameters. */
@@ -770,6 +772,8 @@ export type VersionCreateCheckpointBody = {
   name?: string | undefined;
   description?: string | undefined;
   prompt?: string | undefined;
+  inboundCallPrompt?: string | null | undefined;
+  outboundCallPrompt?: string | null | undefined;
   autoPublish?: boolean | undefined;
 };
 
@@ -803,6 +807,8 @@ export type VersionRestorePathVars = VersionGetPathVars;
 /** `VersionRestore` — response `data`. */
 export type VersionRestoreResponse = {
   prompt: string | null;
+  inboundCallPrompt: string | null;
+  outboundCallPrompt: string | null;
   message: string;
 };
 
@@ -921,6 +927,8 @@ export type AgentGetResponse = {
   modelProvider: string | null;
   playgroundFirstMessage: string | null;
   prompt: string | null;
+  inboundCallPrompt: string | null;
+  outboundCallPrompt: string | null;
 };
 
 /** `AgentCreate` — request body. */
@@ -949,6 +957,8 @@ export type AgentCreateBody = {
   modelProvider?: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | undefined;
   playgroundFirstMessage?: string | null | undefined;
   prompt?: string | undefined;
+  inboundCallPrompt?: string | null | undefined;
+  outboundCallPrompt?: string | null | undefined;
 };
 
 /** `AgentCreate` — response `data`. */
@@ -983,6 +993,8 @@ export type AgentUpdateBody = {
   modelProvider?: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | undefined;
   playgroundFirstMessage?: string | null | undefined;
   prompt?: string | undefined;
+  inboundCallPrompt?: string | null | undefined;
+  outboundCallPrompt?: string | null | undefined;
   autoPublish?: boolean | undefined;
 };
 
@@ -5149,12 +5161,12 @@ export type HtmlMessageTemplateListResponse = {
   items: {
     id: string;
     name: string;
-    description?: string | null | undefined;
-    inputSchema?: { [key: string]: V1RecursiveOutput2 } | null | undefined;
+    description: string | null;
+    inputSchema: { [key: string]: V1RecursiveOutput2 } | null;
     endsTurn: boolean;
     deploymentId: string;
     createdAt: string;
-    updatedAt?: string | null | undefined;
+    updatedAt: string | null;
   }[];
 };
 
@@ -5170,13 +5182,13 @@ export type HtmlMessageTemplateGetPathVars = {
 export type HtmlMessageTemplateGetResponse = {
   id: string;
   name: string;
-  description?: string | null | undefined;
+  description: string | null;
   htmlContent: string;
-  inputSchema?: { [key: string]: V1RecursiveOutput2 } | null | undefined;
+  inputSchema: { [key: string]: V1RecursiveOutput2 } | null;
   endsTurn: boolean;
   deploymentId: string;
   createdAt: string;
-  updatedAt?: string | null | undefined;
+  updatedAt: string | null;
 };
 
 /** `HtmlMessageTemplateCreate` — request body.
@@ -5452,7 +5464,7 @@ export type CatalogModelListParams = {
 export type CatalogModelListResponse = {
   modelId: string;
   provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ";
-  protocol: "OPENAI_RESPONSES" | "OPENAI_CHAT" | "ANTHROPIC_MESSAGES" | "ANTHROPIC_AGENT_SDK" | "GEMINI_GENERATE" | "GEMINI_DECISIONS" | "MOONSHOT_CHAT" | "TYPESAFE_DECISIONS" | "OPENAI_REALTIME" | "GEMINI_LIVE" | "GPT_LIVE" | "OPENAI_AUDIO_TRANSCRIPTIONS" | "GROQ_AUDIO_TRANSCRIPTIONS" | "ELEVENLABS_TEXT_TO_SPEECH" | "GEMINI_SPEECH";
+  protocol: "OPENAI_RESPONSES" | "OPENAI_CHAT" | "ANTHROPIC_MESSAGES" | "ANTHROPIC_AGENT_SDK" | "GEMINI_GENERATE" | "GEMINI_DECISIONS" | "MOONSHOT_CHAT" | "TYPESAFE_DECISIONS" | "OPENAI_REALTIME" | "GEMINI_LIVE" | "GPT_LIVE" | "OPENAI_AUDIO_TRANSCRIPTIONS" | "GROQ_AUDIO_TRANSCRIPTIONS" | "ELEVENLABS_TEXT_TO_SPEECH" | "GEMINI_SPEECH" | "GEMINI_LIVE_INTERACTIONS";
   modality: "TEXT" | "REALTIME_AUDIO" | "TRANSCRIPTION" | "SPEECH";
   displayName: string;
   modelDisplayName: string;
@@ -5724,7 +5736,7 @@ export type CatalogModelGetPathVars = {
 export type CatalogModelGetResponse = {
   modelId: string;
   provider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ";
-  protocol: "OPENAI_RESPONSES" | "OPENAI_CHAT" | "ANTHROPIC_MESSAGES" | "ANTHROPIC_AGENT_SDK" | "GEMINI_GENERATE" | "GEMINI_DECISIONS" | "MOONSHOT_CHAT" | "TYPESAFE_DECISIONS" | "OPENAI_REALTIME" | "GEMINI_LIVE" | "GPT_LIVE" | "OPENAI_AUDIO_TRANSCRIPTIONS" | "GROQ_AUDIO_TRANSCRIPTIONS" | "ELEVENLABS_TEXT_TO_SPEECH" | "GEMINI_SPEECH";
+  protocol: "OPENAI_RESPONSES" | "OPENAI_CHAT" | "ANTHROPIC_MESSAGES" | "ANTHROPIC_AGENT_SDK" | "GEMINI_GENERATE" | "GEMINI_DECISIONS" | "MOONSHOT_CHAT" | "TYPESAFE_DECISIONS" | "OPENAI_REALTIME" | "GEMINI_LIVE" | "GPT_LIVE" | "OPENAI_AUDIO_TRANSCRIPTIONS" | "GROQ_AUDIO_TRANSCRIPTIONS" | "ELEVENLABS_TEXT_TO_SPEECH" | "GEMINI_SPEECH" | "GEMINI_LIVE_INTERACTIONS";
   modality: "TEXT" | "REALTIME_AUDIO" | "TRANSCRIPTION" | "SPEECH";
   displayName: string;
   modelDisplayName: string;
@@ -6880,7 +6892,9 @@ export type PromptVariantSaveVersionPathVars = PromptVariantRenamePathVars;
 
 /** `PromptVariantSaveVersion` — request body. */
 export type PromptVariantSaveVersionBody = {
-  prompt: string;
+  prompt?: string | undefined;
+  inboundCallPrompt?: string | null | undefined;
+  outboundCallPrompt?: string | null | undefined;
   name?: string | undefined;
   description?: string | undefined;
 };
@@ -6964,6 +6978,7 @@ export type PromptCompareResponse = {
     ordinal: number;
   };
   changes: {
+    prompt: "main" | "inboundCall" | "outboundCall";
     op: "add" | "remove";
     line: number;
     text: string;

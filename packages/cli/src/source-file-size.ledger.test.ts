@@ -200,8 +200,8 @@ const LEDGER: Readonly<Record<string, number>> = {
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
   // BUDGET, not a violation count. RAISED +30 for the two `agent workspace` routes it
-  // now binds.
-  "commands/agent.contract.generated.ts": 263,
+  // now binds. RAISED +4: `inboundCallPrompt` and `outboundCallPrompt` on create and update.
+  "commands/agent.contract.generated.ts": 267,
   // GENERATED, RAISED +238: the five `analytics report` routes it now binds, each
   // carrying the structured query's own enums. Same reason as the agent contract.
   "commands/analytics.contract.generated.ts": 417,

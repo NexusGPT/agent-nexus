@@ -6,6 +6,7 @@ import { dashboardUrlFor } from "../../dashboard-url";
 import { handleError, refuse } from "../../errors";
 import { printSuccess } from "../../output";
 import { asRequestBody, mergeBodyWithFlags, resolveBody } from "../../util/body";
+import { callPromptFields, type CallPromptOptions } from "../../util/call-prompt-flags";
 import { resolvePromptInput } from "../../util/prompt-file-input";
 import {
   agentUpdateModelFields,
@@ -15,7 +16,7 @@ import {
 } from "./update.model-config";
 
 /** Everything `nexus agent update` reads off the command line. */
-export interface AgentUpdateOptions {
+export interface AgentUpdateOptions extends CallPromptOptions {
   firstName?: string;
   lastName?: string;
   role?: string;
@@ -59,6 +60,7 @@ export async function runAgentUpdate(
 
     Object.assign(flags, agentUpdateModelFields(opts));
     if (opts.prompt) flags.prompt = await resolvePromptInput(opts.prompt);
+    Object.assign(flags, await callPromptFields(opts));
     // ONLY when the operator TYPED --no-publish. Commander gives `publish`
     // the default `true`, and there is no `--publish` to distinguish "the
     // default" from "asked for". Setting the field unconditionally would
@@ -76,7 +78,10 @@ export async function runAgentUpdate(
     // believing it was staged is the failure this command shipped with; a
     // 200 and a bare id cannot tell the two outcomes apart. Read off the
     // merged body, never off `opts` — --body carries both fields too.
-    const sentPrompt = body.prompt !== undefined;
+    const sentPrompt =
+      body.prompt !== undefined ||
+      body.inboundCallPrompt !== undefined ||
+      body.outboundCallPrompt !== undefined;
     const published = body.autoPublish !== false;
     printSuccess(
       sentPrompt

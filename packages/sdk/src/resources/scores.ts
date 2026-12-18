@@ -4,6 +4,7 @@ import type {
   RecordScoreBody,
   RecordScoreResponse
 } from "../types/scores";
+import { V1Scores } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -38,6 +39,9 @@ import { BaseResource } from "./base-resource";
  * constraint rather than duplicating a rule in prose.
  */
 export class ScoresResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1Scores(this.http);
+
   /**
    * Record one score against one entity.
    *
@@ -51,7 +55,7 @@ export class ScoresResource extends BaseResource {
    * @returns The id of the appended score row.
    */
   async record(body: RecordScoreBody): Promise<RecordScoreResponse> {
-    return this.http.request<RecordScoreResponse>("POST", `/scores`, { body });
+    return this.v1.scoreRecord(body);
   }
 
   /**
@@ -71,8 +75,6 @@ export class ScoresResource extends BaseResource {
    * @returns The entity's scores, newest first.
    */
   async list(params: ListScoresParams): Promise<ListScoresResponse> {
-    return this.http.request<ListScoresResponse>("GET", `/scores`, {
-      query: params as unknown as Record<string, string | number | undefined>
-    });
+    return this.v1.scoreList(params);
   }
 }

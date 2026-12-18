@@ -1,5 +1,4 @@
 import { type HttpClient, normalizePagingMeta } from "../http-client";
-import { appendFilePart } from "../multipart";
 import type {
   CreateTicketBody,
   CreateTicketCommentBody,
@@ -11,12 +10,15 @@ import type {
   TicketComment,
   TicketDetail,
   TicketListPage,
-  TicketSummary,
   UpdateTicketBody
 } from "../types/tickets";
+import { V1Tickets } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 export class TicketsResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1Tickets(this.http);
+
   constructor(http: HttpClient) {
     super(http);
   }
@@ -31,9 +33,7 @@ export class TicketsResource extends BaseResource {
    * reports `"did-not-say"` rather than inventing a stop.
    */
   async list(params?: ListTicketsParams): Promise<TicketListPage> {
-    return this.http.requestPage<TicketSummary>("GET", "/tickets", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.ticketList(params);
   }
 
   /**
@@ -58,23 +58,23 @@ export class TicketsResource extends BaseResource {
   }
 
   async get(ticketId: string): Promise<TicketDetail> {
-    return this.http.request<TicketDetail>("GET", `/tickets/${ticketId}`);
+    return this.v1.ticketGet(ticketId);
   }
 
   async create(body: CreateTicketBody): Promise<TicketDetail> {
-    return this.http.request<TicketDetail>("POST", "/tickets", { body });
+    return this.v1.ticketCreate(body);
   }
 
   async update(ticketId: string, body: UpdateTicketBody): Promise<TicketDetail> {
-    return this.http.request<TicketDetail>("PATCH", `/tickets/${ticketId}`, { body });
+    return this.v1.ticketUpdate(ticketId, body);
   }
 
   async addComment(ticketId: string, body: CreateTicketCommentBody): Promise<TicketComment> {
-    return this.http.request<TicketComment>("POST", `/tickets/${ticketId}/comments`, { body });
+    return this.v1.ticketAddComment(ticketId, body);
   }
 
   async listComments(ticketId: string): Promise<{ comments: TicketComment[] }> {
-    return this.http.request<{ comments: TicketComment[] }>("GET", `/tickets/${ticketId}/comments`);
+    return this.v1.ticketListComments(ticketId);
   }
 
   /**
@@ -91,17 +91,10 @@ export class TicketsResource extends BaseResource {
     file: Blob | File,
     fileName?: string
   ): Promise<TicketAttachment> {
-    const formData = new FormData();
-    appendFilePart(formData, "file", file, fileName);
-    return this.http.request<TicketAttachment>("POST", `/tickets/${ticketId}/attachments`, {
-      body: formData
-    });
+    return this.v1.ticketUploadAttachment(ticketId, file, fileName);
   }
 
   async listAttachments(ticketId: string): Promise<{ attachments: TicketAttachment[] }> {
-    return this.http.request<{ attachments: TicketAttachment[] }>(
-      "GET",
-      `/tickets/${ticketId}/attachments`
-    );
+    return this.v1.ticketListAttachments(ticketId);
   }
 }

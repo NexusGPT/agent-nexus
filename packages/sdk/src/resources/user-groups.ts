@@ -6,6 +6,7 @@ import type {
   UserGroupMemberBody,
   UserGroupResponse
 } from "../types/user-groups";
+import { V1UserGroups } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -17,13 +18,16 @@ import { BaseResource } from "./base-resource";
  * the whole of "share this with the support team".
  */
 export class UserGroupsResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1UserGroups(this.http);
+
   /**
    * List every user group in the organization, each with its membership.
    *
    * @returns All groups, with member ids and counts.
    */
   async list(): Promise<ListUserGroupsResponse> {
-    return this.http.request<ListUserGroupsResponse>("GET", "/user-groups");
+    return this.v1.userGroupsList();
   }
 
   /**
@@ -33,7 +37,7 @@ export class UserGroupsResource extends BaseResource {
    * @returns The created group.
    */
   async create(body: CreateUserGroupBody): Promise<UserGroupResponse> {
-    return this.http.request<UserGroupResponse>("POST", "/user-groups", { body });
+    return this.v1.userGroupsCreate(body);
   }
 
   /**
@@ -44,7 +48,7 @@ export class UserGroupsResource extends BaseResource {
    * @returns The group after the write.
    */
   async update(userGroupId: string, body: UpdateUserGroupBody): Promise<UserGroupResponse> {
-    return this.http.request<UserGroupResponse>("PUT", `/user-groups/${userGroupId}`, { body });
+    return this.v1.userGroupsUpdate(userGroupId, body);
   }
 
   /**
@@ -54,7 +58,7 @@ export class UserGroupsResource extends BaseResource {
    * @returns Confirmation, plus how many grant rows were revoked alongside it.
    */
   async delete(userGroupId: string): Promise<DeleteUserGroupResponse> {
-    return this.http.request<DeleteUserGroupResponse>("DELETE", `/user-groups/${userGroupId}`);
+    return this.v1.userGroupsDelete(userGroupId);
   }
 
   /**
@@ -65,9 +69,7 @@ export class UserGroupsResource extends BaseResource {
    * @returns The group after the write.
    */
   async addMember(userGroupId: string, body: UserGroupMemberBody): Promise<UserGroupResponse> {
-    return this.http.request<UserGroupResponse>("POST", `/user-groups/${userGroupId}/members/add`, {
-      body
-    });
+    return this.v1.userGroupsAddMember(userGroupId, body);
   }
 
   /**
@@ -78,10 +80,6 @@ export class UserGroupsResource extends BaseResource {
    * @returns The group after the write.
    */
   async removeMember(userGroupId: string, body: UserGroupMemberBody): Promise<UserGroupResponse> {
-    return this.http.request<UserGroupResponse>(
-      "POST",
-      `/user-groups/${userGroupId}/members/remove`,
-      { body }
-    );
+    return this.v1.userGroupsRemoveMember(userGroupId, body);
   }
 }

@@ -48,6 +48,11 @@ Notes:
   written.
   It publishes a CHECKPOINT version rather than writing a column; over 1,000,000
   characters is a 400. Omit it to start with no prompt at all.
+  AN AGENT THAT TAKES OR PLACES CALLS CAN HAVE TWO MORE PROMPTS.
+  --inbound-call-prompt is added to --prompt on the calls the agent RECEIVES,
+  --outbound-call-prompt on the calls it PLACES. Every other channel runs
+  --prompt alone, so put there only what is true everywhere. "nexus agent
+  update --help" owns how they are kept and removed.
   --body accepts JSON string, .json file, or '-' for stdin. Flags override --body
   fields. It also takes shortBio, bio, tags, gender, playgroundFirstMessage,
   model (the legacy enum) and modelConfig{modelName, modelProvider, reasoningLevel,

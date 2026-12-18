@@ -37,13 +37,16 @@ Notes:
   in --body OVERWRITES the agent's draft, saves the previous draft as an AUTO
   version first, and checkpoints the new text. Max 1,000,000 characters,
   markdown.
+  SO CAN "inboundCallPrompt" AND "outboundCallPrompt", the prompts added on calls
+  the agent receives and on calls it places. One you leave out is kept from the
+  draft; null removes it.
   A REWRITTEN PROMPT RE-RESOLVES ITS @mentions. Mentions are matched by name
   against the agent's live skills and collections, so a mention whose target
   was renamed or removed comes back marked not-found and stops working.
   --name is optional and NOT unique: two checkpoints can share a name, and an
   unnamed one prints "(unnamed)".
-  Body fields: name, description, prompt, autoPublish. Any other key is
-  silently dropped. A flag overrides the same field in --body.
+  Body fields: name, description, prompt, inboundCallPrompt, outboundCallPrompt,
+  autoPublish. Any other key is silently dropped. A flag overrides the same field in --body.
   Verify with "nexus version list agt-123" and read the PROD column.`;
 
 /** `nexus version create` */

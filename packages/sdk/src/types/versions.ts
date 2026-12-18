@@ -44,8 +44,12 @@ export interface VersionSummary {
 
 /** Full version detail including the prompt content. Returned by `client.agents.versions.get()`. */
 export interface VersionDetail extends VersionSummary {
-  /** The full agent system prompt at this version, in markdown format. */
+  /** The agent's main prompt at this version, in markdown format. */
   prompt: string | null;
+  /** Added to `prompt` on calls the agent receives, in markdown. `null` when it has none. */
+  inboundCallPrompt: string | null;
+  /** Added to `prompt` on calls the agent places, in markdown. `null` when it has none. */
+  outboundCallPrompt: string | null;
 }
 
 // ============================================================================
@@ -74,6 +78,14 @@ export interface CreateCheckpointBody {
   description?: string;
   /** Agent prompt in markdown format. When provided, updates the agent's draft prompt AND creates a checkpoint of it. */
   prompt?: string;
+  /**
+   * Added to `prompt` on calls the agent receives (markdown). Left out, it stays as it is; `null` or a blank string removes it.
+   */
+  inboundCallPrompt?: string | null;
+  /**
+   * Added to `prompt` on calls the agent places (markdown). Left out, it stays as it is; `null` or a blank string removes it.
+   */
+  outboundCallPrompt?: string | null;
   /** Auto-publish this version. Defaults to `true` if the agent has no published version, `false` otherwise. */
   autoPublish?: boolean;
 }
@@ -92,8 +104,12 @@ export interface UpdateVersionBody {
 
 /** Response from `client.agents.versions.restore()`. */
 export interface RestoreVersionResponse {
-  /** The restored prompt content. */
+  /** The restored main prompt, in markdown format. */
   prompt: string | null;
+  /** Added to `prompt` on calls the agent receives, in markdown. `null` when it has none. */
+  inboundCallPrompt: string | null;
+  /** Added to `prompt` on calls the agent places, in markdown. `null` when it has none. */
+  outboundCallPrompt: string | null;
   /** Confirmation message. */
   message: string;
 }

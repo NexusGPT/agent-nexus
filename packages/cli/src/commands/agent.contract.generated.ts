@@ -195,7 +195,9 @@ export const AGENT_CREATE_CONTRACT = {
     { path: "Body.modelName", slot: "Body", type: "string", required: false, depth: 0 },
     { path: "Body.modelProvider", slot: "Body", type: "string", required: false, depth: 0, enumValues: ["OPEN_AI", "ANTHROPIC", "GOOGLE_AI", "KIMI", "JEV"] },
     { path: "Body.playgroundFirstMessage", slot: "Body", type: "string", required: false, depth: 0 },
-    { path: "Body.prompt", slot: "Body", type: "string", required: false, depth: 0 }
+    { path: "Body.prompt", slot: "Body", type: "string", required: false, depth: 0 },
+    { path: "Body.inboundCallPrompt", slot: "Body", type: "string", required: false, depth: 0 },
+    { path: "Body.outboundCallPrompt", slot: "Body", type: "string", required: false, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;
 
@@ -236,6 +238,8 @@ export const AGENT_UPDATE_CONTRACT = {
     { path: "Body.modelProvider", slot: "Body", type: "string", required: false, depth: 0, enumValues: ["OPEN_AI", "ANTHROPIC", "GOOGLE_AI", "KIMI", "JEV"] },
     { path: "Body.playgroundFirstMessage", slot: "Body", type: "string", required: false, depth: 0 },
     { path: "Body.prompt", slot: "Body", type: "string", required: false, depth: 0 },
+    { path: "Body.inboundCallPrompt", slot: "Body", type: "string", required: false, depth: 0 },
+    { path: "Body.outboundCallPrompt", slot: "Body", type: "string", required: false, depth: 0 },
     { path: "Body.autoPublish", slot: "Body", type: "boolean", required: false, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;

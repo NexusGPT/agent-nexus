@@ -107,7 +107,9 @@ export const PROMPT_VARIANT_SAVE_VERSION_CONTRACT = {
   fields: [
     { path: "PathVars.agentId", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "PathVars.variantRef", slot: "PathVars", type: "string", required: true, depth: 0 },
-    { path: "Body.prompt", slot: "Body", type: "string", required: true, depth: 0 },
+    { path: "Body.prompt", slot: "Body", type: "string", required: false, depth: 0 },
+    { path: "Body.inboundCallPrompt", slot: "Body", type: "string", required: false, depth: 0 },
+    { path: "Body.outboundCallPrompt", slot: "Body", type: "string", required: false, depth: 0 },
     { path: "Body.name", slot: "Body", type: "string", required: false, depth: 0 },
     { path: "Body.description", slot: "Body", type: "string", required: false, depth: 0 }
   ]

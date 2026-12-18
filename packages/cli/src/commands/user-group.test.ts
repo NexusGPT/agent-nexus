@@ -79,7 +79,9 @@ describe("user-group list", () => {
   it("lists off the collection path", async () => {
     await run(["user-group", "list"]);
 
-    expect(request).toHaveBeenCalledWith("GET", "/user-groups");
+    // The third argument is the generated client's per-call options: empty, because
+    // `client.userGroups` is built with no request defaults.
+    expect(request).toHaveBeenCalledWith("GET", "/user-groups", {});
   });
 
   it("renders name and member count in table mode, not only in JSON", async () => {
@@ -192,7 +194,7 @@ describe("user-group delete", () => {
     await run(["user-group", "delete", GROUP_ID, "--yes"]);
 
     expect(question).not.toHaveBeenCalled();
-    expect(request).toHaveBeenCalledWith("DELETE", `/user-groups/${GROUP_ID}`);
+    expect(request).toHaveBeenCalledWith("DELETE", `/user-groups/${GROUP_ID}`, {});
   });
 
   it("deletes when the operator confirms", async () => {
@@ -200,7 +202,7 @@ describe("user-group delete", () => {
 
     await run(["user-group", "delete", GROUP_ID]);
 
-    expect(request).toHaveBeenCalledWith("DELETE", `/user-groups/${GROUP_ID}`);
+    expect(request).toHaveBeenCalledWith("DELETE", `/user-groups/${GROUP_ID}`, {});
   });
 
   it("calls NOTHING when the operator declines", async () => {

@@ -1,4 +1,5 @@
 import type { KnownIssuesForRouteResponse } from "../types/known-issues";
+import { V1KnownIssues } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -9,6 +10,9 @@ import { BaseResource } from "./base-resource";
  * needs the `tickets:read` scope.
  */
 export class KnownIssuesResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1KnownIssues(this.http);
+
   /**
    * Published issues affecting one CLI route.
    *
@@ -22,8 +26,6 @@ export class KnownIssuesResource extends BaseResource {
    * absence as good news.
    */
   async forRoute(route: string): Promise<KnownIssuesForRouteResponse> {
-    return this.http.request<KnownIssuesForRouteResponse>("GET", "/known-issues", {
-      query: { route }
-    });
+    return this.v1.knownIssuesForRoute({ route });
   }
 }

@@ -3,6 +3,7 @@ import type {
   CustomModelSummary,
   UpdateCustomModelBody
 } from "../types/custom-models";
+import { V1CustomModels } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -11,40 +12,41 @@ import { BaseResource } from "./base-resource";
  * Manage organization-specific AI models with OpenAI-compatible endpoints.
  */
 export class CustomModelsResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1CustomModels(this.http);
+
   /**
    * List all custom models for the organization.
    */
   async list(): Promise<CustomModelSummary[]> {
-    return this.http.request<CustomModelSummary[]>("GET", "/custom-models");
+    return this.v1.customModelList();
   }
 
   /**
    * Get a custom model by ID.
    */
   async get(customModelId: string): Promise<CustomModelSummary> {
-    return this.http.request<CustomModelSummary>("GET", `/custom-models/${customModelId}`);
+    return this.v1.customModelGet(customModelId);
   }
 
   /**
    * Create a new custom model.
    */
   async create(body: CreateCustomModelBody): Promise<CustomModelSummary> {
-    return this.http.request<CustomModelSummary>("POST", "/custom-models", { body });
+    return this.v1.customModelCreate(body);
   }
 
   /**
    * Update a custom model.
    */
   async update(customModelId: string, body: UpdateCustomModelBody): Promise<CustomModelSummary> {
-    return this.http.request<CustomModelSummary>("PATCH", `/custom-models/${customModelId}`, {
-      body
-    });
+    return this.v1.customModelUpdate(customModelId, body);
   }
 
   /**
    * Delete a custom model.
    */
   async delete(customModelId: string): Promise<{ id: string }> {
-    return this.http.request<{ id: string }>("DELETE", `/custom-models/${customModelId}`);
+    return this.v1.customModelDelete(customModelId);
   }
 }

@@ -7,6 +7,7 @@ import type {
   ListFoldersResponse,
   UpdateFolderBody
 } from "../types/folders";
+import { V1AgentFolders } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -16,13 +17,16 @@ import { BaseResource } from "./base-resource";
  * Agents are assigned to folders via `assignAgent()`.
  */
 export class FoldersResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1AgentFolders(this.http);
+
   /**
    * List all folders and their agent assignments.
    *
    * @returns All folders and a flat list of agent-to-folder assignments.
    */
   async list(): Promise<ListFoldersResponse> {
-    return this.http.request<ListFoldersResponse>("GET", "/folders");
+    return this.v1.folderList();
   }
 
   /**
@@ -32,7 +36,7 @@ export class FoldersResource extends BaseResource {
    * @returns The created folder.
    */
   async create(body: CreateFolderBody): Promise<AgentFolder> {
-    return this.http.request<AgentFolder>("POST", "/folders", { body });
+    return this.v1.folderCreate(body);
   }
 
   /**
@@ -43,7 +47,7 @@ export class FoldersResource extends BaseResource {
    * @returns The updated folder.
    */
   async update(folderId: string, body: UpdateFolderBody): Promise<AgentFolder> {
-    return this.http.request<AgentFolder>("PATCH", `/folders/${folderId}`, { body });
+    return this.v1.folderUpdate(folderId, body);
   }
 
   /**
@@ -55,7 +59,7 @@ export class FoldersResource extends BaseResource {
    * @returns Confirmation with the deleted folder's ID.
    */
   async delete(folderId: string): Promise<DeleteResponse> {
-    return this.http.request<DeleteResponse>("DELETE", `/folders/${folderId}`);
+    return this.v1.folderDelete(folderId);
   }
 
   /**
@@ -65,8 +69,6 @@ export class FoldersResource extends BaseResource {
    * @returns Confirmation of the assignment.
    */
   async assignAgent(body: AssignAgentToFolderBody): Promise<AssignAgentToFolderResponse> {
-    return this.http.request<AssignAgentToFolderResponse>("POST", "/folders/assign", {
-      body
-    });
+    return this.v1.folderAssignAgent(body);
   }
 }

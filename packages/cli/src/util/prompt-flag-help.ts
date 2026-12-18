@@ -1,5 +1,5 @@
 /**
- * `--prompt`'s OWN DESCRIPTION, IN ONE PLACE, FOR THE FOUR GATED SITES.
+ * A PROMPT FLAG'S OWN DESCRIPTION, IN ONE PLACE, FOR EVERY GATED SITE.
  *
  * ── WHY IT IS NOT WRITTEN OUT AT THE FOUR `.option(...)` CALLS ──────────────
  *
@@ -23,7 +23,7 @@
  *
  * ── THE TAIL IS INTERPOLATED, NOT REPEATED ──────────────────────────────────
  *
- * The two entries differ only in the noun, and that is the whole of the
+ * The entries differ only in the noun, and that is the whole of the
  * difference. Spelling the tail twice would reintroduce, at two copies, the
  * drift this file exists to remove at four.
  *
@@ -42,5 +42,7 @@ const PROMPT_FLAG_HELP_TAIL =
 
 export const PROMPT_FLAG_HELP = {
   system: `System prompt: ${PROMPT_FLAG_HELP_TAIL}`,
-  task: `Task prompt: ${PROMPT_FLAG_HELP_TAIL}`
+  task: `Task prompt: ${PROMPT_FLAG_HELP_TAIL}`,
+  inboundCall: `Added to the prompt on calls the agent RECEIVES, "" to remove: ${PROMPT_FLAG_HELP_TAIL}`,
+  outboundCall: `Added to the prompt on calls the agent PLACES, "" to remove: ${PROMPT_FLAG_HELP_TAIL}`
 } as const;

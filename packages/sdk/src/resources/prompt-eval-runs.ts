@@ -8,6 +8,7 @@ import type {
   PromptEvalRunPreview,
   PromptEvalRunResults
 } from "../types/prompt-eval-runs";
+import { V1PromptEvalRuns } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -27,9 +28,12 @@ import { BaseResource } from "./base-resource";
  * `abortReason: "BUDGET_CAP"` once it reaches the cap.
  */
 export class PromptEvalRunsResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1PromptEvalRuns(this.http);
+
   /** Queue a run. Returns immediately with the run QUEUED. */
   async create(body: CreatePromptEvalRunBody): Promise<CreatePromptEvalRunResult> {
-    return this.http.request<CreatePromptEvalRunResult>("POST", "/prompt-eval/runs", { body });
+    return this.v1.promptEvalRunCreate(body);
   }
 
   /**
@@ -37,22 +41,17 @@ export class PromptEvalRunsResource extends BaseResource {
    * without creating or queueing anything. Costs nothing.
    */
   async preview(body: PreviewPromptEvalRunBody): Promise<PromptEvalRunPreview> {
-    return this.http.request<PromptEvalRunPreview>("POST", "/prompt-eval/runs/preview", { body });
+    return this.v1.promptEvalRunPreview(body);
   }
 
   /** The org's runs, newest first. */
   async list(params?: ListPromptEvalRunsParams): Promise<PromptEvalRun[]> {
-    return this.http.request<PromptEvalRun[]>("GET", "/prompt-eval/runs", {
-      query: params?.agentId === undefined ? {} : { agentId: params.agentId }
-    });
+    return this.v1.promptEvalRunList(params);
   }
 
   /** One run: status, cost, rollup. The rollup is null until it settles. */
   async get(runId: string): Promise<PromptEvalRun> {
-    return this.http.request<PromptEvalRun>(
-      "GET",
-      `/prompt-eval/runs/${encodeURIComponent(runId)}`
-    );
+    return this.v1.promptEvalRunGet(runId);
   }
 
   /**
@@ -60,25 +59,16 @@ export class PromptEvalRunsResource extends BaseResource {
    * never started become SKIPPED. Nothing already computed is discarded.
    */
   async abort(runId: string): Promise<PromptEvalRun> {
-    return this.http.request<PromptEvalRun>(
-      "POST",
-      `/prompt-eval/runs/${encodeURIComponent(runId)}/abort`
-    );
+    return this.v1.promptEvalRunAbort(runId);
   }
 
   /** The matrix: every cell with its judge verdicts, plus the rollup. */
   async results(runId: string): Promise<PromptEvalRunResults> {
-    return this.http.request<PromptEvalRunResults>(
-      "GET",
-      `/prompt-eval/runs/${encodeURIComponent(runId)}/results`
-    );
+    return this.v1.promptEvalRunResults(runId);
   }
 
   /** One cell: golden vs candidate, both with tool calls, plus the reasoning. */
   async getCase(runId: string, caseId: string): Promise<PromptEvalCaseDetail> {
-    return this.http.request<PromptEvalCaseDetail>(
-      "GET",
-      `/prompt-eval/runs/${encodeURIComponent(runId)}/cases/${encodeURIComponent(caseId)}`
-    );
+    return this.v1.promptEvalRunCaseGet(runId, caseId);
   }
 }

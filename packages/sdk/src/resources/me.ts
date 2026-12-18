@@ -1,5 +1,6 @@
 import type { HttpClient } from "../http-client";
 import type { MeResponse, UserOrganization } from "../types/me";
+import { V1Me } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -9,6 +10,9 @@ import { BaseResource } from "./base-resource";
  * associated with the current API key.
  */
 export class MeResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1Me(this.http);
+
   constructor(http: HttpClient) {
     super(http);
   }
@@ -20,7 +24,7 @@ export class MeResource extends BaseResource {
    *   caller's role in that organization.
    */
   async get(): Promise<MeResponse> {
-    return this.http.request<MeResponse>("GET", "/me");
+    return this.v1.meGet();
   }
 
   /**
@@ -32,6 +36,6 @@ export class MeResource extends BaseResource {
    * @returns The caller's organization memberships.
    */
   async organizations(): Promise<UserOrganization[]> {
-    return this.http.request<UserOrganization[]>("GET", "/me/organizations");
+    return this.v1.meListOrganizations();
   }
 }

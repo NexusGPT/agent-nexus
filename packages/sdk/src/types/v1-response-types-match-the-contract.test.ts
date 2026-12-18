@@ -3359,16 +3359,16 @@ const V1_RESPONSE_DRIFT: Record<string, string> = {
     "`WorkspaceListing` omits `references` and both optional folder stats (`modifiedAt`, `size`). `WorkspaceListingSchema.references` is `.default([])`, so it is REQUIRED on output and its docblock says a consumer must not be able to drop it silently — which is exactly what this type does.",
   // GET /public/v1/html-message-templates  ->  client.htmlMessageTemplates.list()
   HtmlMessageTemplateList:
-    "`description`, `inputSchema` and `updatedAt` are REQUIRED here and optional in the contract, so this package claims three keys are always present that the server may omit. `inputSchema` also differs structurally: an index signature in the contract against a named interface here.",
+    "`inputSchema` differs structurally: the contract types it as a recursive `ParameterSetup` index signature, and this package keeps it an opaque `Record<string, unknown>`. Every other field is equal.",
   // GET /public/v1/html-message-templates/:templateId  ->  client.htmlMessageTemplates.get()
   HtmlMessageTemplateGet:
-    "`description`, `inputSchema` and `updatedAt` are REQUIRED here and optional in the contract, so this package claims three keys are always present that the server may omit. `inputSchema` also differs structurally: an index signature in the contract against a named interface here.",
+    "`inputSchema` differs structurally: the contract types it as a recursive `ParameterSetup` index signature, and this package keeps it an opaque `Record<string, unknown>`. Every other field is equal.",
   // POST /public/v1/html-message-templates  ->  client.htmlMessageTemplates.create()
   HtmlMessageTemplateCreate:
-    "`description`, `inputSchema` and `updatedAt` are REQUIRED here and optional in the contract, so this package claims three keys are always present that the server may omit. `inputSchema` also differs structurally: an index signature in the contract against a named interface here.",
+    "`inputSchema` differs structurally: the contract types it as a recursive `ParameterSetup` index signature, and this package keeps it an opaque `Record<string, unknown>`. Every other field is equal.",
   // PATCH /public/v1/html-message-templates/:templateId  ->  client.htmlMessageTemplates.update()
   HtmlMessageTemplateUpdate:
-    "`description`, `inputSchema` and `updatedAt` are REQUIRED here and optional in the contract, so this package claims three keys are always present that the server may omit. `inputSchema` also differs structurally: an index signature in the contract against a named interface here.",
+    "`inputSchema` differs structurally: the contract types it as a recursive `ParameterSetup` index signature, and this package keeps it an opaque `Record<string, unknown>`. Every other field is equal.",
   // GET /public/v1/me/organizations  ->  client.me.organizations()
   MeListOrganizations:
     "`UserOrganization.name` is `string | null` here and plain `string` in the contract. The SDK is WIDER, so a caller is forced to handle a `null` the server does not send — harmless at runtime, and still a published type that disagrees with the wire."
@@ -3728,16 +3728,12 @@ const ACCESS_CARD_PATHS = ["actions.parameters.type"] as const;
 /** A ROOT array of `UserOrganization`; `name` is a key of the element type. */
 const ME_ORG_PATHS = ["name"] as const;
 
-/** Three keys required here and optional in the contract, on the single-template
- * responses. */
-const HTML_TEMPLATE_PATHS = ["description", "inputSchema", "updatedAt"] as const;
+/** `inputSchema` — the contract's `ParameterSetup` against an opaque record here, on the
+ * single-template responses. */
+const HTML_TEMPLATE_PATHS = ["inputSchema"] as const;
 
-/** The same three, one level down, on the list response's `items` array. */
-const HTML_TEMPLATE_LIST_PATHS = [
-  "items.description",
-  "items.inputSchema",
-  "items.updatedAt"
-] as const;
+/** The same key, one level down, on the list response's `items` array. */
+const HTML_TEMPLATE_LIST_PATHS = ["items.inputSchema"] as const;
 
 /** All three exist on the CONTRACT side only. `DeepOmit` is a no-op on the side
  * that lacks the key, which is what lets a one-sided absence be narrowed at all. */

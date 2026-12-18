@@ -61,6 +61,10 @@ export interface AgentDetail extends AgentSummary {
    * `client.agents.update()`, or with `client.agents.versions.createCheckpoint()`.
    */
   prompt: string | null;
+  /** Added to `prompt` on calls the agent receives, in markdown. `null` when it has none. */
+  inboundCallPrompt: string | null;
+  /** Added to `prompt` on calls the agent places, in markdown. `null` when it has none. */
+  outboundCallPrompt: string | null;
 }
 
 // ============================================================================
@@ -98,6 +102,10 @@ export interface CreateAgentBody {
    * for the new agent. Omit to start with an empty prompt.
    */
   prompt?: string;
+  /** Added to `prompt` on calls the agent receives (markdown). Omit it for none. */
+  inboundCallPrompt?: string | null;
+  /** Added to `prompt` on calls the agent places (markdown). Omit it for none. */
+  outboundCallPrompt?: string | null;
 }
 
 /** Request body for `client.agents.update()`. All fields are optional — only provided fields are updated. */
@@ -133,9 +141,17 @@ export interface UpdateAgentBody {
    */
   prompt?: string;
   /**
-   * Publish the checkpoint `prompt` creates, making it live on every deployment.
+   * Added to `prompt` on calls the agent receives (markdown). Left out, it stays as it is; `null` or a blank string removes it.
+   */
+  inboundCallPrompt?: string | null;
+  /**
+   * Added to `prompt` on calls the agent places (markdown). Left out, it stays as it is; `null` or a blank string removes it.
+   */
+  outboundCallPrompt?: string | null;
+  /**
+   * Publish the checkpoint that `prompt` or a call prompt creates, making it live on every deployment.
    * Defaults to `true`. Send `false` to edit the draft and leave the currently
-   * published version serving traffic. Ignored when `prompt` is absent.
+   * published version serving traffic. Ignored when no prompt is sent.
    */
   autoPublish?: boolean;
 }

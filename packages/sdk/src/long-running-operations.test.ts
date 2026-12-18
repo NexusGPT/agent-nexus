@@ -203,8 +203,22 @@ describe("the deadline a request runs under", () => {
 // ---------------------------------------------------------------------------
 
 /**
- * Every SDK method that declares {@link LONG_RUNNING_TIMEOUT_MS}, read out of
- * the resource sources.
+ * The generated methods that ask the transport for the long deadline, read out of
+ * `v1/resources.generated.ts`: each is a route whose contract declares `longRunning`.
+ */
+function generatedLongRunningMethods(): string[] {
+  const source = readFileSync(join(__dirname, "v1", "resources.generated.ts"), "utf8");
+  return [...source.matchAll(/^ {2}async (\w+)\([^\n]*\n[^\n]*this\.withLongDeadline\(/gm)]
+    .map(([, name]) => name)
+    .sort();
+}
+
+/**
+ * Every SDK method that takes {@link LONG_RUNNING_TIMEOUT_MS}, read out of the
+ * resource sources: either it declares the constant itself, or it delegates to a
+ * generated method that asks for the long deadline (`return this.v1.<method>(`).
+ * The second arm is what keeps a hand method in the set once it stops building its
+ * own request — the deadline then lives in the generated client, not in its source.
  *
  * Read from source rather than asserted method by method because the failure
  * this guards is an ABSENCE: a new synchronous model-running route added
@@ -213,12 +227,12 @@ describe("the deadline a request runs under", () => {
  */
 function methodsDeclaringLongRunning(): string[] {
   const dir = join(__dirname, "resources");
+  const longGenerated = new Set(generatedLongRunningMethods());
   const found: string[] = [];
 
   for (const file of readdirSync(dir).sort()) {
     if (!file.endsWith(".ts") || file.endsWith(".test.ts")) continue;
     const source = readFileSync(join(dir, file), "utf8");
-    if (!source.includes("LONG_RUNNING_TIMEOUT_MS")) continue;
 
     const resource = file.replace(/\.ts$/, "");
     // Walk the file once, remembering the most recent method signature, and
@@ -227,7 +241,12 @@ function methodsDeclaringLongRunning(): string[] {
     for (const line of source.split("\n")) {
       const signature = /^\s{2}(?:async\s+)?([A-Za-z_$][\w$]*)\s*[(<]/.exec(line);
       if (signature) currentMethod = signature[1];
-      if (line.includes("timeoutMs: LONG_RUNNING_TIMEOUT_MS") && currentMethod) {
+      if (!currentMethod) continue;
+      const delegate = /this\.v1\.(\w+)\(/.exec(line)?.[1];
+      if (
+        line.includes("timeoutMs: LONG_RUNNING_TIMEOUT_MS") ||
+        (delegate !== undefined && longGenerated.has(delegate))
+      ) {
         found.push(`${resource}.${currentMethod}`);
       }
     }
@@ -288,11 +307,7 @@ const GENERATED_LONG_RUNNING_METHODS = [
 describe("the set of long-running operations", () => {
   // Reds when a contract route gains or loses `longRunning` without this list moving.
   it("is the same for the generated client, plus the route only it has", () => {
-    const source = readFileSync(join(__dirname, "v1", "resources.generated.ts"), "utf8");
-    const methods = [
-      ...source.matchAll(/^ {2}async (\w+)\([^\n]*\n[^\n]*this\.withLongDeadline\(/gm)
-    ];
-    expect(methods.map(([, name]) => name).sort()).toEqual(GENERATED_LONG_RUNNING_METHODS);
+    expect(generatedLongRunningMethods()).toEqual(GENERATED_LONG_RUNNING_METHODS);
   });
 
   it("is exactly the routes that run a model or wait on a third party", () => {

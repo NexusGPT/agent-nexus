@@ -29,6 +29,9 @@ Notes:
   then the text. Feeding that whole string straight back to
   "nexus agent update --prompt" round-trips it: the wrapper is not applied a
   second time. Strip the directives only if you want the sections gone.
+  .inboundCallPrompt AND .outboundCallPrompt ARE THE DRAFT'S CALL PROMPTS, in the
+  same markup, null when the agent has none. A call runs on .prompt plus the one
+  for its direction; every other channel runs on .prompt alone.
   MODEL reads "DEFAULT", not null, on an agent that was never given one — a
   "model === null" test never fires. modelConfig.modelName and
   modelConfig.modelProvider are the model in use, mirrored at top level as

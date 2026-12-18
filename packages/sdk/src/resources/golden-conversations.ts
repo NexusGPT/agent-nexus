@@ -1,4 +1,3 @@
-import { LONG_RUNNING_TIMEOUT_MS } from "../timeouts";
 import type {
   AcceptGoldenCandidateBody,
   AddGoldenUserTurnBody,
@@ -12,6 +11,7 @@ import type {
   SetGoldenCheckpointBody,
   SetGoldenTurnContentBody
 } from "../types/golden-conversations";
+import { V1GoldenConversations } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -32,43 +32,32 @@ import { BaseResource } from "./base-resource";
  * your HTTP timeout accordingly (a tool-augmented turn can exceed 30s).
  */
 export class GoldenConversationsResource extends BaseResource {
+  /** The generated v1 client this resource delegates to — the one implementation of each call. */
+  private readonly v1 = new V1GoldenConversations(this.http);
+
   /** Create an empty DRAFT conversation bound to one agent+deployment pair. */
   async create(body: CreateGoldenConversationBody): Promise<GoldenConversation> {
-    return this.http.request<GoldenConversation>("POST", "/prompt-eval/golden-conversations", {
-      body
-    });
+    return this.v1.goldenConversationCreate(body);
   }
 
   /** The org's golden conversations, newest first. */
   async list(params?: ListGoldenConversationsParams): Promise<GoldenConversation[]> {
-    return this.http.request<GoldenConversation[]>("GET", "/prompt-eval/golden-conversations", {
-      query: params?.agentId === undefined ? {} : { agentId: params.agentId }
-    });
+    return this.v1.goldenConversationList(params);
   }
 
   /** One conversation with its full turn list, ordered by index. */
   async get(conversationId: string): Promise<GoldenConversationDetail> {
-    return this.http.request<GoldenConversationDetail>(
-      "GET",
-      `/prompt-eval/golden-conversations/${encodeURIComponent(conversationId)}`
-    );
+    return this.v1.goldenConversationGet(conversationId);
   }
 
   /** Hard-delete a conversation; its turns cascade. */
   async delete(conversationId: string): Promise<DeleteGoldenConversationResult> {
-    return this.http.request<DeleteGoldenConversationResult>(
-      "DELETE",
-      `/prompt-eval/golden-conversations/${encodeURIComponent(conversationId)}`
-    );
+    return this.v1.goldenConversationDelete(conversationId);
   }
 
   /** Append a USER turn. Clears any pending candidate (it is stale now). */
   async addUserTurn(conversationId: string, body: AddGoldenUserTurnBody): Promise<GoldenTurn> {
-    return this.http.request<GoldenTurn>(
-      "POST",
-      `/prompt-eval/golden-conversations/${encodeURIComponent(conversationId)}/turns/user`,
-      { body }
-    );
+    return this.v1.goldenConversationAddUserTurn(conversationId, body);
   }
 
   /**
@@ -76,12 +65,7 @@ export class GoldenConversationsResource extends BaseResource {
    * again regenerates in a NEW session — no state carries over.
    */
   async generate(conversationId: string): Promise<GenerateGoldenCandidateResult> {
-    return this.http.request<GenerateGoldenCandidateResult>(
-      "POST",
-      `/prompt-eval/golden-conversations/${encodeURIComponent(conversationId)}/generate`,
-      // Runs the real agent over the replayed conversation before it answers.
-      { timeoutMs: LONG_RUNNING_TIMEOUT_MS }
-    );
+    return this.v1.goldenConversationGenerate(conversationId);
   }
 
   /**
@@ -89,11 +73,7 @@ export class GoldenConversationsResource extends BaseResource {
    * default). With `content`, your text is stored and the turn flagged edited.
    */
   async accept(conversationId: string, body?: AcceptGoldenCandidateBody): Promise<GoldenTurn> {
-    return this.http.request<GoldenTurn>(
-      "POST",
-      `/prompt-eval/golden-conversations/${encodeURIComponent(conversationId)}/accept`,
-      body === undefined || body.content === undefined ? {} : { body }
-    );
+    return this.v1.goldenConversationAccept(conversationId, body);
   }
 
   /** Replace an existing AGENT turn's golden content (flags it edited). */
@@ -102,11 +82,7 @@ export class GoldenConversationsResource extends BaseResource {
     index: number,
     body: SetGoldenTurnContentBody
   ): Promise<GoldenTurn> {
-    return this.http.request<GoldenTurn>(
-      "PUT",
-      `/prompt-eval/golden-conversations/${encodeURIComponent(conversationId)}/turns/${index}/content`,
-      { body }
-    );
+    return this.v1.goldenConversationSetTurnContent(conversationId, index, body);
   }
 
   /** Toggle an AGENT turn's checkpoint flag; optionally attach criteria. */
@@ -115,18 +91,11 @@ export class GoldenConversationsResource extends BaseResource {
     index: number,
     body: SetGoldenCheckpointBody
   ): Promise<GoldenTurn> {
-    return this.http.request<GoldenTurn>(
-      "PUT",
-      `/prompt-eval/golden-conversations/${encodeURIComponent(conversationId)}/turns/${index}/checkpoint`,
-      { body }
-    );
+    return this.v1.goldenConversationSetCheckpoint(conversationId, index, body);
   }
 
   /** DRAFT → READY. Requires at least one checkpoint. */
   async ready(conversationId: string): Promise<GoldenConversation> {
-    return this.http.request<GoldenConversation>(
-      "POST",
-      `/prompt-eval/golden-conversations/${encodeURIComponent(conversationId)}/ready`
-    );
+    return this.v1.goldenConversationReady(conversationId);
   }
 }

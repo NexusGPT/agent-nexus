@@ -4,6 +4,7 @@ Examples:
   $ nexus agent update 11111111-1111-4111-8111-111111111111 --role "Senior Assistant"
   $ echo "You are helpful" | nexus agent update 11111111-1111-4111-8111-111111111111 --prompt -
   $ nexus agent update 11111111-1111-4111-8111-111111111111 --prompt ./prompt.md --no-publish
+  $ nexus agent update 11111111-1111-4111-8111-111111111111 --inbound-call-prompt ./inbound.md --outbound-call-prompt ./outbound.md
   $ nexus agent update 11111111-1111-4111-8111-111111111111 --model-name gpt-4o --model-provider OPEN_AI
   $ nexus agent update 11111111-1111-4111-8111-111111111111 --body '{"shortBio":"Handles refunds"}'
 
@@ -34,6 +35,15 @@ Notes:
   one. That AUTO row is the undo — it holds the prompt you just replaced, so
   rolling back means publishing IT, not the CHECKPOINT above it. The first
   --prompt on an agent that never had one writes a single row.
+  A CALL RUNS ON TWO PROMPTS: --prompt, PLUS THE ONE FOR ITS DIRECTION.
+  --inbound-call-prompt is added on the calls the agent RECEIVES and
+  --outbound-call-prompt on the calls it PLACES, phone and web voice alike (a web
+  call is inbound: the visitor started it). Every other channel runs --prompt
+  alone. The agent is always told who called whom, so write what to DO, not
+  which way the call goes.
+  THE THREE ARE ONE VERSION. Each flag writes a checkpoint and publishes exactly
+  as --prompt does, --no-publish included. A prompt you leave out is kept as it
+  was. Pass "" to remove a call prompt: --inbound-call-prompt "".
   ONE MODEL FLAG MERGES, BOTH REPLACE. --model-name or --model-provider alone is
   merged into the stored modelConfig, keeping temperature and reasoningLevel
   (a change of provider clears reasoningLevel); sending both replaces the whole

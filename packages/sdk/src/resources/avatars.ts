@@ -1,4 +1,5 @@
 import type { ListRunwayAvatarsResponse } from "../types/avatars";
+import { V1Avatars } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -19,6 +20,8 @@ import { BaseResource } from "./base-resource";
  * `client.vault`.
  */
 export class AvatarsResource extends BaseResource {
+  private readonly v1 = new V1Avatars(this.http);
+
   /**
    * List the Runway avatars the organization can show a call with.
    *
@@ -37,6 +40,6 @@ export class AvatarsResource extends BaseResource {
    * @throws {NexusApiError} 502 `HTTP_502` when Runway did not return the list.
    */
   async listRunway(): Promise<ListRunwayAvatarsResponse> {
-    return this.http.request<ListRunwayAvatarsResponse>("GET", `/avatars/runway`);
+    return this.v1.avatarRunwayList();
   }
 }

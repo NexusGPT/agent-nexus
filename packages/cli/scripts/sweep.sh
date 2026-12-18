@@ -4,11 +4,13 @@
 # Two roles:
 #   1. Underlay for the /pinguin skill — produces structured results so the
 #      agent loop can focus on interpretation.
-#   2. CI gate — the `cli-sweep` job of .github/workflows/pr-checks.yml. Runs
-#      against staging on every PR affecting the CLI's package graph. The
-#      --strict flag promotes WARN to FAIL so the JSON contract is treated as
-#      load-bearing. Whether that context GATES is not asserted here; see
-#      "Does this gate?" below.
+#   2. CI gate — `scripts/hermetic-sweep/run.sh`, the `cli-sweep` job of
+#      .github/workflows/pr-checks.yml, runs it against a mock of the CLI's own
+#      contract on every PR affecting the CLI's package graph, and
+#      .github/workflows/cli-sweep-live.yml runs it against the deployed staging
+#      API on a schedule. The --strict flag promotes WARN to FAIL so the JSON
+#      contract is treated as load-bearing. Whether a context GATES is not
+#      asserted here; see "Does this gate?" below.
 #
 # Usage:
 #   ./sweep.sh                       # text output, default profile
@@ -494,8 +496,14 @@ if [[ -z "$BINARY_VERSION" ]]; then
   exit 3
 fi
 
-NPM_LATEST=$(curl -fsSL https://registry.npmjs.org/@agent-nexus/cli/latest 2>/dev/null \
-  | python3 -c "import json,sys;print(json.load(sys.stdin)['version'])" 2>/dev/null || echo "?")
+# The registry is a live service, so the hermetic run (`scripts/hermetic-sweep/run.sh`) skips the
+# comparison it only decorates the header with.
+if [[ "${NEXUS_SWEEP_HERMETIC:-}" == "1" ]]; then
+  NPM_LATEST="?"
+else
+  NPM_LATEST=$(curl -fsSL https://registry.npmjs.org/@agent-nexus/cli/latest 2>/dev/null \
+    | python3 -c "import json,sys;print(json.load(sys.stdin)['version'])" 2>/dev/null || echo "?")
+fi
 
 DRIFT_NOTE=""
 if [[ "$BINARY_VERSION" != "$NPM_LATEST" && "$NPM_LATEST" != "?" ]]; then

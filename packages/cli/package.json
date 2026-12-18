@@ -58,6 +58,7 @@
   "devDependencies": {
     "@agent-nexus/sdk": "workspace:*",
     "@nexus/vibe-app-vendoring": "workspace:*",
+    "@stoplight/prism-cli": "^5.16.0",
     "@types/node": "24.6.2",
     "jszip": "^3.10.1",
     "tsup": "^8.5.0",

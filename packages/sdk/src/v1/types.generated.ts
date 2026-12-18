@@ -5725,6 +5725,12 @@ export type CatalogModelListResponse = {
     modality: "SPEECH";
     protocol: "GEMINI_SPEECH";
   };
+  voice: {
+    provider: "openai" | "gemini" | "gpt-live";
+    voicesPath: string;
+    web: boolean;
+    phone: boolean;
+  } | null;
 }[];
 
 /** `CatalogModelGet` — path parameters. */
@@ -5997,6 +6003,12 @@ export type CatalogModelGetResponse = {
     modality: "SPEECH";
     protocol: "GEMINI_SPEECH";
   };
+  voice: {
+    provider: "openai" | "gemini" | "gpt-live";
+    voicesPath: string;
+    web: boolean;
+    phone: boolean;
+  } | null;
 };
 
 /** `PermissionsListResourceAccess` — path parameters. */

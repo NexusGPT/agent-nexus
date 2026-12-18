@@ -5,6 +5,7 @@ import type {
   UpdateAgentToolBody
 } from "../types/agent-tools";
 import type { DeleteResponse } from "../types/common";
+import { V1AgentTools } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -18,6 +19,11 @@ import { BaseResource } from "./base-resource";
  * `client.tools.search()` and `client.tools.get()`.
  */
 export class AgentToolsResource extends BaseResource {
+  // `create` and `update` stay hand-written: their bodies type `agentInputSchema` as `unknown`,
+  // which the generated body (an object, or null on update) refuses, so routing them through it
+  // would break callers that pass a schema the type cannot see into.
+  private readonly v1 = new V1AgentTools(this.http);
+
   /**
    * List all tool configurations for an agent.
    *
@@ -25,7 +31,7 @@ export class AgentToolsResource extends BaseResource {
    * @returns Array of tool configurations.
    */
   async list(agentId: string): Promise<AgentToolConfig[]> {
-    return this.http.request<AgentToolConfig[]>("GET", `/agents/${agentId}/tools`);
+    return this.v1.toolList(agentId);
   }
 
   /**
@@ -36,7 +42,7 @@ export class AgentToolsResource extends BaseResource {
    * @returns Tool configuration detail.
    */
   async get(agentId: string, toolId: string): Promise<AgentToolConfig> {
-    return this.http.request<AgentToolConfig>("GET", `/agents/${agentId}/tools/${toolId}`);
+    return this.v1.toolGet(agentId, toolId);
   }
 
   /**
@@ -76,7 +82,7 @@ export class AgentToolsResource extends BaseResource {
    * @returns Confirmation with the deleted tool config's ID.
    */
   async delete(agentId: string, toolId: string): Promise<DeleteResponse> {
-    return this.http.request<DeleteResponse>("DELETE", `/agents/${agentId}/tools/${toolId}`);
+    return this.v1.toolDelete(agentId, toolId);
   }
 
   /**
@@ -98,10 +104,6 @@ export class AgentToolsResource extends BaseResource {
    * ```
    */
   async attachCollection(agentId: string, body: AttachCollectionBody): Promise<AgentToolConfig> {
-    return this.http.request<AgentToolConfig>(
-      "POST",
-      `/agents/${agentId}/tools/attach-collection`,
-      { body }
-    );
+    return this.v1.toolAttachCollection(agentId, body);
   }
 }

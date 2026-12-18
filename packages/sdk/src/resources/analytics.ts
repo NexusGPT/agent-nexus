@@ -5,6 +5,7 @@ import type {
   ListFeedbackParams
 } from "../types/analytics";
 import type { PageResponse } from "../types/common";
+import { V1Analytics } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /** Result of an ad-hoc analytics query. `error` is set for query-level failures. */
@@ -45,6 +46,11 @@ export interface AnalyticsStructuredQueryResult extends AnalyticsQueryResult {
 }
 
 export class AnalyticsResource extends BaseResource {
+  // `getOverview`, `listFeedback` and `queryStructured` stay hand-written: their params type
+  // `timePeriod` and `view` as `string`, which the generated enums refuse, and `exportCsv`
+  // returns the raw CSV text.
+  private readonly v1 = new V1Analytics(this.http);
+
   /** Headline conversation, message, user and cost metrics for a time window. */
   async getOverview(params?: AnalyticsOverviewParams): Promise<AnalyticsOverview> {
     return this.http.request<AnalyticsOverview>("GET", "/analytics/overview", {
@@ -73,7 +79,7 @@ export class AnalyticsResource extends BaseResource {
 
   /** Run a single read-only SQL query over the curated, org-scoped analytics views. */
   async query(params: { query: string }): Promise<AnalyticsQueryResult> {
-    return this.http.request<AnalyticsQueryResult>("POST", "/analytics/query", { body: params });
+    return this.v1.analyticsQuery(params);
   }
 
   /**

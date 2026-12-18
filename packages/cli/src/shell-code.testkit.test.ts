@@ -5,16 +5,22 @@
  * The predicate is restated rather than imported because the public mirror
  * ships every `packages/cli/src/` file and strips `@nexus/types-testing`. A spec is not
  * shipped, so it may import the shared predicate, and it holds the copy EQUAL
- * to it so the two cannot drift.
+ * to it so the two cannot drift. The reader itself is restated for the same reason: the
+ * workflow readers in `@nexus/types-testing` carry their own `shellCode`, and the last block
+ * holds this copy EQUAL to it over every script in this package.
  *
  * Every `shellCode` arm that blanks a carrier is paired with a control the same
  * shape keeps, because a reader that blanked everything would pass the refusals.
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { isHashCommentLine } from "@nexus/types-testing/hash-comments";
+import {
+  atStatement as sharedAtStatement,
+  shellCode as sharedShellCode
+} from "@nexus/types-testing/shell-code";
 import { describe, expect, it } from "vitest";
 
 import { isShellCommentLine, shellCode } from "./shell-code.testkit";
@@ -190,5 +196,35 @@ describe("a statement pin reads shellCode, so no carrier that starts a line sati
     expect(script).toContain(PINNED);
     expect(pinned.test(script)).toBe(!anchored);
     expect(pinned.test(shellCode(script))).toBe(false);
+  });
+});
+
+describe("the testkit's reader is the shared one", () => {
+  const scripts = readdirSync(SCRIPTS).filter((name) => name.endsWith(".sh"));
+
+  it("projects every script in this package exactly as `@nexus/types-testing/shell-code` does", () => {
+    // The floor: an emptied directory would make the loop below vacuous.
+    expect(scripts.length).toBeGreaterThan(1);
+    for (const script of scripts) {
+      const text = readFileSync(join(SCRIPTS, script), "utf8");
+      expect(shellCode(text), script).toBe(sharedShellCode(text));
+    }
+  });
+
+  it("is a projection that does work, so the agreement above is over something", () => {
+    // CONTROL: a reader returning its input unchanged would agree with any copy of itself.
+    const changed = scripts.filter((script) => {
+      const text = readFileSync(join(SCRIPTS, script), "utf8");
+      return shellCode(text) !== text;
+    });
+    expect(changed.length).toBeGreaterThan(0);
+  });
+
+  it("anchors a statement exactly as the shared `atStatement` does", () => {
+    for (const statement of [/if is_policy_refusal/, /x/m, /y/gi]) {
+      const ours = atStatement(statement);
+      const shared = sharedAtStatement(statement);
+      expect([ours.source, ours.flags]).toEqual([shared.source, shared.flags]);
+    }
   });
 });

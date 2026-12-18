@@ -1,3 +1,4 @@
+import { V1Docs } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 export interface SearchDocsParams {
@@ -19,7 +20,9 @@ export interface SearchDocsResponse {
 }
 
 export class DocsResource extends BaseResource {
+  private readonly v1 = new V1Docs(this.http);
+
   async search(params: SearchDocsParams): Promise<SearchDocsResponse> {
-    return this.http.request<SearchDocsResponse>("POST", "/docs/search", { body: params });
+    return this.v1.docsSearch(params);
   }
 }

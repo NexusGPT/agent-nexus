@@ -5,6 +5,7 @@ import type {
   ExportCueTranscriptsParams,
   ListCueConversationsParams
 } from "../types/cue-transcripts";
+import { V1CueTranscripts } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -14,6 +15,8 @@ import { BaseResource } from "./base-resource";
  * Read-only. The API surface behind it carries one scope, `cue_transcripts:read`.
  */
 export class CueTranscriptsResource extends BaseResource {
+  private readonly v1 = new V1CueTranscripts(this.http);
+
   /**
    * The discovery list: which conversations exist in a date window and how big
    * each one is, with no transcript content.
@@ -25,9 +28,7 @@ export class CueTranscriptsResource extends BaseResource {
   async listConversations(
     params?: ListCueConversationsParams
   ): Promise<PageResponse<CueConversationSummary>> {
-    return this.http.requestPage<CueConversationSummary>("GET", "/cue/conversations", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.cueTranscriptsListConversations(params);
   }
 
   /**
@@ -36,10 +37,7 @@ export class CueTranscriptsResource extends BaseResource {
    * id that spawned it.
    */
   async getTranscript(conversationId: string): Promise<CueTranscriptDocument> {
-    return this.http.request<CueTranscriptDocument>(
-      "GET",
-      `/cue/conversations/${conversationId}/transcript`
-    );
+    return this.v1.cueTranscriptsGetTranscript(conversationId);
   }
 
   /**

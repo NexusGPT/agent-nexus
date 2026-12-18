@@ -840,33 +840,14 @@ It must stay in `pr-checks.yml` rather than move to a workflow of its own: a wor
 When it runs, it:
 
 1. Builds the CLI from PR sources (not npm)
-2. Authenticates against staging with a CI service profile
-3. Invokes `packages/cli/scripts/sweep.sh --profile ci --strict`
-4. Fails the PR on any FAIL or WARN
+2. Builds one OpenAPI document from this tree's own public v1 and vibe contracts (`scripts/cli-contract-document.ts` at the repository root) and serves it with Prism, a mock that answers each request with a response its schema allows and refuses with 422 any request the contract does not allow
+3. Logs in against that mock with a placeholder key under a throwaway `HOME`, and invokes `scripts/sweep.sh --profile ci --strict`
+4. Runs the id-threaded sweep (`scripts/id-thread-sweep.ts`) against the same mock: every read that needs an id is fed one its list command returned, so a list response whose id type the read route refuses fails by leaf
+5. Fails the PR on any FAIL or WARN in either
 
-The sweep is read-only — it never invokes mutation verbs against staging. The `--strict` flag promotes WARN to FAIL so the `--json` contract is treated as load-bearing customer-facing behaviour.
+`scripts/hermetic-sweep/run.sh` is all five steps; run it from `packages/cli` after `pnpm build` to reproduce the CI verdict exactly. It calls no live service: a check on a pull request or in the merge queue must be a function of the change alone, and this one used to read the deployed staging API, where another session's webhook runs once turned unrelated pull requests red.
 
-**Runbook — provisioning `NEXUS_STAGING_API_KEY`:**
-
-The CI workflow needs a staging API key in repo secrets. Provision it like so:
-
-1. Create a dedicated CI service org or use an existing read-only-scoped profile on staging
-2. Generate an API key from that profile's settings
-3. Add it to GitHub repo secrets as `NEXUS_STAGING_API_KEY` (Settings → Secrets and variables → Actions)
-4. Promote `CLI: Sweep` to a required check on `staging` and `main` branch protection rules
-
-Until the secret is in place, the workflow fails at the "Authenticate against staging" step with a clear message — the job is intentionally advisory (not required) until provisioned.
-
-**Steps 1–3 are done and step 4 is not.** The secret is provisioned (the sweep authenticates and runs its leaves), so the promotion is now due — and it is a branch-protection edit, which needs repo admin. Two things to confirm first, because arming a context carelessly makes PRs unmergeable with nothing red to point at:
-
-- **Every open PR must already carry the row.** It does: a PR that touches no CLI file still reports `CLI: Sweep` as `skipping`, because the job-level `if:` skips the job rather than a `paths:` filter skipping the workflow. That is the entire reason this job lives in `pr-checks.yml`.
-- **It must be reliably green when it does run.** It was red on every CLI-touching PR until the sweep learned to SKIP a declared feature opt-out; confirm that fix is on `staging`, not merely merged into a cluster, before arming.
-
-Ask the live system rather than this page — the declaration and the arming are different facts and only one of them is in this repository:
-
-```bash
-pnpm dlx tsx scripts/required-contexts.ts --reconcile   # needs repo admin
-```
+**The live sweep still runs, on a schedule.** `.github/workflows/cli-sweep-live.yml` sweeps the deployed staging API every six hours, with the id-threaded sweep, under the `NEXUS_STAGING_API_KEY` secret, and files an incident issue when it fails. It is never a required context and never runs on a pull request. The two sections below — declared skips and pending-deploy routes — are about that live run.
 
 ### A SKIP is a coverage loss, and it has to be declared
 

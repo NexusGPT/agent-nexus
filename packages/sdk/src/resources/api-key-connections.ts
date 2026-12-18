@@ -1,7 +1,10 @@
 import type { ApiKeyConnection, CreateApiKeyConnectionBody } from "../types/api-key-connections";
+import { V1ApiKeyConnections } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 export class ApiKeyConnectionsResource extends BaseResource {
+  private readonly v1 = new V1ApiKeyConnections(this.http);
+
   /**
    * Create an API key connection (e.g. a SLACK_BOT bot token).
    *
@@ -10,6 +13,6 @@ export class ApiKeyConnectionsResource extends BaseResource {
    * creating a deployment.
    */
   async create(body: CreateApiKeyConnectionBody): Promise<ApiKeyConnection> {
-    return this.http.request<ApiKeyConnection>("POST", "/api-key-connections", { body });
+    return this.v1.apiKeyConnectionCreate(body);
   }
 }

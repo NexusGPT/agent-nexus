@@ -5,8 +5,37 @@ import {
   type AccessCardsResource,
   AccessCardsResource as AccessCardsResourceImpl
 } from "../resources/access-cards";
+import {
+  type AgentCollectionsResource,
+  AgentCollectionsResource as AgentCollectionsResourceImpl
+} from "../resources/agent-collections";
+import {
+  type AgentSkillsResource,
+  AgentSkillsResource as AgentSkillsResourceImpl
+} from "../resources/agent-skills";
+import {
+  type AgentToolsResource,
+  AgentToolsResource as AgentToolsResourceImpl
+} from "../resources/agent-tools";
+import {
+  type AnalyticsResource,
+  AnalyticsResource as AnalyticsResourceImpl
+} from "../resources/analytics";
+import {
+  type ApiKeyConnectionsResource,
+  ApiKeyConnectionsResource as ApiKeyConnectionsResourceImpl
+} from "../resources/api-key-connections";
 import { type AssetsResource, AssetsResource as AssetsResourceImpl } from "../resources/assets";
+import { type AvatarsResource, AvatarsResource as AvatarsResourceImpl } from "../resources/avatars";
 import { ChatResource } from "../resources/chat";
+import {
+  type CredentialsResource,
+  CredentialsResource as CredentialsResourceImpl
+} from "../resources/credentials";
+import {
+  type CueTranscriptsResource,
+  CueTranscriptsResource as CueTranscriptsResourceImpl
+} from "../resources/cue-transcripts";
 import {
   type CustomModelsResource,
   CustomModelsResource as CustomModelsResourceImpl
@@ -19,6 +48,7 @@ import {
   type DeploymentFoldersResource,
   DeploymentFoldersResource as DeploymentFoldersResourceImpl
 } from "../resources/deployment-folders";
+import { type DocsResource, DocsResource as DocsResourceImpl } from "../resources/docs";
 import {
   type DocumentTemplateFoldersResource,
   DocumentTemplateFoldersResource as DocumentTemplateFoldersResourceImpl
@@ -52,25 +82,50 @@ import {
   SkillFoldersResource as SkillFoldersResourceImpl
 } from "../resources/skill-folders";
 import { type TicketsResource, TicketsResource as TicketsResourceImpl } from "../resources/tickets";
+import { type TracingResource, TracingResource as TracingResourceImpl } from "../resources/tracing";
 import {
   type UserGroupsResource,
   UserGroupsResource as UserGroupsResourceImpl
 } from "../resources/user-groups";
+import {
+  type VersionsResource,
+  VersionsResource as VersionsResourceImpl
+} from "../resources/versions";
 import type { Equals, Expect } from "../v1-contract-equality";
 import {
   type V1AccessCards,
   V1AccessCards as V1AccessCardsImpl,
+  type V1AgentCollections,
+  V1AgentCollections as V1AgentCollectionsImpl,
   type V1AgentFolders,
   V1AgentFolders as V1AgentFoldersImpl,
+  type V1AgentSkills,
+  V1AgentSkills as V1AgentSkillsImpl,
+  type V1AgentTools,
+  V1AgentTools as V1AgentToolsImpl,
+  type V1AgentVersions,
+  V1AgentVersions as V1AgentVersionsImpl,
+  type V1Analytics,
+  V1Analytics as V1AnalyticsImpl,
   V1Api,
+  type V1ApiKeyConnections,
+  V1ApiKeyConnections as V1ApiKeyConnectionsImpl,
   type V1Assets,
   V1Assets as V1AssetsImpl,
+  type V1Avatars,
+  V1Avatars as V1AvatarsImpl,
+  type V1Credentials,
+  V1Credentials as V1CredentialsImpl,
+  type V1CueTranscripts,
+  V1CueTranscripts as V1CueTranscriptsImpl,
   type V1Customers,
   V1Customers as V1CustomersImpl,
   type V1CustomModels,
   V1CustomModels as V1CustomModelsImpl,
   type V1DeploymentFolders,
   V1DeploymentFolders as V1DeploymentFoldersImpl,
+  type V1Docs,
+  V1Docs as V1DocsImpl,
   type V1DocumentTemplateFolders,
   V1DocumentTemplateFolders as V1DocumentTemplateFoldersImpl,
   type V1GoldenConversations,
@@ -93,6 +148,8 @@ import {
   V1SkillFolders as V1SkillFoldersImpl,
   type V1Tickets,
   V1Tickets as V1TicketsImpl,
+  type V1Tracing,
+  V1Tracing as V1TracingImpl,
   type V1UserGroups,
   V1UserGroups as V1UserGroupsImpl
 } from "./resources.generated";
@@ -118,6 +175,14 @@ import {
  * | `promptEvalRuns` | create, preview, reads and an abort |
  * | `models`, `me`, `knownIssues` | reads; `knownIssues` adapts its one argument |
  * | `htmlMessageTemplates` | reads, delete, render and fill — `create`/`update` stay hand-written |
+ * | `agentCollections`, `avatars`, `apiKeyConnections`, `docs` | small reads and writes |
+ * | `cueTranscripts` | a paged list and a read — `export` stays hand-written (raw CSV) |
+ * | `versions` | a paged list, CRUD, restore and publish |
+ * | `credentials` | a paged list, connect, status, CRUD — `waitForConnection` composes them |
+ * | `tracing` | paged lists, reads, analytics with an array query, exports |
+ * | `agentTools` | reads, delete, attachCollection — `create`/`update` stay hand-written |
+ * | `agentSkills` | reads, update, delete, the ZIP upload — `create` stays hand-written |
+ * | `analytics` | `query` — the overview, feedback and structured reads stay hand-written |
  * | `phoneNumbers` | a paged list (`PageResponse<T>`), a bounded search, CRUD |
  * | `assets` | a multipart file upload, get, delete, and a paged list |
  *
@@ -529,6 +594,127 @@ export type HtmlMessageTemplatesParity = [
   Expect<
     Equals<HtmlMessageTemplatesResource["fill"], V1HtmlMessageTemplates["htmlMessageTemplateFill"]>
   >
+];
+
+// ─── agentCollections, avatars, cueTranscripts, versions, apiKeyConnections, docs,
+// credentials, tracing ──────────────────────────────────────────────────────
+//
+// Each DIVERGENCE below is a method whose generated type differs from the hand-written
+// one — an optional body the generated method makes optional too, or a params/result
+// type the contract spells as a wider union — and whose hand-written calls all still
+// compile against it.
+
+export type AgentCollectionsParity = [
+  Expect<Equals<AgentCollectionsResource["list"], V1AgentCollections["agentCollectionList"]>>,
+  Expect<Equals<AgentCollectionsResource["attach"], V1AgentCollections["agentCollectionAttach"]>>,
+  Expect<Equals<AgentCollectionsResource["detach"], V1AgentCollections["agentCollectionDetach"]>>
+];
+
+export type AvatarsParity = [
+  Expect<Equals<AvatarsResource["listRunway"], V1Avatars["avatarRunwayList"]>>
+];
+
+export type CueTranscriptsParity = [
+  Expect<
+    Equals<
+      CueTranscriptsResource["listConversations"],
+      V1CueTranscripts["cueTranscriptsListConversations"]
+    >
+  >,
+  Expect<
+    Equals<CueTranscriptsResource["getTranscript"], V1CueTranscripts["cueTranscriptsGetTranscript"]>
+  >
+];
+
+export type VersionsParity = [
+  Expect<Equals<VersionsResource["list"], V1AgentVersions["versionList"]>>,
+  Expect<Equals<VersionsResource["get"], V1AgentVersions["versionGet"]>>,
+  Expect<Equals<VersionsResource["createCheckpoint"], V1AgentVersions["versionCreateCheckpoint"]>>,
+  Expect<Equals<Equals<VersionsResource["update"], V1AgentVersions["versionUpdate"]>, false>>,
+  Expect<CallerSafe<VersionsResource["update"], V1AgentVersions["versionUpdate"]>>,
+  Expect<Equals<VersionsResource["delete"], V1AgentVersions["versionDelete"]>>,
+  Expect<Equals<VersionsResource["restore"], V1AgentVersions["versionRestore"]>>,
+  Expect<Equals<VersionsResource["publish"], V1AgentVersions["versionPublish"]>>
+];
+
+export type ApiKeyConnectionsParity = [
+  Expect<Equals<ApiKeyConnectionsResource["create"], V1ApiKeyConnections["apiKeyConnectionCreate"]>>
+];
+
+export type DocsParity = [Expect<Equals<DocsResource["search"], V1Docs["docsSearch"]>>];
+
+export type CredentialsParity = [
+  Expect<Equals<CredentialsResource["list"], V1Credentials["credentialList"]>>,
+  Expect<Equals<CredentialsResource["connect"], V1Credentials["credentialConnect"]>>,
+  Expect<Equals<CredentialsResource["connectStatus"], V1Credentials["credentialConnectStatus"]>>,
+  Expect<Equals<CredentialsResource["get"], V1Credentials["credentialGet"]>>,
+  Expect<Equals<Equals<CredentialsResource["update"], V1Credentials["credentialUpdate"]>, false>>,
+  Expect<CallerSafe<CredentialsResource["update"], V1Credentials["credentialUpdate"]>>,
+  Expect<Equals<CredentialsResource["delete"], V1Credentials["credentialDelete"]>>
+];
+
+export type TracingParity = [
+  Expect<Equals<Equals<TracingResource["listTraces"], V1Tracing["tracingListTraces"]>, false>>,
+  Expect<CallerSafe<TracingResource["listTraces"], V1Tracing["tracingListTraces"]>>,
+  Expect<Equals<TracingResource["getTrace"], V1Tracing["tracingGetTrace"]>>,
+  Expect<Equals<TracingResource["deleteTrace"], V1Tracing["tracingDeleteTrace"]>>,
+  Expect<
+    Equals<Equals<TracingResource["listGenerations"], V1Tracing["tracingListGenerations"]>, false>
+  >,
+  Expect<CallerSafe<TracingResource["listGenerations"], V1Tracing["tracingListGenerations"]>>,
+  Expect<Equals<TracingResource["getGeneration"], V1Tracing["tracingGetGeneration"]>>,
+  Expect<Equals<TracingResource["listModels"], V1Tracing["tracingListModels"]>>,
+  Expect<Equals<TracingResource["getSummary"], V1Tracing["tracingAnalyticsSummary"]>>,
+  Expect<
+    Equals<
+      Equals<TracingResource["getCostBreakdown"], V1Tracing["tracingAnalyticsCostBreakdown"]>,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<TracingResource["getCostBreakdown"], V1Tracing["tracingAnalyticsCostBreakdown"]>
+  >,
+  Expect<Equals<TracingResource["getTimeline"], V1Tracing["tracingAnalyticsTimeline"]>>,
+  Expect<Equals<TracingResource["exportTrace"], V1Tracing["tracingExportTrace"]>>,
+  Expect<Equals<TracingResource["bulkExport"], V1Tracing["tracingExportBulk"]>>
+];
+
+// ─── agentTools, agentSkills, analytics — the delegable half ────────────────
+//
+// The methods with no row stay hand-written (each resource says why at its `v1` field):
+// their hand-written parameters are wider than the contract's, so the generated method
+// would refuse calls customers already make.
+
+export type AgentToolsParity = [
+  Expect<Equals<Equals<AgentToolsResource["list"], V1AgentTools["toolList"]>, false>>,
+  Expect<CallerSafe<AgentToolsResource["list"], V1AgentTools["toolList"]>>,
+  Expect<Equals<Equals<AgentToolsResource["get"], V1AgentTools["toolGet"]>, false>>,
+  Expect<CallerSafe<AgentToolsResource["get"], V1AgentTools["toolGet"]>>,
+  Expect<Equals<AgentToolsResource["delete"], V1AgentTools["toolDelete"]>>,
+  Expect<
+    Equals<
+      Equals<AgentToolsResource["attachCollection"], V1AgentTools["toolAttachCollection"]>,
+      false
+    >
+  >,
+  Expect<CallerSafe<AgentToolsResource["attachCollection"], V1AgentTools["toolAttachCollection"]>>
+];
+
+export type AgentSkillsParity = [
+  Expect<Equals<AgentSkillsResource["list"], V1AgentSkills["agentSkillList"]>>,
+  Expect<Equals<AgentSkillsResource["get"], V1AgentSkills["agentSkillGet"]>>,
+  Expect<Equals<Equals<AgentSkillsResource["update"], V1AgentSkills["agentSkillUpdate"]>, false>>,
+  Expect<CallerSafe<AgentSkillsResource["update"], V1AgentSkills["agentSkillUpdate"]>>,
+  Expect<Equals<AgentSkillsResource["delete"], V1AgentSkills["agentSkillDelete"]>>,
+  Expect<
+    Equals<Equals<AgentSkillsResource["uploadZip"], V1AgentSkills["agentSkillUpload"]>, false>
+  >,
+  Expect<CallerSafe<AgentSkillsResource["uploadZip"], V1AgentSkills["agentSkillUpload"]>>,
+  Expect<Equals<AgentSkillsResource["getDownloadUrl"], V1AgentSkills["agentSkillDownloadUrl"]>>
+];
+
+export type AnalyticsParity = [
+  Expect<Equals<AnalyticsResource["query"], V1Analytics["analyticsQuery"]>>
 ];
 
 // ─── The arm that must NOT compile — proof the checks above can bite ────────
@@ -1014,6 +1200,233 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("POST", "/html-message-templates/t-1/fill", '{"context":"c"}')
     ]);
     expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("agentCollections, avatars, apiKeyConnections, docs: same requests", async () => {
+    const hand = recordingHttp({});
+    const gen = recordingHttp({});
+    const body = { collectionIds: ["c-1"] };
+    const key = { service: "TELEGRAM" as const, credentials: { token: "t" } };
+
+    await new AgentCollectionsResourceImpl(hand.http).list("a-1");
+    await new V1AgentCollectionsImpl(gen.http).agentCollectionList("a-1");
+    await new AgentCollectionsResourceImpl(hand.http).attach("a-1", body);
+    await new V1AgentCollectionsImpl(gen.http).agentCollectionAttach("a-1", body);
+    await new AgentCollectionsResourceImpl(hand.http).detach("a-1", body);
+    await new V1AgentCollectionsImpl(gen.http).agentCollectionDetach("a-1", body);
+    await new AvatarsResourceImpl(hand.http).listRunway();
+    await new V1AvatarsImpl(gen.http).avatarRunwayList();
+    await new ApiKeyConnectionsResourceImpl(hand.http).create(key);
+    await new V1ApiKeyConnectionsImpl(gen.http).apiKeyConnectionCreate(key);
+    await new DocsResourceImpl(hand.http).search({ query: "q", limit: 2 });
+    await new V1DocsImpl(gen.http).docsSearch({ query: "q", limit: 2 });
+
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/agents/a-1/collections", null),
+      sentAs("POST", "/agents/a-1/collections", '{"collectionIds":["c-1"]}'),
+      sentAs("DELETE", "/agents/a-1/collections", '{"collectionIds":["c-1"]}'),
+      sentAs("GET", "/avatars/runway", null),
+      sentAs("POST", "/api-key-connections", '{"service":"TELEGRAM","credentials":{"token":"t"}}'),
+      sentAs("POST", "/docs/search", '{"query":"q","limit":2}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("cueTranscripts and versions: same requests", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const hc = new CueTranscriptsResourceImpl(hand.http);
+    const gc = new V1CueTranscriptsImpl(gen.http);
+    const hv = new VersionsResourceImpl(hand.http);
+    const gv = new V1AgentVersionsImpl(gen.http);
+
+    await hc.listConversations({ page: 2, limit: 1 });
+    await gc.cueTranscriptsListConversations({ page: 2, limit: 1 });
+    await hc.getTranscript("cv-1");
+    await gc.cueTranscriptsGetTranscript("cv-1");
+    await hv.list("a-1", { limit: 3 });
+    await gv.versionList("a-1", { limit: 3 });
+    await hv.get("a-1", "v-1");
+    await gv.versionGet("a-1", "v-1");
+    await hv.createCheckpoint("a-1", { name: "n" });
+    await gv.versionCreateCheckpoint("a-1", { name: "n" });
+    await hv.update("a-1", "v-1", { name: "m" });
+    await gv.versionUpdate("a-1", "v-1", { name: "m" });
+    await hv.delete("a-1", "v-1");
+    await gv.versionDelete("a-1", "v-1");
+    await hv.restore("a-1", "v-1");
+    await gv.versionRestore("a-1", "v-1");
+    await hv.publish("a-1", "v-1");
+    await gv.versionPublish("a-1", "v-1");
+
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/cue/conversations?page=2&limit=1", null),
+      sentAs("GET", "/cue/conversations/cv-1/transcript", null),
+      sentAs("GET", "/agents/a-1/versions?limit=3", null),
+      sentAs("GET", "/agents/a-1/versions/v-1", null),
+      sentAs("POST", "/agents/a-1/versions", '{"name":"n"}'),
+      sentAs("PATCH", "/agents/a-1/versions/v-1", '{"name":"m"}'),
+      sentAs("DELETE", "/agents/a-1/versions/v-1", null),
+      sentAs("POST", "/agents/a-1/versions/v-1/restore", null),
+      sentAs("POST", "/agents/a-1/versions/v-1/publish", null)
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("credentials: same requests", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new CredentialsResourceImpl(hand.http);
+    const g = new V1CredentialsImpl(gen.http);
+    const connect = { authType: "oauth" as const, service: "slack" };
+
+    await h.list({ search: "s", limit: 1 });
+    await g.credentialList({ search: "s", limit: 1 });
+    await h.connect(connect);
+    await g.credentialConnect(connect);
+    await h.connectStatus("hs-1");
+    await g.credentialConnectStatus("hs-1");
+    await h.get("cr-1");
+    await g.credentialGet("cr-1");
+    await h.update("cr-1", { name: "n" });
+    await g.credentialUpdate("cr-1", { name: "n" });
+    await h.delete("cr-1");
+    await g.credentialDelete("cr-1");
+
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/credentials?search=s&limit=1", null),
+      sentAs("POST", "/credentials/connect", '{"authType":"oauth","service":"slack"}'),
+      sentAs("GET", "/credentials/connect/hs-1", null),
+      sentAs("GET", "/credentials/cr-1", null),
+      sentAs("PATCH", "/credentials/cr-1", '{"name":"n"}'),
+      sentAs("DELETE", "/credentials/cr-1", null)
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("tracing: same requests, an array groupBy repeated on the query", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new TracingResourceImpl(hand.http);
+    const g = new V1TracingImpl(gen.http);
+    const groupBy: ("model" | "agent")[] = ["model", "agent"];
+
+    await h.listTraces({ status: "FAILED", limit: 1 });
+    await g.tracingListTraces({ status: "FAILED", limit: 1 });
+    await h.getTrace("t-1");
+    await g.tracingGetTrace("t-1");
+    await h.deleteTrace("t-1");
+    await g.tracingDeleteTrace("t-1");
+    await h.listGenerations({ traceId: "t-1" });
+    await g.tracingListGenerations({ traceId: "t-1" });
+    await h.getGeneration("g-1");
+    await g.tracingGetGeneration("g-1");
+    await h.listModels();
+    await g.tracingListModels();
+    await h.getSummary({ startDate: "2026-01-01" });
+    await g.tracingAnalyticsSummary({ startDate: "2026-01-01" });
+    await h.getCostBreakdown({ groupBy });
+    await g.tracingAnalyticsCostBreakdown({ groupBy });
+    await h.getTimeline({ granularity: "day" });
+    await g.tracingAnalyticsTimeline({ granularity: "day" });
+    await h.exportTrace("t-1", { format: "csv" });
+    await g.tracingExportTrace("t-1", { format: "csv" });
+    await h.bulkExport({ limit: 5 });
+    await g.tracingExportBulk({ limit: 5 });
+
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/tracing/traces?status=FAILED&limit=1", null),
+      sentAs("GET", "/tracing/traces/t-1", null),
+      sentAs("DELETE", "/tracing/traces/t-1", null),
+      sentAs("GET", "/tracing/generations?traceId=t-1", null),
+      sentAs("GET", "/tracing/generations/g-1", null),
+      sentAs("GET", "/tracing/models", null),
+      sentAs("GET", "/tracing/analytics/summary?startDate=2026-01-01", null),
+      sentAs("GET", "/tracing/analytics/cost-breakdown?groupBy=model&groupBy=agent", null),
+      sentAs("GET", "/tracing/analytics/timeline?granularity=day", null),
+      sentAs("POST", "/tracing/traces/t-1/export", '{"format":"csv"}'),
+      sentAs("POST", "/tracing/export", '{"limit":5}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("agentTools, agentSkills, analytics: same requests, the ZIP under the same field", async () => {
+    const hand = recordingHttp({});
+    const gen = recordingHttp({});
+    const ht = new AgentToolsResourceImpl(hand.http);
+    const gt = new V1AgentToolsImpl(gen.http);
+    const hs = new AgentSkillsResourceImpl(hand.http);
+    const gs = new V1AgentSkillsImpl(gen.http);
+    const zip = new Blob(["z"], { type: "application/zip" });
+
+    await ht.list("a-1");
+    await gt.toolList("a-1");
+    await ht.get("a-1", "t-1");
+    await gt.toolGet("a-1", "t-1");
+    await ht.delete("a-1", "t-1");
+    await gt.toolDelete("a-1", "t-1");
+    await ht.attachCollection("a-1", { collectionId: "c-1" });
+    await gt.toolAttachCollection("a-1", { collectionId: "c-1" });
+    await hs.list("a-1");
+    await gs.agentSkillList("a-1");
+    await hs.get("a-1", "s-1");
+    await gs.agentSkillGet("a-1", "s-1");
+    await hs.update("a-1", "s-1", { name: "n" });
+    await gs.agentSkillUpdate("a-1", "s-1", { name: "n" });
+    await hs.delete("a-1", "s-1");
+    await gs.agentSkillDelete("a-1", "s-1");
+    await hs.uploadZip("a-1", "s-1", zip);
+    await gs.agentSkillUpload("a-1", "s-1", zip, "skill.zip");
+    await hs.getDownloadUrl("a-1", "s-1");
+    await gs.agentSkillDownloadUrl("a-1", "s-1");
+    await new AnalyticsResourceImpl(hand.http).query({ query: "q" });
+    await new V1AnalyticsImpl(gen.http).analyticsQuery({ query: "q" });
+
+    const upload: Sent = {
+      method: "POST",
+      url: "https://example.invalid/api/public/v1/agents/a-1/skills/s-1/upload",
+      body: null,
+      formKeys: ["file"],
+      credential: "api-key"
+    };
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/agents/a-1/tools", null),
+      sentAs("GET", "/agents/a-1/tools/t-1", null),
+      sentAs("DELETE", "/agents/a-1/tools/t-1", null),
+      sentAs("POST", "/agents/a-1/tools/attach-collection", '{"collectionId":"c-1"}'),
+      sentAs("GET", "/agents/a-1/skills", null),
+      sentAs("GET", "/agents/a-1/skills/s-1", null),
+      sentAs("PATCH", "/agents/a-1/skills/s-1", '{"name":"n"}'),
+      sentAs("DELETE", "/agents/a-1/skills/s-1", null),
+      upload,
+      sentAs("GET", "/agents/a-1/skills/s-1/download", null),
+      sentAs("POST", "/analytics/query", '{"query":"q"}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("agentSkills.uploadZip names a bare Blob `skill.zip`, as it did before delegating", async () => {
+    const names: string[] = [];
+    const fetchImpl: typeof globalThis.fetch = async (_input, init) => {
+      const part = init?.body instanceof FormData ? init.body.get("file") : null;
+      names.push(part instanceof File ? part.name : "<none>");
+      return new Response(JSON.stringify({ success: true, data: {} }), {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      });
+    };
+    const http = new HttpClient({
+      baseUrl: "https://example.invalid",
+      apiKey: "k",
+      fetch: fetchImpl,
+      maxRetries: 0
+    });
+    const skills = new AgentSkillsResourceImpl(http);
+
+    await skills.uploadZip("a-1", "s-1", new Blob(["z"]));
+    await skills.uploadZip("a-1", "s-1", new Blob(["z"]), "named.zip");
+
+    expect(names).toEqual(["skill.zip", "named.zip"]);
   });
 
   it("phoneNumbers: the paged list sends the same query and returns the same page", async () => {

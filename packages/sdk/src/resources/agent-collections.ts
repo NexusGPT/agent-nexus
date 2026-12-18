@@ -3,6 +3,7 @@ import type {
   AttachAgentCollectionsBody,
   AttachAgentCollectionsResponse
 } from "../types/agent-collections";
+import { V1AgentCollections } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -12,6 +13,8 @@ import { BaseResource } from "./base-resource";
  * created and filled through `client.skills`.
  */
 export class AgentCollectionsResource extends BaseResource {
+  private readonly v1 = new V1AgentCollections(this.http);
+
   /**
    * List the collections attached to an agent.
    *
@@ -19,7 +22,7 @@ export class AgentCollectionsResource extends BaseResource {
    * @returns The attached collections. Not paginated — the whole list comes back.
    */
   async list(agentId: string): Promise<AgentCollection[]> {
-    return this.http.request<AgentCollection[]>("GET", `/agents/${agentId}/collections`);
+    return this.v1.agentCollectionList(agentId);
   }
 
   /**
@@ -34,11 +37,7 @@ export class AgentCollectionsResource extends BaseResource {
     agentId: string,
     body: AttachAgentCollectionsBody
   ): Promise<AttachAgentCollectionsResponse> {
-    return this.http.request<AttachAgentCollectionsResponse>(
-      "POST",
-      `/agents/${agentId}/collections`,
-      { body }
-    );
+    return this.v1.agentCollectionAttach(agentId, body);
   }
 
   /**
@@ -52,10 +51,6 @@ export class AgentCollectionsResource extends BaseResource {
     agentId: string,
     body: AttachAgentCollectionsBody
   ): Promise<AttachAgentCollectionsResponse> {
-    return this.http.request<AttachAgentCollectionsResponse>(
-      "DELETE",
-      `/agents/${agentId}/collections`,
-      { body }
-    );
+    return this.v1.agentCollectionDetach(agentId, body);
   }
 }

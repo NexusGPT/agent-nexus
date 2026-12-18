@@ -40,10 +40,12 @@ Notes:
   minute of audio, or per thousand characters. --json carries every rate,
   including the cache and audio token rates the table folds away.
 
-  THE MODELS A VOICE CALL RUNS ON are --modality REALTIME_AUDIO. Each one's
-  voices are "nexus deployment voices --provider <p> --model <modelId>", where
-  the provider is the row's protocol: OPENAI_REALTIME is openai, GEMINI_LIVE is
-  gemini, GPT_LIVE is gpt-live.
+  THE MODELS A VOICE CALL RUNS ON are --modality REALTIME_AUDIO. Each carries
+  a "voice" block: its provider, whether a web voice deployment and a phone
+  deployment may run it, and the route listing its voices. Its voices are
+  "nexus deployment voices --provider <voice.provider> --model <modelId>"; every
+  other modality's "voice" is null.
+    $ nexus model catalog --modality REALTIME_AUDIO --json | jq -r '.data[] | select(.voice.phone) | .modelId'
 
   THERE IS NO PAGINATION, AND --modality IS THE ONLY FILTER. It is ignored
   with a model id. Anything finer is client-side —

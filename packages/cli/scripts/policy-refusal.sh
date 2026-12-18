@@ -82,8 +82,16 @@ POLICY_REFUSAL_PATTERN='"message":[[:space:]]*"[^"]*(not configured|feature is d
 # a fact about this repository and only `SWEEP_EXPECTED_SKIPS` carries it. Both
 # callers ask this first and the declaration second; collapsing the two is how
 # four leaves went dark while moving one digit in a line nobody reads.
+#
+# 🚨 A HERE-STRING, NEVER `printf | grep -q`. Both callers run `set -o pipefail`,
+# and `grep -q` exits on its first match: on a transcript larger than the pipe
+# buffer with the sentence near the top, `printf` is still writing, takes
+# SIGPIPE, and pipefail reports the pipeline as failed — so a policy refusal
+# reads as a real failure. Small transcripts fit the buffer whole and never
+# show it, which is why it hid. `sweep-skips-only-a-declared-opt-out.test.ts`
+# holds the large-transcript arm.
 is_policy_refusal() {
-  printf '%s' "$1" | grep -qE "$POLICY_REFUSAL_PATTERN"
+  grep -qE "$POLICY_REFUSAL_PATTERN" <<<"$1"
 }
 
 # The reason sentence the backend sent, for a report a human reads. Empty when

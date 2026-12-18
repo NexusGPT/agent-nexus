@@ -8,6 +8,7 @@ import type {
   UpdateAgentSkillBody,
   UploadAgentSkillZipResponse
 } from "../types/agent-skills";
+import { V1AgentSkills } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -31,12 +32,13 @@ const DEFAULT_BUNDLE_FILE_NAME = "skill.zip";
  * anything else is rejected with a 400, because the bundle would never load.
  */
 export class AgentSkillsResource extends BaseResource {
+  // `create` stays hand-written: it takes the bundle as an OPTIONAL third argument after the
+  // body, where the generated method requires the file second, so no call can be forwarded.
+  private readonly v1 = new V1AgentSkills(this.http);
+
   /** List the skills attached to an agent, with per-skill file counts and sizes. */
   async list(agentId: string): Promise<ListAgentSkillsResponse> {
-    return this.http.request<ListAgentSkillsResponse>(
-      "GET",
-      `/agents/${encodeURIComponent(agentId)}/skills`
-    );
+    return this.v1.agentSkillList(agentId);
   }
 
   /**
@@ -66,27 +68,17 @@ export class AgentSkillsResource extends BaseResource {
 
   /** Fetch one skill's metadata. */
   async get(agentId: string, skillId: string): Promise<AgentSkill> {
-    return this.http.request<AgentSkill>(
-      "GET",
-      `/agents/${encodeURIComponent(agentId)}/skills/${encodeURIComponent(skillId)}`
-    );
+    return this.v1.agentSkillGet(agentId, skillId);
   }
 
   /** Rename a skill or change its description. */
   async update(agentId: string, skillId: string, body: UpdateAgentSkillBody): Promise<AgentSkill> {
-    return this.http.request<AgentSkill>(
-      "PATCH",
-      `/agents/${encodeURIComponent(agentId)}/skills/${encodeURIComponent(skillId)}`,
-      { body }
-    );
+    return this.v1.agentSkillUpdate(agentId, skillId, body);
   }
 
   /** Detach a skill from the agent and purge its stored bundle. */
   async delete(agentId: string, skillId: string): Promise<DeleteAgentSkillResponse> {
-    return this.http.request<DeleteAgentSkillResponse>(
-      "DELETE",
-      `/agents/${encodeURIComponent(agentId)}/skills/${encodeURIComponent(skillId)}`
-    );
+    return this.v1.agentSkillDelete(agentId, skillId);
   }
 
   /**
@@ -101,20 +93,11 @@ export class AgentSkillsResource extends BaseResource {
     file: Blob | File,
     fileName?: string
   ): Promise<UploadAgentSkillZipResponse> {
-    const formData = new FormData();
-    appendFilePart(formData, "file", file, fileName ?? DEFAULT_BUNDLE_FILE_NAME);
-    return this.http.request<UploadAgentSkillZipResponse>(
-      "POST",
-      `/agents/${encodeURIComponent(agentId)}/skills/${encodeURIComponent(skillId)}/upload`,
-      { body: formData }
-    );
+    return this.v1.agentSkillUpload(agentId, skillId, file, fileName ?? DEFAULT_BUNDLE_FILE_NAME);
   }
 
   /** Mint a short-lived (15 min) presigned URL for the skill's ZIP. */
   async getDownloadUrl(agentId: string, skillId: string): Promise<AgentSkillDownloadUrl> {
-    return this.http.request<AgentSkillDownloadUrl>(
-      "GET",
-      `/agents/${encodeURIComponent(agentId)}/skills/${encodeURIComponent(skillId)}/download`
-    );
+    return this.v1.agentSkillDownloadUrl(agentId, skillId);
   }
 }

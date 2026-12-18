@@ -29,6 +29,22 @@ export function describeLifecycle(model: CatalogModel): string {
   return parts.length > 0 ? parts.join(" · ") : "—";
 }
 
+/**
+ * Where a voice model runs and where its voices are, in one cell:
+ * `gpt-live · web, phone · nexus deployment voices --provider gpt-live --model gpt-live-1.1`,
+ * or `—` for a model a voice session does not run on.
+ */
+export function describeVoice(model: CatalogModel): string {
+  const { voice } = model;
+  if (voice === null) return "—";
+  const surfaces = [...(voice.web ? ["web"] : []), ...(voice.phone ? ["phone"] : [])];
+  return [
+    voice.provider,
+    surfaces.length > 0 ? surfaces.join(", ") : "no deployment",
+    `nexus deployment voices --provider ${voice.provider} --model ${model.modelId}`
+  ].join(" · ");
+}
+
 /** The table `model catalog` prints with no model id. */
 export function catalogColumns(): readonly Column<CatalogModel>[] {
   return [
@@ -52,6 +68,7 @@ export function catalogFields(model: CatalogModel): readonly RecordField<Catalog
     { key: "enabled", label: "Enabled" },
     { key: "pricing", label: "Pricing", format: () => describePricing(model) },
     { key: "lifecycle", label: "Lifecycle", format: () => describeLifecycle(model) },
+    { key: "voice", label: "Voice", format: () => describeVoice(model) },
     { key: "capabilities", label: "Capabilities", format: () => JSON.stringify(model.capabilities) }
   ];
 }

@@ -7,6 +7,7 @@ import type {
   VersionDetail,
   VersionSummary
 } from "../types/versions";
+import { V1AgentVersions } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -20,6 +21,8 @@ import { BaseResource } from "./base-resource";
  * and `publish()` to deploy a version to production.
  */
 export class VersionsResource extends BaseResource {
+  private readonly v1 = new V1AgentVersions(this.http);
+
   /**
    * List prompt versions for an agent (paginated).
    *
@@ -28,9 +31,7 @@ export class VersionsResource extends BaseResource {
    * @returns Paginated list of version summaries.
    */
   async list(agentId: string, params?: ListVersionsParams): Promise<PageResponse<VersionSummary>> {
-    return this.http.requestPage<VersionSummary>("GET", `/agents/${agentId}/versions`, {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.versionList(agentId, params);
   }
 
   /**
@@ -41,7 +42,7 @@ export class VersionsResource extends BaseResource {
    * @returns Version detail with the prompt text.
    */
   async get(agentId: string, versionId: string): Promise<VersionDetail> {
-    return this.http.request<VersionDetail>("GET", `/agents/${agentId}/versions/${versionId}`);
+    return this.v1.versionGet(agentId, versionId);
   }
 
   /**
@@ -52,9 +53,7 @@ export class VersionsResource extends BaseResource {
    * @returns The created checkpoint version.
    */
   async createCheckpoint(agentId: string, body?: CreateCheckpointBody): Promise<VersionDetail> {
-    return this.http.request<VersionDetail>("POST", `/agents/${agentId}/versions`, {
-      body: body ?? {}
-    });
+    return this.v1.versionCreateCheckpoint(agentId, body);
   }
 
   /**
@@ -70,9 +69,7 @@ export class VersionsResource extends BaseResource {
     versionId: string,
     body: UpdateVersionBody
   ): Promise<VersionDetail> {
-    return this.http.request<VersionDetail>("PATCH", `/agents/${agentId}/versions/${versionId}`, {
-      body
-    });
+    return this.v1.versionUpdate(agentId, versionId, body);
   }
 
   /**
@@ -83,7 +80,7 @@ export class VersionsResource extends BaseResource {
    * @returns Confirmation with the deleted version's ID.
    */
   async delete(agentId: string, versionId: string): Promise<DeleteResponse> {
-    return this.http.request<DeleteResponse>("DELETE", `/agents/${agentId}/versions/${versionId}`);
+    return this.v1.versionDelete(agentId, versionId);
   }
 
   /**
@@ -95,10 +92,7 @@ export class VersionsResource extends BaseResource {
    * @returns The restored prompt content and a confirmation message.
    */
   async restore(agentId: string, versionId: string): Promise<RestoreVersionResponse> {
-    return this.http.request<RestoreVersionResponse>(
-      "POST",
-      `/agents/${agentId}/versions/${versionId}/restore`
-    );
+    return this.v1.versionRestore(agentId, versionId);
   }
 
   /**
@@ -110,9 +104,6 @@ export class VersionsResource extends BaseResource {
    * @returns The published version detail with `isProduction: true`.
    */
   async publish(agentId: string, versionId: string): Promise<VersionDetail> {
-    return this.http.request<VersionDetail>(
-      "POST",
-      `/agents/${agentId}/versions/${versionId}/publish`
-    );
+    return this.v1.versionPublish(agentId, versionId);
   }
 }

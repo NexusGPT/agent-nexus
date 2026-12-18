@@ -17,49 +17,46 @@ import type {
   TraceSummary,
   TracingSummary
 } from "../types/tracing";
+import { V1Tracing } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 export class TracingResource extends BaseResource {
+  private readonly v1 = new V1Tracing(this.http);
+
   // ── Traces ──────────────────────────────────────────────────────────────
 
   async listTraces(params?: ListTracesParams): Promise<PageResponse<TraceSummary>> {
-    return this.http.requestPage<TraceSummary>("GET", "/tracing/traces", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.tracingListTraces(params);
   }
 
   async getTrace(traceId: string): Promise<TraceDetail> {
-    return this.http.request<TraceDetail>("GET", `/tracing/traces/${traceId}`);
+    return this.v1.tracingGetTrace(traceId);
   }
 
   async deleteTrace(traceId: string): Promise<DeleteTraceResponse> {
-    return this.http.request<DeleteTraceResponse>("DELETE", `/tracing/traces/${traceId}`);
+    return this.v1.tracingDeleteTrace(traceId);
   }
 
   // ── Generations ─────────────────────────────────────────────────────────
 
   async listGenerations(params?: ListGenerationsParams): Promise<PageResponse<GenerationSummary>> {
-    return this.http.requestPage<GenerationSummary>("GET", "/tracing/generations", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.tracingListGenerations(params);
   }
 
   async getGeneration(generationId: string): Promise<GenerationDetail> {
-    return this.http.request<GenerationDetail>("GET", `/tracing/generations/${generationId}`);
+    return this.v1.tracingGetGeneration(generationId);
   }
 
   // ── Models ──────────────────────────────────────────────────────────────
 
   async listModels(): Promise<string[]> {
-    return this.http.request<string[]>("GET", "/tracing/models");
+    return this.v1.tracingListModels();
   }
 
   // ── Analytics ───────────────────────────────────────────────────────────
 
   async getSummary(params?: AnalyticsSummaryParams): Promise<TracingSummary> {
-    return this.http.request<TracingSummary>("GET", "/tracing/analytics/summary", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.tracingAnalyticsSummary(params);
   }
 
   /**
@@ -79,28 +76,22 @@ export class TracingResource extends BaseResource {
    * query reads one table.
    */
   async getCostBreakdown(params?: CostBreakdownParams): Promise<CostBreakdown> {
-    // groupBy may be a single dimension or an array; the http layer serializes
+    // groupBy may be a single dimension or an array; the generated client serializes
     // arrays as repeated query params, which the API parses into a 1–3 dim list.
-    return this.http.request<CostBreakdown>("GET", "/tracing/analytics/cost-breakdown", {
-      query: params as Record<string, string | number | string[] | undefined>
-    });
+    return this.v1.tracingAnalyticsCostBreakdown(params);
   }
 
   async getTimeline(params?: TimelineParams): Promise<Timeline> {
-    return this.http.request<Timeline>("GET", "/tracing/analytics/timeline", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.tracingAnalyticsTimeline(params);
   }
 
   // ── Export ──────────────────────────────────────────────────────────────
 
   async exportTrace(traceId: string, params?: ExportTraceParams): Promise<TraceExport> {
-    return this.http.request<TraceExport>("POST", `/tracing/traces/${traceId}/export`, {
-      body: params
-    });
+    return this.v1.tracingExportTrace(traceId, params);
   }
 
   async bulkExport(params?: BulkExportParams): Promise<TraceExport> {
-    return this.http.request<TraceExport>("POST", "/tracing/export", { body: params });
+    return this.v1.tracingExportBulk(params);
   }
 }

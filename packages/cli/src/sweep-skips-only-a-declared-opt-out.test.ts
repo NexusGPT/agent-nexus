@@ -69,7 +69,7 @@
  * therefore re-reds this gate silently — the phrase list is a coupling that is
  * documented, not enforced.
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -187,6 +187,39 @@ describe("the sweep skips a declared feature opt-out, and nothing else", () => {
         )
       )
     ).toBe(true);
+  });
+
+  it("recognises a refusal at the top of a transcript LARGER than a pipe buffer, under pipefail", async () => {
+    // Both callers source the matcher under `set -o pipefail`. A `printf | grep -q`
+    // body fails that pipeline whenever grep matches early in input larger than the
+    // pipe buffer: grep exits, printf takes SIGPIPE, and a policy refusal reads as a
+    // real failure. This calls the FUNCTION, not the pattern — `wouldSkip` above
+    // runs grep alone and cannot see the pipeline. The transcript goes in on STDIN
+    // because Linux caps a single argv string at 128 KB, and through an awaited
+    // `spawn` because a blocking spawn here is refused by the shrink-only
+    // `cli-sync-child-process.ledger.ts`.
+    const refusal = JSON.stringify(
+      cliError(
+        "API error (403): This organization has opted out of this feature",
+        "FEATURE_NOT_ENABLED"
+      )
+    );
+    const transcript = `${refusal}\n${"stderr line of a transcript\n".repeat(10_000)}`;
+    expect(transcript.length).toBeGreaterThan(256 * 1024);
+    const recognised = (input: string): Promise<boolean> =>
+      new Promise((resolve, reject) => {
+        const child = spawn(
+          "bash",
+          ["-c", 'set -uo pipefail; . "$0"; t=$(cat); is_policy_refusal "$t"', MATCHER],
+          { stdio: ["pipe", "ignore", "ignore"] }
+        );
+        child.on("error", reject);
+        child.on("close", (code) => resolve(code === 0));
+        child.stdin.end(input);
+      });
+    expect(await recognised(transcript)).toBe(true);
+    // CONTROL: the same size with no sentence is not policy, so the arm above can fail.
+    expect(await recognised(transcript.replace(refusal, "{}"))).toBe(false);
   });
 
   // ── The five that must stay RED ───────────────────────────────────────────

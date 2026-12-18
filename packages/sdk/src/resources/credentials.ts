@@ -9,10 +9,13 @@ import type {
   UpdateCredentialBody
 } from "../types/credentials";
 import type { HandshakeStatusResponse } from "../types/tool-connection";
+import { V1Credentials } from "../v1/resources.generated";
 import { AccessCardsResource } from "./access-cards";
 import { BaseResource } from "./base-resource";
 
 export class CredentialsResource extends BaseResource {
+  private readonly v1 = new V1Credentials(this.http);
+
   /** Access card operations scoped under credentials. */
   public readonly cards: AccessCardsResource;
 
@@ -22,9 +25,7 @@ export class CredentialsResource extends BaseResource {
   }
 
   async list(params?: ListCredentialsParams): Promise<PageResponse<Credential>> {
-    return this.http.requestPage<Credential>("GET", "/credentials", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.credentialList(params);
   }
 
   /**
@@ -44,7 +45,7 @@ export class CredentialsResource extends BaseResource {
    * @returns The authorization details to open, or the credential just created.
    */
   async connect(body: ConnectCredentialBody): Promise<ConnectCredentialResult> {
-    return this.http.request<ConnectCredentialResult>("POST", "/credentials/connect", { body });
+    return this.v1.credentialConnect(body);
   }
 
   /**
@@ -54,7 +55,7 @@ export class CredentialsResource extends BaseResource {
    *   Not always a UUID — a Pipedream connection's is its `ctok_…` connect token.
    */
   async connectStatus(handshakeId: string): Promise<HandshakeStatusResponse> {
-    return this.http.request<HandshakeStatusResponse>("GET", `/credentials/connect/${handshakeId}`);
+    return this.v1.credentialConnectStatus(handshakeId);
   }
 
   /**
@@ -92,14 +93,14 @@ export class CredentialsResource extends BaseResource {
   }
 
   async get(credentialId: string): Promise<Credential> {
-    return this.http.request<Credential>("GET", `/credentials/${credentialId}`);
+    return this.v1.credentialGet(credentialId);
   }
 
   async update(credentialId: string, body: UpdateCredentialBody): Promise<Credential> {
-    return this.http.request<Credential>("PATCH", `/credentials/${credentialId}`, { body });
+    return this.v1.credentialUpdate(credentialId, body);
   }
 
   async delete(credentialId: string): Promise<DeleteCredentialResponse> {
-    return this.http.request<DeleteCredentialResponse>("DELETE", `/credentials/${credentialId}`);
+    return this.v1.credentialDelete(credentialId);
   }
 }

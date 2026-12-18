@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setJsonMode } from "../../output";
 import { buildRootProgram } from "../../root-program";
-import { describePricing } from "./catalog-fields";
+import { describePricing, describeVoice } from "./catalog-fields";
 
 /**
  * `nexus model catalog [model-id]` — one leaf over the two catalog routes.
@@ -54,8 +54,16 @@ const TEXT_ROW: V1.CatalogModelGetResponse = {
     audioOutputTokenPrice: null,
     longContext: null
   },
-  capabilities: { v: 1, modality: "TEXT", protocol: "OPENAI_RESPONSES" }
+  capabilities: { v: 1, modality: "TEXT", protocol: "OPENAI_RESPONSES" },
+  voice: null
 };
+
+const VOICE = {
+  provider: "gpt-live",
+  voicesPath: "/voices?provider=gpt-live&model=gpt-live-1.1",
+  web: true,
+  phone: true
+} as const;
 
 /** Run one argv under `--json` through the real root, returning stdout. */
 async function runJson(argv: string[]): Promise<string> {
@@ -127,5 +135,26 @@ describe("describePricing names each billing unit's own rate", () => {
     [{ billingUnit: "CHARACTERS", characterPricePer1k: "0.3" }, "$0.3 per 1k characters"]
   ] as const)("%o → %s", (pricing: V1.CatalogModelGetResponse["pricing"], expected: string) => {
     expect(describePricing({ ...TEXT_ROW, pricing })).toBe(expected);
+  });
+});
+
+describe("describeVoice names where a model runs and where its voices are", () => {
+  // Reds when a text model's null block is read as a voice model's.
+  it("is a dash for a model no voice session runs on", () => {
+    expect(describeVoice(TEXT_ROW)).toBe("—");
+  });
+
+  // Reds when the provider, a surface or the model id is dropped from the cell.
+  it("names the provider, both surfaces and the voices command", () => {
+    expect(describeVoice({ ...TEXT_ROW, modelId: "gpt-live-1.1", voice: VOICE })).toBe(
+      "gpt-live · web, phone · nexus deployment voices --provider gpt-live --model gpt-live-1.1"
+    );
+  });
+
+  // A second value of `phone`, so a cell that always prints both surfaces cannot pass.
+  it("leaves out the phone line for a model kept off it", () => {
+    expect(
+      describeVoice({ ...TEXT_ROW, modelId: "gpt-live-1.1", voice: { ...VOICE, phone: false } })
+    ).toBe("gpt-live · web · nexus deployment voices --provider gpt-live --model gpt-live-1.1");
   });
 });

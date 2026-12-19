@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
+import { delegateCallPattern } from "../../src/sdk-delegates";
 import type { SdkResourceMethod } from "../../src/sdk-resource-scan";
 import { SDK_SRC } from "./sdk-route-index";
 
@@ -8,7 +9,8 @@ import { SDK_SRC } from "./sdk-route-index";
  * A hand-written SDK resource that DELEGATES to the generated `client.v1` sends no
  * route of its own: it declares `private readonly v1 = new V1<Name>(this.http)` —
  * plus a `v1<Suffix>` field per further generated class it spans — and each method
- * is `return this.<field>.<generated>(…)`. These two readers let the
+ * is `return this.<field>.<generated>(…)` — or `this.<helper>(auth).<generated>(…)`
+ * where the credential arrives per call (`readDelegateFields`). These two readers let the
  * text gates over `src/sdk-resource-scan.ts` follow that call to the generated
  * method, and through it to the route. Only specs import this.
  */
@@ -47,8 +49,7 @@ export function delegatesTo(
 ): boolean {
   if (v1Class === undefined) return false;
   for (const [field, cls] of method.delegates) {
-    if (cls === v1Class && new RegExp(`this\\.${field}\\.${v1Method}\\s*\\(`).test(method.body))
-      return true;
+    if (cls === v1Class && delegateCallPattern(field, v1Method).test(method.body)) return true;
   }
   return false;
 }

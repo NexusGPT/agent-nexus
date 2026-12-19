@@ -1,5 +1,4 @@
 import { UI_MESSAGE_STREAM_PROTOCOL_HEADER } from "../http-client";
-import { appendFilePart } from "../multipart";
 import type {
   ChatAttachmentUpload,
   ChatResumeCursor,
@@ -16,6 +15,7 @@ import type {
   UploadChatAttachmentsResponse
 } from "../types/chat";
 import type { ChatHistoryPage, ChatHistoryQuery } from "../types/chat-history";
+import { V1Chat } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -114,6 +114,22 @@ function cursorHeaders(lastEventId: string | undefined): Record<string, string> 
  * ```
  */
 export class ChatResource extends BaseResource {
+  /**
+   * The generated chat client, authenticated as the visitor holding `auth`.
+   *
+   * A method, not a field: a chat-session token names one conversation and arrives
+   * with each call, so no client bound at construction can carry it — and the
+   * visitor routes refuse the org API key a field would send.
+   *
+   * Kept hand-written, each for its own reason: `createSession` and `refresh` have no
+   * generated method (their routes sit outside the v1 contract); `stream` and `resume`
+   * decode the SSE frames themselves; `resumeRaw` adds the `Last-Event-ID` header;
+   * `history` defaults its query and picks the fields it sends.
+   */
+  private v1As(auth: ChatStreamAuth): V1Chat {
+    return new V1Chat(this.http, { chatSessionToken: auth.token });
+  }
+
   /**
    * Mint a short-lived, deployment-scoped credential a BROWSER may hold.
    *
@@ -348,10 +364,7 @@ export class ChatResource extends BaseResource {
     body: StopChatTurnBody,
     auth: ChatStreamAuth
   ): Promise<ChatStopResult> {
-    return this.http.request<ChatStopResult>("POST", `/deployments/${deploymentId}/chat/stop`, {
-      body,
-      chatSessionToken: auth.token
-    });
+    return this.v1As(auth).chatStopTurn(deploymentId, body);
   }
 
   /**
@@ -370,9 +383,7 @@ export class ChatResource extends BaseResource {
    * @param auth - The session token. The conversation is its own claim.
    */
   async status(deploymentId: string, auth: ChatStreamAuth): Promise<ChatTurnStatus> {
-    return this.http.request<ChatTurnStatus>("GET", `/deployments/${deploymentId}/chat/status`, {
-      chatSessionToken: auth.token
-    });
+    return this.v1As(auth).chatTurnStatus(deploymentId);
   }
 
   /**
@@ -470,16 +481,7 @@ export class ChatResource extends BaseResource {
     files: readonly ChatAttachmentUpload[],
     auth: ChatStreamAuth
   ): Promise<UploadChatAttachmentsResponse> {
-    const formData = new FormData();
-    for (const entry of files) {
-      appendFilePart(formData, "files", entry.file, entry.fileName);
-    }
-
-    return this.http.request<UploadChatAttachmentsResponse>(
-      "POST",
-      `/deployments/${deploymentId}/chat/attachments`,
-      { body: formData, chatSessionToken: auth.token }
-    );
+    return this.v1As(auth).chatUploadAttachments(deploymentId, files);
   }
 
   /**
@@ -517,10 +519,7 @@ export class ChatResource extends BaseResource {
     body: SendChatMessageBody,
     auth: ChatStreamAuth
   ): Promise<Response> {
-    return this.http.openStream("POST", `/deployments/${deploymentId}/chat`, {
-      body,
-      chatSessionToken: auth.token
-    });
+    return this.v1As(auth).chatSendMessageStream(deploymentId, body);
   }
 
   /**

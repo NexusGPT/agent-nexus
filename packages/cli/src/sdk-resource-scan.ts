@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 
+import { readDelegateFields } from "./sdk-delegates";
 import { listFilesRecursively } from "./util/list-files-recursively";
 import { stripTsComments } from "./util/strip-ts-comments";
 
@@ -51,21 +52,6 @@ export interface SdkResourceMethod {
    * one hand resource can span several generated classes.
    */
   readonly delegates: ReadonlyMap<string, string>;
-}
-
-/**
- * A resource's generated-client fields: `v1` or `v1<Suffix>` → the `V1<Name>` class
- * it is constructed with. The `v1` prefix is the convention that marks a delegate
- * field; any other field is not one.
- */
-export function readDelegateFields(source: string): ReadonlyMap<string, string> {
-  const fields = new Map<string, string>();
-  for (const [, field, cls] of source.matchAll(
-    /\b(v1[A-Za-z0-9]*)\s*=\s*new\s+(V1[A-Za-z][A-Za-z0-9]*)\s*\(/g
-  )) {
-    if (field !== undefined && cls !== undefined) fields.set(field, cls);
-  }
-  return fields;
 }
 
 /** `cloud-imports.ts` → `cloudImports`, matching the client's property name. */

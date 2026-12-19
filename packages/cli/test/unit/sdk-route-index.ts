@@ -6,6 +6,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { delegateCallPattern, readDelegateFields } from "../../src/sdk-delegates";
+
 /**
  * THE SDK HALF OF THE ROUTE JOIN: `client.<…>` call → the verb and path it sends.
  *
@@ -140,7 +142,8 @@ function generatedClassRoutes(): Map<string, Map<string, { method: string; path:
  *
  * A resource that delegates declares `private readonly v1 = new V1<Name>(this.http)`
  * — plus a `v1<Suffix>` field per further generated class it spans — and each
- * method body is `return this.<field>.<generated>(…)`. It sends no
+ * method body is `return this.<field>.<generated>(…)` — or `this.<helper>(auth)
+ * .<generated>(…)` where the credential arrives per call. It sends no
  * `this.http.request*` of its own, so {@link methodRoutes} finds nothing and the
  * method read as UNRESOLVED. The route is the generated method's, read off the
  * CLASS the named field holds — never by name across every class, because two
@@ -150,15 +153,14 @@ function* delegatedRoutes(
   bodyText: string,
   generated: Map<string, Map<string, { method: string; path: string }>>
 ): Generator<[string, { method: string; path: string }]> {
-  const fields = new Map<string, string>();
-  for (const f of bodyText.matchAll(/\b(v1[A-Za-z0-9]*)\s*=\s*new\s+(V1[A-Za-z][\w]*)\s*\(/g)) {
-    if (!generated.has(f[2]!))
-      throw new Error(`delegate class ${f[2]} is not in resources.generated.ts`);
-    fields.set(f[1]!, f[2]!);
+  const fields = readDelegateFields(bodyText);
+  for (const cls of fields.values()) {
+    if (!generated.has(cls))
+      throw new Error(`delegate class ${cls} is not in resources.generated.ts`);
   }
   if (fields.size === 0) return;
   for (const [name, from, to] of methodRanges(bodyText)) {
-    const call = /this\.(v1[A-Za-z0-9]*)\.([a-z][\w]*)\s*\(/.exec(bodyText.slice(from, to));
+    const call = delegateCallPattern().exec(bodyText.slice(from, to));
     if (!call) continue;
     const cls = fields.get(call[1]!);
     if (cls === undefined) throw new Error(`this.${call[1]} is not a delegate field`);

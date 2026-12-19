@@ -189,6 +189,7 @@ import {
   V1Calls as V1CallsImpl,
   type V1Channels,
   V1Channels as V1ChannelsImpl,
+  type V1Chat,
   type V1CloudImports,
   V1CloudImports as V1CloudImportsImpl,
   type V1Conversations,
@@ -328,6 +329,7 @@ import {
  * | `workspaces` | reads, files, writes — `list`, `getFileUrl`, `history`, `uploadBatch`, `downloadFolderArchive` and `mintMountCredentials` stay hand-written |
  * | `cloudImports` | browse, search, import — `listProviders` stays hand-written |
  * | `conversations` | reads, comments, assignment, messages, call recording across `V1Conversations` and `V1Calls` — `list`, `get`, `getMessages`, `updateStatuses`, `setAssignedUsers`, `updateTopic` and `updateMetadata` stay hand-written |
+ * | `chat` | the visitor routes, authenticated per call by a chat-session token — `stop`, `status`, `uploadAttachments` and `streamRaw` delegate; session mint/refresh, SSE decoding, resume and history stay hand-written |
  * | `phoneNumbers` | a paged list (`PageResponse<T>`), a bounded search, CRUD |
  * | `assets` | a multipart file upload, get, delete, and a paged list |
  *
@@ -1574,6 +1576,19 @@ export type ConversationsParity = [
       V1Conversations["conversationGetAssignedUsers"]
     >
   >
+];
+
+// ─── chat — the visitor routes, one chat-session token per call ────────────
+
+// ADAPTED — each hand-written method takes the visitor's `auth` LAST, which the
+// generated method has no slot for: the token is BOUND onto the generated client
+// instead (`ChatResource.v1As`). So only the RESULT has to agree; the wire arm
+// below pins the request and that it carries the token and not the org key.
+export type ChatParity = [
+  Expect<ResultSafe<ChatResource["stop"], V1Chat["chatStopTurn"]>>,
+  Expect<ResultSafe<ChatResource["status"], V1Chat["chatTurnStatus"]>>,
+  Expect<ResultSafe<ChatResource["uploadAttachments"], V1Chat["chatUploadAttachments"]>>,
+  Expect<ResultSafe<ChatResource["streamRaw"], V1Chat["chatSendMessageStream"]>>
 ];
 
 // ─── The arm that must NOT compile — proof the checks above can bite ────────
@@ -3422,6 +3437,38 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("POST", "/conversations/conversationId-1/whatsapp-template", '{"probe":1}'),
       sentAs("GET", "/calls/callSid-1/recording", null),
       sentAs("GET", "/conversations/conversationId-1/assigned-users", null)
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("chat: every delegated method sends the same request, carrying the session token", async () => {
+    const hand = recordingHttp({});
+    const gen = recordingHttp({});
+    const h = new ChatResource(hand.http);
+    const g = new V1Api(gen.http).withRequestOptions({ chatSessionToken: "tok" }).chat;
+    const file = new Blob(["z"]);
+
+    await h.stop("deploymentId-1", probe(), { token: "tok" });
+    await g.chatStopTurn("deploymentId-1", probe());
+    await h.status("deploymentId-1", { token: "tok" });
+    await g.chatTurnStatus("deploymentId-1");
+    await h.uploadAttachments("deploymentId-1", [{ file, fileName: "f.bin" }], { token: "tok" });
+    await g.chatUploadAttachments("deploymentId-1", [{ file, fileName: "f.bin" }]);
+    await h.streamRaw("deploymentId-1", probe(), { token: "tok" });
+    await g.chatSendMessageStream("deploymentId-1", probe());
+
+    const asVisitor = (sent: Sent): Sent => ({ ...sent, credential: "chat-session" });
+    expect(hand.sent).toEqual([
+      asVisitor(sentAs("POST", "/deployments/deploymentId-1/chat/stop", '{"probe":1}')),
+      asVisitor(sentAs("GET", "/deployments/deploymentId-1/chat/status", null)),
+      {
+        method: "POST",
+        url: "https://example.invalid/api/public/v1/deployments/deploymentId-1/chat/attachments",
+        body: null,
+        formKeys: ["files"],
+        credential: "chat-session"
+      },
+      asVisitor(sentAs("POST", "/deployments/deploymentId-1/chat", '{"probe":1}'))
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });

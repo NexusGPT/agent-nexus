@@ -230,6 +230,7 @@
     "src/role-working-year-fields.conformance.ts",
     "src/root-program.ts",
     "src/route-not-deployed.ts",
+    "src/sdk-delegates.ts",
     "src/sdk-methods-without-a-cli-command.ledger.ts",
     "src/sdk-resource-receivers.ts",
     "src/sdk-resource-scan.ts",

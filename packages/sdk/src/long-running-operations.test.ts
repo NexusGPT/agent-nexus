@@ -243,7 +243,7 @@ function methodsDeclaringLongRunning(): string[] {
       const signature = /^\s{2}(?:async\s+)?([A-Za-z_$][\w$]*)\s*[(<]/.exec(line);
       if (signature) currentMethod = signature[1];
       if (!currentMethod) continue;
-      const delegate = /this\.v1[A-Za-z0-9]*\.(\w+)\(/.exec(line)?.[1];
+      const delegate = /this\.v1[A-Za-z0-9]*(?:\([^)]*\))?\.(\w+)\(/.exec(line)?.[1];
       if (
         line.includes("timeoutMs: LONG_RUNNING_TIMEOUT_MS") ||
         (delegate !== undefined && longGenerated.has(delegate))

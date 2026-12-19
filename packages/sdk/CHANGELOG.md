@@ -1,5 +1,24 @@
 # @agent-nexus/sdk
 
+## 6.9.1
+### Patch Changes
+
+- e61e1bd: `client.conversations` now delegates ten methods to the generated `client.v1`: `search`, `getComments`, `getAssignedUsers`, `getMetadata`, `addComment`, `sendAgentMessage`, `sendWhatsappTemplate`, `markAsRead`, `close` and `getCallRecording`. Names and signatures are unchanged, and path parameters are now URL-encoded.
+- 3e66e8d: `client.documents`, `client.evaluations` and `client.deployments` now delegate to the generated `client.v1` resources for every method but `documents.uploadFile`, `evaluations.addDatasetRow`, and `deployments.create`, `update` and `duplicate`. `client.workflows` delegates its workflow CRUD, publish, unpublish, duplicate, icon upload and webhook-secret methods; its node, edge, builder, overview, testing and batch methods are unchanged. Public method names and signatures are unchanged. Path ids are now percent-encoded, so an id containing a reserved character reaches the route intact.
+- 4ecc990: `client.roles` and `client.tracks` now delegate to the generated `client.v1` resources for every method but `roles.update`, the three status-filtered request lists (`listAccessRequests`, `listCreationRequests`, `listDeletionRequests`) and `tracks.readRollups`. Public method names and signatures are unchanged. Path ids are now percent-encoded, so an id containing a reserved character reaches the route intact.
+- cc6204d: `client.skills`, `client.channels`, `client.promptVariants`, `client.toolDiscovery`, `client.emulator`, `client.workspaces` and `client.cloudImports` now delegate to the generated `client.v1` resources. The exceptions stay hand-written:
+  
+  - `skills`: task create, update and execute; external-tool create, auth, update and delete; `initiateClientCredentials`; `duplicateTask`.
+  - `channels`: `getSetupStatus`, `autoProvision`, `createConnection`.
+  - `promptVariants`: `list`, `promote`.
+  - `toolDiscovery`: `search`.
+  - `emulator`: `streamMessage`, `deleteSession`, `deleteScenario`.
+  - `workspaces`: `list`, `getFileUrl`, `history`, `uploadBatch`, `downloadFolderArchive`, `mintMountCredentials`.
+  - `cloudImports`: `listProviders`.
+  
+  Public method names and signatures are unchanged. Path ids are now percent-encoded, so an id containing a reserved character reaches the route intact.
+- 0721a5a: `client.workflows` now delegates its node, edge, builder, overview, testing and batch methods to the generated `client.v1` resources too — every method but `deleteBranch` and `deleteEdge`. Public method names and signatures are unchanged. Path ids are now percent-encoded, so an id containing a reserved character reaches the route intact.
+
 ## 6.9.0
 ### Minor Changes
 

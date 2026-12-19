@@ -328,7 +328,7 @@ import {
  * | `emulator` | sessions, messages, scenarios — `streamMessage`, `deleteSession` and `deleteScenario` stay hand-written |
  * | `workspaces` | reads, files, writes — `list`, `getFileUrl`, `history`, `uploadBatch`, `downloadFolderArchive` and `mintMountCredentials` stay hand-written |
  * | `cloudImports` | browse, search, import — `listProviders` stays hand-written |
- * | `conversations` | reads, comments, assignment, messages, call recording across `V1Conversations` and `V1Calls` — `list`, `get`, `getMessages`, `updateStatuses`, `setAssignedUsers`, `updateTopic` and `updateMetadata` stay hand-written |
+ * | `conversations` | reads, comments, assignment, messages, call recording across `V1Conversations` and `V1Calls` — `getMessages` stays hand-written |
  * | `chat` | the visitor routes, authenticated per call by a chat-session token — `stop`, `status`, `uploadAttachments` and `streamRaw` delegate; session mint/refresh, SSE decoding, resume and history stay hand-written |
  * | `phoneNumbers` | a paged list (`PageResponse<T>`), a bounded search, CRUD |
  * | `assets` | a multipart file upload, get, delete, and a paged list |
@@ -1574,6 +1574,33 @@ export type ConversationsParity = [
     CallerSafe<
       ConversationsResource["getAssignedUsers"],
       V1Conversations["conversationGetAssignedUsers"]
+    >
+  >,
+  Expect<Equals<ConversationsResource["list"], V1Conversations["conversationList"]>>,
+  Expect<Equals<ConversationsResource["get"], V1Conversations["conversationGet"]>>,
+  Expect<
+    Equals<
+      ConversationsResource["setAssignedUsers"],
+      V1Conversations["conversationSetAssignedUsers"]
+    >
+  >,
+  Expect<Equals<ConversationsResource["updateTopic"], V1Conversations["conversationUpdateTopic"]>>,
+  Expect<
+    Equals<ConversationsResource["updateMetadata"], V1Conversations["conversationUpdateMetadata"]>
+  >,
+  Expect<
+    Equals<
+      Equals<
+        ConversationsResource["updateStatuses"],
+        V1Conversations["conversationUpdateStatuses"]
+      >,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<
+      ConversationsResource["updateStatuses"],
+      V1Conversations["conversationUpdateStatuses"]
     >
   >
 ];
@@ -3426,6 +3453,19 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await h.getAssignedUsers("conversationId-1");
     await g.conversationGetAssignedUsers("conversationId-1");
 
+    await h.list(probe());
+    await g.conversationList(probe());
+    await h.get("conversationId-1", probe());
+    await g.conversationGet("conversationId-1", probe());
+    await h.setAssignedUsers("conversationId-1", probe());
+    await g.conversationSetAssignedUsers("conversationId-1", probe());
+    await h.updateTopic("conversationId-1", probe());
+    await g.conversationUpdateTopic("conversationId-1", probe());
+    await h.updateMetadata("conversationId-1", probe());
+    await g.conversationUpdateMetadata("conversationId-1", probe());
+    await h.updateStatuses("conversationId-1", probe());
+    await g.conversationUpdateStatuses("conversationId-1", probe());
+
     expect(hand.sent).toEqual([
       sentAs("POST", "/conversations/conversationId-1/comments", '{"probe":1}'),
       sentAs("DELETE", "/conversations/conversationId-1", null),
@@ -3436,7 +3476,13 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("POST", "/conversations/conversationId-1/agent-message", '{"probe":1}'),
       sentAs("POST", "/conversations/conversationId-1/whatsapp-template", '{"probe":1}'),
       sentAs("GET", "/calls/callSid-1/recording", null),
-      sentAs("GET", "/conversations/conversationId-1/assigned-users", null)
+      sentAs("GET", "/conversations/conversationId-1/assigned-users", null),
+      sentAs("GET", "/conversations?probe=1", null),
+      sentAs("GET", "/conversations/conversationId-1?probe=1", null),
+      sentAs("PUT", "/conversations/conversationId-1/assigned-users", '{"probe":1}'),
+      sentAs("PATCH", "/conversations/conversationId-1/topic", '{"probe":1}'),
+      sentAs("PATCH", "/conversations/conversationId-1/metadata", '{"probe":1}'),
+      sentAs("PATCH", "/conversations/conversationId-1/statuses", '{"probe":1}')
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });

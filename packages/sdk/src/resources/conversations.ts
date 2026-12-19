@@ -21,21 +21,16 @@ import { V1Calls, V1Conversations } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 export class ConversationsResource extends BaseResource {
-  // Kept hand-written, because their types and the contract's disagree: `list`, `get`,
-  // `getMessages`, `updateStatuses`, `setAssignedUsers`, `updateTopic` and `updateMetadata`.
+  // `getMessages` stays hand-written: its message shape and the contract's disagree.
   private readonly v1 = new V1Conversations(this.http);
   private readonly v1Calls = new V1Calls(this.http);
 
   async list(params?: ListConversationsParams): Promise<PageResponse<ConversationSummary>> {
-    return this.http.requestPage<ConversationSummary>("GET", "/conversations", {
-      query: params as Record<string, string | number | boolean | string[] | number[] | undefined>
-    });
+    return this.v1.conversationList(params);
   }
 
   async get(conversationId: string, params?: GetConversationParams): Promise<ConversationDetail> {
-    return this.http.request<ConversationDetail>("GET", `/conversations/${conversationId}`, {
-      query: params as Record<string, string | undefined> | undefined
-    });
+    return this.v1.conversationGet(conversationId, params);
   }
 
   /**
@@ -86,33 +81,21 @@ export class ConversationsResource extends BaseResource {
     conversationId: string,
     body: UpdateConversationStatusesBody
   ): Promise<ConversationDetail> {
-    return this.http.request<ConversationDetail>(
-      "PATCH",
-      `/conversations/${conversationId}/statuses`,
-      { body }
-    );
+    return this.v1.conversationUpdateStatuses(conversationId, body);
   }
 
   async setAssignedUsers(
     conversationId: string,
     body: SetAssignedUsersBody
   ): Promise<ConversationDetail> {
-    return this.http.request<ConversationDetail>(
-      "PUT",
-      `/conversations/${conversationId}/assigned-users`,
-      { body }
-    );
+    return this.v1.conversationSetAssignedUsers(conversationId, body);
   }
 
   async updateTopic(
     conversationId: string,
     body: UpdateConversationTopicBody
   ): Promise<ConversationDetail> {
-    return this.http.request<ConversationDetail>(
-      "PATCH",
-      `/conversations/${conversationId}/topic`,
-      { body }
-    );
+    return this.v1.conversationUpdateTopic(conversationId, body);
   }
 
   /**
@@ -132,11 +115,7 @@ export class ConversationsResource extends BaseResource {
     conversationId: string,
     body: UpdateConversationMetadataBody
   ): Promise<ConversationDetail> {
-    return this.http.request<ConversationDetail>(
-      "PATCH",
-      `/conversations/${conversationId}/metadata`,
-      { body }
-    );
+    return this.v1.conversationUpdateMetadata(conversationId, body);
   }
 
   async addComment(

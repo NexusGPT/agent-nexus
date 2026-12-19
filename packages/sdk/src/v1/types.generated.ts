@@ -2410,11 +2410,11 @@ export type ConversationGetResponse = {
   memberCount: number;
   contact?: {
     identifier: string;
-    service?: "GMAIL" | "OUTLOOK" | "IMAP" | "SMTP" | "SLACK" | "TEAMS" | "TELEGRAM" | "FB_MESSENGER" | "INSTAGRAM" | "WHATSAPP" | "TWILIO_SMS" | "TWILIO_VOICE" | "GOOGLE_SHEETS" | "EXCEL_ADDIN" | "OUTLOOK_ADDIN" | "POWERPOINT_ADDIN" | "WORD_ADDIN" | "AIRTABLE" | "GOOGLE_MEET" | "ZOOM" | "EMBED" | "API" | null | undefined;
-    displayName?: string | null | undefined;
-    primaryPhone?: string | null | undefined;
-    primaryEmail?: string | null | undefined;
-    externalUserId?: string | null | undefined;
+    service: "GMAIL" | "OUTLOOK" | "IMAP" | "SMTP" | "SLACK" | "TEAMS" | "TELEGRAM" | "FB_MESSENGER" | "INSTAGRAM" | "WHATSAPP" | "TWILIO_SMS" | "TWILIO_VOICE" | "GOOGLE_SHEETS" | "EXCEL_ADDIN" | "OUTLOOK_ADDIN" | "POWERPOINT_ADDIN" | "WORD_ADDIN" | "AIRTABLE" | "GOOGLE_MEET" | "ZOOM" | "EMBED" | "API" | null;
+    displayName: string | null;
+    primaryPhone: string | null;
+    primaryEmail: string | null;
+    externalUserId: string | null;
   } | null | undefined;
   metadata: { [key: string]: unknown } | null;
   satisfaction?: {

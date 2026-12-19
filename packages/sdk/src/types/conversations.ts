@@ -6,6 +6,13 @@ import type { DeploymentType } from "./deployments";
 
 export type ConversationStatus = "OPEN" | "RUNNING" | "ARCHIVED" | "DELETED";
 
+/**
+ * A status a caller may filter by or set. `DELETED` is never accepted as input —
+ * `conversations.list` and `conversations.updateStatuses` refuse it with a 400;
+ * `conversations.close` is how a conversation gets there.
+ */
+export type ConversationStatusInput = Exclude<ConversationStatus, "DELETED">;
+
 /** `Message.status`, restated from the Postgres `MessageStatus` enum. */
 export type MessageStatus =
   | "PROCESSED"
@@ -245,7 +252,7 @@ export interface ConversationDetail extends ConversationSummary {
 // ============================================================================
 
 export interface UpdateConversationStatusesBody {
-  status?: ConversationStatus;
+  status?: ConversationStatusInput;
   ticketStatus?: ConversationTicketStatus;
   responseHandling?: ConversationResponseHandling;
 }
@@ -291,7 +298,7 @@ export interface SendWhatsappTemplateBody {
 export interface ListConversationsParams {
   page?: number;
   limit?: number;
-  status?: ConversationStatus;
+  status?: ConversationStatusInput;
   ticketStatus?: ConversationTicketStatus;
   ticketStatusIn?: ConversationTicketStatus[];
   ticketStatusNot?: ConversationTicketStatus;

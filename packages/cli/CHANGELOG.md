@@ -1,5 +1,14 @@
 # @agent-nexus/cli
 
+## 3.10.0
+### Minor Changes
+
+- e5added: An outbound call can say what it does when a voicemail answers: `voicemail` on a phone
+  deployment's settings, or per call in `conversation call --overrides`, is `{action, messages?}`
+  with `action` one of `agent` (talk to whatever answers, the default), `hang_up` or
+  `leave_message` (say the message for the call's language after the beep, then hang up). The call
+  read-back and `conversation call-details` report `answeredBy` and `voicemailOutcome`.
+
 ## 3.9.0
 ### Minor Changes
 

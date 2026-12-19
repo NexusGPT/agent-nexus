@@ -1,5 +1,18 @@
 # @agent-nexus/sdk
 
+## 6.10.0
+### Minor Changes
+
+- e5added: An outbound call can say what it does when a voicemail answers: `voicemail` on a phone
+  deployment's settings, or per call in `conversation call --overrides`, is `{action, messages?}`
+  with `action` one of `agent` (talk to whatever answers, the default), `hang_up` or
+  `leave_message` (say the message for the call's language after the beep, then hang up). The call
+  read-back and `conversation call-details` report `answeredBy` and `voicemailOutcome`.
+
+### Patch Changes
+
+- c6c82c8: `client.chat` now delegates `stop`, `status`, `uploadAttachments` and `streamRaw` to the generated `client.v1` chat client, bound to the visitor's chat-session token for each call. Names, signatures and the credential sent are unchanged, and the deployment id is now URL-encoded.
+
 ## 6.9.1
 ### Patch Changes
 

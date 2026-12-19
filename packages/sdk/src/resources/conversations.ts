@@ -1,4 +1,3 @@
-import type { HttpClient } from "../http-client";
 import type { PageResponse } from "../types/common";
 import type {
   AddConversationCommentBody,
@@ -18,12 +17,14 @@ import type {
   UpdateConversationStatusesBody,
   UpdateConversationTopicBody
 } from "../types/conversations";
+import { V1Calls, V1Conversations } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 export class ConversationsResource extends BaseResource {
-  constructor(http: HttpClient) {
-    super(http);
-  }
+  // Kept hand-written, because their types and the contract's disagree: `list`, `get`,
+  // `getMessages`, `updateStatuses`, `setAssignedUsers`, `updateTopic` and `updateMetadata`.
+  private readonly v1 = new V1Conversations(this.http);
+  private readonly v1Calls = new V1Calls(this.http);
 
   async list(params?: ListConversationsParams): Promise<PageResponse<ConversationSummary>> {
     return this.http.requestPage<ConversationSummary>("GET", "/conversations", {
@@ -50,9 +51,7 @@ export class ConversationsResource extends BaseResource {
    * returns `hasMore` because its result type carries it.
    */
   async search(params: SearchConversationsParams): Promise<ConversationSummary[]> {
-    return this.http.request<ConversationSummary[]>("GET", "/conversations/search", {
-      query: params as unknown as Record<string, string>
-    });
+    return this.v1.conversationSearch(params);
   }
 
   /**
@@ -74,19 +73,13 @@ export class ConversationsResource extends BaseResource {
   }
 
   async getComments(conversationId: string): Promise<{ comments: ConversationComment[] }> {
-    return this.http.request<{ comments: ConversationComment[] }>(
-      "GET",
-      `/conversations/${conversationId}/comments`
-    );
+    return this.v1.conversationListComments(conversationId);
   }
 
   async getAssignedUsers(
     conversationId: string
   ): Promise<{ userIds: string[]; responseHandling: string }> {
-    return this.http.request<{ userIds: string[]; responseHandling: string }>(
-      "GET",
-      `/conversations/${conversationId}/assigned-users`
-    );
+    return this.v1.conversationGetAssignedUsers(conversationId);
   }
 
   async updateStatuses(
@@ -128,14 +121,11 @@ export class ConversationsResource extends BaseResource {
    * is this same endpoint. Throws a 404 error when the call has no recording.
    */
   async getCallRecording(callSid: string): Promise<CallRecordingDownload> {
-    return this.http.request<CallRecordingDownload>("GET", `/calls/${callSid}/recording`);
+    return this.v1Calls.callRecordingGet(callSid);
   }
 
   async getMetadata(conversationId: string): Promise<{ metadata: Record<string, unknown> }> {
-    return this.http.request<{ metadata: Record<string, unknown> }>(
-      "GET",
-      `/conversations/${conversationId}/metadata`
-    );
+    return this.v1.conversationGetMetadata(conversationId);
   }
 
   async updateMetadata(
@@ -153,46 +143,28 @@ export class ConversationsResource extends BaseResource {
     conversationId: string,
     body: AddConversationCommentBody
   ): Promise<ConversationComment> {
-    return this.http.request<ConversationComment>(
-      "POST",
-      `/conversations/${conversationId}/comments`,
-      { body }
-    );
+    return this.v1.conversationAddComment(conversationId, body);
   }
 
   async sendAgentMessage(
     conversationId: string,
     body: SendAgentMessageBody
   ): Promise<{ success: true; messageId: string }> {
-    return this.http.request<{ success: true; messageId: string }>(
-      "POST",
-      `/conversations/${conversationId}/agent-message`,
-      { body }
-    );
+    return this.v1.conversationSendAgentMessage(conversationId, body);
   }
 
   async sendWhatsappTemplate(
     conversationId: string,
     body: SendWhatsappTemplateBody
   ): Promise<{ success: boolean; messageId: string; status?: string }> {
-    return this.http.request<{ success: boolean; messageId: string; status?: string }>(
-      "POST",
-      `/conversations/${conversationId}/whatsapp-template`,
-      { body }
-    );
+    return this.v1.conversationSendWhatsappTemplate(conversationId, body);
   }
 
   async markAsRead(conversationId: string): Promise<{ success: boolean }> {
-    return this.http.request<{ success: boolean }>(
-      "POST",
-      `/conversations/${conversationId}/mark-as-read`
-    );
+    return this.v1.conversationMarkAsRead(conversationId);
   }
 
   async close(conversationId: string): Promise<{ id: string; deleted: boolean }> {
-    return this.http.request<{ id: string; deleted: boolean }>(
-      "DELETE",
-      `/conversations/${conversationId}`
-    );
+    return this.v1.conversationClose(conversationId);
   }
 }

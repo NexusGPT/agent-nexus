@@ -12,6 +12,7 @@ import type {
   RenamePromptVariantBody,
   SavePromptVariantVersionBody
 } from "../types/prompt-variants";
+import { V1PromptVariants } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -39,6 +40,11 @@ import { BaseResource } from "./base-resource";
  * a save aimed at Main leaves the production pointer untouched.
  */
 export class PromptVariantsResource extends BaseResource {
+  // Stay hand-written: `list` (its type and the contract's disagree, so the parity census
+  // cannot prove a caller safe across the switch); `promote` (it sends `{}` when called with no
+  // body, which keeps publishing a deliberate act; the generated method sends none).
+  private readonly v1 = new V1PromptVariants(this.http);
+
   /**
    * The agent's variants, Main first.
    *
@@ -62,7 +68,7 @@ export class PromptVariantsResource extends BaseResource {
    * @returns The created variant, tip and count included.
    */
   async create(agentId: string, body: CreatePromptVariantBody): Promise<PromptVariant> {
-    return this.http.request<PromptVariant>("POST", `/agents/${agentId}/prompt-variants`, { body });
+    return this.v1.promptVariantCreate(agentId, body);
   }
 
   /**
@@ -75,11 +81,7 @@ export class PromptVariantsResource extends BaseResource {
     variantRef: string,
     body: RenamePromptVariantBody
   ): Promise<PromptVariant> {
-    return this.http.request<PromptVariant>(
-      "PATCH",
-      `/agents/${agentId}/prompt-variants/${encodeURIComponent(variantRef)}`,
-      { body }
-    );
+    return this.v1.promptVariantRename(agentId, variantRef, body);
   }
 
   /**
@@ -87,10 +89,7 @@ export class PromptVariantsResource extends BaseResource {
    * Nothing is deleted — versions and graph edges survive.
    */
   async archive(agentId: string, variantRef: string): Promise<PromptVariant> {
-    return this.http.request<PromptVariant>(
-      "DELETE",
-      `/agents/${agentId}/prompt-variants/${encodeURIComponent(variantRef)}`
-    );
+    return this.v1.promptVariantArchive(agentId, variantRef);
   }
 
   /** Fork a new variant from THIS variant's tip. */
@@ -99,11 +98,7 @@ export class PromptVariantsResource extends BaseResource {
     variantRef: string,
     body: ForkPromptVariantBody
   ): Promise<PromptVariant> {
-    return this.http.request<PromptVariant>(
-      "POST",
-      `/agents/${agentId}/prompt-variants/${encodeURIComponent(variantRef)}/fork`,
-      { body }
-    );
+    return this.v1.promptVariantFork(agentId, variantRef, body);
   }
 
   /**
@@ -133,24 +128,17 @@ export class PromptVariantsResource extends BaseResource {
     variantRef: string,
     body: SavePromptVariantVersionBody
   ): Promise<PromptVariantVersion> {
-    return this.http.request<PromptVariantVersion>(
-      "POST",
-      `/agents/${agentId}/prompt-variants/${encodeURIComponent(variantRef)}/versions`,
-      { body }
-    );
+    return this.v1.promptVariantSaveVersion(agentId, variantRef, body);
   }
 
   /** The variant's versions, ascending by ordinal — the last element is the tip. */
   async listVersions(agentId: string, variantRef: string): Promise<PromptVariantVersion[]> {
-    return this.http.request<PromptVariantVersion[]>(
-      "GET",
-      `/agents/${agentId}/prompt-variants/${encodeURIComponent(variantRef)}/versions`
-    );
+    return this.v1.promptVariantVersionList(agentId, variantRef);
   }
 
   /** Every version as a node, fork and promote edges between them. */
   async graph(agentId: string): Promise<PromptGraph> {
-    return this.http.request<PromptGraph>("GET", `/agents/${agentId}/prompt-graph`);
+    return this.v1.promptGraph(agentId);
   }
 
   /**
@@ -158,8 +146,6 @@ export class PromptVariantsResource extends BaseResource {
    * `changes: []` — that emptiness is the "fork copies exactly" proof.
    */
   async compare(agentId: string, params: ComparePromptParams): Promise<ComparePromptResult> {
-    return this.http.request<ComparePromptResult>("GET", `/agents/${agentId}/prompt-compare`, {
-      query: { a: params.a, b: params.b }
-    });
+    return this.v1.promptCompare(agentId, params);
   }
 }

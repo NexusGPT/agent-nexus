@@ -7,6 +7,7 @@ import type {
   ImportResult,
   SearchCloudItemsParams
 } from "../types/cloud-imports";
+import { V1CloudImports } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -19,6 +20,10 @@ import { BaseResource } from "./base-resource";
  * access token. Connect an account through the app to obtain one.
  */
 export class CloudImportsResource extends BaseResource {
+  // `listProviders` stays hand-written: its type and the contract's disagree. The three
+  // per-provider imports are convenience wrappers over `import`, which delegates.
+  private readonly v1 = new V1CloudImports(this.http);
+
   /**
    * List the providers that can be browsed, and what each one supports.
    *
@@ -59,9 +64,7 @@ export class CloudImportsResource extends BaseResource {
     provider: CloudImportProviderSlug,
     params: BrowseCloudItemsParams
   ): Promise<CloudItemPage> {
-    return this.http.request<CloudItemPage>("GET", `/documents/imports/${provider}/items`, {
-      query: { ...params }
-    });
+    return this.v1.cloudImportBrowse(provider, params);
   }
 
   /**
@@ -82,9 +85,7 @@ export class CloudImportsResource extends BaseResource {
     provider: CloudImportProviderSlug,
     params: SearchCloudItemsParams
   ): Promise<CloudItemPage> {
-    return this.http.request<CloudItemPage>("GET", `/documents/imports/${provider}/search`, {
-      query: { ...params }
-    });
+    return this.v1.cloudImportSearch(provider, params);
   }
 
   /**
@@ -114,9 +115,7 @@ export class CloudImportsResource extends BaseResource {
     provider: CloudImportProviderSlug,
     params: ImportCloudItemsParams
   ): Promise<ImportResult> {
-    return this.http.request<ImportResult>("POST", `/documents/imports/${provider}/import`, {
-      body: params
-    });
+    return this.v1.cloudImportItems(provider, params);
   }
 
   /**

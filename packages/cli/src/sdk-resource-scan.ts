@@ -43,12 +43,29 @@ export interface SdkResourceMethod {
    */
   readonly body: string;
   /**
-   * The generated `V1<Name>` class this resource delegates to, from its one
-   * `v1 = new V1<Name>(this.http)` field — or `null` when it sends its own
-   * requests. A delegating method's body names `this.v1.<generated>(` rather than
-   * a route, so {@link delegatesTo} is how a gate reads which route it sends.
+   * The generated `V1<Name>` classes this resource delegates to, keyed by the field
+   * that holds each — `v1 = new V1Workflows(this.http)`, `v1Nodes = new
+   * V1WorkflowNodes(this.http)` — and empty when it sends its own requests. A
+   * delegating method's body names `this.<field>.<generated>(` rather than a route,
+   * so {@link delegatesTo} is how a gate reads which route it sends. A map, because
+   * one hand resource can span several generated classes.
    */
-  readonly delegate: string | null;
+  readonly delegates: ReadonlyMap<string, string>;
+}
+
+/**
+ * A resource's generated-client fields: `v1` or `v1<Suffix>` → the `V1<Name>` class
+ * it is constructed with. The `v1` prefix is the convention that marks a delegate
+ * field; any other field is not one.
+ */
+export function readDelegateFields(source: string): ReadonlyMap<string, string> {
+  const fields = new Map<string, string>();
+  for (const [, field, cls] of source.matchAll(
+    /\b(v1[A-Za-z0-9]*)\s*=\s*new\s+(V1[A-Za-z][A-Za-z0-9]*)\s*\(/g
+  )) {
+    if (field !== undefined && cls !== undefined) fields.set(field, cls);
+  }
+  return fields;
 }
 
 /** `cloud-imports.ts` → `cloudImports`, matching the client's property name. */
@@ -82,7 +99,7 @@ export function readSdkResourceMethods(): SdkResourceMethod[] {
   return files.flatMap((file) => {
     const source = stripTsComments(readFileSync(join(SDK_RESOURCES, file), "utf-8"));
     const resource = toResourceName(basename(file, ".ts"));
-    const delegate = /\bv1\s*=\s*new\s+(V1[A-Za-z][A-Za-z0-9]*)\s*\(/.exec(source)?.[1] ?? null;
+    const delegates = readDelegateFields(source);
     const matches = [...source.matchAll(PUBLIC_METHOD)].filter(
       ([, name]) => name !== "constructor"
     );
@@ -90,7 +107,7 @@ export function readSdkResourceMethods(): SdkResourceMethod[] {
       resource,
       method: match[1],
       body: source.slice(match.index, matches[index + 1]?.index ?? source.length),
-      delegate
+      delegates
     }));
   });
 }

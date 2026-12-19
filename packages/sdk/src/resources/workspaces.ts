@@ -25,6 +25,7 @@ import type {
   WorkspaceUploadBatchOptions,
   WorkspaceUploadBatchResponse
 } from "../types/workspaces";
+import { V1Workspaces } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -39,6 +40,11 @@ import { BaseResource } from "./base-resource";
  * `nexus workspace mount <slug>`.
  */
 export class WorkspacesResource extends BaseResource {
+  // Stay hand-written: `list`, `getFileUrl`, `history` and `uploadBatch` (their types and the
+  // contract's disagree, so the parity census cannot prove a caller safe across the switch);
+  // `downloadFolderArchive` and `mintMountCredentials` (default-param arguments).
+  private readonly v1 = new V1Workspaces(this.http);
+
   /**
    * List the workspaces THIS KEY can reach, each with aggregate stats.
    *
@@ -59,31 +65,22 @@ export class WorkspacesResource extends BaseResource {
 
   /** Create a new workspace. The slug is derived from `name` at creation. */
   async create(body: CreateWorkspaceBody): Promise<Workspace> {
-    return this.http.request<Workspace>("POST", "/workspaces", { body });
+    return this.v1.workspaceCreate(body);
   }
 
   /** Rename a workspace. The slug stays immutable; only `name` changes. */
   async rename(slug: string, body: RenameWorkspaceBody): Promise<Workspace> {
-    return this.http.request<Workspace>("PATCH", `/workspaces/${encodeURIComponent(slug)}`, {
-      body
-    });
+    return this.v1.workspaceRename(slug, body);
   }
 
   /** Delete a workspace and purge all of its files. */
   async delete(slug: string): Promise<DeleteWorkspaceResponse> {
-    return this.http.request<DeleteWorkspaceResponse>(
-      "DELETE",
-      `/workspaces/${encodeURIComponent(slug)}`
-    );
+    return this.v1.workspaceDelete(slug);
   }
 
   /** List files and folders at a path within a workspace. */
   async listFiles(slug: string, params?: ListWorkspaceFilesParams): Promise<WorkspaceListing> {
-    return this.http.request<WorkspaceListing>(
-      "GET",
-      `/workspaces/${encodeURIComponent(slug)}/files`,
-      { query: params as Record<string, string | number | undefined> | undefined }
-    );
+    return this.v1.workspaceListFolder(slug, params);
   }
 
   /**
@@ -127,18 +124,7 @@ export class WorkspacesResource extends BaseResource {
    * strings (all must hold); `path` scopes the search to a subfolder.
    */
   async search(slug: string, params: WorkspaceSearchParams): Promise<WorkspaceSearchResponse> {
-    return this.http.request<WorkspaceSearchResponse>(
-      "GET",
-      `/workspaces/${encodeURIComponent(slug)}/search`,
-      {
-        query: {
-          query: params.query,
-          frontmatter: params.frontmatter,
-          path: params.path,
-          limit: params.limit
-        }
-      }
-    );
+    return this.v1.workspaceSearch(slug, params);
   }
 
   /**
@@ -148,11 +134,7 @@ export class WorkspacesResource extends BaseResource {
    * by backup retention (~30 days, covering the 72h soft-delete window).
    */
   async restore(slug: string, body: RestoreWorkspaceBody): Promise<RestoreWorkspaceResponse> {
-    return this.http.request<RestoreWorkspaceResponse>(
-      "POST",
-      `/workspaces/${encodeURIComponent(slug)}/restore`,
-      { body }
-    );
+    return this.v1.workspaceRestore(slug, body);
   }
 
   /**
@@ -187,11 +169,7 @@ export class WorkspacesResource extends BaseResource {
    * version already live answers `already-live` and writes nothing.
    */
   async revert(slug: string, body: WorkspaceRevertBody): Promise<WorkspaceRevertResponse> {
-    return this.http.request<WorkspaceRevertResponse>(
-      "POST",
-      `/workspaces/${encodeURIComponent(slug)}/revert`,
-      { body }
-    );
+    return this.v1.workspaceRevert(slug, body);
   }
 
   /**

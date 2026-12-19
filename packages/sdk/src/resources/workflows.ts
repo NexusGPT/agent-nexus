@@ -1,4 +1,3 @@
-import { LONG_RUNNING_TIMEOUT_MS } from "../timeouts";
 import type { PageResponse } from "../types/common";
 import type {
   AvailableVariables,
@@ -43,7 +42,15 @@ import type {
   WorkflowEdge,
   WorkflowOverview
 } from "../types/workflows";
-import { V1Workflows } from "../v1/resources.generated";
+import {
+  V1WorkflowBatch,
+  V1WorkflowBuilder,
+  V1WorkflowEdges,
+  V1WorkflowNodes,
+  V1WorkflowOverview,
+  V1Workflows,
+  V1WorkflowTesting
+} from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -61,12 +68,17 @@ import { BaseResource } from "./base-resource";
  * ```
  */
 export class WorkflowsResource extends BaseResource {
-  // Only the `V1Workflows` routes delegate here. The node, edge, builder, overview,
-  // testing and batch routes live on six other generated classes, and the CLI's
-  // delegation reader follows one `v1` field per resource, so they stay hand-written
-  // until it follows several. `deleteBranch` and `deleteEdge` also stay: the
+  // One field per generated class this resource spans: the workflow routes live on
+  // `V1Workflows`, the node, edge, builder, overview, testing and batch routes on six
+  // classes of their own. `deleteBranch` and `deleteEdge` stay hand-written: the
   // contract answers `unknown` where these promise `void`.
   private readonly v1 = new V1Workflows(this.http);
+  private readonly v1Batch = new V1WorkflowBatch(this.http);
+  private readonly v1Builder = new V1WorkflowBuilder(this.http);
+  private readonly v1Edges = new V1WorkflowEdges(this.http);
+  private readonly v1Nodes = new V1WorkflowNodes(this.http);
+  private readonly v1Overview = new V1WorkflowOverview(this.http);
+  private readonly v1Testing = new V1WorkflowTesting(this.http);
 
   // =========================================================================
   // CRUD
@@ -191,7 +203,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Mapping of refs to created UUIDs.
    */
   async batch(workflowId: string, body: BatchRequestBody): Promise<BatchResult> {
-    return this.http.request<BatchResult>("POST", `/workflows/${workflowId}/batch`, { body });
+    return this.v1Batch.workflowBatchExecute(workflowId, body);
   }
 
   // =========================================================================
@@ -204,7 +216,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Array of node type summaries.
    */
   async listNodeTypes(): Promise<NodeTypeSummary[]> {
-    return this.http.request<NodeTypeSummary[]>("GET", "/workflows/node-types");
+    return this.v1Builder.workflowBuilderListNodeTypes();
   }
 
   /**
@@ -214,7 +226,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Node type schema with fields, configuration steps, and defaults.
    */
   async getNodeTypeSchema(nodeType: string): Promise<NodeTypeSchema> {
-    return this.http.request<NodeTypeSchema>("GET", `/workflows/node-types/${nodeType}`);
+    return this.v1Builder.workflowBuilderGetNodeTypeSchema(nodeType);
   }
 
   /**
@@ -243,7 +255,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns The created node, with its configuration status.
    */
   async createNode(workflowId: string, body: CreateNodeBody): Promise<NodeResponse> {
-    return this.http.request<NodeResponse>("POST", `/workflows/${workflowId}/nodes`, { body });
+    return this.v1Nodes.workflowNodeCreate(workflowId, body);
   }
 
   /**
@@ -254,7 +266,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns The node, with its configuration status.
    */
   async getNode(workflowId: string, nodeId: string): Promise<NodeResponse> {
-    return this.http.request<NodeResponse>("GET", `/workflows/${workflowId}/nodes/${nodeId}`);
+    return this.v1Nodes.workflowNodeGet(workflowId, nodeId);
   }
 
   /**
@@ -272,9 +284,7 @@ export class WorkflowsResource extends BaseResource {
     nodeId: string,
     body: UpdateNodeBody
   ): Promise<NodeResponse> {
-    return this.http.request<NodeResponse>("PATCH", `/workflows/${workflowId}/nodes/${nodeId}`, {
-      body
-    });
+    return this.v1Nodes.workflowNodeUpdate(workflowId, nodeId, body);
   }
 
   /**
@@ -293,10 +303,7 @@ export class WorkflowsResource extends BaseResource {
    *          an edge was removed from.
    */
   async deleteNode(workflowId: string, nodeId: string): Promise<NodeDeleteResult> {
-    return this.http.request<NodeDeleteResult>(
-      "DELETE",
-      `/workflows/${workflowId}/nodes/${nodeId}`
-    );
+    return this.v1Nodes.workflowNodeDelete(workflowId, nodeId);
   }
 
   /**
@@ -312,11 +319,7 @@ export class WorkflowsResource extends BaseResource {
     nodeId: string,
     body: ReloadPropsBody
   ): Promise<ReloadPropsResponse> {
-    return this.http.request<ReloadPropsResponse>(
-      "POST",
-      `/workflows/${workflowId}/nodes/${nodeId}/reload-props`,
-      { body }
-    );
+    return this.v1Nodes.workflowNodeReloadProps(workflowId, nodeId, body);
   }
 
   /**
@@ -333,9 +336,7 @@ export class WorkflowsResource extends BaseResource {
     workflowId: string,
     body: ReplaceTriggerBody
   ): Promise<ReplaceTriggerResult> {
-    return this.http.request<ReplaceTriggerResult>("PUT", `/workflows/${workflowId}/trigger`, {
-      body
-    });
+    return this.v1Nodes.workflowNodeReplaceTrigger(workflowId, body);
   }
 
   // =========================================================================
@@ -350,10 +351,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns The node's branches, plus the output handles they expose.
    */
   async listBranches(workflowId: string, nodeId: string): Promise<BranchList> {
-    return this.http.request<BranchList>(
-      "GET",
-      `/workflows/${workflowId}/nodes/${nodeId}/branches`
-    );
+    return this.v1Nodes.workflowNodeListBranches(workflowId, nodeId);
   }
 
   /**
@@ -365,9 +363,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns The created branch.
    */
   async createBranch(workflowId: string, nodeId: string, body: CreateBranchBody): Promise<Branch> {
-    return this.http.request<Branch>("POST", `/workflows/${workflowId}/nodes/${nodeId}/branches`, {
-      body
-    });
+    return this.v1Nodes.workflowNodeCreateBranch(workflowId, nodeId, body);
   }
 
   /**
@@ -385,11 +381,7 @@ export class WorkflowsResource extends BaseResource {
     branchId: string,
     body: UpdateBranchBody
   ): Promise<Branch> {
-    return this.http.request<Branch>(
-      "PATCH",
-      `/workflows/${workflowId}/nodes/${nodeId}/branches/${branchId}`,
-      { body }
-    );
+    return this.v1Nodes.workflowNodeUpdateBranch(workflowId, nodeId, branchId, body);
   }
 
   /**
@@ -419,7 +411,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns The created edge. `targetHandle` is never set by this route.
    */
   async createEdge(workflowId: string, body: CreateEdgeBody): Promise<WorkflowEdge> {
-    return this.http.request<WorkflowEdge>("POST", `/workflows/${workflowId}/edges`, { body });
+    return this.v1Edges.workflowEdgeCreate(workflowId, body);
   }
 
   /**
@@ -444,7 +436,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Workflow overview with node labels and config statuses.
    */
   async getOverview(workflowId: string): Promise<WorkflowOverview> {
-    return this.http.request<WorkflowOverview>("GET", `/workflows/${workflowId}/overview`);
+    return this.v1Overview.workflowOverviewGet(workflowId);
   }
 
   /**
@@ -458,7 +450,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns The workflow overview, re-read after the layout was applied.
    */
   async layout(workflowId: string): Promise<WorkflowOverview> {
-    return this.http.request<WorkflowOverview>("POST", `/workflows/${workflowId}/layout`);
+    return this.v1Overview.workflowOverviewLayout(workflowId);
   }
 
   /**
@@ -469,10 +461,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns The available variables, wrapped in a `variables` key.
    */
   async getAvailableVariables(workflowId: string, nodeId: string): Promise<AvailableVariables> {
-    return this.http.request<AvailableVariables>(
-      "GET",
-      `/workflows/${workflowId}/nodes/${nodeId}/available-variables`
-    );
+    return this.v1Overview.workflowOverviewGetAvailableVariables(workflowId, nodeId);
   }
 
   /**
@@ -483,10 +472,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Output format with source indicator.
    */
   async getOutputFormat(workflowId: string, nodeId: string): Promise<OutputFormat> {
-    return this.http.request<OutputFormat>(
-      "GET",
-      `/workflows/${workflowId}/nodes/${nodeId}/output-format`
-    );
+    return this.v1Overview.workflowOverviewGetOutputFormat(workflowId, nodeId);
   }
 
   /**
@@ -502,10 +488,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Webhook URLs plus the last received test payload (if any).
    */
   async getWebhookTestPayload(workflowId: string, nodeId: string): Promise<WebhookTestPayload> {
-    return this.http.request<WebhookTestPayload>(
-      "GET",
-      `/workflows/${workflowId}/nodes/${nodeId}/test-payload`
-    );
+    return this.v1Testing.workflowTestingGetWebhookTestPayload(workflowId, nodeId);
   }
 
   /**
@@ -535,7 +518,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Validation report with node issues and graph issues.
    */
   async validate(workflowId: string): Promise<ValidationReport> {
-    return this.http.request<ValidationReport>("GET", `/workflows/${workflowId}/validate`);
+    return this.v1Overview.workflowOverviewValidate(workflowId);
   }
 
   // =========================================================================
@@ -555,14 +538,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns The execution id, its status, and the result when one is ready.
    */
   async testNode(workflowId: string, nodeId: string, body?: TestNodeBody): Promise<TestNodeResult> {
-    return this.http.request<TestNodeResult>(
-      "POST",
-      `/workflows/${workflowId}/nodes/${nodeId}/test`,
-      // Runs the node for real and answers with its output in `data` — an AI
-      // node runs its model first, a tool node calls the third party. Unlike
-      // `testWorkflow`, which only starts an execution and hands back an id.
-      { body, timeoutMs: LONG_RUNNING_TIMEOUT_MS }
-    );
+    return this.v1Testing.workflowTestingTestNode(workflowId, nodeId, body);
   }
 
   /**
@@ -573,7 +549,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Execution ID for polling status.
    */
   async testWorkflow(workflowId: string, body?: TestWorkflowBody): Promise<TestWorkflowResult> {
-    return this.http.request<TestWorkflowResult>("POST", `/workflows/${workflowId}/test`, { body });
+    return this.v1Testing.workflowTestingTestWorkflow(workflowId, body);
   }
 
   /**
@@ -584,10 +560,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Execution status with per-node statuses.
    */
   async getExecutionStatus(workflowId: string, executionId: string): Promise<ExecutionStatus> {
-    return this.http.request<ExecutionStatus>(
-      "GET",
-      `/workflows/${workflowId}/executions/${executionId}`
-    );
+    return this.v1Testing.workflowTestingGetExecutionStatus(workflowId, executionId);
   }
 
   /**
@@ -603,10 +576,7 @@ export class WorkflowsResource extends BaseResource {
     executionId: string,
     nodeId: string
   ): Promise<NodeExecutionResult> {
-    return this.http.request<NodeExecutionResult>(
-      "GET",
-      `/workflows/${workflowId}/executions/${executionId}/nodes/${nodeId}`
-    );
+    return this.v1Testing.workflowTestingGetNodeExecutionResult(workflowId, executionId, nodeId);
   }
 
   /**
@@ -617,9 +587,6 @@ export class WorkflowsResource extends BaseResource {
    * @returns How many executions were cancelled, and a human-readable message.
    */
   async stopExecution(workflowId: string, executionId: string): Promise<StopExecutionResult> {
-    return this.http.request<StopExecutionResult>(
-      "POST",
-      `/workflows/${workflowId}/executions/${executionId}/stop`
-    );
+    return this.v1Testing.workflowTestingStopExecution(workflowId, executionId);
   }
 }

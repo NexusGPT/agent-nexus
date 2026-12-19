@@ -1,4 +1,3 @@
-import { LONG_RUNNING_TIMEOUT_MS } from "../timeouts";
 import type {
   ExecuteToolDirectBody,
   ExecuteToolDirectResponse,
@@ -14,6 +13,7 @@ import type {
   TestAgentToolBody,
   TestAgentToolResponse
 } from "../types/tool-discovery";
+import { V1ToolDiscovery } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -37,6 +37,10 @@ import { BaseResource } from "./base-resource";
  * Accessed via `client.tools`.
  */
 export class ToolDiscoveryResource extends BaseResource {
+  // `search` stays hand-written: its type and the contract's disagree, so the parity census
+  // cannot prove a caller safe across the switch.
+  private readonly v1 = new V1ToolDiscovery(this.http);
+
   /**
    * Search marketplace tools by keyword with optional category and type filters.
    * Uses Typesense full-text search with SQL fallback.
@@ -84,9 +88,7 @@ export class ToolDiscoveryResource extends BaseResource {
    * ```
    */
   async get(toolId: string, params?: GetToolDetailParams): Promise<MarketplaceToolDetail> {
-    return this.http.request<MarketplaceToolDetail>("GET", `/tools/${toolId}`, {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.toolDiscoveryGet(toolId, params);
   }
 
   /**
@@ -109,7 +111,7 @@ export class ToolDiscoveryResource extends BaseResource {
    * ```
    */
   async credentials(toolId: string): Promise<ListToolCredentialsResponse> {
-    return this.http.request<ListToolCredentialsResponse>("GET", `/tools/${toolId}/credentials`);
+    return this.v1.toolDiscoveryCredentials(toolId);
   }
 
   /**
@@ -143,11 +145,7 @@ export class ToolDiscoveryResource extends BaseResource {
     toolId: string,
     body: ResolveRemoteOptionsBody
   ): Promise<ResolveRemoteOptionsResponse> {
-    return this.http.request<ResolveRemoteOptionsResponse>(
-      "POST",
-      `/tools/${toolId}/resolve-options`,
-      { body }
-    );
+    return this.v1.toolDiscoveryResolveOptions(toolId, body);
   }
 
   /**
@@ -171,9 +169,7 @@ export class ToolDiscoveryResource extends BaseResource {
    * ```
    */
   async skills(params?: ListSkillsParams): Promise<ListSkillsResponse> {
-    return this.http.request<ListSkillsResponse>("GET", "/tools/skills", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.toolDiscoverySkills(params);
   }
 
   /**
@@ -205,11 +201,7 @@ export class ToolDiscoveryResource extends BaseResource {
     toolConfigId: string,
     body: TestAgentToolBody
   ): Promise<TestAgentToolResponse> {
-    return this.http.request<TestAgentToolResponse>(
-      "POST",
-      `/agents/${agentId}/tools/${toolConfigId}/test`,
-      { body }
-    );
+    return this.v1.toolDiscoveryTest(agentId, toolConfigId, body);
   }
 
   /**
@@ -236,11 +228,6 @@ export class ToolDiscoveryResource extends BaseResource {
    * ```
    */
   async execute(toolId: string, body: ExecuteToolDirectBody): Promise<ExecuteToolDirectResponse> {
-    return this.http.request<ExecuteToolDirectResponse>("POST", `/tools/${toolId}/execute`, {
-      body,
-      // Runs the action against the third party and answers with its result, so
-      // the wait is theirs to decide, not ours.
-      timeoutMs: LONG_RUNNING_TIMEOUT_MS
-    });
+    return this.v1.toolDiscoveryExecute(toolId, body);
   }
 }

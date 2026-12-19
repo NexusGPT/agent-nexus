@@ -49,6 +49,8 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
+// The SDK delegates these routes to the generated client, whose request carries its own
+// (empty) options object as a third argument.
 describe("nexus prompt variant list", () => {
   it("omits includeArchived by default and sends it only under --all", async () => {
     request.mockResolvedValue([VARIANT]);
@@ -127,7 +129,7 @@ describe("nexus prompt variant archive", () => {
       "Old",
       "--yes"
     ]);
-    expect(request).toHaveBeenCalledWith("DELETE", `/agents/${AGENT_ID}/prompt-variants/Old`);
+    expect(request).toHaveBeenCalledWith("DELETE", `/agents/${AGENT_ID}/prompt-variants/Old`, {});
   });
 });
 
@@ -192,7 +194,8 @@ describe("nexus prompt history", () => {
     await run(["prompt", "history", "--agent-id", AGENT_ID]);
     expect(request).toHaveBeenCalledWith(
       "GET",
-      `/agents/${AGENT_ID}/prompt-variants/main/versions`
+      `/agents/${AGENT_ID}/prompt-variants/main/versions`,
+      {}
     );
   });
 });
@@ -240,7 +243,7 @@ describe("nexus prompt graph", () => {
   it("reads the agent-level graph route", async () => {
     request.mockResolvedValue({ nodes: [], edges: [] });
     await run(["prompt", "graph", "--agent-id", AGENT_ID]);
-    expect(request).toHaveBeenCalledWith("GET", `/agents/${AGENT_ID}/prompt-graph`);
+    expect(request).toHaveBeenCalledWith("GET", `/agents/${AGENT_ID}/prompt-graph`, {});
   });
 
   it("keeps two variants that share a name in two lanes, told apart by id", async () => {

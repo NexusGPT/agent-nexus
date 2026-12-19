@@ -138,27 +138,32 @@ function generatedClassRoutes(): Map<string, Map<string, { method: string; path:
  * Each method of a hand-written resource that DELEGATES to the generated client →
  * the route the generated method sends.
  *
- * A resource that delegates declares one field, `private readonly v1 = new
- * V1<Name>(this.http)`, and each method body is `return this.v1.<generated>(…)`.
- * It sends no `this.http.request*` of its own, so {@link methodRoutes} finds
- * nothing and the method read as UNRESOLVED. The route is the generated method's,
- * read off the CLASS the field holds — never by name across every class, because
- * two generated classes may share a method name.
+ * A resource that delegates declares `private readonly v1 = new V1<Name>(this.http)`
+ * — plus a `v1<Suffix>` field per further generated class it spans — and each
+ * method body is `return this.<field>.<generated>(…)`. It sends no
+ * `this.http.request*` of its own, so {@link methodRoutes} finds nothing and the
+ * method read as UNRESOLVED. The route is the generated method's, read off the
+ * CLASS the named field holds — never by name across every class, because two
+ * generated classes may share a method name.
  */
 function* delegatedRoutes(
   bodyText: string,
   generated: Map<string, Map<string, { method: string; path: string }>>
 ): Generator<[string, { method: string; path: string }]> {
-  const field = /\bv1\s*=\s*new\s+(V1[A-Za-z][\w]*)\s*\(/.exec(bodyText);
-  if (!field) return;
-  const target = generated.get(field[1]!);
-  if (target === undefined)
-    throw new Error(`delegate class ${field[1]} is not in resources.generated.ts`);
+  const fields = new Map<string, string>();
+  for (const f of bodyText.matchAll(/\b(v1[A-Za-z0-9]*)\s*=\s*new\s+(V1[A-Za-z][\w]*)\s*\(/g)) {
+    if (!generated.has(f[2]!))
+      throw new Error(`delegate class ${f[2]} is not in resources.generated.ts`);
+    fields.set(f[1]!, f[2]!);
+  }
+  if (fields.size === 0) return;
   for (const [name, from, to] of methodRanges(bodyText)) {
-    const call = /this\.v1\.([a-z][\w]*)\s*\(/.exec(bodyText.slice(from, to));
+    const call = /this\.(v1[A-Za-z0-9]*)\.([a-z][\w]*)\s*\(/.exec(bodyText.slice(from, to));
     if (!call) continue;
-    const route = target.get(call[1]!);
-    if (route === undefined) throw new Error(`${field[1]} has no method ${call[1]}`);
+    const cls = fields.get(call[1]!);
+    if (cls === undefined) throw new Error(`this.${call[1]} is not a delegate field`);
+    const route = generated.get(cls)!.get(call[2]!);
+    if (route === undefined) throw new Error(`${cls} has no method ${call[2]}`);
     yield [name, route];
   }
 }

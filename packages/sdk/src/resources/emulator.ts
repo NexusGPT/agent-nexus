@@ -12,6 +12,7 @@ import type {
   SaveEmulatorScenarioBody,
   SendEmulatorMessageBody
 } from "../types/emulator";
+import { V1Emulator } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -21,6 +22,10 @@ import { BaseResource } from "./base-resource";
  * sending messages, and managing replayable scenarios.
  */
 export class EmulatorResource extends BaseResource {
+  // `streamMessage`, `deleteSession` and `deleteScenario` stay hand-written: their types and
+  // the contract's disagree, so the parity census cannot prove a caller safe across the switch.
+  private readonly v1 = new V1Emulator(this.http);
+
   // ─── Sessions ───────────────────────────────────────────────────────────────
 
   /** Create a new emulator session for a deployment. */
@@ -28,22 +33,17 @@ export class EmulatorResource extends BaseResource {
     deploymentId: string,
     body?: CreateEmulatorSessionBody
   ): Promise<EmulatorSession> {
-    return this.http.request<EmulatorSession>("POST", `/emulator/${deploymentId}/sessions`, {
-      body
-    });
+    return this.v1.emulatorCreateSession(deploymentId, body);
   }
 
   /** List emulator sessions for a deployment. */
   async listSessions(deploymentId: string): Promise<EmulatorSession[]> {
-    return this.http.request<EmulatorSession[]>("GET", `/emulator/${deploymentId}/sessions`);
+    return this.v1.emulatorListSessions(deploymentId);
   }
 
   /** Get detailed information about an emulator session, including messages. */
   async getSession(deploymentId: string, sessionId: string): Promise<EmulatorSessionDetail> {
-    return this.http.request<EmulatorSessionDetail>(
-      "GET",
-      `/emulator/${deploymentId}/sessions/${sessionId}`
-    );
+    return this.v1.emulatorGetSession(deploymentId, sessionId);
   }
 
   /**
@@ -57,11 +57,7 @@ export class EmulatorResource extends BaseResource {
     sessionId: string,
     body: SendEmulatorMessageBody
   ): Promise<EmulatorSendMessageResult> {
-    return this.http.request<EmulatorSendMessageResult>(
-      "POST",
-      `/emulator/${deploymentId}/sessions/${sessionId}/messages`,
-      { body }
-    );
+    return this.v1.emulatorSendMessage(deploymentId, sessionId, body);
   }
 
   /**
@@ -106,21 +102,17 @@ export class EmulatorResource extends BaseResource {
 
   /** Save a scenario from an existing emulator session. */
   async saveScenario(body: SaveEmulatorScenarioBody): Promise<EmulatorScenario> {
-    return this.http.request<EmulatorScenario>("POST", "/emulator/scenarios", {
-      body
-    });
+    return this.v1.emulatorSaveScenario(body);
   }
 
   /** List scenarios, optionally filtered by deployment. */
   async listScenarios(params?: ListEmulatorScenariosParams): Promise<EmulatorScenario[]> {
-    return this.http.request<EmulatorScenario[]>("GET", "/emulator/scenarios", {
-      query: params as Record<string, string | undefined>
-    });
+    return this.v1.emulatorListScenarios(params);
   }
 
   /** Get detailed information about a scenario, including its messages. */
   async getScenario(scenarioId: string): Promise<EmulatorScenarioDetail> {
-    return this.http.request<EmulatorScenarioDetail>("GET", `/emulator/scenarios/${scenarioId}`);
+    return this.v1.emulatorGetScenario(scenarioId);
   }
 
   /** Replay a scenario against a deployment. Runs asynchronously. */
@@ -128,11 +120,7 @@ export class EmulatorResource extends BaseResource {
     scenarioId: string,
     body: ReplayEmulatorScenarioBody
   ): Promise<ReplayScenarioResponse> {
-    return this.http.request<ReplayScenarioResponse>(
-      "POST",
-      `/emulator/scenarios/${scenarioId}/replay`,
-      { body }
-    );
+    return this.v1.emulatorReplayScenario(scenarioId, body);
   }
 
   /** Delete a scenario. */

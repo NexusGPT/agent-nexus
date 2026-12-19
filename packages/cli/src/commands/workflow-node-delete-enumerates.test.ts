@@ -125,7 +125,8 @@ describe("nexus workflow node delete reports the cascade", () => {
   it("sends the delete to the node route", async () => {
     await run(["workflow", "node", "delete", WF, LOOP, "--yes"]);
 
-    expect(request).toHaveBeenCalledWith("DELETE", `/workflows/${WF}/nodes/${LOOP}`);
+    // The SDK delegates to the generated client, whose request carries its own (empty) options.
+    expect(request).toHaveBeenCalledWith("DELETE", `/workflows/${WF}/nodes/${LOOP}`, {});
   });
 
   it("warns about nothing when the deletion severed nothing", async () => {

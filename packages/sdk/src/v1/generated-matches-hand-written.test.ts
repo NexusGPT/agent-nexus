@@ -28,7 +28,19 @@ import {
 } from "../resources/api-key-connections";
 import { type AssetsResource, AssetsResource as AssetsResourceImpl } from "../resources/assets";
 import { type AvatarsResource, AvatarsResource as AvatarsResourceImpl } from "../resources/avatars";
+import {
+  type ChannelsResource,
+  ChannelsResource as ChannelsResourceImpl
+} from "../resources/channels";
 import { ChatResource } from "../resources/chat";
+import {
+  type CloudImportsResource,
+  CloudImportsResource as CloudImportsResourceImpl
+} from "../resources/cloud-imports";
+import {
+  type ConversationsResource,
+  ConversationsResource as ConversationsResourceImpl
+} from "../resources/conversations";
 import {
   type CredentialsResource,
   CredentialsResource as CredentialsResourceImpl
@@ -62,6 +74,10 @@ import {
   type DocumentsResource,
   DocumentsResource as DocumentsResourceImpl
 } from "../resources/documents";
+import {
+  type EmulatorResource,
+  EmulatorResource as EmulatorResourceImpl
+} from "../resources/emulator";
 import {
   type EvaluationsResource,
   EvaluationsResource as EvaluationsResourceImpl
@@ -101,17 +117,26 @@ import {
   type PromptEvalRunsResource,
   PromptEvalRunsResource as PromptEvalRunsResourceImpl
 } from "../resources/prompt-eval-runs";
+import {
+  type PromptVariantsResource,
+  PromptVariantsResource as PromptVariantsResourceImpl
+} from "../resources/prompt-variants";
 import { type RolesResource, RolesResource as RolesResourceImpl } from "../resources/roles";
 import { type ScoresResource, ScoresResource as ScoresResourceImpl } from "../resources/scores";
 import {
   type SkillFoldersResource,
   SkillFoldersResource as SkillFoldersResourceImpl
 } from "../resources/skill-folders";
+import { type SkillsResource, SkillsResource as SkillsResourceImpl } from "../resources/skills";
 import { type TicketsResource, TicketsResource as TicketsResourceImpl } from "../resources/tickets";
 import {
   type ToolConnectionResource,
   ToolConnectionResource as ToolConnectionResourceImpl
 } from "../resources/tool-connection";
+import {
+  type ToolDiscoveryResource,
+  ToolDiscoveryResource as ToolDiscoveryResourceImpl
+} from "../resources/tool-discovery";
 import { type TracingResource, TracingResource as TracingResourceImpl } from "../resources/tracing";
 import { type TracksResource, TracksResource as TracksResourceImpl } from "../resources/tracks";
 import {
@@ -131,6 +156,10 @@ import {
   type WorkflowsResource,
   WorkflowsResource as WorkflowsResourceImpl
 } from "../resources/workflows";
+import {
+  type WorkspacesResource,
+  WorkspacesResource as WorkspacesResourceImpl
+} from "../resources/workspaces";
 import type { Equals, Expect } from "../v1-contract-equality";
 import {
   type V1AccessCards,
@@ -156,6 +185,14 @@ import {
   V1Assets as V1AssetsImpl,
   type V1Avatars,
   V1Avatars as V1AvatarsImpl,
+  type V1Calls,
+  V1Calls as V1CallsImpl,
+  type V1Channels,
+  V1Channels as V1ChannelsImpl,
+  type V1CloudImports,
+  V1CloudImports as V1CloudImportsImpl,
+  type V1Conversations,
+  V1Conversations as V1ConversationsImpl,
   type V1Credentials,
   V1Credentials as V1CredentialsImpl,
   type V1CueTranscripts,
@@ -174,8 +211,12 @@ import {
   V1Documents as V1DocumentsImpl,
   type V1DocumentTemplateFolders,
   V1DocumentTemplateFolders as V1DocumentTemplateFoldersImpl,
+  type V1Emulator,
+  V1Emulator as V1EmulatorImpl,
   type V1Evaluations,
   V1Evaluations as V1EvaluationsImpl,
+  type V1ExternalTools,
+  V1ExternalTools as V1ExternalToolsImpl,
   type V1GoldenConversations,
   V1GoldenConversations as V1GoldenConversationsImpl,
   type V1HtmlMessageTemplates,
@@ -196,16 +237,22 @@ import {
   V1PromptAssistant as V1PromptAssistantImpl,
   type V1PromptEvalRuns,
   V1PromptEvalRuns as V1PromptEvalRunsImpl,
+  type V1PromptVariants,
+  V1PromptVariants as V1PromptVariantsImpl,
   type V1Roles,
   V1Roles as V1RolesImpl,
   type V1Scores,
   V1Scores as V1ScoresImpl,
   type V1SkillFolders,
   V1SkillFolders as V1SkillFoldersImpl,
+  type V1Skills,
+  V1Skills as V1SkillsImpl,
   type V1Tickets,
   V1Tickets as V1TicketsImpl,
   type V1ToolConnection,
   V1ToolConnection as V1ToolConnectionImpl,
+  type V1ToolDiscovery,
+  V1ToolDiscovery as V1ToolDiscoveryImpl,
   type V1Tracing,
   V1Tracing as V1TracingImpl,
   type V1Tracks,
@@ -214,10 +261,24 @@ import {
   V1UserGroups as V1UserGroupsImpl,
   type V1Vault,
   V1Vault as V1VaultImpl,
+  type V1WorkflowBatch,
+  V1WorkflowBatch as V1WorkflowBatchImpl,
+  type V1WorkflowBuilder,
+  V1WorkflowBuilder as V1WorkflowBuilderImpl,
+  type V1WorkflowEdges,
+  V1WorkflowEdges as V1WorkflowEdgesImpl,
   type V1WorkflowExecutions,
   V1WorkflowExecutions as V1WorkflowExecutionsImpl,
+  type V1WorkflowNodes,
+  V1WorkflowNodes as V1WorkflowNodesImpl,
+  type V1WorkflowOverview,
+  V1WorkflowOverview as V1WorkflowOverviewImpl,
   type V1Workflows,
-  V1Workflows as V1WorkflowsImpl
+  V1Workflows as V1WorkflowsImpl,
+  type V1WorkflowTesting,
+  V1WorkflowTesting as V1WorkflowTestingImpl,
+  type V1Workspaces,
+  V1Workspaces as V1WorkspacesImpl
 } from "./resources.generated";
 
 /**
@@ -255,10 +316,18 @@ import {
  * | `workflowExecutions` | lists, reads, retry, cancel, polls, export — `diagnose` composes them |
  * | `roles` | 60 reads and writes — `update`, and the three status-filtered request lists, stay hand-written |
  * | `tracks` | 33 reads and writes — `readRollups` stays hand-written |
- * | `workflows` | the `V1Workflows` CRUD, publish, icon upload, webhook secret — nodes, edges, builder, overview, testing and batch stay hand-written |
+ * | `workflows` | CRUD, publish, icon upload, webhook secret, and the node, edge, builder, overview, testing and batch routes across seven generated classes — `deleteBranch` and `deleteEdge` stay hand-written |
  * | `documents` | reads, text/website/sheet creates, folders, reprocess — `uploadFile` stays hand-written |
  * | `evaluations` | sessions, dataset rows and upload, execute, judge, results — `addDatasetRow` stays hand-written |
  * | `deployments` | reads, embed config, avatar sessions, WhatsApp templates — `create`, `update` and `duplicate` stay hand-written |
+ * | `skills` | tasks, collections, document templates and external tools across `V1Skills` and `V1ExternalTools` — task create/update/execute, external-tool create/auth/update/delete, client-credentials and `duplicateTask` stay hand-written |
+ * | `channels` | setup, connections, phone numbers, WhatsApp — `getSetupStatus`, `autoProvision` and `createConnection` stay hand-written |
+ * | `promptVariants` | CRUD, versions, fork, compare — `list` and `promote` stay hand-written |
+ * | `toolDiscovery` | browse, actions, schemas — `search` stays hand-written |
+ * | `emulator` | sessions, messages, scenarios — `streamMessage`, `deleteSession` and `deleteScenario` stay hand-written |
+ * | `workspaces` | reads, files, writes — `list`, `getFileUrl`, `history`, `uploadBatch`, `downloadFolderArchive` and `mintMountCredentials` stay hand-written |
+ * | `cloudImports` | browse, search, import — `listProviders` stays hand-written |
+ * | `conversations` | reads, comments, assignment, messages, call recording across `V1Conversations` and `V1Calls` — `list`, `get`, `getMessages`, `updateStatuses`, `setAssignedUsers`, `updateTopic` and `updateMetadata` stay hand-written |
  * | `phoneNumbers` | a paged list (`PageResponse<T>`), a bounded search, CRUD |
  * | `assets` | a multipart file upload, get, delete, and a paged list |
  *
@@ -1179,6 +1248,330 @@ export type DeploymentsParity = [
     CallerSafe<
       DeploymentsResource["updateDeploymentTemplateSettings"],
       V1Deployments["deploymentWhatsappTemplateSettingsUpdate"]
+    >
+  >
+];
+
+export type WorkflowSubResourcesParity = [
+  Expect<
+    Equals<WorkflowsResource["listNodeTypes"], V1WorkflowBuilder["workflowBuilderListNodeTypes"]>
+  >,
+  Expect<
+    Equals<
+      WorkflowsResource["getNodeTypeSchema"],
+      V1WorkflowBuilder["workflowBuilderGetNodeTypeSchema"]
+    >
+  >,
+  Expect<
+    Equals<
+      WorkflowsResource["listPlatformListenerEvents"],
+      V1WorkflowBuilder["workflowBuilderListPlatformListenerEvents"]
+    >
+  >,
+  Expect<Equals<WorkflowsResource["createNode"], V1WorkflowNodes["workflowNodeCreate"]>>,
+  Expect<Equals<WorkflowsResource["getNode"], V1WorkflowNodes["workflowNodeGet"]>>,
+  Expect<Equals<WorkflowsResource["deleteNode"], V1WorkflowNodes["workflowNodeDelete"]>>,
+  Expect<
+    Equals<WorkflowsResource["replaceTrigger"], V1WorkflowNodes["workflowNodeReplaceTrigger"]>
+  >,
+  Expect<Equals<WorkflowsResource["listBranches"], V1WorkflowNodes["workflowNodeListBranches"]>>,
+  Expect<Equals<WorkflowsResource["createBranch"], V1WorkflowNodes["workflowNodeCreateBranch"]>>,
+  Expect<Equals<WorkflowsResource["createEdge"], V1WorkflowEdges["workflowEdgeCreate"]>>,
+  Expect<Equals<WorkflowsResource["getOverview"], V1WorkflowOverview["workflowOverviewGet"]>>,
+  Expect<Equals<WorkflowsResource["layout"], V1WorkflowOverview["workflowOverviewLayout"]>>,
+  Expect<
+    Equals<
+      WorkflowsResource["getAvailableVariables"],
+      V1WorkflowOverview["workflowOverviewGetAvailableVariables"]
+    >
+  >,
+  Expect<
+    Equals<
+      WorkflowsResource["getOutputFormat"],
+      V1WorkflowOverview["workflowOverviewGetOutputFormat"]
+    >
+  >,
+  Expect<
+    Equals<
+      WorkflowsResource["getWebhookTestPayload"],
+      V1WorkflowTesting["workflowTestingGetWebhookTestPayload"]
+    >
+  >,
+  Expect<Equals<WorkflowsResource["validate"], V1WorkflowOverview["workflowOverviewValidate"]>>,
+  Expect<Equals<WorkflowsResource["testNode"], V1WorkflowTesting["workflowTestingTestNode"]>>,
+  Expect<
+    Equals<WorkflowsResource["testWorkflow"], V1WorkflowTesting["workflowTestingTestWorkflow"]>
+  >,
+  Expect<
+    Equals<
+      WorkflowsResource["getExecutionStatus"],
+      V1WorkflowTesting["workflowTestingGetExecutionStatus"]
+    >
+  >,
+  Expect<
+    Equals<
+      WorkflowsResource["getNodeExecutionResult"],
+      V1WorkflowTesting["workflowTestingGetNodeExecutionResult"]
+    >
+  >,
+  Expect<
+    Equals<WorkflowsResource["stopExecution"], V1WorkflowTesting["workflowTestingStopExecution"]>
+  >,
+  Expect<
+    Equals<Equals<WorkflowsResource["batch"], V1WorkflowBatch["workflowBatchExecute"]>, false>
+  >,
+  Expect<CallerSafe<WorkflowsResource["batch"], V1WorkflowBatch["workflowBatchExecute"]>>,
+  Expect<
+    Equals<Equals<WorkflowsResource["updateNode"], V1WorkflowNodes["workflowNodeUpdate"]>, false>
+  >,
+  Expect<CallerSafe<WorkflowsResource["updateNode"], V1WorkflowNodes["workflowNodeUpdate"]>>,
+  Expect<
+    Equals<
+      Equals<WorkflowsResource["reloadProps"], V1WorkflowNodes["workflowNodeReloadProps"]>,
+      false
+    >
+  >,
+  Expect<CallerSafe<WorkflowsResource["reloadProps"], V1WorkflowNodes["workflowNodeReloadProps"]>>,
+  Expect<
+    Equals<
+      Equals<WorkflowsResource["updateBranch"], V1WorkflowNodes["workflowNodeUpdateBranch"]>,
+      false
+    >
+  >,
+  Expect<CallerSafe<WorkflowsResource["updateBranch"], V1WorkflowNodes["workflowNodeUpdateBranch"]>>
+];
+
+export type SkillsParity = [
+  Expect<Equals<SkillsResource["listWorkflows"], V1Skills["skillsListWorkflows"]>>,
+  Expect<Equals<SkillsResource["getWorkflow"], V1Skills["skillsGetWorkflow"]>>,
+  Expect<Equals<SkillsResource["listTasks"], V1Skills["skillsListTasks"]>>,
+  Expect<Equals<SkillsResource["listCollections"], V1Skills["skillsListCollections"]>>,
+  Expect<Equals<SkillsResource["getCollection"], V1Skills["skillsGetCollection"]>>,
+  Expect<Equals<SkillsResource["listDocumentTemplates"], V1Skills["skillsListDocumentTemplates"]>>,
+  Expect<Equals<SkillsResource["getDocumentTemplate"], V1Skills["skillsGetDocumentTemplate"]>>,
+  Expect<
+    Equals<SkillsResource["createDocumentTemplate"], V1Skills["skillsCreateDocumentTemplate"]>
+  >,
+  Expect<
+    Equals<
+      SkillsResource["uploadDocumentTemplateFile"],
+      V1Skills["skillsUploadDocumentTemplateFile"]
+    >
+  >,
+  Expect<
+    Equals<SkillsResource["deleteDocumentTemplate"], V1Skills["skillsDeleteDocumentTemplate"]>
+  >,
+  Expect<Equals<SkillsResource["deleteTask"], V1Skills["skillsDeleteTask"]>>,
+  Expect<Equals<SkillsResource["createCollection"], V1Skills["skillsCreateCollection"]>>,
+  Expect<Equals<SkillsResource["listExternalTools"], V1ExternalTools["skillsListExternalTools"]>>,
+  Expect<Equals<SkillsResource["getExternalTool"], V1ExternalTools["skillsGetExternalTool"]>>,
+  Expect<
+    Equals<SkillsResource["uploadExternalToolIcon"], V1Skills["skillsUploadExternalToolIcon"]>
+  >,
+  Expect<Equals<SkillsResource["testExternalTool"], V1ExternalTools["skillsTestExternalTool"]>>,
+  Expect<
+    Equals<
+      SkillsResource["attachDocumentsToCollection"],
+      V1Skills["skillsAttachCollectionDocuments"]
+    >
+  >,
+  Expect<
+    Equals<SkillsResource["generateDocumentTemplate"], V1Skills["skillsGenerateDocumentTemplate"]>
+  >,
+  Expect<
+    Equals<SkillsResource["listCollectionDocuments"], V1Skills["skillsListCollectionDocuments"]>
+  >,
+  Expect<
+    Equals<SkillsResource["removeCollectionDocument"], V1Skills["skillsRemoveCollectionDocument"]>
+  >,
+  Expect<
+    Equals<SkillsResource["getCollectionStatistics"], V1Skills["skillsGetCollectionStatistics"]>
+  >,
+  Expect<Equals<SkillsResource["searchCollection"], V1Skills["skillsSearchCollection"]>>,
+  Expect<Equals<SkillsResource["queryCollection"], V1Skills["skillsQueryCollection"]>>,
+  Expect<
+    Equals<SkillsResource["searchMultipleCollections"], V1Skills["skillsSearchMultipleCollections"]>
+  >,
+  Expect<Equals<SkillsResource["deleteCollection"], V1Skills["skillsDeleteCollection"]>>,
+  Expect<Equals<Equals<SkillsResource["getTask"], V1Skills["skillsGetTask"]>, false>>,
+  Expect<CallerSafe<SkillsResource["getTask"], V1Skills["skillsGetTask"]>>,
+  Expect<
+    Equals<Equals<SkillsResource["updateCollection"], V1Skills["skillsUpdateCollection"]>, false>
+  >,
+  Expect<CallerSafe<SkillsResource["updateCollection"], V1Skills["skillsUpdateCollection"]>>
+];
+
+export type ChannelsParity = [
+  Expect<Equals<ChannelsResource["listConnections"], V1Channels["channelConnectionList"]>>,
+  Expect<Equals<ChannelsResource["getConnection"], V1Channels["channelConnectionGet"]>>,
+  Expect<
+    Equals<
+      ChannelsResource["searchAvailablePhoneNumbers"],
+      V1Channels["channelPhoneNumberSearchAvailable"]
+    >
+  >,
+  Expect<Equals<ChannelsResource["buyPhoneNumber"], V1Channels["channelPhoneNumberBuy"]>>,
+  Expect<Equals<ChannelsResource["listPhoneNumbers"], V1Channels["channelPhoneNumberList"]>>,
+  Expect<Equals<ChannelsResource["getPhoneNumber"], V1Channels["channelPhoneNumberGet"]>>,
+  Expect<Equals<ChannelsResource["listWhatsAppSenders"], V1Channels["channelWhatsappSenderList"]>>,
+  Expect<
+    Equals<ChannelsResource["createWhatsAppSender"], V1Channels["channelWhatsappSenderCreate"]>
+  >,
+  Expect<Equals<ChannelsResource["getWhatsAppSender"], V1Channels["channelWhatsappSenderGet"]>>,
+  Expect<
+    Equals<ChannelsResource["listWhatsAppTemplates"], V1Channels["channelWhatsappTemplateList"]>
+  >,
+  Expect<Equals<ChannelsResource["getWhatsAppTemplate"], V1Channels["channelWhatsappTemplateGet"]>>,
+  Expect<
+    Equals<ChannelsResource["deleteWhatsAppTemplate"], V1Channels["channelWhatsappTemplateDelete"]>
+  >,
+  Expect<
+    Equals<
+      ChannelsResource["listTemplateApprovals"],
+      V1Channels["channelWhatsappTemplateApprovalList"]
+    >
+  >,
+  Expect<
+    Equals<
+      ChannelsResource["submitTemplateApproval"],
+      V1Channels["channelWhatsappTemplateApprovalSubmit"]
+    >
+  >,
+  Expect<
+    Equals<
+      ChannelsResource["testSendWhatsAppTemplate"],
+      V1Channels["channelWhatsappTemplateTestSend"]
+    >
+  >,
+  Expect<
+    Equals<
+      ChannelsResource["getTestSendStatus"],
+      V1Channels["channelWhatsappTemplateTestSendStatus"]
+    >
+  >,
+  Expect<
+    Equals<
+      Equals<
+        ChannelsResource["createWhatsAppTemplate"],
+        V1Channels["channelWhatsappTemplateCreate"]
+      >,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<
+      ChannelsResource["createWhatsAppTemplate"],
+      V1Channels["channelWhatsappTemplateCreate"]
+    >
+  >
+];
+
+export type PromptVariantsParity = [
+  Expect<Equals<PromptVariantsResource["create"], V1PromptVariants["promptVariantCreate"]>>,
+  Expect<Equals<PromptVariantsResource["rename"], V1PromptVariants["promptVariantRename"]>>,
+  Expect<Equals<PromptVariantsResource["archive"], V1PromptVariants["promptVariantArchive"]>>,
+  Expect<Equals<PromptVariantsResource["fork"], V1PromptVariants["promptVariantFork"]>>,
+  Expect<
+    Equals<PromptVariantsResource["listVersions"], V1PromptVariants["promptVariantVersionList"]>
+  >,
+  Expect<Equals<PromptVariantsResource["graph"], V1PromptVariants["promptGraph"]>>,
+  Expect<Equals<PromptVariantsResource["compare"], V1PromptVariants["promptCompare"]>>,
+  Expect<
+    Equals<
+      Equals<PromptVariantsResource["saveVersion"], V1PromptVariants["promptVariantSaveVersion"]>,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<PromptVariantsResource["saveVersion"], V1PromptVariants["promptVariantSaveVersion"]>
+  >
+];
+
+export type ToolDiscoveryParity = [
+  Expect<Equals<ToolDiscoveryResource["get"], V1ToolDiscovery["toolDiscoveryGet"]>>,
+  Expect<Equals<ToolDiscoveryResource["credentials"], V1ToolDiscovery["toolDiscoveryCredentials"]>>,
+  Expect<
+    Equals<ToolDiscoveryResource["resolveOptions"], V1ToolDiscovery["toolDiscoveryResolveOptions"]>
+  >,
+  Expect<Equals<ToolDiscoveryResource["skills"], V1ToolDiscovery["toolDiscoverySkills"]>>,
+  Expect<Equals<ToolDiscoveryResource["test"], V1ToolDiscovery["toolDiscoveryTest"]>>,
+  Expect<
+    Equals<Equals<ToolDiscoveryResource["execute"], V1ToolDiscovery["toolDiscoveryExecute"]>, false>
+  >,
+  Expect<CallerSafe<ToolDiscoveryResource["execute"], V1ToolDiscovery["toolDiscoveryExecute"]>>
+];
+
+export type EmulatorParity = [
+  Expect<Equals<EmulatorResource["createSession"], V1Emulator["emulatorCreateSession"]>>,
+  Expect<Equals<EmulatorResource["listSessions"], V1Emulator["emulatorListSessions"]>>,
+  Expect<Equals<EmulatorResource["getSession"], V1Emulator["emulatorGetSession"]>>,
+  Expect<Equals<EmulatorResource["sendMessage"], V1Emulator["emulatorSendMessage"]>>,
+  Expect<Equals<EmulatorResource["saveScenario"], V1Emulator["emulatorSaveScenario"]>>,
+  Expect<Equals<EmulatorResource["listScenarios"], V1Emulator["emulatorListScenarios"]>>,
+  Expect<Equals<EmulatorResource["getScenario"], V1Emulator["emulatorGetScenario"]>>,
+  Expect<Equals<EmulatorResource["replayScenario"], V1Emulator["emulatorReplayScenario"]>>
+];
+
+export type WorkspacesParity = [
+  Expect<Equals<WorkspacesResource["create"], V1Workspaces["workspaceCreate"]>>,
+  Expect<Equals<WorkspacesResource["rename"], V1Workspaces["workspaceRename"]>>,
+  Expect<Equals<WorkspacesResource["delete"], V1Workspaces["workspaceDelete"]>>,
+  Expect<Equals<WorkspacesResource["restore"], V1Workspaces["workspaceRestore"]>>,
+  Expect<Equals<WorkspacesResource["revert"], V1Workspaces["workspaceRevert"]>>,
+  Expect<
+    Equals<Equals<WorkspacesResource["listFiles"], V1Workspaces["workspaceListFolder"]>, false>
+  >,
+  Expect<CallerSafe<WorkspacesResource["listFiles"], V1Workspaces["workspaceListFolder"]>>,
+  Expect<Equals<Equals<WorkspacesResource["search"], V1Workspaces["workspaceSearch"]>, false>>,
+  Expect<CallerSafe<WorkspacesResource["search"], V1Workspaces["workspaceSearch"]>>
+];
+
+export type CloudImportsParity = [
+  Expect<
+    Equals<Equals<CloudImportsResource["browse"], V1CloudImports["cloudImportBrowse"]>, false>
+  >,
+  Expect<CallerSafe<CloudImportsResource["browse"], V1CloudImports["cloudImportBrowse"]>>,
+  Expect<
+    Equals<Equals<CloudImportsResource["search"], V1CloudImports["cloudImportSearch"]>, false>
+  >,
+  Expect<CallerSafe<CloudImportsResource["search"], V1CloudImports["cloudImportSearch"]>>,
+  Expect<Equals<Equals<CloudImportsResource["import"], V1CloudImports["cloudImportItems"]>, false>>,
+  Expect<CallerSafe<CloudImportsResource["import"], V1CloudImports["cloudImportItems"]>>
+];
+
+export type ConversationsParity = [
+  Expect<Equals<ConversationsResource["addComment"], V1Conversations["conversationAddComment"]>>,
+  Expect<Equals<ConversationsResource["close"], V1Conversations["conversationClose"]>>,
+  Expect<Equals<ConversationsResource["getComments"], V1Conversations["conversationListComments"]>>,
+  Expect<Equals<ConversationsResource["getMetadata"], V1Conversations["conversationGetMetadata"]>>,
+  Expect<Equals<ConversationsResource["markAsRead"], V1Conversations["conversationMarkAsRead"]>>,
+  Expect<Equals<ConversationsResource["search"], V1Conversations["conversationSearch"]>>,
+  Expect<
+    Equals<
+      ConversationsResource["sendAgentMessage"],
+      V1Conversations["conversationSendAgentMessage"]
+    >
+  >,
+  Expect<
+    Equals<
+      ConversationsResource["sendWhatsappTemplate"],
+      V1Conversations["conversationSendWhatsappTemplate"]
+    >
+  >,
+  Expect<Equals<ConversationsResource["getCallRecording"], V1Calls["callRecordingGet"]>>,
+  Expect<
+    Equals<
+      Equals<
+        ConversationsResource["getAssignedUsers"],
+        V1Conversations["conversationGetAssignedUsers"]
+      >,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<
+      ConversationsResource["getAssignedUsers"],
+      V1Conversations["conversationGetAssignedUsers"]
     >
   >
 ];
@@ -2563,6 +2956,472 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("PATCH", "/deployments/deploymentId-1/embed-config", '{"probe":1}'),
       sentAs("PATCH", "/deployments/deploymentId-1/whatsapp-templates/templateId-1", '{"probe":1}'),
       sentAs("PATCH", "/deployments/deploymentId-1/whatsapp-templates/settings", '{"probe":1}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("workflows: every method delegated to a sub-resource class sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new WorkflowsResourceImpl(hand.http);
+    const g = {
+      batch: new V1WorkflowBatchImpl(gen.http),
+      builder: new V1WorkflowBuilderImpl(gen.http),
+      edges: new V1WorkflowEdgesImpl(gen.http),
+      nodes: new V1WorkflowNodesImpl(gen.http),
+      overview: new V1WorkflowOverviewImpl(gen.http),
+      testing: new V1WorkflowTestingImpl(gen.http)
+    };
+
+    await h.listNodeTypes();
+    await g.builder.workflowBuilderListNodeTypes();
+    await h.getNodeTypeSchema("nodeType-1");
+    await g.builder.workflowBuilderGetNodeTypeSchema("nodeType-1");
+    await h.listPlatformListenerEvents();
+    await g.builder.workflowBuilderListPlatformListenerEvents();
+    await h.createNode("workflowId-1", probe());
+    await g.nodes.workflowNodeCreate("workflowId-1", probe());
+    await h.getNode("workflowId-1", "nodeId-1");
+    await g.nodes.workflowNodeGet("workflowId-1", "nodeId-1");
+    await h.deleteNode("workflowId-1", "nodeId-1");
+    await g.nodes.workflowNodeDelete("workflowId-1", "nodeId-1");
+    await h.replaceTrigger("workflowId-1", probe());
+    await g.nodes.workflowNodeReplaceTrigger("workflowId-1", probe());
+    await h.listBranches("workflowId-1", "nodeId-1");
+    await g.nodes.workflowNodeListBranches("workflowId-1", "nodeId-1");
+    await h.createBranch("workflowId-1", "nodeId-1", probe());
+    await g.nodes.workflowNodeCreateBranch("workflowId-1", "nodeId-1", probe());
+    await h.createEdge("workflowId-1", probe());
+    await g.edges.workflowEdgeCreate("workflowId-1", probe());
+    await h.getOverview("workflowId-1");
+    await g.overview.workflowOverviewGet("workflowId-1");
+    await h.layout("workflowId-1");
+    await g.overview.workflowOverviewLayout("workflowId-1");
+    await h.getAvailableVariables("workflowId-1", "nodeId-1");
+    await g.overview.workflowOverviewGetAvailableVariables("workflowId-1", "nodeId-1");
+    await h.getOutputFormat("workflowId-1", "nodeId-1");
+    await g.overview.workflowOverviewGetOutputFormat("workflowId-1", "nodeId-1");
+    await h.getWebhookTestPayload("workflowId-1", "nodeId-1");
+    await g.testing.workflowTestingGetWebhookTestPayload("workflowId-1", "nodeId-1");
+    await h.validate("workflowId-1");
+    await g.overview.workflowOverviewValidate("workflowId-1");
+    await h.testNode("workflowId-1", "nodeId-1", probe());
+    await g.testing.workflowTestingTestNode("workflowId-1", "nodeId-1", probe());
+    await h.testWorkflow("workflowId-1", probe());
+    await g.testing.workflowTestingTestWorkflow("workflowId-1", probe());
+    await h.getExecutionStatus("workflowId-1", "executionId-1");
+    await g.testing.workflowTestingGetExecutionStatus("workflowId-1", "executionId-1");
+    await h.getNodeExecutionResult("workflowId-1", "executionId-1", "nodeId-1");
+    await g.testing.workflowTestingGetNodeExecutionResult(
+      "workflowId-1",
+      "executionId-1",
+      "nodeId-1"
+    );
+    await h.stopExecution("workflowId-1", "executionId-1");
+    await g.testing.workflowTestingStopExecution("workflowId-1", "executionId-1");
+    await h.batch("workflowId-1", probe());
+    await g.batch.workflowBatchExecute("workflowId-1", probe());
+    await h.updateNode("workflowId-1", "nodeId-1", probe());
+    await g.nodes.workflowNodeUpdate("workflowId-1", "nodeId-1", probe());
+    await h.reloadProps("workflowId-1", "nodeId-1", probe());
+    await g.nodes.workflowNodeReloadProps("workflowId-1", "nodeId-1", probe());
+    await h.updateBranch("workflowId-1", "nodeId-1", "branchId-1", probe());
+    await g.nodes.workflowNodeUpdateBranch("workflowId-1", "nodeId-1", "branchId-1", probe());
+
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/workflows/node-types", null),
+      sentAs("GET", "/workflows/node-types/nodeType-1", null),
+      sentAs("GET", "/workflows/platform-listener-events", null),
+      sentAs("POST", "/workflows/workflowId-1/nodes", '{"probe":1}'),
+      sentAs("GET", "/workflows/workflowId-1/nodes/nodeId-1", null),
+      sentAs("DELETE", "/workflows/workflowId-1/nodes/nodeId-1", null),
+      sentAs("PUT", "/workflows/workflowId-1/trigger", '{"probe":1}'),
+      sentAs("GET", "/workflows/workflowId-1/nodes/nodeId-1/branches", null),
+      sentAs("POST", "/workflows/workflowId-1/nodes/nodeId-1/branches", '{"probe":1}'),
+      sentAs("POST", "/workflows/workflowId-1/edges", '{"probe":1}'),
+      sentAs("GET", "/workflows/workflowId-1/overview", null),
+      sentAs("POST", "/workflows/workflowId-1/layout", null),
+      sentAs("GET", "/workflows/workflowId-1/nodes/nodeId-1/available-variables", null),
+      sentAs("GET", "/workflows/workflowId-1/nodes/nodeId-1/output-format", null),
+      sentAs("GET", "/workflows/workflowId-1/nodes/nodeId-1/test-payload", null),
+      sentAs("GET", "/workflows/workflowId-1/validate", null),
+      sentAs("POST", "/workflows/workflowId-1/nodes/nodeId-1/test", '{"probe":1}'),
+      sentAs("POST", "/workflows/workflowId-1/test", '{"probe":1}'),
+      sentAs("GET", "/workflows/workflowId-1/executions/executionId-1", null),
+      sentAs("GET", "/workflows/workflowId-1/executions/executionId-1/nodes/nodeId-1", null),
+      sentAs("POST", "/workflows/workflowId-1/executions/executionId-1/stop", null),
+      sentAs("POST", "/workflows/workflowId-1/batch", '{"probe":1}'),
+      sentAs("PATCH", "/workflows/workflowId-1/nodes/nodeId-1", '{"probe":1}'),
+      sentAs("POST", "/workflows/workflowId-1/nodes/nodeId-1/reload-props", '{"probe":1}'),
+      sentAs("PATCH", "/workflows/workflowId-1/nodes/nodeId-1/branches/branchId-1", '{"probe":1}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("skills: every delegated method sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new SkillsResourceImpl(hand.http);
+    const g = new V1SkillsImpl(gen.http);
+    const g2 = new V1ExternalToolsImpl(gen.http);
+
+    await h.listWorkflows(probe());
+    await g.skillsListWorkflows(probe());
+    await h.getWorkflow("workflowId-1");
+    await g.skillsGetWorkflow("workflowId-1");
+    await h.listTasks(probe());
+    await g.skillsListTasks(probe());
+    await h.listCollections(probe());
+    await g.skillsListCollections(probe());
+    await h.getCollection("collectionId-1");
+    await g.skillsGetCollection("collectionId-1");
+    await h.listDocumentTemplates(probe());
+    await g.skillsListDocumentTemplates(probe());
+    await h.getDocumentTemplate("templateId-1");
+    await g.skillsGetDocumentTemplate("templateId-1");
+    await h.createDocumentTemplate(probe());
+    await g.skillsCreateDocumentTemplate(probe());
+    await h.uploadDocumentTemplateFile("templateId-1", new Blob(["z"]), "f.bin");
+    await g.skillsUploadDocumentTemplateFile("templateId-1", new Blob(["z"]), "f.bin");
+    await h.deleteDocumentTemplate("templateId-1");
+    await g.skillsDeleteDocumentTemplate("templateId-1");
+    await h.deleteTask("taskId-1");
+    await g.skillsDeleteTask("taskId-1");
+    await h.createCollection(probe());
+    await g.skillsCreateCollection(probe());
+    await h.listExternalTools(probe());
+    await g2.skillsListExternalTools(probe());
+    await h.getExternalTool("externalToolId-1");
+    await g2.skillsGetExternalTool("externalToolId-1");
+    await h.uploadExternalToolIcon("externalToolId-1", new Blob(["z"]), "f.bin");
+    await g.skillsUploadExternalToolIcon("externalToolId-1", new Blob(["z"]), "f.bin");
+    await h.testExternalTool("externalToolId-1", probe());
+    await g2.skillsTestExternalTool("externalToolId-1", probe());
+    await h.attachDocumentsToCollection("collectionId-1", probe());
+    await g.skillsAttachCollectionDocuments("collectionId-1", probe());
+    await h.generateDocumentTemplate("templateId-1", probe());
+    await g.skillsGenerateDocumentTemplate("templateId-1", probe());
+    await h.listCollectionDocuments("collectionId-1", probe());
+    await g.skillsListCollectionDocuments("collectionId-1", probe());
+    await h.removeCollectionDocument("collectionId-1", "documentId-1");
+    await g.skillsRemoveCollectionDocument("collectionId-1", "documentId-1");
+    await h.getCollectionStatistics("collectionId-1");
+    await g.skillsGetCollectionStatistics("collectionId-1");
+    await h.searchCollection("collectionId-1", probe());
+    await g.skillsSearchCollection("collectionId-1", probe());
+    await h.queryCollection("collectionId-1", probe());
+    await g.skillsQueryCollection("collectionId-1", probe());
+    await h.searchMultipleCollections(probe());
+    await g.skillsSearchMultipleCollections(probe());
+    await h.deleteCollection("collectionId-1");
+    await g.skillsDeleteCollection("collectionId-1");
+    await h.getTask("taskId-1");
+    await g.skillsGetTask("taskId-1");
+    await h.updateCollection("collectionId-1", probe());
+    await g.skillsUpdateCollection("collectionId-1", probe());
+
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/skills/workflows?probe=1", null),
+      sentAs("GET", "/skills/workflows/workflowId-1", null),
+      sentAs("GET", "/skills/tasks?probe=1", null),
+      sentAs("GET", "/skills/collections?probe=1", null),
+      sentAs("GET", "/skills/collections/collectionId-1", null),
+      sentAs("GET", "/skills/document-templates?probe=1", null),
+      sentAs("GET", "/skills/document-templates/templateId-1", null),
+      sentAs("POST", "/skills/document-templates", '{"probe":1}'),
+      {
+        method: "POST",
+        url: "https://example.invalid/api/public/v1/skills/document-templates/templateId-1/upload-file",
+        body: null,
+        formKeys: ["file"],
+        credential: "api-key"
+      },
+      sentAs("DELETE", "/skills/document-templates/templateId-1", null),
+      sentAs("DELETE", "/skills/tasks/taskId-1", null),
+      sentAs("POST", "/skills/collections", '{"probe":1}'),
+      sentAs("GET", "/skills/external-tools?probe=1", null),
+      sentAs("GET", "/skills/external-tools/externalToolId-1", null),
+      {
+        method: "POST",
+        url: "https://example.invalid/api/public/v1/skills/external-tools/externalToolId-1/upload-icon",
+        body: null,
+        formKeys: ["file"],
+        credential: "api-key"
+      },
+      sentAs("POST", "/skills/external-tools/externalToolId-1/test", '{"probe":1}'),
+      sentAs("POST", "/skills/collections/collectionId-1/documents", '{"probe":1}'),
+      sentAs("POST", "/skills/document-templates/templateId-1/generate", '{"probe":1}'),
+      sentAs("GET", "/skills/collections/collectionId-1/documents?probe=1", null),
+      sentAs("DELETE", "/skills/collections/collectionId-1/documents/documentId-1", null),
+      sentAs("GET", "/skills/collections/collectionId-1/statistics", null),
+      sentAs("POST", "/skills/collections/collectionId-1/search", '{"probe":1}'),
+      sentAs("POST", "/skills/collections/collectionId-1/query", '{"probe":1}'),
+      sentAs("POST", "/skills/collections/search", '{"probe":1}'),
+      sentAs("DELETE", "/skills/collections/collectionId-1", null),
+      sentAs("GET", "/skills/tasks/taskId-1", null),
+      sentAs("PATCH", "/skills/collections/collectionId-1", '{"probe":1}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("channels: every delegated method sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new ChannelsResourceImpl(hand.http);
+    const g = new V1ChannelsImpl(gen.http);
+
+    await h.listConnections();
+    await g.channelConnectionList();
+    await h.getConnection("connectionId-1");
+    await g.channelConnectionGet("connectionId-1");
+    await h.searchAvailablePhoneNumbers(probe());
+    await g.channelPhoneNumberSearchAvailable(probe());
+    await h.buyPhoneNumber(probe());
+    await g.channelPhoneNumberBuy(probe());
+    await h.listPhoneNumbers(probe());
+    await g.channelPhoneNumberList(probe());
+    await h.getPhoneNumber("phoneNumberId-1");
+    await g.channelPhoneNumberGet("phoneNumberId-1");
+    await h.listWhatsAppSenders();
+    await g.channelWhatsappSenderList();
+    await h.createWhatsAppSender(probe());
+    await g.channelWhatsappSenderCreate(probe());
+    await h.getWhatsAppSender("senderId-1");
+    await g.channelWhatsappSenderGet("senderId-1");
+    await h.listWhatsAppTemplates(probe());
+    await g.channelWhatsappTemplateList(probe());
+    await h.getWhatsAppTemplate("templateId-1");
+    await g.channelWhatsappTemplateGet("templateId-1");
+    await h.deleteWhatsAppTemplate("templateId-1");
+    await g.channelWhatsappTemplateDelete("templateId-1");
+    await h.listTemplateApprovals(probe());
+    await g.channelWhatsappTemplateApprovalList(probe());
+    await h.submitTemplateApproval(probe());
+    await g.channelWhatsappTemplateApprovalSubmit(probe());
+    await h.testSendWhatsAppTemplate("templateId-1", probe());
+    await g.channelWhatsappTemplateTestSend("templateId-1", probe());
+    await h.getTestSendStatus("messageSid-1", probe());
+    await g.channelWhatsappTemplateTestSendStatus("messageSid-1", probe());
+    await h.createWhatsAppTemplate(probe());
+    await g.channelWhatsappTemplateCreate(probe());
+
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/channels/connections", null),
+      sentAs("GET", "/channels/connections/connectionId-1", null),
+      sentAs("GET", "/channels/phone-numbers/available?probe=1", null),
+      sentAs("POST", "/channels/phone-numbers/buy", '{"probe":1}'),
+      sentAs("GET", "/channels/phone-numbers?probe=1", null),
+      sentAs("GET", "/channels/phone-numbers/phoneNumberId-1", null),
+      sentAs("GET", "/channels/whatsapp-senders", null),
+      sentAs("POST", "/channels/whatsapp-senders", '{"probe":1}'),
+      sentAs("GET", "/channels/whatsapp-senders/senderId-1", null),
+      sentAs("GET", "/channels/whatsapp-templates?probe=1", null),
+      sentAs("GET", "/channels/whatsapp-templates/templateId-1", null),
+      sentAs("DELETE", "/channels/whatsapp-templates/templateId-1", null),
+      sentAs("GET", "/channels/whatsapp-templates/approvals?probe=1", null),
+      sentAs("POST", "/channels/whatsapp-templates/approvals", '{"probe":1}'),
+      sentAs("POST", "/channels/whatsapp-templates/templateId-1/test-send", '{"probe":1}'),
+      sentAs("GET", "/channels/whatsapp-templates/test-send/messageSid-1/status?probe=1", null),
+      sentAs("POST", "/channels/whatsapp-templates", '{"probe":1}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("promptVariants: every delegated method sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new PromptVariantsResourceImpl(hand.http);
+    const g = new V1PromptVariantsImpl(gen.http);
+
+    await h.create("agentId-1", probe());
+    await g.promptVariantCreate("agentId-1", probe());
+    await h.rename("agentId-1", "variantRef-1", probe());
+    await g.promptVariantRename("agentId-1", "variantRef-1", probe());
+    await h.archive("agentId-1", "variantRef-1");
+    await g.promptVariantArchive("agentId-1", "variantRef-1");
+    await h.fork("agentId-1", "variantRef-1", probe());
+    await g.promptVariantFork("agentId-1", "variantRef-1", probe());
+    await h.listVersions("agentId-1", "variantRef-1");
+    await g.promptVariantVersionList("agentId-1", "variantRef-1");
+    await h.graph("agentId-1");
+    await g.promptGraph("agentId-1");
+    await h.compare("agentId-1", probe());
+    await g.promptCompare("agentId-1", probe());
+    await h.saveVersion("agentId-1", "variantRef-1", probe());
+    await g.promptVariantSaveVersion("agentId-1", "variantRef-1", probe());
+
+    expect(hand.sent).toEqual([
+      sentAs("POST", "/agents/agentId-1/prompt-variants", '{"probe":1}'),
+      sentAs("PATCH", "/agents/agentId-1/prompt-variants/variantRef-1", '{"probe":1}'),
+      sentAs("DELETE", "/agents/agentId-1/prompt-variants/variantRef-1", null),
+      sentAs("POST", "/agents/agentId-1/prompt-variants/variantRef-1/fork", '{"probe":1}'),
+      sentAs("GET", "/agents/agentId-1/prompt-variants/variantRef-1/versions", null),
+      sentAs("GET", "/agents/agentId-1/prompt-graph", null),
+      sentAs("GET", "/agents/agentId-1/prompt-compare?probe=1", null),
+      sentAs("POST", "/agents/agentId-1/prompt-variants/variantRef-1/versions", '{"probe":1}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("toolDiscovery: every delegated method sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new ToolDiscoveryResourceImpl(hand.http);
+    const g = new V1ToolDiscoveryImpl(gen.http);
+
+    await h.get("toolId-1", probe());
+    await g.toolDiscoveryGet("toolId-1", probe());
+    await h.credentials("toolId-1");
+    await g.toolDiscoveryCredentials("toolId-1");
+    await h.resolveOptions("toolId-1", probe());
+    await g.toolDiscoveryResolveOptions("toolId-1", probe());
+    await h.skills(probe());
+    await g.toolDiscoverySkills(probe());
+    await h.test("agentId-1", "toolConfigId-1", probe());
+    await g.toolDiscoveryTest("agentId-1", "toolConfigId-1", probe());
+    await h.execute("toolId-1", probe());
+    await g.toolDiscoveryExecute("toolId-1", probe());
+
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/tools/toolId-1?probe=1", null),
+      sentAs("GET", "/tools/toolId-1/credentials", null),
+      sentAs("POST", "/tools/toolId-1/resolve-options", '{"probe":1}'),
+      sentAs("GET", "/tools/skills?probe=1", null),
+      sentAs("POST", "/agents/agentId-1/tools/toolConfigId-1/test", '{"probe":1}'),
+      sentAs("POST", "/tools/toolId-1/execute", '{"probe":1}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("emulator: every delegated method sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new EmulatorResourceImpl(hand.http);
+    const g = new V1EmulatorImpl(gen.http);
+
+    await h.createSession("deploymentId-1", probe());
+    await g.emulatorCreateSession("deploymentId-1", probe());
+    await h.listSessions("deploymentId-1");
+    await g.emulatorListSessions("deploymentId-1");
+    await h.getSession("deploymentId-1", "sessionId-1");
+    await g.emulatorGetSession("deploymentId-1", "sessionId-1");
+    await h.sendMessage("deploymentId-1", "sessionId-1", probe());
+    await g.emulatorSendMessage("deploymentId-1", "sessionId-1", probe());
+    await h.saveScenario(probe());
+    await g.emulatorSaveScenario(probe());
+    await h.listScenarios(probe());
+    await g.emulatorListScenarios(probe());
+    await h.getScenario("scenarioId-1");
+    await g.emulatorGetScenario("scenarioId-1");
+    await h.replayScenario("scenarioId-1", probe());
+    await g.emulatorReplayScenario("scenarioId-1", probe());
+
+    expect(hand.sent).toEqual([
+      sentAs("POST", "/emulator/deploymentId-1/sessions", '{"probe":1}'),
+      sentAs("GET", "/emulator/deploymentId-1/sessions", null),
+      sentAs("GET", "/emulator/deploymentId-1/sessions/sessionId-1", null),
+      sentAs("POST", "/emulator/deploymentId-1/sessions/sessionId-1/messages", '{"probe":1}'),
+      sentAs("POST", "/emulator/scenarios", '{"probe":1}'),
+      sentAs("GET", "/emulator/scenarios?probe=1", null),
+      sentAs("GET", "/emulator/scenarios/scenarioId-1", null),
+      sentAs("POST", "/emulator/scenarios/scenarioId-1/replay", '{"probe":1}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("workspaces: every delegated method sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new WorkspacesResourceImpl(hand.http);
+    const g = new V1WorkspacesImpl(gen.http);
+
+    await h.create(probe());
+    await g.workspaceCreate(probe());
+    await h.rename("slug-1", probe());
+    await g.workspaceRename("slug-1", probe());
+    await h.delete("slug-1");
+    await g.workspaceDelete("slug-1");
+    await h.restore("slug-1", probe());
+    await g.workspaceRestore("slug-1", probe());
+    await h.revert("slug-1", probe());
+    await g.workspaceRevert("slug-1", probe());
+    await h.listFiles("slug-1", probe());
+    await g.workspaceListFolder("slug-1", probe());
+    await h.search("slug-1", probe());
+    await g.workspaceSearch("slug-1", probe());
+
+    expect(hand.sent).toEqual([
+      sentAs("POST", "/workspaces", '{"probe":1}'),
+      sentAs("PATCH", "/workspaces/slug-1", '{"probe":1}'),
+      sentAs("DELETE", "/workspaces/slug-1", null),
+      sentAs("POST", "/workspaces/slug-1/restore", '{"probe":1}'),
+      sentAs("POST", "/workspaces/slug-1/revert", '{"probe":1}'),
+      sentAs("GET", "/workspaces/slug-1/files?probe=1", null),
+      sentAs("GET", "/workspaces/slug-1/search?probe=1", null)
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("cloudImports: every delegated method sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new CloudImportsResourceImpl(hand.http);
+    const g = new V1CloudImportsImpl(gen.http);
+
+    await h.browse("google-drive", probe());
+    await g.cloudImportBrowse("google-drive", probe());
+    await h.search("google-drive", probe());
+    await g.cloudImportSearch("google-drive", probe());
+    await h.import("google-drive", probe());
+    await g.cloudImportItems("google-drive", probe());
+
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/documents/imports/google-drive/items?probe=1", null),
+      sentAs("GET", "/documents/imports/google-drive/search?probe=1", null),
+      sentAs("POST", "/documents/imports/google-drive/import", '{"probe":1}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("conversations: every delegated method sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new ConversationsResourceImpl(hand.http);
+    const g = new V1ConversationsImpl(gen.http);
+    const g2 = new V1CallsImpl(gen.http);
+
+    await h.addComment("conversationId-1", probe());
+    await g.conversationAddComment("conversationId-1", probe());
+    await h.close("conversationId-1");
+    await g.conversationClose("conversationId-1");
+    await h.getComments("conversationId-1");
+    await g.conversationListComments("conversationId-1");
+    await h.getMetadata("conversationId-1");
+    await g.conversationGetMetadata("conversationId-1");
+    await h.markAsRead("conversationId-1");
+    await g.conversationMarkAsRead("conversationId-1");
+    await h.search(probe());
+    await g.conversationSearch(probe());
+    await h.sendAgentMessage("conversationId-1", probe());
+    await g.conversationSendAgentMessage("conversationId-1", probe());
+    await h.sendWhatsappTemplate("conversationId-1", probe());
+    await g.conversationSendWhatsappTemplate("conversationId-1", probe());
+    await h.getCallRecording("callSid-1");
+    await g2.callRecordingGet("callSid-1");
+    await h.getAssignedUsers("conversationId-1");
+    await g.conversationGetAssignedUsers("conversationId-1");
+
+    expect(hand.sent).toEqual([
+      sentAs("POST", "/conversations/conversationId-1/comments", '{"probe":1}'),
+      sentAs("DELETE", "/conversations/conversationId-1", null),
+      sentAs("GET", "/conversations/conversationId-1/comments", null),
+      sentAs("GET", "/conversations/conversationId-1/metadata", null),
+      sentAs("POST", "/conversations/conversationId-1/mark-as-read", null),
+      sentAs("GET", "/conversations/search?probe=1", null),
+      sentAs("POST", "/conversations/conversationId-1/agent-message", '{"probe":1}'),
+      sentAs("POST", "/conversations/conversationId-1/whatsapp-template", '{"probe":1}'),
+      sentAs("GET", "/calls/callSid-1/recording", null),
+      sentAs("GET", "/conversations/conversationId-1/assigned-users", null)
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });

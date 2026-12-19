@@ -27,9 +27,15 @@ import type {
   PhoneNumber,
   SearchAvailablePhoneNumbersParams
 } from "../types/phone-numbers";
+import { V1Channels } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 export class ChannelsResource extends BaseResource {
+  // Stay hand-written: `getSetupStatus` and `autoProvision` (their types and the contract's
+  // disagree, so the parity census cannot prove a caller safe across the switch);
+  // `createConnection` (it sends `{}` when called with no body; the generated method sends none).
+  private readonly v1 = new V1Channels(this.http);
+
   // ===========================================================================
   // Setup Orchestrator
   // ===========================================================================
@@ -49,7 +55,7 @@ export class ChannelsResource extends BaseResource {
   // ===========================================================================
 
   async listConnections(): Promise<Connection[]> {
-    return this.http.request<Connection[]>("GET", "/channels/connections");
+    return this.v1.channelConnectionList();
   }
 
   async createConnection(body?: CreateConnectionBody): Promise<Connection> {
@@ -57,7 +63,7 @@ export class ChannelsResource extends BaseResource {
   }
 
   async getConnection(connectionId: string): Promise<Connection> {
-    return this.http.request<Connection>("GET", `/channels/connections/${connectionId}`);
+    return this.v1.channelConnectionGet(connectionId);
   }
 
   // ===========================================================================
@@ -68,14 +74,12 @@ export class ChannelsResource extends BaseResource {
   async searchAvailablePhoneNumbers(
     params: SearchAvailablePhoneNumbersParams
   ): Promise<AvailablePhoneNumber[]> {
-    return this.http.request<AvailablePhoneNumber[]>("GET", "/channels/phone-numbers/available", {
-      query: params as Record<string, string | number | boolean | undefined>
-    });
+    return this.v1.channelPhoneNumberSearchAvailable(params);
   }
 
   /** Mirrors `phoneNumbers.buy`. Returns the purchased number in its stored form. */
   async buyPhoneNumber(body: BuyPhoneNumberBody): Promise<PhoneNumber> {
-    return this.http.request<PhoneNumber>("POST", "/channels/phone-numbers/buy", { body });
+    return this.v1.channelPhoneNumberBuy(body);
   }
 
   /**
@@ -83,14 +87,12 @@ export class ChannelsResource extends BaseResource {
    * `phoneNumbers.list` and is paginated the same way.
    */
   async listPhoneNumbers(params?: ListPhoneNumbersParams): Promise<PageResponse<PhoneNumber>> {
-    return this.http.requestPage<PhoneNumber>("GET", "/channels/phone-numbers", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.channelPhoneNumberList(params);
   }
 
   /** Mirrors `phoneNumbers.get`. */
   async getPhoneNumber(phoneNumberId: string): Promise<PhoneNumber> {
-    return this.http.request<PhoneNumber>("GET", `/channels/phone-numbers/${phoneNumberId}`);
+    return this.v1.channelPhoneNumberGet(phoneNumberId);
   }
 
   // ===========================================================================
@@ -98,17 +100,15 @@ export class ChannelsResource extends BaseResource {
   // ===========================================================================
 
   async listWhatsAppSenders(): Promise<WhatsAppSender[]> {
-    return this.http.request<WhatsAppSender[]>("GET", "/channels/whatsapp-senders");
+    return this.v1.channelWhatsappSenderList();
   }
 
   async createWhatsAppSender(body: CreateWhatsAppSenderBody): Promise<CreatedWhatsAppSender> {
-    return this.http.request<CreatedWhatsAppSender>("POST", "/channels/whatsapp-senders", {
-      body
-    });
+    return this.v1.channelWhatsappSenderCreate(body);
   }
 
   async getWhatsAppSender(senderId: string): Promise<WhatsAppSender> {
-    return this.http.request<WhatsAppSender>("GET", `/channels/whatsapp-senders/${senderId}`);
+    return this.v1.channelWhatsappSenderGet(senderId);
   }
 
   // ===========================================================================
@@ -116,45 +116,29 @@ export class ChannelsResource extends BaseResource {
   // ===========================================================================
 
   async listWhatsAppTemplates(params?: { connectionId?: string }): Promise<WhatsAppTemplate[]> {
-    return this.http.request<WhatsAppTemplate[]>("GET", "/channels/whatsapp-templates", {
-      query: params as Record<string, string | undefined>
-    });
+    return this.v1.channelWhatsappTemplateList(params);
   }
 
   async createWhatsAppTemplate(body: CreateWhatsAppTemplateBody): Promise<CreatedWhatsAppTemplate> {
-    return this.http.request<CreatedWhatsAppTemplate>("POST", "/channels/whatsapp-templates", {
-      body
-    });
+    return this.v1.channelWhatsappTemplateCreate(body);
   }
 
   async getWhatsAppTemplate(templateId: string): Promise<WhatsAppTemplateDetail> {
-    return this.http.request<WhatsAppTemplateDetail>(
-      "GET",
-      `/channels/whatsapp-templates/${templateId}`
-    );
+    return this.v1.channelWhatsappTemplateGet(templateId);
   }
 
   async deleteWhatsAppTemplate(templateId: string): Promise<DeleteWhatsAppTemplateResponse> {
-    return this.http.request<DeleteWhatsAppTemplateResponse>(
-      "DELETE",
-      `/channels/whatsapp-templates/${templateId}`
-    );
+    return this.v1.channelWhatsappTemplateDelete(templateId);
   }
 
   async listTemplateApprovals(params?: { connectionId?: string }): Promise<TemplateApproval[]> {
-    return this.http.request<TemplateApproval[]>("GET", "/channels/whatsapp-templates/approvals", {
-      query: params as Record<string, string | undefined>
-    });
+    return this.v1.channelWhatsappTemplateApprovalList(params);
   }
 
   async submitTemplateApproval(
     body: SubmitTemplateApprovalBody
   ): Promise<SubmitTemplateApprovalResponse> {
-    return this.http.request<SubmitTemplateApprovalResponse>(
-      "POST",
-      "/channels/whatsapp-templates/approvals",
-      { body }
-    );
+    return this.v1.channelWhatsappTemplateApprovalSubmit(body);
   }
 
   // ===========================================================================
@@ -165,11 +149,7 @@ export class ChannelsResource extends BaseResource {
     templateId: string,
     body: TestSendWhatsAppTemplateBody
   ): Promise<TestSendWhatsAppTemplateResponse> {
-    return this.http.request<TestSendWhatsAppTemplateResponse>(
-      "POST",
-      `/channels/whatsapp-templates/${templateId}/test-send`,
-      { body }
-    );
+    return this.v1.channelWhatsappTemplateTestSend(templateId, body);
   }
 
   /**
@@ -183,10 +163,6 @@ export class ChannelsResource extends BaseResource {
     messageSid: string,
     params: { connectionId: string }
   ): Promise<GetTestSendStatusResponse> {
-    return this.http.request<GetTestSendStatusResponse>(
-      "GET",
-      `/channels/whatsapp-templates/test-send/${messageSid}/status`,
-      { query: params as Record<string, string> }
-    );
+    return this.v1.channelWhatsappTemplateTestSendStatus(messageSid, params);
   }
 }

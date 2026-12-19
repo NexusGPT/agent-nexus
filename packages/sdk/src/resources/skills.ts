@@ -1,4 +1,3 @@
-import { appendFilePart } from "../multipart";
 import { LONG_RUNNING_TIMEOUT_MS } from "../timeouts";
 import type {
   AttachCollectionDocumentsBody,
@@ -46,6 +45,7 @@ import type {
   UpdateTaskResult,
   WorkflowSummary
 } from "../types/skills";
+import { V1ExternalTools, V1Skills } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -70,6 +70,14 @@ import { BaseResource } from "./base-resource";
  * Accessed via `client.skills`.
  */
 export class SkillsResource extends BaseResource {
+  // Stay hand-written: `createTask`, `updateTask`, `executeTask`, `createExternalTool` and
+  // `updateExternalToolAuth` (their types and the contract's disagree, so the parity census
+  // cannot prove a caller safe across the switch); `updateExternalTool`, `deleteExternalTool`
+  // and `initiateClientCredentials` (they build their query string by hand from an options
+  // object); `duplicateTask` (a default-param body).
+  private readonly v1 = new V1Skills(this.http);
+  private readonly v1ExternalTools = new V1ExternalTools(this.http);
+
   /**
    * List the organization's workflows.
    *
@@ -85,9 +93,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async listWorkflows(params?: ListSkillsCommonParams): Promise<ListWorkflowsResponse> {
-    return this.http.request<ListWorkflowsResponse>("GET", "/skills/workflows", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.skillsListWorkflows(params);
   }
 
   /**
@@ -103,7 +109,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async getWorkflow(workflowId: string): Promise<WorkflowSummary> {
-    return this.http.request<WorkflowSummary>("GET", `/skills/workflows/${workflowId}`);
+    return this.v1.skillsGetWorkflow(workflowId);
   }
 
   /**
@@ -121,9 +127,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async listTasks(params?: ListSkillsCommonParams): Promise<ListTasksResponse> {
-    return this.http.request<ListTasksResponse>("GET", "/skills/tasks", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.skillsListTasks(params);
   }
 
   /**
@@ -144,7 +148,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async getTask(taskId: string): Promise<TaskDetail> {
-    return this.http.request<TaskDetail>("GET", `/skills/tasks/${taskId}`);
+    return this.v1.skillsGetTask(taskId);
   }
 
   /**
@@ -162,9 +166,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async listCollections(params?: ListSkillsCommonParams): Promise<ListCollectionsResponse> {
-    return this.http.request<ListCollectionsResponse>("GET", "/skills/collections", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.skillsListCollections(params);
   }
 
   /**
@@ -180,7 +182,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async getCollection(collectionId: string): Promise<CollectionDetail> {
-    return this.http.request<CollectionDetail>("GET", `/skills/collections/${collectionId}`);
+    return this.v1.skillsGetCollection(collectionId);
   }
 
   /**
@@ -200,9 +202,7 @@ export class SkillsResource extends BaseResource {
   async listDocumentTemplates(
     params?: ListSkillsCommonParams
   ): Promise<ListDocumentTemplatesResponse> {
-    return this.http.request<ListDocumentTemplatesResponse>("GET", "/skills/document-templates", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.skillsListDocumentTemplates(params);
   }
 
   /**
@@ -221,10 +221,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async getDocumentTemplate(templateId: string): Promise<DocumentTemplateDetail> {
-    return this.http.request<DocumentTemplateDetail>(
-      "GET",
-      `/skills/document-templates/${templateId}`
-    );
+    return this.v1.skillsGetDocumentTemplate(templateId);
   }
 
   // =========================================================================
@@ -248,9 +245,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async createDocumentTemplate(body: CreateDocumentTemplateBody): Promise<DocumentTemplateDetail> {
-    return this.http.request<DocumentTemplateDetail>("POST", "/skills/document-templates", {
-      body
-    });
+    return this.v1.skillsCreateDocumentTemplate(body);
   }
 
   /**
@@ -279,13 +274,7 @@ export class SkillsResource extends BaseResource {
     file: Blob,
     fileName?: string
   ): Promise<DocumentTemplateDetail> {
-    const formData = new FormData();
-    appendFilePart(formData, "file", file, fileName);
-    return this.http.request<DocumentTemplateDetail>(
-      "POST",
-      `/skills/document-templates/${templateId}/upload-file`,
-      { body: formData }
-    );
+    return this.v1.skillsUploadDocumentTemplateFile(templateId, file, fileName);
   }
 
   /**
@@ -312,10 +301,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async deleteDocumentTemplate(templateId: string): Promise<DeleteDocumentTemplateResponse> {
-    return this.http.request<DeleteDocumentTemplateResponse>(
-      "DELETE",
-      `/skills/document-templates/${templateId}`
-    );
+    return this.v1.skillsDeleteDocumentTemplate(templateId);
   }
 
   /**
@@ -423,7 +409,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async deleteTask(taskId: string): Promise<DeleteTaskResponse> {
-    return this.http.request<DeleteTaskResponse>("DELETE", `/skills/tasks/${taskId}`);
+    return this.v1.skillsDeleteTask(taskId);
   }
 
   /**
@@ -442,7 +428,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async createCollection(body: CreateCollectionBody): Promise<CollectionDetail> {
-    return this.http.request<CollectionDetail>("POST", "/skills/collections", { body });
+    return this.v1.skillsCreateCollection(body);
   }
 
   // =========================================================================
@@ -464,9 +450,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async listExternalTools(params?: ListSkillsCommonParams): Promise<ListExternalToolsResponse> {
-    return this.http.request<ListExternalToolsResponse>("GET", "/skills/external-tools", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1ExternalTools.skillsListExternalTools(params);
   }
 
   /**
@@ -482,7 +466,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async getExternalTool(externalToolId: string): Promise<ExternalToolDetail> {
-    return this.http.request<ExternalToolDetail>("GET", `/skills/external-tools/${externalToolId}`);
+    return this.v1ExternalTools.skillsGetExternalTool(externalToolId);
   }
 
   /**
@@ -535,13 +519,7 @@ export class SkillsResource extends BaseResource {
     file: Blob,
     fileName?: string
   ): Promise<ExternalToolDetail> {
-    const formData = new FormData();
-    appendFilePart(formData, "file", file, fileName);
-    return this.http.request<ExternalToolDetail>(
-      "POST",
-      `/skills/external-tools/${externalToolId}/upload-icon`,
-      { body: formData }
-    );
+    return this.v1.skillsUploadExternalToolIcon(externalToolId, file, fileName);
   }
 
   /**
@@ -567,16 +545,7 @@ export class SkillsResource extends BaseResource {
     externalToolId: string,
     body: TestExternalToolBody
   ): Promise<TestExternalToolResponse> {
-    return this.http.request<TestExternalToolResponse>(
-      "POST",
-      `/skills/external-tools/${externalToolId}/test`,
-      {
-        body,
-        // The server holds the connection open for a round trip to somebody
-        // else's API, whose latency this SDK does not get to choose.
-        timeoutMs: LONG_RUNNING_TIMEOUT_MS
-      }
-    );
+    return this.v1ExternalTools.skillsTestExternalTool(externalToolId, body);
   }
 
   /**
@@ -711,11 +680,7 @@ export class SkillsResource extends BaseResource {
     collectionId: string,
     body: AttachCollectionDocumentsBody
   ): Promise<AttachCollectionDocumentsResponse> {
-    return this.http.request<AttachCollectionDocumentsResponse>(
-      "POST",
-      `/skills/collections/${collectionId}/documents`,
-      { body }
-    );
+    return this.v1.skillsAttachCollectionDocuments(collectionId, body);
   }
 
   // =========================================================================
@@ -743,11 +708,7 @@ export class SkillsResource extends BaseResource {
     templateId: string,
     body: GenerateDocumentTemplateBody
   ): Promise<GenerateDocumentTemplateResponse> {
-    return this.http.request<GenerateDocumentTemplateResponse>(
-      "POST",
-      `/skills/document-templates/${templateId}/generate`,
-      { body }
-    );
+    return this.v1.skillsGenerateDocumentTemplate(templateId, body);
   }
 
   /**
@@ -814,11 +775,7 @@ export class SkillsResource extends BaseResource {
     collectionId: string,
     params?: { page?: number; limit?: number }
   ): Promise<ListCollectionDocumentsResponse> {
-    return this.http.request<ListCollectionDocumentsResponse>(
-      "GET",
-      `/skills/collections/${collectionId}/documents`,
-      { query: params as Record<string, string | number | undefined> }
-    );
+    return this.v1.skillsListCollectionDocuments(collectionId, params);
   }
 
   /**
@@ -833,10 +790,7 @@ export class SkillsResource extends BaseResource {
     collectionId: string,
     documentId: string
   ): Promise<RemoveCollectionDocumentResponse> {
-    return this.http.request<RemoveCollectionDocumentResponse>(
-      "DELETE",
-      `/skills/collections/${collectionId}/documents/${documentId}`
-    );
+    return this.v1.skillsRemoveCollectionDocument(collectionId, documentId);
   }
 
   /**
@@ -846,10 +800,7 @@ export class SkillsResource extends BaseResource {
    * @returns The collection's statistics.
    */
   async getCollectionStatistics(collectionId: string): Promise<CollectionStatistics> {
-    return this.http.request<CollectionStatistics>(
-      "GET",
-      `/skills/collections/${collectionId}/statistics`
-    );
+    return this.v1.skillsGetCollectionStatistics(collectionId);
   }
 
   /**
@@ -866,11 +817,7 @@ export class SkillsResource extends BaseResource {
     collectionId: string,
     body: SearchCollectionBody
   ): Promise<CollectionSearchResponse> {
-    return this.http.request<CollectionSearchResponse>(
-      "POST",
-      `/skills/collections/${collectionId}/search`,
-      { body }
-    );
+    return this.v1.skillsSearchCollection(collectionId, body);
   }
 
   /**
@@ -881,11 +828,7 @@ export class SkillsResource extends BaseResource {
     collectionId: string,
     body: QueryCollectionBody
   ): Promise<CollectionQueryResponse> {
-    return this.http.request<CollectionQueryResponse>(
-      "POST",
-      `/skills/collections/${collectionId}/query`,
-      { body }
-    );
+    return this.v1.skillsQueryCollection(collectionId, body);
   }
 
   /**
@@ -900,9 +843,7 @@ export class SkillsResource extends BaseResource {
   async searchMultipleCollections(
     body: SearchMultipleCollectionsBody
   ): Promise<CollectionSearchResponse> {
-    return this.http.request<CollectionSearchResponse>("POST", "/skills/collections/search", {
-      body
-    });
+    return this.v1.skillsSearchMultipleCollections(body);
   }
 
   /**
@@ -917,9 +858,7 @@ export class SkillsResource extends BaseResource {
     collectionId: string,
     body: UpdateCollectionBody
   ): Promise<CollectionDetail> {
-    return this.http.request<CollectionDetail>("PATCH", `/skills/collections/${collectionId}`, {
-      body
-    });
+    return this.v1.skillsUpdateCollection(collectionId, body);
   }
 
   /**
@@ -929,9 +868,6 @@ export class SkillsResource extends BaseResource {
    * @returns Confirmation carrying the deleted collection's id.
    */
   async deleteCollection(collectionId: string): Promise<DeleteCollectionResponse> {
-    return this.http.request<DeleteCollectionResponse>(
-      "DELETE",
-      `/skills/collections/${collectionId}`
-    );
+    return this.v1.skillsDeleteCollection(collectionId);
   }
 }

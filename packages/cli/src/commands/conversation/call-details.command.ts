@@ -38,6 +38,8 @@ export function registerConversationCallDetailsCommand(
             language: call.served?.language ?? null,
             durationSeconds: call.durationSeconds,
             priceUsd: call.priceUsd,
+            answeredBy: call.answeredBy,
+            voicemailOutcome: call.voicemailOutcome,
             conversationId: call.conversationId
           });
           if (call.transcript !== null) process.stdout.write(`\n${call.transcript}\n`);

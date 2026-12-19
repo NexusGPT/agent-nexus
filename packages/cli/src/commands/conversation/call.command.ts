@@ -63,6 +63,7 @@ export function registerConversationCallCommand(conversation: Command, program: 
 
   // Bound LAST, after every option exists and after the hand-written prose.
   bindCommand(call, CALL_CREATE_CONTRACT, {
-    "Body.overrides.prompt.mode": OVERRIDES_ARE_JSON_ONLY
+    "Body.overrides.prompt.mode": OVERRIDES_ARE_JSON_ONLY,
+    "Body.overrides.voicemail.action": OVERRIDES_ARE_JSON_ONLY
   });
 }

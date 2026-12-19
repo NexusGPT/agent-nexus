@@ -20,6 +20,13 @@ Notes:
   endReason (no-answer, busy, failed or canceled). durationSeconds and priceUsd
   stay null until the call has ended.
 
+  WHO ANSWERED, AND WHAT THE CALL DID ABOUT A VOICEMAIL. answeredBy is the
+  carrier's answering-machine verdict (human, machine_end_beep, fax, ...) and
+  voicemailOutcome is hung_up, message_left or message_unavailable. Both are
+  null unless the call's voicemail choice was hang_up or leave_message —
+  set on the deployment, or per call with
+  --overrides '{"voicemail":{"action":"hang_up"}}'.
+
   THE TRANSCRIPT IS THE SAME ONE call.ended CARRIES: one "User:" or "Agent:"
   line per spoken turn, null before the first turn.
 

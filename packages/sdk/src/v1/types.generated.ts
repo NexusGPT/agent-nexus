@@ -1501,6 +1501,10 @@ export type CallCreateBody = {
     tools?: {
       agentToolConfigIds: string[];
     } | undefined;
+    voicemail?: {
+      action: "agent" | "hang_up" | "leave_message";
+      messages?: { [key: string]: string } | undefined;
+    } | undefined;
   } | undefined;
   notes?: string | undefined;
 };
@@ -1531,6 +1535,8 @@ export type CallGetResponse = {
   endedAt: string | null;
   durationSeconds: number | null;
   priceUsd: number | null;
+  answeredBy: "human" | "machine_start" | "machine_end_beep" | "machine_end_silence" | "machine_end_other" | "fax" | "unknown" | null;
+  voicemailOutcome: "hung_up" | "message_left" | "message_unavailable" | null;
   served: {
     provider: string | null;
     model: string | null;
@@ -1561,6 +1567,10 @@ export type CallGetResponse = {
     } | undefined;
     tools?: {
       agentToolConfigIds: string[];
+    } | undefined;
+    voicemail?: {
+      action: "agent" | "hang_up" | "leave_message";
+      messages?: { [key: string]: string } | undefined;
     } | undefined;
   } | null;
   transcript: string | null;
@@ -3401,6 +3411,10 @@ export type DeploymentVoiceSessionCreateBody = {
     } | undefined;
     tools?: {
       agentToolConfigIds: string[];
+    } | undefined;
+    voicemail?: {
+      action: "agent" | "hang_up" | "leave_message";
+      messages?: { [key: string]: string } | undefined;
     } | undefined;
   } | undefined;
 };

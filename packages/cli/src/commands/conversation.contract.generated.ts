@@ -26,6 +26,15 @@ export const CALL_CREATE__BODY_OVERRIDES_PROMPT_MODE = {
   ]
 } as const satisfies ContractEnum;
 
+export const CALL_CREATE__BODY_OVERRIDES_VOICEMAIL_ACTION = {
+  path: "CallCreate.Body.overrides.voicemail.action",
+  contractValues: [
+    "agent",
+    "hang_up",
+    "leave_message"
+  ]
+} as const satisfies ContractEnum;
+
 export const CONVERSATION_GET__PARAMS_SATISFACTION = {
   path: "ConversationGet.Params.satisfaction",
   contractValues: [
@@ -144,6 +153,9 @@ export const CALL_CREATE_CONTRACT = {
     { path: "Body.overrides.voice", slot: "Body", type: "unknown", required: false, depth: 1 },
     { path: "Body.overrides.tools", slot: "Body", type: "object", required: false, depth: 1 },
     { path: "Body.overrides.tools.agentToolConfigIds", slot: "Body", type: "array", required: true, depth: 2 },
+    { path: "Body.overrides.voicemail", slot: "Body", type: "object", required: false, depth: 1 },
+    { path: "Body.overrides.voicemail.action", slot: "Body", type: "string", required: true, depth: 2, enumValues: ["agent", "hang_up", "leave_message"] },
+    { path: "Body.overrides.voicemail.messages", slot: "Body", type: "object", required: false, depth: 2, opaque: true },
     { path: "Body.notes", slot: "Body", type: "string", required: false, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;

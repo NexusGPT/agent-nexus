@@ -9,6 +9,7 @@ Examples:
   $ nexus deployment update 11111111-1111-4111-8111-111111111111 --active false
   $ nexus deployment update 11111111-1111-4111-8111-111111111111 --agent-id 44444444-4444-4444-8444-444444444444
   $ nexus deployment update 11111111-1111-4111-8111-111111111111 --body '{"name":"Renamed"}'
+  $ nexus deployment update 11111111-1111-4111-8111-111111111111 --body '{"settings":{"voicemail":{"action":"leave_message","messages":{"fr":"Bonjour, rappelez-nous au 02 123 45 67."}}}}'
   $ nexus deployment update 11111111-1111-4111-8111-111111111111 --body '{"settings":{"avatarSettings":{"enabled":true,"setup":"voice_relay_runway","avatar":{"type":"custom","avatarId":"22222222-2222-4222-8222-222222222222"},"maxCallSeconds":300,"maxConcurrentCalls":1}}}'
 
 Notes:
@@ -37,6 +38,13 @@ Notes:
   until settings.voiceSettings.enabled is true as well, and until "avatar" is
   not null. maxCallSeconds is 10 to 1800 and maxConcurrentCalls 1 to 50. The
   avatar id comes from "nexus avatar list".
+
+  WHAT A PHONE CALL DOES WHEN A VOICEMAIL ANSWERS IS THE voicemail GROUP, ON
+  A PHONE DEPLOYMENT: action is agent (the default — the agent talks to
+  whatever answers), hang_up, or leave_message, which needs messages with one
+  text per language the deployment's calls run in. A leave_message with no
+  message for the deployment's language is refused. One call can choose
+  differently with "nexus conversation call --overrides".
 
   phoneNumberId, oauthConnectionId and apiKeyConnectionId REBIND the
   deployment when sent in --body. Send JSON null to unbind one.

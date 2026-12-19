@@ -49,11 +49,23 @@ import {
   type DeploymentFoldersResource,
   DeploymentFoldersResource as DeploymentFoldersResourceImpl
 } from "../resources/deployment-folders";
+import {
+  type DeploymentsResource,
+  DeploymentsResource as DeploymentsResourceImpl
+} from "../resources/deployments";
 import { type DocsResource, DocsResource as DocsResourceImpl } from "../resources/docs";
 import {
   type DocumentTemplateFoldersResource,
   DocumentTemplateFoldersResource as DocumentTemplateFoldersResourceImpl
 } from "../resources/document-template-folders";
+import {
+  type DocumentsResource,
+  DocumentsResource as DocumentsResourceImpl
+} from "../resources/documents";
+import {
+  type EvaluationsResource,
+  EvaluationsResource as EvaluationsResourceImpl
+} from "../resources/evaluations";
 import { type FoldersResource, FoldersResource as FoldersResourceImpl } from "../resources/folders";
 import {
   type GoldenConversationsResource,
@@ -89,6 +101,7 @@ import {
   type PromptEvalRunsResource,
   PromptEvalRunsResource as PromptEvalRunsResourceImpl
 } from "../resources/prompt-eval-runs";
+import { type RolesResource, RolesResource as RolesResourceImpl } from "../resources/roles";
 import { type ScoresResource, ScoresResource as ScoresResourceImpl } from "../resources/scores";
 import {
   type SkillFoldersResource,
@@ -100,6 +113,7 @@ import {
   ToolConnectionResource as ToolConnectionResourceImpl
 } from "../resources/tool-connection";
 import { type TracingResource, TracingResource as TracingResourceImpl } from "../resources/tracing";
+import { type TracksResource, TracksResource as TracksResourceImpl } from "../resources/tracks";
 import {
   type UserGroupsResource,
   UserGroupsResource as UserGroupsResourceImpl
@@ -113,6 +127,10 @@ import {
   type WorkflowExecutionsResource,
   WorkflowExecutionsResource as WorkflowExecutionsResourceImpl
 } from "../resources/workflow-executions";
+import {
+  type WorkflowsResource,
+  WorkflowsResource as WorkflowsResourceImpl
+} from "../resources/workflows";
 import type { Equals, Expect } from "../v1-contract-equality";
 import {
   type V1AccessCards,
@@ -148,10 +166,16 @@ import {
   V1CustomModels as V1CustomModelsImpl,
   type V1DeploymentFolders,
   V1DeploymentFolders as V1DeploymentFoldersImpl,
+  type V1Deployments,
+  V1Deployments as V1DeploymentsImpl,
   type V1Docs,
   V1Docs as V1DocsImpl,
+  type V1Documents,
+  V1Documents as V1DocumentsImpl,
   type V1DocumentTemplateFolders,
   V1DocumentTemplateFolders as V1DocumentTemplateFoldersImpl,
+  type V1Evaluations,
+  V1Evaluations as V1EvaluationsImpl,
   type V1GoldenConversations,
   V1GoldenConversations as V1GoldenConversationsImpl,
   type V1HtmlMessageTemplates,
@@ -172,6 +196,8 @@ import {
   V1PromptAssistant as V1PromptAssistantImpl,
   type V1PromptEvalRuns,
   V1PromptEvalRuns as V1PromptEvalRunsImpl,
+  type V1Roles,
+  V1Roles as V1RolesImpl,
   type V1Scores,
   V1Scores as V1ScoresImpl,
   type V1SkillFolders,
@@ -182,12 +208,16 @@ import {
   V1ToolConnection as V1ToolConnectionImpl,
   type V1Tracing,
   V1Tracing as V1TracingImpl,
+  type V1Tracks,
+  V1Tracks as V1TracksImpl,
   type V1UserGroups,
   V1UserGroups as V1UserGroupsImpl,
   type V1Vault,
   V1Vault as V1VaultImpl,
   type V1WorkflowExecutions,
-  V1WorkflowExecutions as V1WorkflowExecutionsImpl
+  V1WorkflowExecutions as V1WorkflowExecutionsImpl,
+  type V1Workflows,
+  V1Workflows as V1WorkflowsImpl
 } from "./resources.generated";
 
 /**
@@ -223,6 +253,12 @@ import {
  * | `mcpServers`, `permissions`, `vault`, `toolConnection` | small reads and writes |
  * | `promptAssistant` | chat and threads — `awaitThread` composes them |
  * | `workflowExecutions` | lists, reads, retry, cancel, polls, export — `diagnose` composes them |
+ * | `roles` | 60 reads and writes — `update`, and the three status-filtered request lists, stay hand-written |
+ * | `tracks` | 33 reads and writes — `readRollups` stays hand-written |
+ * | `workflows` | the `V1Workflows` CRUD, publish, icon upload, webhook secret — nodes, edges, builder, overview, testing and batch stay hand-written |
+ * | `documents` | reads, text/website/sheet creates, folders, reprocess — `uploadFile` stays hand-written |
+ * | `evaluations` | sessions, dataset rows and upload, execute, judge, results — `addDatasetRow` stays hand-written |
+ * | `deployments` | reads, embed config, avatar sessions, WhatsApp templates — `create`, `update` and `duplicate` stay hand-written |
  * | `phoneNumbers` | a paged list (`PageResponse<T>`), a bounded search, CRUD |
  * | `assets` | a multipart file upload, get, delete, and a paged list |
  *
@@ -901,6 +937,252 @@ export type WorkflowExecutionsParity = [
   >
 ];
 
+// ─── roles, tracks ──────────────────────────────────────────────────────────
+//
+// `roles.update` and `tracks.readRollups` carry no row: the generated method refuses a call
+// the hand-written one accepts, so they keep their own request.
+
+export type RolesParity = [
+  Expect<Equals<RolesResource["list"], V1Roles["rolesList"]>>,
+  Expect<Equals<RolesResource["get"], V1Roles["rolesGet"]>>,
+  Expect<Equals<RolesResource["listSystems"], V1Roles["rolesListResources"]>>,
+  Expect<Equals<RolesResource["listMembers"], V1Roles["rolesListMembers"]>>,
+  Expect<Equals<RolesResource["listPermissionSets"], V1Roles["rolesListPermissionSets"]>>,
+  Expect<Equals<RolesResource["listCollectionGrants"], V1Roles["rolesListCollectionGrants"]>>,
+  Expect<Equals<RolesResource["listWorkspaceGrants"], V1Roles["rolesListWorkspaceGrants"]>>,
+  Expect<Equals<RolesResource["getCoverage"], V1Roles["rolesGetCoverage"]>>,
+  Expect<Equals<RolesResource["listJobTypes"], V1Roles["roleJobTypesList"]>>,
+  Expect<Equals<RolesResource["create"], V1Roles["rolesCreate"]>>,
+  Expect<Equals<RolesResource["delete"], V1Roles["rolesDelete"]>>,
+  Expect<Equals<RolesResource["pause"], V1Roles["rolesPause"]>>,
+  Expect<Equals<RolesResource["resume"], V1Roles["rolesResume"]>>,
+  Expect<Equals<RolesResource["attachSystem"], V1Roles["rolesAttachResource"]>>,
+  Expect<Equals<RolesResource["detachSystem"], V1Roles["rolesDetachResource"]>>,
+  Expect<Equals<RolesResource["upsertMember"], V1Roles["rolesUpsertMember"]>>,
+  Expect<Equals<RolesResource["removeMember"], V1Roles["rolesRemoveMember"]>>,
+  Expect<Equals<RolesResource["grantCollection"], V1Roles["rolesCreateCollectionGrant"]>>,
+  Expect<Equals<RolesResource["revokeCollection"], V1Roles["rolesDeleteCollectionGrant"]>>,
+  Expect<Equals<RolesResource["grantWorkspace"], V1Roles["rolesCreateWorkspaceGrant"]>>,
+  Expect<Equals<RolesResource["revokeWorkspace"], V1Roles["rolesDeleteWorkspaceGrant"]>>,
+  Expect<Equals<RolesResource["createPermissionSet"], V1Roles["rolesCreatePermissionSet"]>>,
+  Expect<
+    Equals<Equals<RolesResource["updatePermissionSet"], V1Roles["rolesUpdatePermissionSet"]>, false>
+  >,
+  Expect<CallerSafe<RolesResource["updatePermissionSet"], V1Roles["rolesUpdatePermissionSet"]>>,
+  Expect<Equals<RolesResource["deletePermissionSet"], V1Roles["rolesDeletePermissionSet"]>>,
+  Expect<Equals<RolesResource["addPermissionSetMember"], V1Roles["rolesAddPermissionSetMember"]>>,
+  Expect<
+    Equals<RolesResource["removePermissionSetMember"], V1Roles["rolesRemovePermissionSetMember"]>
+  >,
+  Expect<Equals<RolesResource["createAccessRequest"], V1Roles["roleAccessRequestsCreate"]>>,
+  Expect<Equals<RolesResource["reviewAccessRequest"], V1Roles["roleAccessRequestsReview"]>>,
+  Expect<Equals<RolesResource["getManagementSettings"], V1Roles["roleManagementSettingsGet"]>>,
+  Expect<Equals<RolesResource["getCreationRequest"], V1Roles["roleCreationRequestsGet"]>>,
+  Expect<Equals<RolesResource["reviewCreationRequest"], V1Roles["roleCreationRequestsReview"]>>,
+  Expect<Equals<RolesResource["getDeletionRequest"], V1Roles["roleDeletionRequestsGet"]>>,
+  Expect<Equals<RolesResource["reviewDeletionRequest"], V1Roles["roleDeletionRequestsReview"]>>,
+  Expect<Equals<RolesResource["createJobType"], V1Roles["roleJobTypesCreate"]>>,
+  Expect<Equals<RolesResource["updateJobType"], V1Roles["roleJobTypesUpdate"]>>,
+  Expect<Equals<RolesResource["deleteJobType"], V1Roles["roleJobTypesDelete"]>>,
+  Expect<Equals<RolesResource["getAutomationSettings"], V1Roles["roleAutomationSettingsGet"]>>,
+  Expect<
+    Equals<RolesResource["upsertAutomationSettings"], V1Roles["roleAutomationSettingsUpsert"]>
+  >,
+  Expect<Equals<RolesResource["listScopeLines"], V1Roles["rolesListScopeLines"]>>,
+  Expect<Equals<RolesResource["replaceScopeLines"], V1Roles["rolesReplaceScopeLines"]>>,
+  Expect<Equals<RolesResource["listVariables"], V1Roles["rolesListVariables"]>>,
+  Expect<Equals<RolesResource["replaceVariables"], V1Roles["rolesReplaceVariables"]>>,
+  Expect<Equals<RolesResource["getWorkingYear"], V1Roles["rolesGetWorkingYear"]>>,
+  Expect<Equals<RolesResource["upsertWorkingYear"], V1Roles["rolesUpsertWorkingYear"]>>,
+  Expect<Equals<RolesResource["getSystemPolicy"], V1Roles["rolesGetSystemPolicy"]>>,
+  Expect<Equals<RolesResource["upsertSystemPolicy"], V1Roles["rolesUpsertSystemPolicy"]>>,
+  Expect<
+    Equals<RolesResource["transitionSystemLifecycle"], V1Roles["rolesTransitionSystemLifecycle"]>
+  >,
+  Expect<Equals<RolesResource["listResponsibilities"], V1Roles["rolesListResponsibilities"]>>,
+  Expect<Equals<RolesResource["addResponsibility"], V1Roles["rolesAddResponsibility"]>>,
+  Expect<Equals<RolesResource["removeResponsibility"], V1Roles["rolesRemoveResponsibility"]>>,
+  Expect<Equals<RolesResource["listTasks"], V1Roles["rolesListTasks"]>>,
+  Expect<Equals<RolesResource["replaceTasks"], V1Roles["rolesReplaceTasks"]>>,
+  Expect<Equals<RolesResource["listTaskDuties"], V1Roles["rolesListTaskDuties"]>>,
+  Expect<Equals<RolesResource["replaceTaskDuties"], V1Roles["rolesReplaceTaskDuties"]>>,
+  Expect<Equals<RolesResource["listBoards"], V1Roles["rolesListBoards"]>>,
+  Expect<Equals<RolesResource["createBoard"], V1Roles["rolesCreateBoard"]>>,
+  Expect<Equals<RolesResource["reorderBoards"], V1Roles["rolesReorderBoards"]>>,
+  Expect<Equals<Equals<RolesResource["updateBoard"], V1Roles["rolesUpdateBoard"]>, false>>,
+  Expect<CallerSafe<RolesResource["updateBoard"], V1Roles["rolesUpdateBoard"]>>,
+  Expect<Equals<RolesResource["deleteBoard"], V1Roles["rolesDeleteBoard"]>>,
+  Expect<Equals<RolesResource["moveBoardCard"], V1Roles["rolesMoveBoardCard"]>>
+];
+
+export type TracksParity = [
+  Expect<Equals<TracksResource["create"], V1Tracks["trackCreate"]>>,
+  Expect<Equals<TracksResource["updateCurrentStep"], V1Tracks["trackUpdateCurrentStep"]>>,
+  Expect<Equals<TracksResource["setStatus"], V1Tracks["trackSetStatus"]>>,
+  Expect<Equals<TracksResource["archive"], V1Tracks["trackArchive"]>>,
+  Expect<Equals<TracksResource["setNextOwner"], V1Tracks["trackSetNextOwner"]>>,
+  Expect<Equals<TracksResource["list"], V1Tracks["trackList"]>>,
+  Expect<Equals<TracksResource["get"], V1Tracks["trackRead"]>>,
+  Expect<Equals<TracksResource["readRollup"], V1Tracks["trackReadRollup"]>>,
+  Expect<Equals<TracksResource["listReady"], V1Tracks["trackListReady"]>>,
+  Expect<Equals<TracksResource["listReadyTasks"], V1Tracks["trackListReadyTasks"]>>,
+  Expect<Equals<TracksResource["listTasks"], V1Tracks["trackListTasks"]>>,
+  Expect<Equals<TracksResource["createDependencyEdge"], V1Tracks["trackCreateDependencyEdge"]>>,
+  Expect<Equals<TracksResource["createSection"], V1Tracks["trackCreateSection"]>>,
+  Expect<Equals<TracksResource["listSections"], V1Tracks["trackListSections"]>>,
+  Expect<Equals<TracksResource["renameSection"], V1Tracks["trackRenameSection"]>>,
+  Expect<Equals<TracksResource["readTask"], V1Tracks["trackReadTask"]>>,
+  Expect<Equals<TracksResource["claimTask"], V1Tracks["trackClaimTask"]>>,
+  Expect<Equals<TracksResource["toggleTask"], V1Tracks["trackToggleTask"]>>,
+  Expect<Equals<TracksResource["createTaskEdge"], V1Tracks["trackCreateTaskEdge"]>>,
+  Expect<Equals<TracksResource["listTaskEdges"], V1Tracks["trackListTaskEdges"]>>,
+  Expect<Equals<Equals<TracksResource["importPlan"], V1Tracks["trackImportPlan"]>, false>>,
+  Expect<CallerSafe<TracksResource["importPlan"], V1Tracks["trackImportPlan"]>>,
+  Expect<Equals<TracksResource["listAgents"], V1Tracks["trackListAgents"]>>,
+  Expect<Equals<TracksResource["openAgent"], V1Tracks["trackOpenAgent"]>>,
+  Expect<Equals<TracksResource["beatAgent"], V1Tracks["trackBeatAgent"]>>,
+  Expect<Equals<TracksResource["closeAgent"], V1Tracks["trackCloseAgent"]>>,
+  Expect<Equals<TracksResource["listDiaryEntries"], V1Tracks["trackListDiaryEntries"]>>,
+  Expect<Equals<TracksResource["appendDiaryEntry"], V1Tracks["trackAppendDiaryEntry"]>>,
+  Expect<Equals<TracksResource["listMemoryEntries"], V1Tracks["trackListMemoryEntries"]>>,
+  Expect<Equals<TracksResource["putMemoryEntry"], V1Tracks["trackPutMemoryEntry"]>>,
+  Expect<Equals<TracksResource["deleteMemoryEntry"], V1Tracks["trackDeleteMemoryEntry"]>>,
+  Expect<Equals<TracksResource["listEvents"], V1Tracks["trackListEvents"]>>,
+  Expect<Equals<TracksResource["listOrganizationEvents"], V1Tracks["trackListOrganizationEvents"]>>,
+  Expect<Equals<TracksResource["appendEvent"], V1Tracks["trackAppendEvent"]>>
+];
+
+export type WorkflowsParity = [
+  Expect<Equals<WorkflowsResource["list"], V1Workflows["workflowList"]>>,
+  Expect<Equals<WorkflowsResource["create"], V1Workflows["workflowCreate"]>>,
+  Expect<Equals<WorkflowsResource["get"], V1Workflows["workflowGet"]>>,
+  Expect<Equals<WorkflowsResource["delete"], V1Workflows["workflowDelete"]>>,
+  Expect<Equals<WorkflowsResource["duplicate"], V1Workflows["workflowDuplicate"]>>,
+  Expect<Equals<WorkflowsResource["publish"], V1Workflows["workflowPublish"]>>,
+  Expect<Equals<WorkflowsResource["unpublish"], V1Workflows["workflowUnpublish"]>>,
+  Expect<Equals<WorkflowsResource["getWebhookSecret"], V1Workflows["workflowGetWebhookSecret"]>>,
+  Expect<Equals<Equals<WorkflowsResource["update"], V1Workflows["workflowUpdate"]>, false>>,
+  Expect<CallerSafe<WorkflowsResource["update"], V1Workflows["workflowUpdate"]>>,
+  Expect<Equals<Equals<WorkflowsResource["uploadIcon"], V1Workflows["workflowUploadIcon"]>, false>>,
+  Expect<CallerSafe<WorkflowsResource["uploadIcon"], V1Workflows["workflowUploadIcon"]>>
+];
+
+export type DocumentsParity = [
+  Expect<Equals<DocumentsResource["get"], V1Documents["documentGet"]>>,
+  Expect<Equals<DocumentsResource["createText"], V1Documents["documentCreateText"]>>,
+  Expect<Equals<DocumentsResource["addWebsite"], V1Documents["documentAddWebsite"]>>,
+  Expect<Equals<DocumentsResource["createGoogleSheet"], V1Documents["documentCreateGoogleSheet"]>>,
+  Expect<Equals<DocumentsResource["list"], V1Documents["documentList"]>>,
+  Expect<Equals<DocumentsResource["delete"], V1Documents["documentDelete"]>>,
+  Expect<Equals<DocumentsResource["getDownloadUrl"], V1Documents["documentDownload"]>>,
+  Expect<Equals<DocumentsResource["getPreviewUrl"], V1Documents["documentPreview"]>>,
+  Expect<Equals<DocumentsResource["listChildren"], V1Documents["documentListChildren"]>>,
+  Expect<Equals<DocumentsResource["reprocess"], V1Documents["documentReprocess"]>>,
+  Expect<Equals<DocumentsResource["createFolder"], V1Documents["documentCreateFolder"]>>,
+  Expect<Equals<Equals<DocumentsResource["update"], V1Documents["documentUpdate"]>, false>>,
+  Expect<CallerSafe<DocumentsResource["update"], V1Documents["documentUpdate"]>>
+];
+
+export type EvaluationsParity = [
+  Expect<Equals<EvaluationsResource["createSession"], V1Evaluations["evaluationCreate"]>>,
+  Expect<Equals<EvaluationsResource["listSessions"], V1Evaluations["evaluationList"]>>,
+  Expect<Equals<EvaluationsResource["getSession"], V1Evaluations["evaluationGet"]>>,
+  Expect<Equals<EvaluationsResource["deleteSession"], V1Evaluations["evaluationDelete"]>>,
+  Expect<Equals<EvaluationsResource["getDatasetRows"], V1Evaluations["evaluationDatasetRows"]>>,
+  Expect<Equals<EvaluationsResource["execute"], V1Evaluations["evaluationExecute"]>>,
+  Expect<Equals<EvaluationsResource["judge"], V1Evaluations["evaluationJudge"]>>,
+  Expect<Equals<EvaluationsResource["getResults"], V1Evaluations["evaluationResults"]>>,
+  Expect<Equals<EvaluationsResource["listFormats"], V1Evaluations["evaluationFormats"]>>,
+  Expect<Equals<EvaluationsResource["listJudges"], V1Evaluations["evaluationJudges"]>>,
+  Expect<
+    Equals<
+      Equals<EvaluationsResource["uploadDataset"], V1Evaluations["evaluationDatasetUpload"]>,
+      false
+    >
+  >,
+  Expect<CallerSafe<EvaluationsResource["uploadDataset"], V1Evaluations["evaluationDatasetUpload"]>>
+];
+
+export type DeploymentsParity = [
+  Expect<Equals<DeploymentsResource["list"], V1Deployments["deploymentList"]>>,
+  Expect<Equals<DeploymentsResource["get"], V1Deployments["deploymentGet"]>>,
+  Expect<Equals<DeploymentsResource["delete"], V1Deployments["deploymentDelete"]>>,
+  Expect<Equals<DeploymentsResource["getStatistics"], V1Deployments["deploymentStatistics"]>>,
+  Expect<Equals<DeploymentsResource["getEmbedConfig"], V1Deployments["deploymentGetEmbedConfig"]>>,
+  Expect<
+    Equals<
+      DeploymentsResource["createAvatarSession"],
+      V1Deployments["deploymentAvatarSessionCreate"]
+    >
+  >,
+  Expect<
+    Equals<DeploymentsResource["endAvatarSession"], V1Deployments["deploymentAvatarSessionEnd"]>
+  >,
+  Expect<
+    Equals<
+      DeploymentsResource["listDeploymentTemplates"],
+      V1Deployments["deploymentWhatsappTemplateList"]
+    >
+  >,
+  Expect<
+    Equals<
+      DeploymentsResource["attachDeploymentTemplate"],
+      V1Deployments["deploymentWhatsappTemplateAttach"]
+    >
+  >,
+  Expect<
+    Equals<
+      DeploymentsResource["detachDeploymentTemplate"],
+      V1Deployments["deploymentWhatsappTemplateDetach"]
+    >
+  >,
+  Expect<
+    Equals<
+      Equals<
+        DeploymentsResource["updateEmbedConfig"],
+        V1Deployments["deploymentUpdateEmbedConfig"]
+      >,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<
+      DeploymentsResource["updateEmbedConfig"],
+      V1Deployments["deploymentUpdateEmbedConfig"]
+    >
+  >,
+  Expect<
+    Equals<
+      Equals<
+        DeploymentsResource["updateDeploymentTemplate"],
+        V1Deployments["deploymentWhatsappTemplateUpdate"]
+      >,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<
+      DeploymentsResource["updateDeploymentTemplate"],
+      V1Deployments["deploymentWhatsappTemplateUpdate"]
+    >
+  >,
+  Expect<
+    Equals<
+      Equals<
+        DeploymentsResource["updateDeploymentTemplateSettings"],
+        V1Deployments["deploymentWhatsappTemplateSettingsUpdate"]
+      >,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<
+      DeploymentsResource["updateDeploymentTemplateSettings"],
+      V1Deployments["deploymentWhatsappTemplateSettingsUpdate"]
+    >
+  >
+];
+
 // ─── The arm that must NOT compile — proof the checks above can bite ────────
 
 /**
@@ -967,6 +1249,15 @@ const sentAs = (method: string, url: string, body: string | null): Sent => ({
   formKeys: null,
   credential: "api-key"
 });
+
+/**
+ * A body or params object nobody's type can see into. The arms that use it pin the verb and
+ * the URL literally, and prove the object reaches the wire unchanged — `{"probe":1}` in the
+ * body, `?probe=1` in the query — whatever the method's own type says it holds.
+ */
+function probe<T>(): T {
+  return JSON.parse('{"probe":1}');
+}
 
 describe("the generated v1 client sends what the hand-written resources send", () => {
   it("deploymentFolders: same verb, URL and body for every method", async () => {
@@ -1771,6 +2062,507 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("GET", "/workflows/executions/e-1/poll", null),
       sentAs("GET", "/workflows/executions/poll/pt-1", null),
       sentAs("POST", "/workflows/executions/e-1/export", null)
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("roles: every delegated method sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new RolesResourceImpl(hand.http);
+    const g = new V1RolesImpl(gen.http);
+
+    await h.list();
+    await g.rolesList();
+    await h.get("roleId-1");
+    await g.rolesGet("roleId-1");
+    await h.listSystems("roleId-1");
+    await g.rolesListResources("roleId-1");
+    await h.listMembers("roleId-1");
+    await g.rolesListMembers("roleId-1");
+    await h.listPermissionSets("roleId-1");
+    await g.rolesListPermissionSets("roleId-1");
+    await h.listCollectionGrants("roleId-1");
+    await g.rolesListCollectionGrants("roleId-1");
+    await h.listWorkspaceGrants("roleId-1");
+    await g.rolesListWorkspaceGrants("roleId-1");
+    await h.getCoverage("roleId-1");
+    await g.rolesGetCoverage("roleId-1");
+    await h.listJobTypes();
+    await g.roleJobTypesList();
+    await h.create(probe());
+    await g.rolesCreate(probe());
+    await h.delete("roleId-1");
+    await g.rolesDelete("roleId-1");
+    await h.pause("roleId-1");
+    await g.rolesPause("roleId-1");
+    await h.resume("roleId-1");
+    await g.rolesResume("roleId-1");
+    await h.attachSystem("roleId-1", probe());
+    await g.rolesAttachResource("roleId-1", probe());
+    await h.detachSystem("agent", "resourceId-1");
+    await g.rolesDetachResource("agent", "resourceId-1");
+    await h.upsertMember("roleId-1", probe());
+    await g.rolesUpsertMember("roleId-1", probe());
+    await h.removeMember("roleId-1", "userId-1");
+    await g.rolesRemoveMember("roleId-1", "userId-1");
+    await h.grantCollection("roleId-1", probe());
+    await g.rolesCreateCollectionGrant("roleId-1", probe());
+    await h.revokeCollection("roleId-1", "grantId-1");
+    await g.rolesDeleteCollectionGrant("roleId-1", "grantId-1");
+    await h.grantWorkspace("roleId-1", probe());
+    await g.rolesCreateWorkspaceGrant("roleId-1", probe());
+    await h.revokeWorkspace("roleId-1", "grantId-1");
+    await g.rolesDeleteWorkspaceGrant("roleId-1", "grantId-1");
+    await h.createPermissionSet("roleId-1", probe());
+    await g.rolesCreatePermissionSet("roleId-1", probe());
+    await h.updatePermissionSet("roleId-1", "permissionSetId-1", probe());
+    await g.rolesUpdatePermissionSet("roleId-1", "permissionSetId-1", probe());
+    await h.deletePermissionSet("roleId-1", "permissionSetId-1");
+    await g.rolesDeletePermissionSet("roleId-1", "permissionSetId-1");
+    await h.addPermissionSetMember("roleId-1", "permissionSetId-1", probe());
+    await g.rolesAddPermissionSetMember("roleId-1", "permissionSetId-1", probe());
+    await h.removePermissionSetMember("roleId-1", "permissionSetId-1", "userId-1");
+    await g.rolesRemovePermissionSetMember("roleId-1", "permissionSetId-1", "userId-1");
+    await h.createAccessRequest("roleId-1", probe());
+    await g.roleAccessRequestsCreate("roleId-1", probe());
+    await h.reviewAccessRequest("roleId-1", "requestId-1", probe());
+    await g.roleAccessRequestsReview("roleId-1", "requestId-1", probe());
+    await h.getManagementSettings();
+    await g.roleManagementSettingsGet();
+    await h.getCreationRequest("requestId-1");
+    await g.roleCreationRequestsGet("requestId-1");
+    await h.reviewCreationRequest("requestId-1", probe());
+    await g.roleCreationRequestsReview("requestId-1", probe());
+    await h.getDeletionRequest("requestId-1");
+    await g.roleDeletionRequestsGet("requestId-1");
+    await h.reviewDeletionRequest("requestId-1", probe());
+    await g.roleDeletionRequestsReview("requestId-1", probe());
+    await h.createJobType(probe());
+    await g.roleJobTypesCreate(probe());
+    await h.updateJobType("jobTypeId-1", probe());
+    await g.roleJobTypesUpdate("jobTypeId-1", probe());
+    await h.deleteJobType("jobTypeId-1");
+    await g.roleJobTypesDelete("jobTypeId-1");
+    await h.getAutomationSettings();
+    await g.roleAutomationSettingsGet();
+    await h.upsertAutomationSettings(probe());
+    await g.roleAutomationSettingsUpsert(probe());
+    await h.listScopeLines("roleId-1");
+    await g.rolesListScopeLines("roleId-1");
+    await h.replaceScopeLines("roleId-1", probe());
+    await g.rolesReplaceScopeLines("roleId-1", probe());
+    await h.listVariables("roleId-1");
+    await g.rolesListVariables("roleId-1");
+    await h.replaceVariables("roleId-1", probe());
+    await g.rolesReplaceVariables("roleId-1", probe());
+    await h.getWorkingYear("roleId-1");
+    await g.rolesGetWorkingYear("roleId-1");
+    await h.upsertWorkingYear("roleId-1", probe());
+    await g.rolesUpsertWorkingYear("roleId-1", probe());
+    await h.getSystemPolicy("roleId-1");
+    await g.rolesGetSystemPolicy("roleId-1");
+    await h.upsertSystemPolicy("roleId-1", probe());
+    await g.rolesUpsertSystemPolicy("roleId-1", probe());
+    await h.transitionSystemLifecycle("roleId-1", "roleResourceId-1", probe());
+    await g.rolesTransitionSystemLifecycle("roleId-1", "roleResourceId-1", probe());
+    await h.listResponsibilities("roleId-1");
+    await g.rolesListResponsibilities("roleId-1");
+    await h.addResponsibility("roleId-1", probe());
+    await g.rolesAddResponsibility("roleId-1", probe());
+    await h.removeResponsibility("roleId-1", "responsibilityId-1");
+    await g.rolesRemoveResponsibility("roleId-1", "responsibilityId-1");
+    await h.listTasks("roleId-1");
+    await g.rolesListTasks("roleId-1");
+    await h.replaceTasks("roleId-1", probe());
+    await g.rolesReplaceTasks("roleId-1", probe());
+    await h.listTaskDuties("roleId-1", "taskId-1");
+    await g.rolesListTaskDuties("roleId-1", "taskId-1");
+    await h.replaceTaskDuties("roleId-1", "taskId-1", probe());
+    await g.rolesReplaceTaskDuties("roleId-1", "taskId-1", probe());
+    await h.listBoards("roleId-1");
+    await g.rolesListBoards("roleId-1");
+    await h.createBoard("roleId-1", probe());
+    await g.rolesCreateBoard("roleId-1", probe());
+    await h.reorderBoards("roleId-1", probe());
+    await g.rolesReorderBoards("roleId-1", probe());
+    await h.updateBoard("roleId-1", "boardId-1", probe());
+    await g.rolesUpdateBoard("roleId-1", "boardId-1", probe());
+    await h.deleteBoard("roleId-1", "boardId-1");
+    await g.rolesDeleteBoard("roleId-1", "boardId-1");
+    await h.moveBoardCard("roleId-1", "workflow", "cardId-1", probe());
+    await g.rolesMoveBoardCard("roleId-1", "workflow", "cardId-1", probe());
+
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/roles", null),
+      sentAs("GET", "/roles/roleId-1", null),
+      sentAs("GET", "/roles/roleId-1/resources", null),
+      sentAs("GET", "/roles/roleId-1/members", null),
+      sentAs("GET", "/roles/roleId-1/permission-sets", null),
+      sentAs("GET", "/roles/roleId-1/collection-grants", null),
+      sentAs("GET", "/roles/roleId-1/workspace-grants", null),
+      sentAs("GET", "/roles/roleId-1/coverage", null),
+      sentAs("GET", "/role-job-types", null),
+      sentAs("POST", "/roles", '{"probe":1}'),
+      sentAs("DELETE", "/roles/roleId-1", null),
+      sentAs("POST", "/roles/roleId-1/pause", null),
+      sentAs("POST", "/roles/roleId-1/resume", null),
+      sentAs("POST", "/roles/roleId-1/resources", '{"probe":1}'),
+      sentAs("DELETE", "/role-resources/agent/resourceId-1", null),
+      sentAs("POST", "/roles/roleId-1/members", '{"probe":1}'),
+      sentAs("DELETE", "/roles/roleId-1/members/userId-1", null),
+      sentAs("POST", "/roles/roleId-1/collection-grants", '{"probe":1}'),
+      sentAs("DELETE", "/roles/roleId-1/collection-grants/grantId-1", null),
+      sentAs("POST", "/roles/roleId-1/workspace-grants", '{"probe":1}'),
+      sentAs("DELETE", "/roles/roleId-1/workspace-grants/grantId-1", null),
+      sentAs("POST", "/roles/roleId-1/permission-sets", '{"probe":1}'),
+      sentAs("PATCH", "/roles/roleId-1/permission-sets/permissionSetId-1", '{"probe":1}'),
+      sentAs("DELETE", "/roles/roleId-1/permission-sets/permissionSetId-1", null),
+      sentAs("POST", "/roles/roleId-1/permission-sets/permissionSetId-1/members", '{"probe":1}'),
+      sentAs("DELETE", "/roles/roleId-1/permission-sets/permissionSetId-1/members/userId-1", null),
+      sentAs("POST", "/roles/roleId-1/access-requests", '{"probe":1}'),
+      sentAs("PATCH", "/roles/roleId-1/access-requests/requestId-1", '{"probe":1}'),
+      sentAs("GET", "/role-management-settings", null),
+      sentAs("GET", "/role-creation-requests/requestId-1", null),
+      sentAs("PATCH", "/role-creation-requests/requestId-1", '{"probe":1}'),
+      sentAs("GET", "/role-deletion-requests/requestId-1", null),
+      sentAs("PATCH", "/role-deletion-requests/requestId-1", '{"probe":1}'),
+      sentAs("POST", "/role-job-types", '{"probe":1}'),
+      sentAs("PUT", "/role-job-types/jobTypeId-1", '{"probe":1}'),
+      sentAs("DELETE", "/role-job-types/jobTypeId-1", null),
+      sentAs("GET", "/role-automation-settings", null),
+      sentAs("PUT", "/role-automation-settings", '{"probe":1}'),
+      sentAs("GET", "/roles/roleId-1/scope-lines", null),
+      sentAs("PUT", "/roles/roleId-1/scope-lines", '{"probe":1}'),
+      sentAs("GET", "/roles/roleId-1/variables", null),
+      sentAs("PUT", "/roles/roleId-1/variables", '{"probe":1}'),
+      sentAs("GET", "/roles/roleId-1/working-year", null),
+      sentAs("PUT", "/roles/roleId-1/working-year", '{"probe":1}'),
+      sentAs("GET", "/roles/roleId-1/system-policy", null),
+      sentAs("PUT", "/roles/roleId-1/system-policy", '{"probe":1}'),
+      sentAs("PUT", "/roles/roleId-1/systems/roleResourceId-1/lifecycle", '{"probe":1}'),
+      sentAs("GET", "/roles/roleId-1/responsibilities", null),
+      sentAs("POST", "/roles/roleId-1/responsibilities", '{"probe":1}'),
+      sentAs("DELETE", "/roles/roleId-1/responsibilities/responsibilityId-1", null),
+      sentAs("GET", "/roles/roleId-1/tasks", null),
+      sentAs("PUT", "/roles/roleId-1/tasks", '{"probe":1}'),
+      sentAs("GET", "/roles/roleId-1/tasks/taskId-1/duties", null),
+      sentAs("PUT", "/roles/roleId-1/tasks/taskId-1/duties", '{"probe":1}'),
+      sentAs("GET", "/roles/roleId-1/boards", null),
+      sentAs("POST", "/roles/roleId-1/boards", '{"probe":1}'),
+      sentAs("PUT", "/roles/roleId-1/boards", '{"probe":1}'),
+      sentAs("PATCH", "/roles/roleId-1/boards/boardId-1", '{"probe":1}'),
+      sentAs("DELETE", "/roles/roleId-1/boards/boardId-1", null),
+      sentAs("PATCH", "/roles/roleId-1/cards/workflow/cardId-1", '{"probe":1}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("tracks: every delegated method sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new TracksResourceImpl(hand.http);
+    const g = new V1TracksImpl(gen.http);
+
+    await h.create(probe());
+    await g.trackCreate(probe());
+    await h.updateCurrentStep("trackId-1", probe());
+    await g.trackUpdateCurrentStep("trackId-1", probe());
+    await h.setStatus("trackId-1", probe());
+    await g.trackSetStatus("trackId-1", probe());
+    await h.archive("trackId-1", probe());
+    await g.trackArchive("trackId-1", probe());
+    await h.setNextOwner("trackId-1", probe());
+    await g.trackSetNextOwner("trackId-1", probe());
+    await h.list(probe());
+    await g.trackList(probe());
+    await h.get("trackId-1");
+    await g.trackRead("trackId-1");
+    await h.readRollup("trackId-1");
+    await g.trackReadRollup("trackId-1");
+    await h.listReady(probe());
+    await g.trackListReady(probe());
+    await h.listReadyTasks("trackId-1", probe());
+    await g.trackListReadyTasks("trackId-1", probe());
+    await h.listTasks("trackId-1");
+    await g.trackListTasks("trackId-1");
+    await h.createDependencyEdge(probe());
+    await g.trackCreateDependencyEdge(probe());
+    await h.createSection("trackId-1", probe());
+    await g.trackCreateSection("trackId-1", probe());
+    await h.listSections("trackId-1");
+    await g.trackListSections("trackId-1");
+    await h.renameSection("trackId-1", "sectionId-1", probe());
+    await g.trackRenameSection("trackId-1", "sectionId-1", probe());
+    await h.readTask("taskId-1");
+    await g.trackReadTask("taskId-1");
+    await h.claimTask("taskId-1", probe());
+    await g.trackClaimTask("taskId-1", probe());
+    await h.toggleTask("taskId-1", probe());
+    await g.trackToggleTask("taskId-1", probe());
+    await h.createTaskEdge("trackId-1", probe());
+    await g.trackCreateTaskEdge("trackId-1", probe());
+    await h.listTaskEdges("trackId-1");
+    await g.trackListTaskEdges("trackId-1");
+    await h.importPlan("trackId-1", probe());
+    await g.trackImportPlan("trackId-1", probe());
+    await h.listAgents("trackId-1", probe());
+    await g.trackListAgents("trackId-1", probe());
+    await h.openAgent("trackId-1", probe());
+    await g.trackOpenAgent("trackId-1", probe());
+    await h.beatAgent("trackId-1", "agentId-1");
+    await g.trackBeatAgent("trackId-1", "agentId-1");
+    await h.closeAgent("trackId-1", "agentId-1", probe());
+    await g.trackCloseAgent("trackId-1", "agentId-1", probe());
+    await h.listDiaryEntries("trackId-1", probe());
+    await g.trackListDiaryEntries("trackId-1", probe());
+    await h.appendDiaryEntry("trackId-1", probe());
+    await g.trackAppendDiaryEntry("trackId-1", probe());
+    await h.listMemoryEntries("trackId-1");
+    await g.trackListMemoryEntries("trackId-1");
+    await h.putMemoryEntry("trackId-1", probe());
+    await g.trackPutMemoryEntry("trackId-1", probe());
+    await h.deleteMemoryEntry("trackId-1", "key-1");
+    await g.trackDeleteMemoryEntry("trackId-1", "key-1");
+    await h.listEvents("trackId-1", probe());
+    await g.trackListEvents("trackId-1", probe());
+    await h.listOrganizationEvents(probe());
+    await g.trackListOrganizationEvents(probe());
+    await h.appendEvent("trackId-1", probe());
+    await g.trackAppendEvent("trackId-1", probe());
+
+    expect(hand.sent).toEqual([
+      sentAs("POST", "/tracks", '{"probe":1}'),
+      sentAs("POST", "/tracks/trackId-1/current-step", '{"probe":1}'),
+      sentAs("POST", "/tracks/trackId-1/status", '{"probe":1}'),
+      sentAs("POST", "/tracks/trackId-1/archive", '{"probe":1}'),
+      sentAs("POST", "/tracks/trackId-1/next-owner", '{"probe":1}'),
+      sentAs("GET", "/tracks?probe=1", null),
+      sentAs("GET", "/tracks/trackId-1", null),
+      sentAs("GET", "/tracks/trackId-1/rollup", null),
+      sentAs("GET", "/tracks/ready?probe=1", null),
+      sentAs("GET", "/tracks/trackId-1/tasks/ready?probe=1", null),
+      sentAs("GET", "/tracks/trackId-1/tasks", null),
+      sentAs("POST", "/tracks/dependencies", '{"probe":1}'),
+      sentAs("POST", "/tracks/trackId-1/sections", '{"probe":1}'),
+      sentAs("GET", "/tracks/trackId-1/sections", null),
+      sentAs("POST", "/tracks/trackId-1/sections/sectionId-1/rename", '{"probe":1}'),
+      sentAs("GET", "/tracks/tasks/taskId-1", null),
+      sentAs("POST", "/tracks/tasks/taskId-1/claim", '{"probe":1}'),
+      sentAs("POST", "/tracks/tasks/taskId-1/toggle", '{"probe":1}'),
+      sentAs("POST", "/tracks/trackId-1/task-edges", '{"probe":1}'),
+      sentAs("GET", "/tracks/trackId-1/task-edges", null),
+      sentAs("POST", "/tracks/trackId-1/import-plan", '{"probe":1}'),
+      sentAs("GET", "/tracks/trackId-1/agents?probe=1", null),
+      sentAs("POST", "/tracks/trackId-1/agents", '{"probe":1}'),
+      sentAs("POST", "/tracks/trackId-1/agents/agentId-1/beat", null),
+      sentAs("POST", "/tracks/trackId-1/agents/agentId-1/close", '{"probe":1}'),
+      sentAs("GET", "/tracks/trackId-1/diary?probe=1", null),
+      sentAs("POST", "/tracks/trackId-1/diary", '{"probe":1}'),
+      sentAs("GET", "/tracks/trackId-1/memory", null),
+      sentAs("PUT", "/tracks/trackId-1/memory", '{"probe":1}'),
+      sentAs("DELETE", "/tracks/trackId-1/memory/key-1", null),
+      sentAs("GET", "/tracks/trackId-1/events?probe=1", null),
+      sentAs("GET", "/track-events?probe=1", null),
+      sentAs("POST", "/tracks/trackId-1/events", '{"probe":1}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("workflows: every delegated method sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new WorkflowsResourceImpl(hand.http);
+    const g = new V1WorkflowsImpl(gen.http);
+
+    await h.list(probe());
+    await g.workflowList(probe());
+    await h.create(probe());
+    await g.workflowCreate(probe());
+    await h.get("workflowId-1");
+    await g.workflowGet("workflowId-1");
+    await h.delete("workflowId-1");
+    await g.workflowDelete("workflowId-1");
+    await h.duplicate("workflowId-1");
+    await g.workflowDuplicate("workflowId-1");
+    await h.publish("workflowId-1");
+    await g.workflowPublish("workflowId-1");
+    await h.unpublish("workflowId-1");
+    await g.workflowUnpublish("workflowId-1");
+    await h.getWebhookSecret("workflowId-1", "nodeId-1");
+    await g.workflowGetWebhookSecret("workflowId-1", "nodeId-1");
+    await h.update("workflowId-1", probe());
+    await g.workflowUpdate("workflowId-1", probe());
+    await h.uploadIcon("workflowId-1", new Blob(["z"]), "f.csv");
+    await g.workflowUploadIcon("workflowId-1", new Blob(["z"]), "f.csv");
+
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/workflows?probe=1", null),
+      sentAs("POST", "/workflows", '{"probe":1}'),
+      sentAs("GET", "/workflows/workflowId-1", null),
+      sentAs("DELETE", "/workflows/workflowId-1", null),
+      sentAs("POST", "/workflows/workflowId-1/duplicate", null),
+      sentAs("POST", "/workflows/workflowId-1/publish", null),
+      sentAs("POST", "/workflows/workflowId-1/unpublish", null),
+      sentAs("GET", "/workflows/workflowId-1/nodes/nodeId-1/webhook-secret", null),
+      sentAs("PATCH", "/workflows/workflowId-1", '{"probe":1}'),
+      {
+        method: "POST",
+        url: "https://example.invalid/api/public/v1/workflows/workflowId-1/icon",
+        body: null,
+        formKeys: ["file"],
+        credential: "api-key"
+      }
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("documents: every delegated method sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new DocumentsResourceImpl(hand.http);
+    const g = new V1DocumentsImpl(gen.http);
+
+    await h.get("documentId-1");
+    await g.documentGet("documentId-1");
+    await h.createText(probe());
+    await g.documentCreateText(probe());
+    await h.addWebsite(probe());
+    await g.documentAddWebsite(probe());
+    await h.createGoogleSheet(probe());
+    await g.documentCreateGoogleSheet(probe());
+    await h.list(probe());
+    await g.documentList(probe());
+    await h.delete("documentId-1");
+    await g.documentDelete("documentId-1");
+    await h.getDownloadUrl("documentId-1");
+    await g.documentDownload("documentId-1");
+    await h.getPreviewUrl("documentId-1");
+    await g.documentPreview("documentId-1");
+    await h.listChildren("documentId-1", probe());
+    await g.documentListChildren("documentId-1", probe());
+    await h.reprocess("documentId-1");
+    await g.documentReprocess("documentId-1");
+    await h.createFolder(probe());
+    await g.documentCreateFolder(probe());
+    await h.update("documentId-1", probe());
+    await g.documentUpdate("documentId-1", probe());
+
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/documents/documentId-1", null),
+      sentAs("POST", "/documents/text", '{"probe":1}'),
+      sentAs("POST", "/documents/website", '{"probe":1}'),
+      sentAs("POST", "/documents/google-sheet", '{"probe":1}'),
+      sentAs("GET", "/documents?probe=1", null),
+      sentAs("DELETE", "/documents/documentId-1", null),
+      sentAs("GET", "/documents/documentId-1/download", null),
+      sentAs("GET", "/documents/documentId-1/preview", null),
+      sentAs("GET", "/documents/documentId-1/children?probe=1", null),
+      sentAs("POST", "/documents/documentId-1/reprocess", null),
+      sentAs("POST", "/documents/folder", '{"probe":1}'),
+      sentAs("PATCH", "/documents/documentId-1", '{"probe":1}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("evaluations: every delegated method sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new EvaluationsResourceImpl(hand.http);
+    const g = new V1EvaluationsImpl(gen.http);
+
+    await h.createSession("taskId-1", probe());
+    await g.evaluationCreate("taskId-1", probe());
+    await h.listSessions("taskId-1", probe());
+    await g.evaluationList("taskId-1", probe());
+    await h.getSession("taskId-1", "sessionId-1");
+    await g.evaluationGet("taskId-1", "sessionId-1");
+    await h.deleteSession("taskId-1", "sessionId-1");
+    await g.evaluationDelete("taskId-1", "sessionId-1");
+    await h.getDatasetRows("taskId-1", "sessionId-1", probe());
+    await g.evaluationDatasetRows("taskId-1", "sessionId-1", probe());
+    await h.execute("taskId-1", "sessionId-1");
+    await g.evaluationExecute("taskId-1", "sessionId-1");
+    await h.judge("taskId-1", "sessionId-1", probe());
+    await g.evaluationJudge("taskId-1", "sessionId-1", probe());
+    await h.getResults("taskId-1", "sessionId-1", probe());
+    await g.evaluationResults("taskId-1", "sessionId-1", probe());
+    await h.listFormats();
+    await g.evaluationFormats();
+    await h.listJudges();
+    await g.evaluationJudges();
+    await h.uploadDataset("taskId-1", "sessionId-1", new Blob(["z"]), "f.csv");
+    await g.evaluationDatasetUpload("taskId-1", "sessionId-1", new Blob(["z"]), "f.csv");
+
+    expect(hand.sent).toEqual([
+      sentAs("POST", "/skills/tasks/taskId-1/evaluations", '{"probe":1}'),
+      sentAs("GET", "/skills/tasks/taskId-1/evaluations?probe=1", null),
+      sentAs("GET", "/skills/tasks/taskId-1/evaluations/sessionId-1", null),
+      sentAs("DELETE", "/skills/tasks/taskId-1/evaluations/sessionId-1", null),
+      sentAs("GET", "/skills/tasks/taskId-1/evaluations/sessionId-1/dataset?probe=1", null),
+      sentAs("POST", "/skills/tasks/taskId-1/evaluations/sessionId-1/execute", null),
+      sentAs("POST", "/skills/tasks/taskId-1/evaluations/sessionId-1/judge", '{"probe":1}'),
+      sentAs("GET", "/skills/tasks/taskId-1/evaluations/sessionId-1/results?probe=1", null),
+      sentAs("GET", "/skills/evaluations/formats", null),
+      sentAs("GET", "/skills/evaluations/judges", null),
+      {
+        method: "POST",
+        url: "https://example.invalid/api/public/v1/skills/tasks/taskId-1/evaluations/sessionId-1/dataset",
+        body: null,
+        formKeys: ["file"],
+        credential: "api-key"
+      }
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("deployments: every delegated method sends the same request", async () => {
+    const hand = recordingHttp([]);
+    const gen = recordingHttp([]);
+    const h = new DeploymentsResourceImpl(hand.http);
+    const g = new V1DeploymentsImpl(gen.http);
+
+    await h.list(probe());
+    await g.deploymentList(probe());
+    await h.get("deploymentId-1");
+    await g.deploymentGet("deploymentId-1");
+    await h.delete("deploymentId-1");
+    await g.deploymentDelete("deploymentId-1");
+    await h.getStatistics("deploymentId-1");
+    await g.deploymentStatistics("deploymentId-1");
+    await h.getEmbedConfig("deploymentId-1");
+    await g.deploymentGetEmbedConfig("deploymentId-1");
+    await h.createAvatarSession("deploymentId-1");
+    await g.deploymentAvatarSessionCreate("deploymentId-1");
+    await h.endAvatarSession("deploymentId-1", "sessionId-1");
+    await g.deploymentAvatarSessionEnd("deploymentId-1", "sessionId-1");
+    await h.listDeploymentTemplates("deploymentId-1");
+    await g.deploymentWhatsappTemplateList("deploymentId-1");
+    await h.attachDeploymentTemplate("deploymentId-1", probe());
+    await g.deploymentWhatsappTemplateAttach("deploymentId-1", probe());
+    await h.detachDeploymentTemplate("deploymentId-1", "templateId-1");
+    await g.deploymentWhatsappTemplateDetach("deploymentId-1", "templateId-1");
+    await h.updateEmbedConfig("deploymentId-1", probe());
+    await g.deploymentUpdateEmbedConfig("deploymentId-1", probe());
+    await h.updateDeploymentTemplate("deploymentId-1", "templateId-1", probe());
+    await g.deploymentWhatsappTemplateUpdate("deploymentId-1", "templateId-1", probe());
+    await h.updateDeploymentTemplateSettings("deploymentId-1", probe());
+    await g.deploymentWhatsappTemplateSettingsUpdate("deploymentId-1", probe());
+
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/deployments?probe=1", null),
+      sentAs("GET", "/deployments/deploymentId-1", null),
+      sentAs("DELETE", "/deployments/deploymentId-1", null),
+      sentAs("GET", "/deployments/deploymentId-1/statistics", null),
+      sentAs("GET", "/deployments/deploymentId-1/embed-config", null),
+      sentAs("POST", "/deployments/deploymentId-1/avatar-session", null),
+      sentAs("POST", "/deployments/deploymentId-1/avatar-session/sessionId-1/end", null),
+      sentAs("GET", "/deployments/deploymentId-1/whatsapp-templates", null),
+      sentAs("POST", "/deployments/deploymentId-1/whatsapp-templates", '{"probe":1}'),
+      sentAs("DELETE", "/deployments/deploymentId-1/whatsapp-templates/templateId-1", null),
+      sentAs("PATCH", "/deployments/deploymentId-1/embed-config", '{"probe":1}'),
+      sentAs("PATCH", "/deployments/deploymentId-1/whatsapp-templates/templateId-1", '{"probe":1}'),
+      sentAs("PATCH", "/deployments/deploymentId-1/whatsapp-templates/settings", '{"probe":1}')
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });

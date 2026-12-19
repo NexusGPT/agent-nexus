@@ -1,4 +1,3 @@
-import { appendFilePart } from "../multipart";
 import type { PageResponse } from "../types/common";
 import type {
   AddEvalDatasetRowBody,
@@ -15,6 +14,7 @@ import type {
   JudgeEvalResponse,
   UploadDatasetResult
 } from "../types/evaluations";
+import { V1Evaluations } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -26,6 +26,10 @@ import { BaseResource } from "./base-resource";
  * `getSession()`.
  */
 export class EvaluationsResource extends BaseResource {
+  // `addDatasetRow` stays hand-written: its body type and the contract's disagree,
+  // so the parity census cannot prove a caller safe across the switch.
+  private readonly v1 = new V1Evaluations(this.http);
+
   /**
    * Create an evaluation session for a task.
    *
@@ -34,7 +38,7 @@ export class EvaluationsResource extends BaseResource {
    * @returns The created session.
    */
   async createSession(taskId: string, body: CreateEvalSessionBody): Promise<EvalSession> {
-    return this.http.request<EvalSession>("POST", `/skills/tasks/${taskId}/evaluations`, { body });
+    return this.v1.evaluationCreate(taskId, body);
   }
 
   /**
@@ -48,9 +52,7 @@ export class EvaluationsResource extends BaseResource {
     taskId: string,
     params?: { page?: number; limit?: number }
   ): Promise<PageResponse<EvalSession>> {
-    return this.http.requestPage<EvalSession>("GET", `/skills/tasks/${taskId}/evaluations`, {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.evaluationList(taskId, params);
   }
 
   /**
@@ -61,10 +63,7 @@ export class EvaluationsResource extends BaseResource {
    * @returns The session.
    */
   async getSession(taskId: string, sessionId: string): Promise<EvalSessionDetail> {
-    return this.http.request<EvalSessionDetail>(
-      "GET",
-      `/skills/tasks/${taskId}/evaluations/${sessionId}`
-    );
+    return this.v1.evaluationGet(taskId, sessionId);
   }
 
   /**
@@ -75,10 +74,7 @@ export class EvaluationsResource extends BaseResource {
    * @returns Confirmation carrying the deleted session's id.
    */
   async deleteSession(taskId: string, sessionId: string): Promise<DeleteEvalSessionResponse> {
-    return this.http.request<DeleteEvalSessionResponse>(
-      "DELETE",
-      `/skills/tasks/${taskId}/evaluations/${sessionId}`
-    );
+    return this.v1.evaluationDelete(taskId, sessionId);
   }
 
   /**
@@ -94,13 +90,7 @@ export class EvaluationsResource extends BaseResource {
     sessionId: string,
     params?: { page?: number; limit?: number }
   ): Promise<PageResponse<EvalDatasetRow>> {
-    return this.http.requestPage<EvalDatasetRow>(
-      "GET",
-      `/skills/tasks/${taskId}/evaluations/${sessionId}/dataset`,
-      {
-        query: params as Record<string, string | number | undefined>
-      }
-    );
+    return this.v1.evaluationDatasetRows(taskId, sessionId, params);
   }
 
   /**
@@ -167,13 +157,7 @@ export class EvaluationsResource extends BaseResource {
     file: Blob | File,
     fileName: string
   ): Promise<UploadDatasetResult> {
-    const formData = new FormData();
-    appendFilePart(formData, "file", file, fileName);
-    return this.http.request<UploadDatasetResult>(
-      "POST",
-      `/skills/tasks/${taskId}/evaluations/${sessionId}/dataset`,
-      { body: formData }
-    );
+    return this.v1.evaluationDatasetUpload(taskId, sessionId, file, fileName);
   }
 
   /**
@@ -184,10 +168,7 @@ export class EvaluationsResource extends BaseResource {
    * @returns Acknowledgement. Execution is asynchronous — poll `getSession()`.
    */
   async execute(taskId: string, sessionId: string): Promise<ExecuteEvalResponse> {
-    return this.http.request<ExecuteEvalResponse>(
-      "POST",
-      `/skills/tasks/${taskId}/evaluations/${sessionId}/execute`
-    );
+    return this.v1.evaluationExecute(taskId, sessionId);
   }
 
   /**
@@ -200,11 +181,7 @@ export class EvaluationsResource extends BaseResource {
    * @returns Acknowledgement. Judging is asynchronous — poll `getSession()`.
    */
   async judge(taskId: string, sessionId: string, body?: JudgeEvalBody): Promise<JudgeEvalResponse> {
-    return this.http.request<JudgeEvalResponse>(
-      "POST",
-      `/skills/tasks/${taskId}/evaluations/${sessionId}/judge`,
-      { body }
-    );
+    return this.v1.evaluationJudge(taskId, sessionId, body);
   }
 
   /**
@@ -220,13 +197,7 @@ export class EvaluationsResource extends BaseResource {
     sessionId: string,
     params?: { page?: number; limit?: number }
   ): Promise<PageResponse<EvalResult>> {
-    return this.http.requestPage<EvalResult>(
-      "GET",
-      `/skills/tasks/${taskId}/evaluations/${sessionId}/results`,
-      {
-        query: params as Record<string, string | number | undefined>
-      }
-    );
+    return this.v1.evaluationResults(taskId, sessionId, params);
   }
 
   /**
@@ -236,7 +207,7 @@ export class EvaluationsResource extends BaseResource {
    *   its parser on, so every format returned here is one the upload parses.
    */
   async listFormats(): Promise<EvalSupportedFormat[]> {
-    return this.http.request<EvalSupportedFormat[]>("GET", "/skills/evaluations/formats");
+    return this.v1.evaluationFormats();
   }
 
   /**
@@ -245,6 +216,6 @@ export class EvaluationsResource extends BaseResource {
    * @returns The available judges. This catalogue is served from a fixed list.
    */
   async listJudges(): Promise<EvalJudgeType[]> {
-    return this.http.request<EvalJudgeType[]>("GET", "/skills/evaluations/judges");
+    return this.v1.evaluationJudges();
   }
 }

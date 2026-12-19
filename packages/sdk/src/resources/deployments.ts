@@ -20,6 +20,7 @@ import type {
   UpdateDeploymentBody,
   UpdateEmbedConfigBody
 } from "../types/deployments";
+import { V1Deployments } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -29,6 +30,11 @@ import { BaseResource } from "./base-resource";
  * methods at the bottom apply only to `type: "WHATSAPP"` deployments.
  */
 export class DeploymentsResource extends BaseResource {
+  // `create` and `update` stay hand-written: their body types and the contract's
+  // disagree, so the parity census cannot prove a caller safe across the switch.
+  // `duplicate` stays because its route does not exist and it always throws.
+  private readonly v1 = new V1Deployments(this.http);
+
   /**
    * List deployments with optional filtering and pagination.
    *
@@ -36,9 +42,7 @@ export class DeploymentsResource extends BaseResource {
    * @returns Paginated list of deployment summaries.
    */
   async list(params?: ListDeploymentsParams): Promise<PageResponse<DeploymentSummary>> {
-    return this.http.requestPage<DeploymentSummary>("GET", "/deployments", {
-      query: params as Record<string, string | number | boolean | undefined>
-    });
+    return this.v1.deploymentList(params);
   }
 
   /**
@@ -58,7 +62,7 @@ export class DeploymentsResource extends BaseResource {
    * @returns The deployment.
    */
   async get(deploymentId: string): Promise<DeploymentDetail> {
-    return this.http.request<DeploymentDetail>("GET", `/deployments/${deploymentId}`);
+    return this.v1.deploymentGet(deploymentId);
   }
 
   /**
@@ -80,7 +84,7 @@ export class DeploymentsResource extends BaseResource {
    *   so it is deliberately not the shared `DeleteResponse`.
    */
   async delete(deploymentId: string): Promise<DeleteDeploymentResponse> {
-    return this.http.request<DeleteDeploymentResponse>("DELETE", `/deployments/${deploymentId}`);
+    return this.v1.deploymentDelete(deploymentId);
   }
 
   /**
@@ -107,7 +111,7 @@ export class DeploymentsResource extends BaseResource {
    *   at most 500 sessions, so the totals describe that window, not all time.
    */
   async getStatistics(deploymentId: string): Promise<DeploymentStats> {
-    return this.http.request<DeploymentStats>("GET", `/deployments/${deploymentId}/statistics`);
+    return this.v1.deploymentStatistics(deploymentId);
   }
 
   /**
@@ -117,7 +121,7 @@ export class DeploymentsResource extends BaseResource {
    * @returns The widget config. Unset fields are `null`, never absent.
    */
   async getEmbedConfig(deploymentId: string): Promise<EmbedConfig> {
-    return this.http.request<EmbedConfig>("GET", `/deployments/${deploymentId}/embed-config`);
+    return this.v1.deploymentGetEmbedConfig(deploymentId);
   }
 
   /**
@@ -128,9 +132,7 @@ export class DeploymentsResource extends BaseResource {
    * @returns The whole merged config, not just the patch.
    */
   async updateEmbedConfig(deploymentId: string, body: UpdateEmbedConfigBody): Promise<EmbedConfig> {
-    return this.http.request<EmbedConfig>("PATCH", `/deployments/${deploymentId}/embed-config`, {
-      body
-    });
+    return this.v1.deploymentUpdateEmbedConfig(deploymentId, body);
   }
 
   // ===========================================================================
@@ -168,7 +170,7 @@ export class DeploymentsResource extends BaseResource {
    *   `HTTP_502` (the video provider did not start the session).
    */
   async createAvatarSession(deploymentId: string): Promise<AvatarSession> {
-    return this.http.request<AvatarSession>("POST", `/deployments/${deploymentId}/avatar-session`);
+    return this.v1.deploymentAvatarSessionCreate(deploymentId);
   }
 
   /**
@@ -194,10 +196,7 @@ export class DeploymentsResource extends BaseResource {
     deploymentId: string,
     sessionId: string
   ): Promise<EndAvatarSessionResponse> {
-    return this.http.request<EndAvatarSessionResponse>(
-      "POST",
-      `/deployments/${deploymentId}/avatar-session/${sessionId}/end`
-    );
+    return this.v1.deploymentAvatarSessionEnd(deploymentId, sessionId);
   }
 
   // ===========================================================================
@@ -205,21 +204,14 @@ export class DeploymentsResource extends BaseResource {
   // ===========================================================================
 
   async listDeploymentTemplates(deploymentId: string): Promise<WhatsAppTemplateMessage[]> {
-    return this.http.request<WhatsAppTemplateMessage[]>(
-      "GET",
-      `/deployments/${deploymentId}/whatsapp-templates`
-    );
+    return this.v1.deploymentWhatsappTemplateList(deploymentId);
   }
 
   async attachDeploymentTemplate(
     deploymentId: string,
     body: AttachWhatsAppTemplateBody
   ): Promise<AttachedWhatsAppTemplateMessage> {
-    return this.http.request<AttachedWhatsAppTemplateMessage>(
-      "POST",
-      `/deployments/${deploymentId}/whatsapp-templates`,
-      { body }
-    );
+    return this.v1.deploymentWhatsappTemplateAttach(deploymentId, body);
   }
 
   async updateDeploymentTemplate(
@@ -227,31 +219,20 @@ export class DeploymentsResource extends BaseResource {
     templateId: string,
     body: UpdateDeploymentTemplateBody
   ): Promise<UpdatedWhatsAppTemplateMessage> {
-    return this.http.request<UpdatedWhatsAppTemplateMessage>(
-      "PATCH",
-      `/deployments/${deploymentId}/whatsapp-templates/${templateId}`,
-      { body }
-    );
+    return this.v1.deploymentWhatsappTemplateUpdate(deploymentId, templateId, body);
   }
 
   async detachDeploymentTemplate(
     deploymentId: string,
     templateId: string
   ): Promise<DetachDeploymentTemplateResponse> {
-    return this.http.request<DetachDeploymentTemplateResponse>(
-      "DELETE",
-      `/deployments/${deploymentId}/whatsapp-templates/${templateId}`
-    );
+    return this.v1.deploymentWhatsappTemplateDetach(deploymentId, templateId);
   }
 
   async updateDeploymentTemplateSettings(
     deploymentId: string,
     body: { allowAgentToCreateAndSendTemplates?: boolean }
   ): Promise<UpdateDeploymentTemplateSettingsResponse> {
-    return this.http.request<UpdateDeploymentTemplateSettingsResponse>(
-      "PATCH",
-      `/deployments/${deploymentId}/whatsapp-templates/settings`,
-      { body }
-    );
+    return this.v1.deploymentWhatsappTemplateSettingsUpdate(deploymentId, body);
   }
 }

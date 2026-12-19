@@ -33,6 +33,8 @@ import { listFilesRecursively } from "../util/list-files-recursively";
  */
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
+// The SDK's roles resource delegates to the generated client, which passes its request
+// options third — `{}` where the call carries no query or body.
 
 vi.mock("../client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../client")>();
@@ -230,7 +232,7 @@ describe("the ten read verbs reach the paths the v1 contract declares", () => {
 
     await run(["role", "list"]);
 
-    expect(request).toHaveBeenCalledWith("GET", "/roles");
+    expect(request).toHaveBeenCalledWith("GET", "/roles", {});
   });
 
   it("gets one role by id, with no name lookup at all", async () => {
@@ -242,7 +244,7 @@ describe("the ten read verbs reach the paths the v1 contract declares", () => {
 
     // A uuid must NOT cost a list call. One request, and it is the get.
     expect(request).toHaveBeenCalledTimes(1);
-    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}`);
+    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}`, {});
   });
 
   it("reads the systems off the Role-scoped resources path", async () => {
@@ -250,7 +252,7 @@ describe("the ten read verbs reach the paths the v1 contract declares", () => {
 
     await run(["role", "systems", ROLE_ID]);
 
-    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/resources`);
+    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/resources`, {});
   });
 
   it("reads members off the members path", async () => {
@@ -258,7 +260,7 @@ describe("the ten read verbs reach the paths the v1 contract declares", () => {
 
     await run(["role", "members", ROLE_ID]);
 
-    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/members`);
+    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/members`, {});
   });
 
   it("reads permission sets off `permission-sets`, never `groups`", async () => {
@@ -269,7 +271,7 @@ describe("the ten read verbs reach the paths the v1 contract declares", () => {
     // The internal HTTP route is `/groups`; v1 renamed it because `RoleGroup` and
     // `RoleGroupGrant` are different tables one character apart. A CLI that hit
     // `/groups` would 404 on v1 and read as a missing Role.
-    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/permission-sets`);
+    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/permission-sets`, {});
   });
 
   it("reads collection grants off their own path", async () => {
@@ -277,7 +279,7 @@ describe("the ten read verbs reach the paths the v1 contract declares", () => {
 
     await run(["role", "collection-grants", ROLE_ID]);
 
-    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/collection-grants`);
+    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/collection-grants`, {});
   });
 
   it("reads workspace grants off their own path", async () => {
@@ -285,7 +287,7 @@ describe("the ten read verbs reach the paths the v1 contract declares", () => {
 
     await run(["role", "workspace-grants", ROLE_ID]);
 
-    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/workspace-grants`);
+    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/workspace-grants`, {});
   });
 
   it("sends no status query when --status is absent", async () => {
@@ -330,7 +332,7 @@ describe("the ten read verbs reach the paths the v1 contract declares", () => {
 
     await run(["role", "coverage", ROLE_ID]);
 
-    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/coverage`);
+    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/coverage`, {});
   });
 
   it("reads the job-type library off the TOP-LEVEL literal, not under /roles", async () => {
@@ -340,7 +342,7 @@ describe("the ten read verbs reach the paths the v1 contract declares", () => {
 
     // `roles/job-types` would sit at the same segment position as `:roleId` and
     // race it. The contract makes it a sibling for exactly that reason.
-    expect(request).toHaveBeenCalledWith("GET", "/role-job-types");
+    expect(request).toHaveBeenCalledWith("GET", "/role-job-types", {});
   });
 });
 
@@ -356,8 +358,8 @@ describe("a <role> argument takes a name as well as a uuid", () => {
 
     await run(["role", "systems", "support AGENT"]);
 
-    expect(request).toHaveBeenNthCalledWith(1, "GET", "/roles");
-    expect(request).toHaveBeenNthCalledWith(2, "GET", `/roles/${ROLE_ID}/resources`);
+    expect(request).toHaveBeenNthCalledWith(1, "GET", "/roles", {});
+    expect(request).toHaveBeenNthCalledWith(2, "GET", `/roles/${ROLE_ID}/resources`, {});
   });
 
   it("prefers an exact match over a substring one, rather than calling it ambiguous", async () => {
@@ -372,7 +374,7 @@ describe("a <role> argument takes a name as well as a uuid", () => {
 
     await run(["role", "systems", "Support"]);
 
-    expect(request).toHaveBeenNthCalledWith(2, "GET", `/roles/${ROLE_ID}/resources`);
+    expect(request).toHaveBeenNthCalledWith(2, "GET", `/roles/${ROLE_ID}/resources`, {});
   });
 
   it("REFUSES an ambiguous name instead of picking, and never reaches the route", async () => {
@@ -473,7 +475,7 @@ describe("role create and delete report the governance discriminant, not the HTT
 
     await run(["role", "delete", ROLE_ID]);
 
-    expect(request).toHaveBeenCalledWith("DELETE", `/roles/${ROLE_ID}`);
+    expect(request).toHaveBeenCalledWith("DELETE", `/roles/${ROLE_ID}`, {});
   });
 });
 
@@ -1370,7 +1372,7 @@ describe("detach names no Role", () => {
 
     await run(["role", "detach", "agent", AGENT_ID]);
 
-    expect(request).toHaveBeenCalledWith("DELETE", `/role-resources/agent/${AGENT_ID}`);
+    expect(request).toHaveBeenCalledWith("DELETE", `/role-resources/agent/${AGENT_ID}`, {});
   });
 
   it("reports removed=false as a success rather than an error", async () => {
@@ -1388,7 +1390,7 @@ describe("membership and grant writes", () => {
 
     await run(["role", "remove-member", ROLE_ID, "user_abc"]);
 
-    expect(request).toHaveBeenCalledWith("DELETE", `/roles/${ROLE_ID}/members/user_abc`);
+    expect(request).toHaveBeenCalledWith("DELETE", `/roles/${ROLE_ID}/members/user_abc`, {});
   });
 
   it("grants a collection with the id in the BODY, not the path", async () => {
@@ -1408,7 +1410,8 @@ describe("membership and grant writes", () => {
 
     expect(request).toHaveBeenCalledWith(
       "DELETE",
-      `/roles/${ROLE_ID}/collection-grants/${GRANT_ID}`
+      `/roles/${ROLE_ID}/collection-grants/${GRANT_ID}`,
+      {}
     );
   });
 
@@ -1429,7 +1432,8 @@ describe("membership and grant writes", () => {
 
     expect(request).toHaveBeenCalledWith(
       "DELETE",
-      `/roles/${ROLE_ID}/workspace-grants/${GRANT_ID}`
+      `/roles/${ROLE_ID}/workspace-grants/${GRANT_ID}`,
+      {}
     );
   });
 });
@@ -1678,7 +1682,11 @@ describe("permission-set writes", () => {
 
     await run(["role", "delete-permission-set", ROLE_ID, GRANT_ID]);
 
-    expect(request).toHaveBeenCalledWith("DELETE", `/roles/${ROLE_ID}/permission-sets/${GRANT_ID}`);
+    expect(request).toHaveBeenCalledWith(
+      "DELETE",
+      `/roles/${ROLE_ID}/permission-sets/${GRANT_ID}`,
+      {}
+    );
   });
 });
 
@@ -1712,7 +1720,8 @@ describe("permission-set membership", () => {
 
     expect(request).toHaveBeenCalledWith(
       "DELETE",
-      `/roles/${ROLE_ID}/permission-sets/${GRANT_ID}/members/${USER_ID}`
+      `/roles/${ROLE_ID}/permission-sets/${GRANT_ID}/members/${USER_ID}`,
+      {}
     );
   });
 
@@ -1804,7 +1813,7 @@ describe("governance queues", () => {
 
     await run(["role", "governance"]);
 
-    expect(request).toHaveBeenCalledWith("GET", "/role-management-settings");
+    expect(request).toHaveBeenCalledWith("GET", "/role-management-settings", {});
   });
 
   it("lists creation requests with a status filter", async () => {
@@ -1822,7 +1831,7 @@ describe("governance queues", () => {
 
     await run(["role", "creation-request", GRANT_ID]);
 
-    expect(request).toHaveBeenCalledWith("GET", `/role-creation-requests/${GRANT_ID}`);
+    expect(request).toHaveBeenCalledWith("GET", `/role-creation-requests/${GRANT_ID}`, {});
   });
 
   it("reviews a creation request — the write that actually creates the Role", async () => {
@@ -1889,7 +1898,7 @@ describe("governance queues", () => {
 
     await run(["role", "deletion-request", GRANT_ID]);
 
-    expect(request).toHaveBeenCalledWith("GET", `/role-deletion-requests/${GRANT_ID}`);
+    expect(request).toHaveBeenCalledWith("GET", `/role-deletion-requests/${GRANT_ID}`, {});
   });
 });
 
@@ -1941,7 +1950,7 @@ describe("the job model — null is not zero", () => {
 
     await run(["role", "delete-job-type", GRANT_ID]);
 
-    expect(request).toHaveBeenCalledWith("DELETE", `/role-job-types/${GRANT_ID}`);
+    expect(request).toHaveBeenCalledWith("DELETE", `/role-job-types/${GRANT_ID}`, {});
   });
 });
 
@@ -1951,7 +1960,7 @@ describe("automation settings", () => {
 
     await run(["role", "automation-settings"]);
 
-    expect(request).toHaveBeenCalledWith("GET", "/role-automation-settings");
+    expect(request).toHaveBeenCalledWith("GET", "/role-automation-settings", {});
   });
 
   it("PUTs all four fields, with --currency none as a literal null", async () => {
@@ -2009,7 +2018,7 @@ describe("scope lines and variables replace the whole list", () => {
 
     const stderr = await captureStderr(() => run(["role", "scope-lines", ROLE_ID]));
 
-    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/scope-lines`);
+    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/scope-lines`, {});
     expect(stderr).toContain("headcount");
   });
 
@@ -2041,7 +2050,7 @@ describe("scope lines and variables replace the whole list", () => {
 
     const out = await runTable(["role", "variables", ROLE_ID]);
 
-    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/variables`);
+    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/variables`, {});
     expect(out).toContain("(unset)");
     expect(out).not.toMatch(/\brate\s+Rate\s+0\b/);
   });
@@ -2064,7 +2073,7 @@ describe("working year — none is not zero", () => {
 
     await run(["role", "working-year", ROLE_ID]);
 
-    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/working-year`);
+    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/working-year`, {});
   });
 
   it("sends none as null and 0 as zero, in the same request", async () => {
@@ -2111,7 +2120,7 @@ describe("system policy", () => {
 
     await run(["role", "system-policy", ROLE_ID]);
 
-    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/system-policy`);
+    expect(request).toHaveBeenCalledWith("GET", `/roles/${ROLE_ID}/system-policy`, {});
   });
 
   it("PUTs all five booleans", async () => {

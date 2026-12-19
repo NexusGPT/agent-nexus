@@ -1,4 +1,3 @@
-import { appendFilePart } from "../multipart";
 import { LONG_RUNNING_TIMEOUT_MS } from "../timeouts";
 import type { PageResponse } from "../types/common";
 import type {
@@ -44,6 +43,7 @@ import type {
   WorkflowEdge,
   WorkflowOverview
 } from "../types/workflows";
+import { V1Workflows } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -61,6 +61,13 @@ import { BaseResource } from "./base-resource";
  * ```
  */
 export class WorkflowsResource extends BaseResource {
+  // Only the `V1Workflows` routes delegate here. The node, edge, builder, overview,
+  // testing and batch routes live on six other generated classes, and the CLI's
+  // delegation reader follows one `v1` field per resource, so they stay hand-written
+  // until it follows several. `deleteBranch` and `deleteEdge` also stay: the
+  // contract answers `unknown` where these promise `void`.
+  private readonly v1 = new V1Workflows(this.http);
+
   // =========================================================================
   // CRUD
   // =========================================================================
@@ -72,7 +79,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Paginated list of workflow summaries.
    */
   async list(params?: ListWorkflowsParams): Promise<PageResponse<WfSummary>> {
-    return this.http.requestPage<WfSummary>("GET", "/workflows", { query: params });
+    return this.v1.workflowList(params);
   }
 
   /**
@@ -82,7 +89,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns The created workflow detail.
    */
   async create(body: CreateWorkflowBody): Promise<WorkflowDetail> {
-    return this.http.request<WorkflowDetail>("POST", "/workflows", { body });
+    return this.v1.workflowCreate(body);
   }
 
   /**
@@ -92,7 +99,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Full workflow detail.
    */
   async get(workflowId: string): Promise<WorkflowDetail> {
-    return this.http.request<WorkflowDetail>("GET", `/workflows/${workflowId}`);
+    return this.v1.workflowGet(workflowId);
   }
 
   /**
@@ -103,7 +110,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns The updated workflow detail.
    */
   async update(workflowId: string, body: UpdateWorkflowBody): Promise<WorkflowDetail> {
-    return this.http.request<WorkflowDetail>("PATCH", `/workflows/${workflowId}`, { body });
+    return this.v1.workflowUpdate(workflowId, body);
   }
 
   /**
@@ -115,7 +122,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns The archived workflow's id, status and archive timestamp.
    */
   async delete(workflowId: string): Promise<WorkflowArchiveResult> {
-    return this.http.request<WorkflowArchiveResult>("DELETE", `/workflows/${workflowId}`);
+    return this.v1.workflowDelete(workflowId);
   }
 
   /**
@@ -125,7 +132,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns The newly created workflow detail.
    */
   async duplicate(workflowId: string): Promise<WorkflowDetail> {
-    return this.http.request<WorkflowDetail>("POST", `/workflows/${workflowId}/duplicate`);
+    return this.v1.workflowDuplicate(workflowId);
   }
 
   /**
@@ -141,7 +148,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Publish confirmation with updated status.
    */
   async publish(workflowId: string): Promise<PublishResult> {
-    return this.http.request<PublishResult>("POST", `/workflows/${workflowId}/publish`);
+    return this.v1.workflowPublish(workflowId);
   }
 
   /**
@@ -153,7 +160,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Unpublish confirmation with updated status.
    */
   async unpublish(workflowId: string): Promise<UnpublishResult> {
-    return this.http.request<UnpublishResult>("POST", `/workflows/${workflowId}/unpublish`);
+    return this.v1.workflowUnpublish(workflowId);
   }
 
   /**
@@ -166,11 +173,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns URL of the uploaded icon.
    */
   async uploadIcon(workflowId: string, file: Blob | File, fileName?: string): Promise<IconResult> {
-    const formData = new FormData();
-    appendFilePart(formData, "file", file, fileName);
-    return this.http.request<IconResult>("POST", `/workflows/${workflowId}/icon`, {
-      body: formData
-    });
+    return this.v1.workflowUploadIcon(workflowId, file, fileName);
   }
 
   // =========================================================================
@@ -522,10 +525,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns The secret, whether it is enforced, and the headers to send it in.
    */
   async getWebhookSecret(workflowId: string, nodeId: string): Promise<WebhookSecret> {
-    return this.http.request<WebhookSecret>(
-      "GET",
-      `/workflows/${workflowId}/nodes/${nodeId}/webhook-secret`
-    );
+    return this.v1.workflowGetWebhookSecret(workflowId, nodeId);
   }
 
   /**

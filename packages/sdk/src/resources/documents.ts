@@ -16,6 +16,7 @@ import type {
   ReprocessDocumentResponse,
   UpdateDocumentBody
 } from "../types/documents";
+import { V1Documents } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -28,6 +29,10 @@ import { BaseResource } from "./base-resource";
  * Accessed via `client.documents`.
  */
 export class DocumentsResource extends BaseResource {
+  // `uploadFile` stays hand-written: it takes `description` and `metadata` as
+  // positional arguments, where the generated method takes one `fields` object.
+  private readonly v1 = new V1Documents(this.http);
+
   /**
    * Get a document by ID.
    *
@@ -41,7 +46,7 @@ export class DocumentsResource extends BaseResource {
    * ```
    */
   async get(documentId: string): Promise<DocumentDetail> {
-    return this.http.request<DocumentDetail>("GET", `/documents/${documentId}`);
+    return this.v1.documentGet(documentId);
   }
 
   /**
@@ -97,7 +102,7 @@ export class DocumentsResource extends BaseResource {
    * ```
    */
   async createText(body: CreateTextDocumentBody): Promise<DocumentInfo> {
-    return this.http.request<DocumentInfo>("POST", "/documents/text", { body });
+    return this.v1.documentCreateText(body);
   }
 
   /**
@@ -115,7 +120,7 @@ export class DocumentsResource extends BaseResource {
    * ```
    */
   async addWebsite(body: AddWebsiteDocumentBody): Promise<DocumentInfo> {
-    return this.http.request<DocumentInfo>("POST", "/documents/website", { body });
+    return this.v1.documentAddWebsite(body);
   }
 
   /**
@@ -134,7 +139,7 @@ export class DocumentsResource extends BaseResource {
    * ```
    */
   async createGoogleSheet(body: CreateGoogleSheetDocumentBody): Promise<GoogleSheetResult> {
-    return this.http.request<GoogleSheetResult>("POST", "/documents/google-sheet", { body });
+    return this.v1.documentCreateGoogleSheet(body);
   }
 
   /**
@@ -154,9 +159,7 @@ export class DocumentsResource extends BaseResource {
    * ```
    */
   async list(params?: ListDocumentsParams): Promise<PageResponse<DocumentSummary>> {
-    return this.http.requestPage<DocumentSummary>("GET", "/documents", {
-      query: params as Record<string, string | number | boolean | undefined>
-    });
+    return this.v1.documentList(params);
   }
 
   /**
@@ -167,7 +170,7 @@ export class DocumentsResource extends BaseResource {
    * @returns The updated document, in the same shape `get()` returns.
    */
   async update(documentId: string, body: UpdateDocumentBody): Promise<DocumentDetail> {
-    return this.http.request<DocumentDetail>("PATCH", `/documents/${documentId}`, { body });
+    return this.v1.documentUpdate(documentId, body);
   }
 
   /**
@@ -177,7 +180,7 @@ export class DocumentsResource extends BaseResource {
    * @returns Confirmation carrying the deleted document's id.
    */
   async delete(documentId: string): Promise<DeleteDocumentResponse> {
-    return this.http.request<DeleteDocumentResponse>("DELETE", `/documents/${documentId}`);
+    return this.v1.documentDelete(documentId);
   }
 
   /**
@@ -185,7 +188,7 @@ export class DocumentsResource extends BaseResource {
    * The URL includes a Content-Disposition header that triggers a browser download.
    */
   async getDownloadUrl(documentId: string): Promise<DocumentUrlResponse> {
-    return this.http.request<DocumentUrlResponse>("GET", `/documents/${documentId}/download`);
+    return this.v1.documentDownload(documentId);
   }
 
   /**
@@ -194,7 +197,7 @@ export class DocumentsResource extends BaseResource {
    * browsers to render the file inline (e.g. in an iframe).
    */
   async getPreviewUrl(documentId: string): Promise<DocumentUrlResponse> {
-    return this.http.request<DocumentUrlResponse>("GET", `/documents/${documentId}/preview`);
+    return this.v1.documentPreview(documentId);
   }
 
   /**
@@ -208,9 +211,7 @@ export class DocumentsResource extends BaseResource {
     documentId: string,
     params?: { page?: number; limit?: number }
   ): Promise<PageResponse<DocumentSummary>> {
-    return this.http.requestPage<DocumentSummary>("GET", `/documents/${documentId}/children`, {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.documentListChildren(documentId, params);
   }
 
   /**
@@ -221,10 +222,7 @@ export class DocumentsResource extends BaseResource {
    *   or was already being processed.
    */
   async reprocess(documentId: string): Promise<ReprocessDocumentResponse> {
-    return this.http.request<ReprocessDocumentResponse>(
-      "POST",
-      `/documents/${documentId}/reprocess`
-    );
+    return this.v1.documentReprocess(documentId);
   }
 
   /**
@@ -234,6 +232,6 @@ export class DocumentsResource extends BaseResource {
    * @returns The created folder.
    */
   async createFolder(body: CreateDocumentFolderBody): Promise<DocumentInfo> {
-    return this.http.request<DocumentInfo>("POST", "/documents/folder", { body });
+    return this.v1.documentCreateFolder(body);
   }
 }

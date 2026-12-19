@@ -54,6 +54,7 @@ import type {
   UpdateTrackCurrentStepBody,
   UpdateTrackCurrentStepResponse
 } from "../types/tracks";
+import { V1Tracks } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -82,6 +83,8 @@ import { BaseResource } from "./base-resource";
  * makes its dependents appear in the very next call.
  */
 export class TracksResource extends BaseResource {
+  private readonly v1 = new V1Tracks(this.http);
+
   /**
    * Create one track.
    *
@@ -92,7 +95,7 @@ export class TracksResource extends BaseResource {
    * A slug already taken in this organization answers 409.
    */
   async create(body: CreateTrackBody): Promise<CreateTrackResponse> {
-    return this.http.request<CreateTrackResponse>("POST", `/tracks`, { body });
+    return this.v1.trackCreate(body);
   }
 
   /**
@@ -106,11 +109,7 @@ export class TracksResource extends BaseResource {
     trackId: string,
     body: UpdateTrackCurrentStepBody
   ): Promise<UpdateTrackCurrentStepResponse> {
-    return this.http.request<UpdateTrackCurrentStepResponse>(
-      "POST",
-      `/tracks/${trackId}/current-step`,
-      { body }
-    );
+    return this.v1.trackUpdateCurrentStep(trackId, body);
   }
 
   /**
@@ -126,7 +125,7 @@ export class TracksResource extends BaseResource {
    * answers 404.
    */
   async setStatus(trackId: string, body: SetTrackStatusBody): Promise<SetTrackStatusResponse> {
-    return this.http.request<SetTrackStatusResponse>("POST", `/tracks/${trackId}/status`, { body });
+    return this.v1.trackSetStatus(trackId, body);
   }
 
   /**
@@ -143,9 +142,7 @@ export class TracksResource extends BaseResource {
    * organization answers 404.
    */
   async archive(trackId: string, body: ArchiveTrackBody): Promise<ArchiveTrackResponse> {
-    return this.http.request<ArchiveTrackResponse>("POST", `/tracks/${trackId}/archive`, {
-      body
-    });
+    return this.v1.trackArchive(trackId, body);
   }
 
   /**
@@ -162,9 +159,7 @@ export class TracksResource extends BaseResource {
     trackId: string,
     body: SetTrackNextOwnerBody
   ): Promise<SetTrackNextOwnerResponse> {
-    return this.http.request<SetTrackNextOwnerResponse>("POST", `/tracks/${trackId}/next-owner`, {
-      body
-    });
+    return this.v1.trackSetNextOwner(trackId, body);
   }
 
   /**
@@ -175,9 +170,7 @@ export class TracksResource extends BaseResource {
    * that finished a track has no other way to see it again.
    */
   async list(params?: ListTracksParams): Promise<ListTracksResponse> {
-    return this.http.request<ListTracksResponse>("GET", `/tracks`, {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.trackList(params);
   }
 
   /**
@@ -187,7 +180,7 @@ export class TracksResource extends BaseResource {
    * gives, and deliberately indistinguishable from it.
    */
   async get(trackId: string): Promise<Track> {
-    return this.http.request<Track>("GET", `/tracks/${trackId}`);
+    return this.v1.trackRead(trackId);
   }
 
   /**
@@ -199,7 +192,7 @@ export class TracksResource extends BaseResource {
    * gives, and deliberately indistinguishable from it.
    */
   async readRollup(trackId: string): Promise<TrackRollup> {
-    return this.http.request<TrackRollup>("GET", `/tracks/${trackId}/rollup`);
+    return this.v1.trackReadRollup(trackId);
   }
 
   /**
@@ -230,9 +223,7 @@ export class TracksResource extends BaseResource {
 
   /** The tracks whose blockers are all done. */
   async listReady(params?: ReadySetParams): Promise<ListReadyTracksResponse> {
-    return this.http.request<ListReadyTracksResponse>("GET", `/tracks/ready`, {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.trackListReady(params);
   }
 
   /**
@@ -251,9 +242,7 @@ export class TracksResource extends BaseResource {
     trackId: string,
     params?: ReadySetParams
   ): Promise<ListReadyTrackTasksResponse> {
-    return this.http.request<ListReadyTrackTasksResponse>("GET", `/tracks/${trackId}/tasks/ready`, {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.trackListReadyTasks(trackId, params);
   }
 
   /**
@@ -274,17 +263,17 @@ export class TracksResource extends BaseResource {
    * on it, because the unreachable case never gets that far.
    */
   async listTasks(trackId: string): Promise<ListTrackTasksResponse> {
-    return this.http.request<ListTrackTasksResponse>("GET", `/tracks/${trackId}/tasks`);
+    return this.v1.trackListTasks(trackId);
   }
 
   /** Declare that one track blocks another. An edge closing a circle is refused. */
   async createDependencyEdge(body: CreateTrackDependencyEdgeBody): Promise<TrackEdgeCreated> {
-    return this.http.request<TrackEdgeCreated>("POST", `/tracks/dependencies`, { body });
+    return this.v1.trackCreateDependencyEdge(body);
   }
 
   /** Create one section, at a chosen index among its siblings. */
   async createSection(trackId: string, body: CreateTrackSectionBody): Promise<TrackSection> {
-    return this.http.request<TrackSection>("POST", `/tracks/${trackId}/sections`, { body });
+    return this.v1.trackCreateSection(trackId, body);
   }
 
   /**
@@ -299,7 +288,7 @@ export class TracksResource extends BaseResource {
    * already satisfies.
    */
   async listSections(trackId: string): Promise<ListTrackSectionsResponse> {
-    return this.http.request<ListTrackSectionsResponse>("GET", `/tracks/${trackId}/sections`);
+    return this.v1.trackListSections(trackId);
   }
 
   /** Re-slug one section; its whole subtree follows, in ONE statement. */
@@ -308,16 +297,12 @@ export class TracksResource extends BaseResource {
     sectionId: string,
     body: RenameTrackSectionBody
   ): Promise<RenameTrackSectionResponse> {
-    return this.http.request<RenameTrackSectionResponse>(
-      "POST",
-      `/tracks/${trackId}/sections/${sectionId}/rename`,
-      { body }
-    );
+    return this.v1.trackRenameSection(trackId, sectionId, body);
   }
 
   /** One task, with its collision banner first. */
   async readTask(taskId: string): Promise<TrackTask> {
-    return this.http.request<TrackTask>("GET", `/tracks/tasks/${taskId}`);
+    return this.v1.trackReadTask(taskId);
   }
 
   /**
@@ -328,9 +313,7 @@ export class TracksResource extends BaseResource {
    * so a refusal would enforce nothing and would have to be recovered from.
    */
   async claimTask(taskId: string, body: ClaimTrackTaskBody): Promise<ClaimTrackTaskResponse> {
-    return this.http.request<ClaimTrackTaskResponse>("POST", `/tracks/tasks/${taskId}/claim`, {
-      body
-    });
+    return this.v1.trackClaimTask(taskId, body);
   }
 
   /**
@@ -340,14 +323,12 @@ export class TracksResource extends BaseResource {
    * does every task above an unevidenced gate.
    */
   async toggleTask(taskId: string, body: ToggleTrackTaskBody): Promise<ToggleTrackTaskResponse> {
-    return this.http.request<ToggleTrackTaskResponse>("POST", `/tracks/tasks/${taskId}/toggle`, {
-      body
-    });
+    return this.v1.trackToggleTask(taskId, body);
   }
 
   /** Declare that one task blocks another, inside one track. */
   async createTaskEdge(trackId: string, body: CreateTrackTaskEdgeBody): Promise<TrackEdgeCreated> {
-    return this.http.request<TrackEdgeCreated>("POST", `/tracks/${trackId}/task-edges`, { body });
+    return this.v1.trackCreateTaskEdge(trackId, body);
   }
 
   /**
@@ -371,7 +352,7 @@ export class TracksResource extends BaseResource {
    * Needs `track_tasks:read`.
    */
   async listTaskEdges(trackId: string): Promise<ListTrackTaskEdgesResponse> {
-    return this.http.request<ListTrackTaskEdgesResponse>("GET", `/tracks/${trackId}/task-edges`);
+    return this.v1.trackListTaskEdges(trackId);
   }
 
   /**
@@ -381,9 +362,7 @@ export class TracksResource extends BaseResource {
    * state this call can leave behind.
    */
   async importPlan(trackId: string, body: ImportTrackPlanBody): Promise<ImportTrackPlanResponse> {
-    return this.http.request<ImportTrackPlanResponse>("POST", `/tracks/${trackId}/import-plan`, {
-      body
-    });
+    return this.v1.trackImportPlan(trackId, body);
   }
 
   /** The agents on this track, most recently heard from first. */
@@ -391,14 +370,12 @@ export class TracksResource extends BaseResource {
     trackId: string,
     params?: ListTrackAgentsParams
   ): Promise<ListTrackAgentsResponse> {
-    return this.http.request<ListTrackAgentsResponse>("GET", `/tracks/${trackId}/agents`, {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.trackListAgents(trackId, params);
   }
 
   /** Open one agent. The name is unique among the track's OPEN agents. */
   async openAgent(trackId: string, body: OpenTrackAgentBody): Promise<TrackAgent> {
-    return this.http.request<TrackAgent>("POST", `/tracks/${trackId}/agents`, { body });
+    return this.v1.trackOpenAgent(trackId, body);
   }
 
   /**
@@ -408,7 +385,7 @@ export class TracksResource extends BaseResource {
    * staleness is derived from it, and so is the stale-agent sweep.
    */
   async beatAgent(trackId: string, agentId: string): Promise<TrackAgent> {
-    return this.http.request<TrackAgent>("POST", `/tracks/${trackId}/agents/${agentId}/beat`);
+    return this.v1.trackBeatAgent(trackId, agentId);
   }
 
   /** Close, retire or kill an agent. The last two need a reason. */
@@ -417,9 +394,7 @@ export class TracksResource extends BaseResource {
     agentId: string,
     body: CloseTrackAgentBody
   ): Promise<TrackAgent> {
-    return this.http.request<TrackAgent>("POST", `/tracks/${trackId}/agents/${agentId}/close`, {
-      body
-    });
+    return this.v1.trackCloseAgent(trackId, agentId, body);
   }
 
   /** The track's log, newest first. */
@@ -427,9 +402,7 @@ export class TracksResource extends BaseResource {
     trackId: string,
     params?: ListTrackDiaryEntriesParams
   ): Promise<ListTrackDiaryEntriesResponse> {
-    return this.http.request<ListTrackDiaryEntriesResponse>("GET", `/tracks/${trackId}/diary`, {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.trackListDiaryEntries(trackId, params);
   }
 
   /**
@@ -442,12 +415,12 @@ export class TracksResource extends BaseResource {
     trackId: string,
     body: AppendTrackDiaryEntryBody
   ): Promise<TrackDiaryEntry> {
-    return this.http.request<TrackDiaryEntry>("POST", `/tracks/${trackId}/diary`, { body });
+    return this.v1.trackAppendDiaryEntry(trackId, body);
   }
 
   /** Every memory entry on the track, with the byte budget. */
   async listMemoryEntries(trackId: string): Promise<ListTrackMemoryEntriesResponse> {
-    return this.http.request<ListTrackMemoryEntriesResponse>("GET", `/tracks/${trackId}/memory`);
+    return this.v1.trackListMemoryEntries(trackId);
   }
 
   /**
@@ -460,17 +433,12 @@ export class TracksResource extends BaseResource {
     trackId: string,
     body: PutTrackMemoryEntryBody
   ): Promise<PutTrackMemoryEntryResponse> {
-    return this.http.request<PutTrackMemoryEntryResponse>("PUT", `/tracks/${trackId}/memory`, {
-      body
-    });
+    return this.v1.trackPutMemoryEntry(trackId, body);
   }
 
   /** Remove one memory entry and refund its bytes. Idempotent. */
   async deleteMemoryEntry(trackId: string, key: string): Promise<DeleteTrackMemoryEntryResponse> {
-    return this.http.request<DeleteTrackMemoryEntryResponse>(
-      "DELETE",
-      `/tracks/${trackId}/memory/${key}`
-    );
+    return this.v1.trackDeleteMemoryEntry(trackId, key);
   }
 
   /** The track's event stream, newest first. */
@@ -478,9 +446,7 @@ export class TracksResource extends BaseResource {
     trackId: string,
     params?: ListTrackEventsParams
   ): Promise<ListTrackEventsResponse> {
-    return this.http.request<ListTrackEventsResponse>("GET", `/tracks/${trackId}/events`, {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.trackListEvents(trackId, params);
   }
 
   /**
@@ -499,13 +465,11 @@ export class TracksResource extends BaseResource {
   async listOrganizationEvents(
     params?: ListOrganizationTrackEventsParams
   ): Promise<ListOrganizationTrackEventsResponse> {
-    return this.http.request<ListOrganizationTrackEventsResponse>("GET", "/track-events", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.trackListOrganizationEvents(params);
   }
 
   /** Append one event. `actorAgentId` is required — see the body type. */
   async appendEvent(trackId: string, body: AppendTrackEventBody): Promise<TrackEvent> {
-    return this.http.request<TrackEvent>("POST", `/tracks/${trackId}/events`, { body });
+    return this.v1.trackAppendEvent(trackId, body);
   }
 }

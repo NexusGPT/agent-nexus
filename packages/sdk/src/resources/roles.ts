@@ -76,6 +76,7 @@ import type {
   UpdateRolePermissionSetBody,
   UpsertRoleMemberBody
 } from "../types/roles";
+import { V1Roles } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -122,6 +123,8 @@ import { BaseResource } from "./base-resource";
  * here, not an empty list.
  */
 export class RolesResource extends BaseResource {
+  private readonly v1 = new V1Roles(this.http);
+
   /**
    * Every Role in the organization.
    *
@@ -143,7 +146,7 @@ export class RolesResource extends BaseResource {
    * @returns Every Role, each a bare row, plus the readiness array.
    */
   async list(): Promise<RolesListResponse> {
-    return this.http.request<RolesListResponse>("GET", "/roles");
+    return this.v1.rolesList();
   }
 
   /**
@@ -153,7 +156,7 @@ export class RolesResource extends BaseResource {
    * @returns The Role row, wrapped in `{ role }`.
    */
   async get(roleId: string): Promise<RoleResponse> {
-    return this.http.request<RoleResponse>("GET", `/roles/${roleId}`);
+    return this.v1.rolesGet(roleId);
   }
 
   /**
@@ -168,7 +171,7 @@ export class RolesResource extends BaseResource {
    * @returns The pairs. Each system belongs to exactly one Role.
    */
   async listSystems(roleId: string): Promise<RoleSystemsResponse> {
-    return this.http.request<RoleSystemsResponse>("GET", `/roles/${roleId}/resources`);
+    return this.v1.rolesListResources(roleId);
   }
 
   /**
@@ -181,7 +184,7 @@ export class RolesResource extends BaseResource {
    * @returns The owner's user id, plus the admin and member rows.
    */
   async listMembers(roleId: string): Promise<RoleMembershipResponse> {
-    return this.http.request<RoleMembershipResponse>("GET", `/roles/${roleId}/members`);
+    return this.v1.rolesListMembers(roleId);
   }
 
   /**
@@ -195,7 +198,7 @@ export class RolesResource extends BaseResource {
    * @returns Each permission set, with its capabilities, resource relation and surfaces.
    */
   async listPermissionSets(roleId: string): Promise<RolePermissionSetsResponse> {
-    return this.http.request<RolePermissionSetsResponse>("GET", `/roles/${roleId}/permission-sets`);
+    return this.v1.rolesListPermissionSets(roleId);
   }
 
   /**
@@ -208,10 +211,7 @@ export class RolesResource extends BaseResource {
    * @returns The grant rows.
    */
   async listCollectionGrants(roleId: string): Promise<RoleCollectionGrantsResponse> {
-    return this.http.request<RoleCollectionGrantsResponse>(
-      "GET",
-      `/roles/${roleId}/collection-grants`
-    );
+    return this.v1.rolesListCollectionGrants(roleId);
   }
 
   /**
@@ -221,10 +221,7 @@ export class RolesResource extends BaseResource {
    * @returns The grant rows.
    */
   async listWorkspaceGrants(roleId: string): Promise<RoleWorkspaceGrantsResponse> {
-    return this.http.request<RoleWorkspaceGrantsResponse>(
-      "GET",
-      `/roles/${roleId}/workspace-grants`
-    );
+    return this.v1.rolesListWorkspaceGrants(roleId);
   }
 
   /**
@@ -271,7 +268,7 @@ export class RolesResource extends BaseResource {
    * @returns The coverage view, its assumptions, its integrity and its money figures.
    */
   async getCoverage(roleId: string): Promise<RoleCoverage> {
-    return this.http.request<RoleCoverage>("GET", `/roles/${roleId}/coverage`);
+    return this.v1.rolesGetCoverage(roleId);
   }
 
   /**
@@ -287,7 +284,7 @@ export class RolesResource extends BaseResource {
    * @returns The readable job types, plus the ids of rows whose rate inputs did not parse.
    */
   async listJobTypes(): Promise<RoleJobTypeLibrary> {
-    return this.http.request<RoleJobTypeLibrary>("GET", "/role-job-types");
+    return this.v1.roleJobTypesList();
   }
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -306,7 +303,7 @@ export class RolesResource extends BaseResource {
    * @returns Either the created Role or the filed request.
    */
   async create(body: CreateRoleBody): Promise<CreateRoleResult> {
-    return this.http.request<CreateRoleResult>("POST", "/roles", { body });
+    return this.v1.rolesCreate(body);
   }
 
   /**
@@ -340,7 +337,7 @@ export class RolesResource extends BaseResource {
    * @returns Either confirmation of the delete, or the filed request.
    */
   async delete(roleId: string): Promise<DeleteRoleResult> {
-    return this.http.request<DeleteRoleResult>("DELETE", `/roles/${roleId}`);
+    return this.v1.rolesDelete(roleId);
   }
 
   /**
@@ -373,7 +370,7 @@ export class RolesResource extends BaseResource {
    * @returns The Role, now stopped.
    */
   async pause(roleId: string): Promise<RolePauseStateResponse> {
-    return this.http.request<RolePauseStateResponse>("POST", `/roles/${roleId}/pause`);
+    return this.v1.rolesPause(roleId);
   }
 
   /**
@@ -393,7 +390,7 @@ export class RolesResource extends BaseResource {
    * @returns The Role, now running.
    */
   async resume(roleId: string): Promise<RolePauseStateResponse> {
-    return this.http.request<RolePauseStateResponse>("POST", `/roles/${roleId}/resume`);
+    return this.v1.rolesResume(roleId);
   }
 
   /**
@@ -409,9 +406,7 @@ export class RolesResource extends BaseResource {
    * @returns Whether it attached, and which Role it was taken from.
    */
   async attachSystem(roleId: string, body: AttachRoleSystemBody): Promise<AttachRoleSystemResult> {
-    return this.http.request<AttachRoleSystemResult>("POST", `/roles/${roleId}/resources`, {
-      body
-    });
+    return this.v1.rolesAttachResource(roleId, body);
   }
 
   /**
@@ -435,10 +430,7 @@ export class RolesResource extends BaseResource {
     resourceType: RoleResourceType,
     resourceId: string
   ): Promise<DetachRoleSystemResult> {
-    return this.http.request<DetachRoleSystemResult>(
-      "DELETE",
-      `/role-resources/${resourceType}/${resourceId}`
-    );
+    return this.v1.rolesDetachResource(resourceType, resourceId);
   }
 
   /**
@@ -476,7 +468,7 @@ export class RolesResource extends BaseResource {
    * @returns The membership row that now stands.
    */
   async upsertMember(roleId: string, body: UpsertRoleMemberBody): Promise<RoleMember> {
-    return this.http.request<RoleMember>("POST", `/roles/${roleId}/members`, { body });
+    return this.v1.rolesUpsertMember(roleId, body);
   }
 
   /**
@@ -502,7 +494,7 @@ export class RolesResource extends BaseResource {
    * @returns Whether a `maintainer` or `member` seat actually went.
    */
   async removeMember(roleId: string, userId: string): Promise<RoleRemovalResult> {
-    return this.http.request<RoleRemovalResult>("DELETE", `/roles/${roleId}/members/${userId}`);
+    return this.v1.rolesRemoveMember(roleId, userId);
   }
 
   /**
@@ -517,11 +509,7 @@ export class RolesResource extends BaseResource {
     roleId: string,
     body: GrantCollectionToRoleBody
   ): Promise<RoleCollectionGrantResponse> {
-    return this.http.request<RoleCollectionGrantResponse>(
-      "POST",
-      `/roles/${roleId}/collection-grants`,
-      { body }
-    );
+    return this.v1.rolesCreateCollectionGrant(roleId, body);
   }
 
   /**
@@ -533,10 +521,7 @@ export class RolesResource extends BaseResource {
    * @returns Whether a row actually went.
    */
   async revokeCollection(roleId: string, grantId: string): Promise<RoleRemovalResult> {
-    return this.http.request<RoleRemovalResult>(
-      "DELETE",
-      `/roles/${roleId}/collection-grants/${grantId}`
-    );
+    return this.v1.rolesDeleteCollectionGrant(roleId, grantId);
   }
 
   /**
@@ -551,11 +536,7 @@ export class RolesResource extends BaseResource {
     roleId: string,
     body: GrantWorkspaceToRoleBody
   ): Promise<RoleWorkspaceGrantResponse> {
-    return this.http.request<RoleWorkspaceGrantResponse>(
-      "POST",
-      `/roles/${roleId}/workspace-grants`,
-      { body }
-    );
+    return this.v1.rolesCreateWorkspaceGrant(roleId, body);
   }
 
   /**
@@ -566,10 +547,7 @@ export class RolesResource extends BaseResource {
    * @returns Whether a row actually went.
    */
   async revokeWorkspace(roleId: string, grantId: string): Promise<RoleRemovalResult> {
-    return this.http.request<RoleRemovalResult>(
-      "DELETE",
-      `/roles/${roleId}/workspace-grants/${grantId}`
-    );
+    return this.v1.rolesDeleteWorkspaceGrant(roleId, grantId);
   }
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -595,11 +573,7 @@ export class RolesResource extends BaseResource {
     roleId: string,
     body: CreateRolePermissionSetBody
   ): Promise<RolePermissionSetResponse> {
-    return this.http.request<RolePermissionSetResponse>(
-      "POST",
-      `/roles/${roleId}/permission-sets`,
-      { body }
-    );
+    return this.v1.rolesCreatePermissionSet(roleId, body);
   }
 
   /**
@@ -621,11 +595,7 @@ export class RolesResource extends BaseResource {
     permissionSetId: string,
     body: UpdateRolePermissionSetBody
   ): Promise<RolePermissionSetResponse> {
-    return this.http.request<RolePermissionSetResponse>(
-      "PATCH",
-      `/roles/${roleId}/permission-sets/${permissionSetId}`,
-      { body }
-    );
+    return this.v1.rolesUpdatePermissionSet(roleId, permissionSetId, body);
   }
 
   /**
@@ -640,10 +610,7 @@ export class RolesResource extends BaseResource {
    * @returns Whether a row actually went.
    */
   async deletePermissionSet(roleId: string, permissionSetId: string): Promise<RoleRemovalResult> {
-    return this.http.request<RoleRemovalResult>(
-      "DELETE",
-      `/roles/${roleId}/permission-sets/${permissionSetId}`
-    );
+    return this.v1.rolesDeletePermissionSet(roleId, permissionSetId);
   }
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -676,11 +643,7 @@ export class RolesResource extends BaseResource {
     permissionSetId: string,
     body: AddRolePermissionSetMemberBody
   ): Promise<RolePermissionSetMemberAddedResult> {
-    return this.http.request<RolePermissionSetMemberAddedResult>(
-      "POST",
-      `/roles/${roleId}/permission-sets/${permissionSetId}/members`,
-      { body }
-    );
+    return this.v1.rolesAddPermissionSetMember(roleId, permissionSetId, body);
   }
 
   /**
@@ -716,10 +679,7 @@ export class RolesResource extends BaseResource {
     permissionSetId: string,
     userId: string
   ): Promise<RoleRemovalResult> {
-    return this.http.request<RoleRemovalResult>(
-      "DELETE",
-      `/roles/${roleId}/permission-sets/${permissionSetId}/members/${userId}`
-    );
+    return this.v1.rolesRemovePermissionSetMember(roleId, permissionSetId, userId);
   }
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -737,11 +697,7 @@ export class RolesResource extends BaseResource {
     roleId: string,
     body: CreateRoleAccessRequestBody
   ): Promise<RoleAccessRequestResponse> {
-    return this.http.request<RoleAccessRequestResponse>(
-      "POST",
-      `/roles/${roleId}/access-requests`,
-      { body }
-    );
+    return this.v1.roleAccessRequestsCreate(roleId, body);
   }
 
   /**
@@ -760,11 +716,7 @@ export class RolesResource extends BaseResource {
     requestId: string,
     body: ReviewRoleAccessRequestBody
   ): Promise<RoleAccessRequestResponse> {
-    return this.http.request<RoleAccessRequestResponse>(
-      "PATCH",
-      `/roles/${roleId}/access-requests/${requestId}`,
-      { body }
-    );
+    return this.v1.roleAccessRequestsReview(roleId, requestId, body);
   }
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -782,7 +734,7 @@ export class RolesResource extends BaseResource {
    * @returns One row per action, each with `requiresApproval`.
    */
   async getManagementSettings(): Promise<RoleManagementSettingsResponse> {
-    return this.http.request<RoleManagementSettingsResponse>("GET", "/role-management-settings");
+    return this.v1.roleManagementSettingsGet();
   }
 
   /**
@@ -812,10 +764,7 @@ export class RolesResource extends BaseResource {
    * @returns The request.
    */
   async getCreationRequest(requestId: string): Promise<RoleCreationRequestResponse> {
-    return this.http.request<RoleCreationRequestResponse>(
-      "GET",
-      `/role-creation-requests/${requestId}`
-    );
+    return this.v1.roleCreationRequestsGet(requestId);
   }
 
   /**
@@ -832,11 +781,7 @@ export class RolesResource extends BaseResource {
     requestId: string,
     body: ReviewRoleManagementRequestBody
   ): Promise<RoleCreationRequestResponse> {
-    return this.http.request<RoleCreationRequestResponse>(
-      "PATCH",
-      `/role-creation-requests/${requestId}`,
-      { body }
-    );
+    return this.v1.roleCreationRequestsReview(requestId, body);
   }
 
   /**
@@ -862,10 +807,7 @@ export class RolesResource extends BaseResource {
    * @returns The request.
    */
   async getDeletionRequest(requestId: string): Promise<RoleDeletionRequestResponse> {
-    return this.http.request<RoleDeletionRequestResponse>(
-      "GET",
-      `/role-deletion-requests/${requestId}`
-    );
+    return this.v1.roleDeletionRequestsGet(requestId);
   }
 
   /**
@@ -883,11 +825,7 @@ export class RolesResource extends BaseResource {
     requestId: string,
     body: ReviewRoleManagementRequestBody
   ): Promise<RoleDeletionRequestResponse> {
-    return this.http.request<RoleDeletionRequestResponse>(
-      "PATCH",
-      `/role-deletion-requests/${requestId}`,
-      { body }
-    );
+    return this.v1.roleDeletionRequestsReview(requestId, body);
   }
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -911,7 +849,7 @@ export class RolesResource extends BaseResource {
    * @returns The job type, and how many scope lines this repriced.
    */
   async createJobType(body: RoleJobTypeBody): Promise<RoleJobTypeWriteResponse> {
-    return this.http.request<RoleJobTypeWriteResponse>("POST", "/role-job-types", { body });
+    return this.v1.roleJobTypesCreate(body);
   }
 
   /**
@@ -927,9 +865,7 @@ export class RolesResource extends BaseResource {
    * @returns The job type, and the reprice count.
    */
   async updateJobType(jobTypeId: string, body: RoleJobTypeBody): Promise<RoleJobTypeWriteResponse> {
-    return this.http.request<RoleJobTypeWriteResponse>("PUT", `/role-job-types/${jobTypeId}`, {
-      body
-    });
+    return this.v1.roleJobTypesUpdate(jobTypeId, body);
   }
 
   /**
@@ -939,7 +875,7 @@ export class RolesResource extends BaseResource {
    * @returns The id that was removed.
    */
   async deleteJobType(jobTypeId: string): Promise<RoleJobTypeDeleteResponse> {
-    return this.http.request<RoleJobTypeDeleteResponse>("DELETE", `/role-job-types/${jobTypeId}`);
+    return this.v1.roleJobTypesDelete(jobTypeId);
   }
 
   /**
@@ -957,7 +893,7 @@ export class RolesResource extends BaseResource {
    * @returns The settings, or `null` when none are stated.
    */
   async getAutomationSettings(): Promise<RoleAutomationSettings | null> {
-    return this.http.request<RoleAutomationSettings | null>("GET", "/role-automation-settings");
+    return this.v1.roleAutomationSettingsGet();
   }
 
   /**
@@ -973,7 +909,7 @@ export class RolesResource extends BaseResource {
   async upsertAutomationSettings(
     body: RoleAutomationSettingsBody
   ): Promise<RoleAutomationSettings> {
-    return this.http.request<RoleAutomationSettings>("PUT", "/role-automation-settings", { body });
+    return this.v1.roleAutomationSettingsUpsert(body);
   }
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -991,7 +927,7 @@ export class RolesResource extends BaseResource {
    * @returns The lines, and any unresolved variable keys.
    */
   async listScopeLines(roleId: string): Promise<RoleScopeLinesResponse> {
-    return this.http.request<RoleScopeLinesResponse>("GET", `/roles/${roleId}/scope-lines`);
+    return this.v1.rolesListScopeLines(roleId);
   }
 
   /**
@@ -1011,9 +947,7 @@ export class RolesResource extends BaseResource {
     roleId: string,
     body: RoleScopeLinesBody
   ): Promise<RoleScopeLinesResponse> {
-    return this.http.request<RoleScopeLinesResponse>("PUT", `/roles/${roleId}/scope-lines`, {
-      body
-    });
+    return this.v1.rolesReplaceScopeLines(roleId, body);
   }
 
   /**
@@ -1023,7 +957,7 @@ export class RolesResource extends BaseResource {
    * @returns The variables, in order.
    */
   async listVariables(roleId: string): Promise<RoleVariablesResponse> {
-    return this.http.request<RoleVariablesResponse>("GET", `/roles/${roleId}/variables`);
+    return this.v1.rolesListVariables(roleId);
   }
 
   /**
@@ -1040,7 +974,7 @@ export class RolesResource extends BaseResource {
    * @returns The variables as stored.
    */
   async replaceVariables(roleId: string, body: RoleVariablesBody): Promise<RoleVariablesResponse> {
-    return this.http.request<RoleVariablesResponse>("PUT", `/roles/${roleId}/variables`, { body });
+    return this.v1.rolesReplaceVariables(roleId, body);
   }
 
   /**
@@ -1055,7 +989,7 @@ export class RolesResource extends BaseResource {
    * @returns The override, or `null` when the Role has stated none. Any `null` FIELD means the organization's value applies.
    */
   async getWorkingYear(roleId: string): Promise<RoleWorkingYear | null> {
-    return this.http.request<RoleWorkingYear | null>("GET", `/roles/${roleId}/working-year`);
+    return this.v1.rolesGetWorkingYear(roleId);
   }
 
   /**
@@ -1072,7 +1006,7 @@ export class RolesResource extends BaseResource {
    * @returns The override after the write.
    */
   async upsertWorkingYear(roleId: string, body: RoleWorkingYearBody): Promise<RoleWorkingYear> {
-    return this.http.request<RoleWorkingYear>("PUT", `/roles/${roleId}/working-year`, { body });
+    return this.v1.rolesUpsertWorkingYear(roleId, body);
   }
 
   /**
@@ -1087,7 +1021,7 @@ export class RolesResource extends BaseResource {
    * @returns The policy, or `null` when the Role has none.
    */
   async getSystemPolicy(roleId: string): Promise<RoleSystemPolicy | null> {
-    return this.http.request<RoleSystemPolicy | null>("GET", `/roles/${roleId}/system-policy`);
+    return this.v1.rolesGetSystemPolicy(roleId);
   }
 
   /**
@@ -1098,7 +1032,7 @@ export class RolesResource extends BaseResource {
    * @returns The policy after the write.
    */
   async upsertSystemPolicy(roleId: string, body: RoleSystemPolicyBody): Promise<RoleSystemPolicy> {
-    return this.http.request<RoleSystemPolicy>("PUT", `/roles/${roleId}/system-policy`, { body });
+    return this.v1.rolesUpsertSystemPolicy(roleId, body);
   }
 
   /**
@@ -1136,11 +1070,7 @@ export class RolesResource extends BaseResource {
     roleResourceId: string,
     body: RoleSystemLifecycleBody
   ): Promise<RoleSystemLifecycleResult> {
-    return this.http.request<RoleSystemLifecycleResult>(
-      "PUT",
-      `/roles/${roleId}/systems/${roleResourceId}/lifecycle`,
-      { body }
-    );
+    return this.v1.rolesTransitionSystemLifecycle(roleId, roleResourceId, body);
   }
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -1157,10 +1087,7 @@ export class RolesResource extends BaseResource {
    * @returns The duties, in read order.
    */
   async listResponsibilities(roleId: string): Promise<RoleResponsibilitiesResponse> {
-    return this.http.request<RoleResponsibilitiesResponse>(
-      "GET",
-      `/roles/${roleId}/responsibilities`
-    );
+    return this.v1.rolesListResponsibilities(roleId);
   }
 
   /**
@@ -1180,9 +1107,7 @@ export class RolesResource extends BaseResource {
     roleId: string,
     body: RoleResponsibilityBody
   ): Promise<RoleResponsibility> {
-    return this.http.request<RoleResponsibility>("POST", `/roles/${roleId}/responsibilities`, {
-      body
-    });
+    return this.v1.rolesAddResponsibility(roleId, body);
   }
 
   /**
@@ -1203,10 +1128,7 @@ export class RolesResource extends BaseResource {
     roleId: string,
     responsibilityId: string
   ): Promise<RoleResponsibilityRemoved> {
-    return this.http.request<RoleResponsibilityRemoved>(
-      "DELETE",
-      `/roles/${roleId}/responsibilities/${responsibilityId}`
-    );
+    return this.v1.rolesRemoveResponsibility(roleId, responsibilityId);
   }
 
   /**
@@ -1228,7 +1150,7 @@ export class RolesResource extends BaseResource {
    * @returns The tasks, in read order, each with its assignments.
    */
   async listTasks(roleId: string): Promise<RoleTasksResponse> {
-    return this.http.request<RoleTasksResponse>("GET", `/roles/${roleId}/tasks`);
+    return this.v1.rolesListTasks(roleId);
   }
 
   /**
@@ -1253,7 +1175,7 @@ export class RolesResource extends BaseResource {
    * @returns The tasks as stored, renumbered from the array.
    */
   async replaceTasks(roleId: string, body: RoleTasksBody): Promise<RoleTasksResponse> {
-    return this.http.request<RoleTasksResponse>("PUT", `/roles/${roleId}/tasks`, { body });
+    return this.v1.rolesReplaceTasks(roleId, body);
   }
 
   /**
@@ -1268,10 +1190,7 @@ export class RolesResource extends BaseResource {
    * @returns The duty ids, in the duties' own read order.
    */
   async listTaskDuties(roleId: string, taskId: string): Promise<RoleTaskDutiesResponse> {
-    return this.http.request<RoleTaskDutiesResponse>(
-      "GET",
-      `/roles/${roleId}/tasks/${taskId}/duties`
-    );
+    return this.v1.rolesListTaskDuties(roleId, taskId);
   }
 
   /**
@@ -1293,11 +1212,7 @@ export class RolesResource extends BaseResource {
     taskId: string,
     body: RoleTaskDutiesBody
   ): Promise<RoleTaskDutiesResponse> {
-    return this.http.request<RoleTaskDutiesResponse>(
-      "PUT",
-      `/roles/${roleId}/tasks/${taskId}/duties`,
-      { body }
-    );
+    return this.v1.rolesReplaceTaskDuties(roleId, taskId, body);
   }
 
   // ══════════════════════════════════════════════════════════════════════════
@@ -1318,7 +1233,7 @@ export class RolesResource extends BaseResource {
    * @returns Every board, and every card's placement.
    */
   async listBoards(roleId: string): Promise<RoleBoardsView> {
-    return this.http.request<RoleBoardsView>("GET", `/roles/${roleId}/boards`);
+    return this.v1.rolesListBoards(roleId);
   }
 
   /**
@@ -1334,7 +1249,7 @@ export class RolesResource extends BaseResource {
    * @returns The created board.
    */
   async createBoard(roleId: string, body: RoleBoardCreateBody): Promise<RoleBoard> {
-    return this.http.request<RoleBoard>("POST", `/roles/${roleId}/boards`, { body });
+    return this.v1.rolesCreateBoard(roleId, body);
   }
 
   /**
@@ -1355,7 +1270,7 @@ export class RolesResource extends BaseResource {
    * @returns The lanes in their new order, and the cards.
    */
   async reorderBoards(roleId: string, body: RoleBoardReorderBody): Promise<RoleBoardsView> {
-    return this.http.request<RoleBoardsView>("PUT", `/roles/${roleId}/boards`, { body });
+    return this.v1.rolesReorderBoards(roleId, body);
   }
 
   /**
@@ -1374,7 +1289,7 @@ export class RolesResource extends BaseResource {
     boardId: string,
     body: RoleBoardUpdateBody
   ): Promise<RoleBoard> {
-    return this.http.request<RoleBoard>("PATCH", `/roles/${roleId}/boards/${boardId}`, { body });
+    return this.v1.rolesUpdateBoard(roleId, boardId, body);
   }
 
   /**
@@ -1389,7 +1304,7 @@ export class RolesResource extends BaseResource {
    * @returns `cardsUnplaced` — how many cards went to Ungrouped.
    */
   async deleteBoard(roleId: string, boardId: string): Promise<RoleBoardDeleted> {
-    return this.http.request<RoleBoardDeleted>("DELETE", `/roles/${roleId}/boards/${boardId}`);
+    return this.v1.rolesDeleteBoard(roleId, boardId);
   }
 
   /**
@@ -1419,10 +1334,6 @@ export class RolesResource extends BaseResource {
     cardId: string,
     body: RoleBoardCardMoveBody
   ): Promise<RoleBoardCard> {
-    return this.http.request<RoleBoardCard>(
-      "PATCH",
-      `/roles/${roleId}/cards/${cardType}/${cardId}`,
-      { body }
-    );
+    return this.v1.rolesMoveBoardCard(roleId, cardType, cardId, body);
   }
 }

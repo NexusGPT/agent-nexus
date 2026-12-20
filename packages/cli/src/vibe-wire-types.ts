@@ -59,6 +59,7 @@ export interface DeletedIdResponse {
 
 // One module per surface. Re-exported so import sites are unchanged.
 export * from "./vibe-app-envelope-wire-types";
+export * from "./vibe-app-update-wire-types";
 export * from "./vibe-app-wire-types";
 export * from "./vibe-deploy-state-wire-types";
 export * from "./vibe-deployment-request-wire-types";
@@ -67,3 +68,4 @@ export * from "./vibe-edge-token-wire-types";
 export * from "./vibe-env-wire-types";
 export * from "./vibe-git-project-wire-types";
 export * from "./vibe-log-wire-types";
+export * from "./vibe-spend-ceiling-wire-types";

@@ -14,11 +14,14 @@ export function buildAppUpdateBody(cmdOpts: {
   deployBranch?: string;
   description?: string;
   requireApprovals?: string;
+  /** Already a boolean: `booleanFlag` parses it at the option, refusing anything but true/false. */
+  sessionAffinity?: boolean;
   shipGate?: string;
   requireVerification?: string;
   resourceQuotas?: string;
   buildSize?: string;
   healthCheck?: string;
+  confirmPrice?: boolean;
 }): Record<string, unknown> {
   const body: Record<string, unknown> = {};
   // Sent as typed, an empty string included: the server trims it, caps it and
@@ -31,6 +34,7 @@ export function buildAppUpdateBody(cmdOpts: {
   if (cmdOpts.requireApprovals !== undefined) {
     body.requireApprovals = parseBoolFlag(cmdOpts.requireApprovals, "--require-approvals");
   }
+  if (cmdOpts.sessionAffinity !== undefined) body.sessionAffinity = cmdOpts.sessionAffinity;
   // Refused HERE rather than sent for the server to resolve. The API's rule is
   // that `shipGateMode` wins, which is right for a client sending a new field
   // beside an old one it still populates — but a person typed these two flags,
@@ -58,8 +62,11 @@ export function buildAppUpdateBody(cmdOpts: {
   }
   if (Object.keys(body).length === 0) {
     throw new Error(
-      "Nothing to update. Pass at least one of --display-name, --deploy-branch, --description, --require-approvals, --ship-gate, --require-verification, --resource-quotas, --build-size, --health-check."
+      "Nothing to update. Pass at least one of --display-name, --deploy-branch, --description, --require-approvals, --session-affinity, --ship-gate, --require-verification, --resource-quotas, --build-size, --health-check."
     );
   }
+  // After the emptiness check on purpose: it answers a question about a change
+  // and changes nothing, so `--confirm-price` alone is still nothing to update.
+  if (cmdOpts.confirmPrice === true) body.confirmPrice = true;
   return body;
 }

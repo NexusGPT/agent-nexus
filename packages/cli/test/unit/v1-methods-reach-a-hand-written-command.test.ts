@@ -46,8 +46,8 @@
  * as a gap. This catches the route with NO hand-written door at all, and
  * claims nothing beyond it.
  */
-import { eachOrRefuse } from "@nexus/types-testing/each-or-refuse";
-import { shrinkOnlyLedger } from "@nexus/types-testing/shrink-only-ledger";
+import { eachOrRefuse } from "@nexusgpt/types-testing/each-or-refuse";
+import { shrinkOnlyLedger } from "@nexusgpt/types-testing/shrink-only-ledger";
 import { describe, expect, it } from "vitest";
 
 import { V1_ROUTE_COMMANDS } from "../../src/commands/v1/generated/index.generated";
@@ -102,6 +102,23 @@ const V1_METHODS_WITHOUT_A_HAND_WRITTEN_COMMAND: Record<string, string> = {
   // route with its full `/api/public/v1` prefix, which arm 2 does not match.
   "vibe.vibeRegisterAppAsTool":
     "reached by `nexus apps register-as-tool` with the full /api/public/v1 prefix",
+  // REACHED THROUGH A TWIN ROUTE. Every `nexus apps` command speaks to the tenant
+  // Vibe API (`/api/vibe/...`, `util/tenant-http`) with the same org API key, and
+  // each of these v1 routes runs the same use case as its tenant twin. The v1
+  // routes exist for SDK and MCP callers; the CLI's door is the tenant one.
+  // What would close a row: the `apps` namespace moving onto `client.v1.vibe`.
+  "vibe.vibeListApps": "reached by `nexus apps list` through the tenant twin GET /api/vibe/apps",
+  "vibe.vibeGetApp": "reached by `nexus apps get` through the tenant twin GET /api/vibe/apps/:id",
+  "vibe.vibeQuoteAppSize":
+    "reached by `nexus apps update <size flags>`: without --confirm-price it prints the quote and changes nothing",
+  "vibe.vibeResizeApp":
+    "reached by `nexus apps update --confirm-price` through the tenant twin PATCH /api/vibe/apps/:id",
+  "vibe.vibeGetSpendCeiling":
+    "reached by `nexus apps spend-ceiling get` through the tenant twin GET /api/vibe/spend-ceiling",
+  "vibe.vibeSetSpendCeiling":
+    "reached by `nexus apps spend-ceiling set` through the tenant twin PUT /api/vibe/spend-ceiling",
+  "vibe.vibeClearSpendCeiling":
+    "reached by `nexus apps spend-ceiling clear` through the tenant twin DELETE /api/vibe/spend-ceiling",
   // A toolchain consumes these, never a person: they serve the skill bundles an
   // installer downloads and checks for.
   "claudeCodeSkills.claudeCodeSkillExists": "a toolchain's probe, not a terminal verb",
@@ -123,7 +140,7 @@ const V1_METHODS_WITHOUT_A_HAND_WRITTEN_COMMAND: Record<string, string> = {
  * The ledger's size, held so a new row has to move it. Lower it with every row
  * that comes out; never raise it to admit a method that simply has no command.
  */
-const LEDGER_CEILING = 21;
+const LEDGER_CEILING = 28;
 
 /** Everything one accounting needs, so the planted control can feed its own. */
 interface ReachInput {

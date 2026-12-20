@@ -39,15 +39,15 @@ const PKG = path.resolve(__dirname, "..");
  * `main`, `module` or the legacy subpath rule to get subtly wrong — and a specifier
  * that resolves nowhere is reported rather than silently passed. The classification
  * is shared with the SDK's and the frontend's twins of this gate, in
- * `@nexus/config/lib/unaliased-resolution.cjs`, so the three cannot disagree about
+ * `@nexusgpt/config/lib/unaliased-resolution.cjs`, so the three cannot disagree about
  * what counts as a build read. The SCAN below stays this package's own.
  *
  * REQUIRED at run time, typed by its `.d.cts`: a value import would put the CommonJS
  * file into this package's `tsc` program, which refuses it.
  */
-const RESOLUTION: typeof import("@nexus/config/lib/unaliased-resolution.cjs") = createRequire(
+const RESOLUTION: typeof import("@nexusgpt/config/lib/unaliased-resolution.cjs") = createRequire(
   __filename
-)("@nexus/config/lib/unaliased-resolution.cjs");
+)("@nexusgpt/config/lib/unaliased-resolution.cjs");
 
 /** Read off the function rather than imported, so the two cannot drift. */
 type UnaliasedResolution = ReturnType<typeof RESOLUTION.unaliasedResolution>;
@@ -69,9 +69,9 @@ const NEEDS_NO_ALIAS: ReadonlySet<UnaliasedResolution["kind"]> = new Set(["sourc
  * module sits at the package root, which this `src/` spec cannot import (`TS6059` under
  * `rootDir: "src"`), so it asks the same derivation for the same directory.
  */
-const SOURCE_ALIASES: typeof import("@nexus/config/lib/source-aliases.cjs") = createRequire(
+const SOURCE_ALIASES: typeof import("@nexusgpt/config/lib/source-aliases.cjs") = createRequire(
   __filename
-)("@nexus/config/lib/source-aliases.cjs");
+)("@nexusgpt/config/lib/source-aliases.cjs");
 const WORKSPACE_SOURCE_ALIASES = SOURCE_ALIASES.sourceAliasesFor(PKG);
 
 /**

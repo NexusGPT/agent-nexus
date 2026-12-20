@@ -34,7 +34,7 @@ const MEASURED_WORKER_CAP = 7;
  * vitest's own run-mode default, `availableParallelism() - 1`, lowered to the cap — so a
  * machine with fewer cores is sized exactly as before, and only a wider one changes.
  *
- * Local to this package rather than `@nexus/config/test-runner/worker-budget.mjs`'s `cap`,
+ * Local to this package rather than `@nexusgpt/config/test-runner/worker-budget.mjs`'s `cap`,
  * because that module is in the toolchain unit, which leaves this repository for
  * NexusGPT/nexus-toolchain; a pool size this suite depends on must not move with it.
  */
@@ -49,8 +49,8 @@ function cappedForkCount(): number {
   return workers;
 }
 
-const { anchoredAliasEntries }: typeof import("@nexus/config/lib/source-aliases.cjs") =
-  createRequire(__filename)("@nexus/config/lib/source-aliases.cjs");
+const { anchoredAliasEntries }: typeof import("@nexusgpt/config/lib/source-aliases.cjs") =
+  createRequire(__filename)("@nexusgpt/config/lib/source-aliases.cjs");
 
 export default defineConfig({
   resolve: {
@@ -88,7 +88,7 @@ export default defineConfig({
     // carries the mechanism; `test/unit/event-loop-stall-guard-is-installed.test.ts`
     // proves this line put it in the worker.
     //
-    // debt: the agent-nexus mirror strips `@nexus/types-testing`, so a `vitest run` there
+    // debt: the agent-nexus mirror strips `@nexusgpt/types-testing`, so a `vitest run` there
     //       fails at setup rather than running unguarded. Nothing there runs vitest today —
     //       its workflows are e2e shell flows, the sweep and releases.
     //       Upgrade trigger: the mirror starts running this suite.

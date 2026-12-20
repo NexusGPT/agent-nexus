@@ -4,8 +4,8 @@ import { defineConfig } from "vitest/config";
 
 import { WORKSPACE_SOURCE_ALIASES } from "./vitest.aliases";
 
-const { anchoredAliasEntries }: typeof import("@nexus/config/lib/source-aliases.cjs") =
-  createRequire(__filename)("@nexus/config/lib/source-aliases.cjs");
+const { anchoredAliasEntries }: typeof import("@nexusgpt/config/lib/source-aliases.cjs") =
+  createRequire(__filename)("@nexusgpt/config/lib/source-aliases.cjs");
 
 export default defineConfig({
   resolve: {

@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { stripComments } from "@nexus/config/lib/strip-comments.mjs";
+import { stripComments } from "@nexusgpt/config/lib/strip-comments.mjs";
 import { describe, expect, it } from "vitest";
 
 import { declaredEntryPoints, publishedBundleNames } from "./entry-roster.conformance";
@@ -68,7 +68,7 @@ function sourceFiles(dir = SRC_DIR): string[] {
  * generated Prisma enums a shallow one does. A matcher allowing ONE segment
  * reads every deeper import as compliant, which is a gate whose stated rule is
  * broader than what it enforces. The closing quote is what keeps
- * `@nexus/types-testing` out: that is a different package — the dev-only test
+ * `@nexusgpt/types-testing` out: that is a different package — the dev-only test
  * harness, which depends on `zod` alone and never on this package, and which
  * this package declares as a devDependency of its own — so after `types` the
  * next character must be `/` or the quote, never `-`.

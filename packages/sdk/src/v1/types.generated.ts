@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1234 aliases; 19 hold a part whose inferred type is not derivable from
+// 1248 aliases; 19 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -10896,6 +10896,512 @@ export type VibeRegisterAppAsToolBody = {
 
 /** `VibeRegisterAppAsTool` — response `data`. */
 export type VibeRegisterAppAsToolResponse = SkillsGetExternalToolResponse;
+
+/** `VibeListApps` — query parameters. */
+export type VibeListAppsParams = {
+  archived?: "include" | "exclude" | "only" | undefined;
+};
+
+/** `VibeListApps` — response `data`. */
+export type VibeListAppsResponse = {
+  apps: {
+    id: string;
+    organizationId: string;
+    name: string;
+    displayName: string | null;
+    description: string | null;
+    requireApprovals: boolean;
+    sessionAffinity: boolean;
+    shipGateMode: "OFF" | "WARN" | "ENFORCE" | string;
+    requireVerification: boolean;
+    deployBranch: string;
+    resourceQuotas: {
+      cpuMhz: number;
+      memoryMiB: number;
+      maxInstances: number;
+    };
+    buildComputeSize: "MEDIUM" | "LARGE" | string;
+    healthCheckConfig: {
+      path: string;
+      port: number | null;
+      initialDelaySeconds: number;
+      timeoutSeconds: number;
+      intervalSeconds: number;
+      healthyThreshold: number;
+      unhealthyThreshold: number;
+      smokeRoutes?: {
+        name: string;
+        path: string;
+        expectStatus: number;
+        auth: "none" | "edge_token" | string;
+        assert: {
+          kind: "json_path_absent";
+          path: string;
+        } | {
+          kind: "json_path_present";
+          path: string;
+        } | {
+          kind: "json_path_equals";
+          path: string;
+          value: string | number | boolean | null;
+        } | {
+          kind: string;
+          [key: string]: unknown;
+        } | null;
+      }[] | undefined;
+      smokeFailureThreshold?: number | undefined;
+    };
+    publicUrl: string | null;
+    linkedToolId: string | null;
+    visibility: "PRIVATE" | "PUBLIC" | string;
+    edgeReachability: "ROUTED" | "UNROUTED" | "UNAVAILABLE" | "NO_SUCH_APP" | "UNKNOWN" | string | null;
+    edgeReachabilityAt: string | null;
+    edgeReachabilityDetail: string | null;
+    icon?: {
+      url: string;
+      source: "UPLOAD" | "FAVICON" | string;
+    } | null | undefined;
+    archivedAt?: string | null | undefined;
+    createdByUserId: string | null;
+    createdAt: string;
+    updatedAt: string;
+    latestDeployment: {
+      id: string;
+      versionNumber: number;
+      status: "BUILDING" | "AWAITING_APPROVAL" | "DEPLOYING" | "HEALTHY" | "FAILED" | "ROLLED_BACK" | "SUPERSEDED" | "DISPLACED" | "CANCELLED" | "RETIRED" | "ARCHIVED";
+      triggerSha: string;
+      triggerSource?: "GIT_PUSH" | "CLI" | "CONSOLE" | string | undefined;
+      detectedPort?: number | null | undefined;
+      errorReason: string | null;
+      reasonCode: "BUILD_DISPATCH_FAILED" | "BUILD_TIMED_OUT" | "BUILD_PLACEMENT_TIMED_OUT" | "BUILD_LEASE_EXPIRED" | "BUILD_NODE_LOST" | "BUILD_LOST_BY_EXECUTOR" | "BUILD_EXECUTOR_FAULT" | "BUILD_EXECUTOR_QUEUE_TIMED_OUT" | "BUILD_EXECUTOR_TIMED_OUT" | "BUILD_EXECUTOR_STOPPED" | "BUILD_EXECUTOR_FAILED" | "IMAGE_PUSH_DENIED" | "LEGACY_DOCKER_BUILDER" | "GIT_CREDENTIAL_REFUSED" | "GIT_REPOSITORY_NOT_FOUND" | "GIT_HOST_REFUSED_COMMIT" | "GIT_HOST_UNREACHABLE" | "SUBMODULE_FETCH_FAILED" | "SUBMODULE_FETCH_TIMED_OUT" | "GIT_LFS_UNAVAILABLE" | "COMMIT_NOT_IN_REPOSITORY" | "COMMIT_AMBIGUOUS" | "NPM_PACKAGE_NOT_FOUND" | "BUILD_HEAP_OUT_OF_MEMORY" | "BUILD_STEP_OOM_KILLED" | "BUILD_STEP_FAILED" | "IMAGE_TAG_UNREADABLE" | "BUILD_RUNNER_FAILED" | "SUBMODULE_PRIVATE_ADDRESS" | "SUBMODULE_URL_NOT_FETCHABLE" | "SUBMODULE_HOST_UNRESOLVED" | "GIT_LFS_FOREIGN_SERVER" | "GIT_HOST_ADDRESS_REFUSED" | "BUILDER_GIT_TOO_OLD" | "BASE_IMAGE_REGISTRY_REFUSED" | "BASE_IMAGE_NOT_FOUND" | "BASE_IMAGE_CACHE_UNAVAILABLE" | "DEPLOY_DISPATCH_FAILED" | "DEPLOY_EDGE_AUTH_TOKEN_MISSING" | "DEPLOY_TIMED_OUT" | "DEPLOY_FAILED_TO_START" | "DEPLOY_HEALTH_CHECK_FAILED" | "DEPLOY_CRASH_LOOPED_DURING_ROLLOUT" | "DEPLOY_CRASH_LOOPED_WHILE_SERVING_RESTORED" | "DEPLOY_CRASH_LOOPED_WHILE_SERVING_APP_DOWN" | "DEPLOY_SMOKE_FAILED_RESTORED" | "DEPLOY_SMOKE_FAILED_APP_DOWN" | "IMAGE_PULL_AUTH_FAILED" | "IMAGE_PULL_AUTH_FAILED_APP_DOWN" | "COST_SAFETY_ROLLBACK" | null;
+      createdAt: string;
+      screenshot: {
+        url: string;
+        versionNumber: number;
+        capturedAt: string;
+      } | null;
+    } | null;
+    servingDeployment: {
+      id: string;
+      versionNumber: number;
+      status: "BUILDING" | "AWAITING_APPROVAL" | "DEPLOYING" | "HEALTHY" | "FAILED" | "ROLLED_BACK" | "SUPERSEDED" | "DISPLACED" | "CANCELLED" | "RETIRED" | "ARCHIVED";
+      triggerSha: string;
+      triggerSource?: "GIT_PUSH" | "CLI" | "CONSOLE" | string | undefined;
+      detectedPort?: number | null | undefined;
+      errorReason: string | null;
+      reasonCode: "BUILD_DISPATCH_FAILED" | "BUILD_TIMED_OUT" | "BUILD_PLACEMENT_TIMED_OUT" | "BUILD_LEASE_EXPIRED" | "BUILD_NODE_LOST" | "BUILD_LOST_BY_EXECUTOR" | "BUILD_EXECUTOR_FAULT" | "BUILD_EXECUTOR_QUEUE_TIMED_OUT" | "BUILD_EXECUTOR_TIMED_OUT" | "BUILD_EXECUTOR_STOPPED" | "BUILD_EXECUTOR_FAILED" | "IMAGE_PUSH_DENIED" | "LEGACY_DOCKER_BUILDER" | "GIT_CREDENTIAL_REFUSED" | "GIT_REPOSITORY_NOT_FOUND" | "GIT_HOST_REFUSED_COMMIT" | "GIT_HOST_UNREACHABLE" | "SUBMODULE_FETCH_FAILED" | "SUBMODULE_FETCH_TIMED_OUT" | "GIT_LFS_UNAVAILABLE" | "COMMIT_NOT_IN_REPOSITORY" | "COMMIT_AMBIGUOUS" | "NPM_PACKAGE_NOT_FOUND" | "BUILD_HEAP_OUT_OF_MEMORY" | "BUILD_STEP_OOM_KILLED" | "BUILD_STEP_FAILED" | "IMAGE_TAG_UNREADABLE" | "BUILD_RUNNER_FAILED" | "SUBMODULE_PRIVATE_ADDRESS" | "SUBMODULE_URL_NOT_FETCHABLE" | "SUBMODULE_HOST_UNRESOLVED" | "GIT_LFS_FOREIGN_SERVER" | "GIT_HOST_ADDRESS_REFUSED" | "BUILDER_GIT_TOO_OLD" | "BASE_IMAGE_REGISTRY_REFUSED" | "BASE_IMAGE_NOT_FOUND" | "BASE_IMAGE_CACHE_UNAVAILABLE" | "DEPLOY_DISPATCH_FAILED" | "DEPLOY_EDGE_AUTH_TOKEN_MISSING" | "DEPLOY_TIMED_OUT" | "DEPLOY_FAILED_TO_START" | "DEPLOY_HEALTH_CHECK_FAILED" | "DEPLOY_CRASH_LOOPED_DURING_ROLLOUT" | "DEPLOY_CRASH_LOOPED_WHILE_SERVING_RESTORED" | "DEPLOY_CRASH_LOOPED_WHILE_SERVING_APP_DOWN" | "DEPLOY_SMOKE_FAILED_RESTORED" | "DEPLOY_SMOKE_FAILED_APP_DOWN" | "IMAGE_PULL_AUTH_FAILED" | "IMAGE_PULL_AUTH_FAILED_APP_DOWN" | "COST_SAFETY_ROLLBACK" | null;
+      createdAt: string;
+      screenshot: {
+        url: string;
+        versionNumber: number;
+        capturedAt: string;
+      } | null;
+    } | null;
+    deployability: "DEPLOYABLE" | "NO_SOURCE_ATTACHED" | "SOURCE_NOT_READY" | string;
+    gitProject: {
+      id: string;
+      name: string;
+      status: "PENDING" | "READY" | "FAILED" | "ARCHIVED";
+    } | null;
+    createdBy?: {
+      id: string;
+      firstName: string | null;
+      lastName: string | null;
+    } | null | undefined;
+    deploymentHistory?: {
+      recent: {
+        versionNumber: number;
+        status: "BUILDING" | "AWAITING_APPROVAL" | "DEPLOYING" | "HEALTHY" | "FAILED" | "ROLLED_BACK" | "SUPERSEDED" | "DISPLACED" | "CANCELLED" | "RETIRED" | "ARCHIVED";
+      }[];
+      total: number;
+      succeeded: number;
+      failed: number;
+      inFlight: number;
+    } | null | undefined;
+    archivedBy?: {
+      id: string;
+      firstName: string | null;
+      lastName: string | null;
+    } | null | undefined;
+    parkedDeployment?: {
+      id: string;
+      versionNumber: number;
+      status: "BUILDING" | "AWAITING_APPROVAL" | "DEPLOYING" | "HEALTHY" | "FAILED" | "ROLLED_BACK" | "SUPERSEDED" | "DISPLACED" | "CANCELLED" | "RETIRED" | "ARCHIVED";
+      triggerSha: string;
+      triggerSource?: "GIT_PUSH" | "CLI" | "CONSOLE" | string | undefined;
+      detectedPort?: number | null | undefined;
+      errorReason: string | null;
+      reasonCode: "BUILD_DISPATCH_FAILED" | "BUILD_TIMED_OUT" | "BUILD_PLACEMENT_TIMED_OUT" | "BUILD_LEASE_EXPIRED" | "BUILD_NODE_LOST" | "BUILD_LOST_BY_EXECUTOR" | "BUILD_EXECUTOR_FAULT" | "BUILD_EXECUTOR_QUEUE_TIMED_OUT" | "BUILD_EXECUTOR_TIMED_OUT" | "BUILD_EXECUTOR_STOPPED" | "BUILD_EXECUTOR_FAILED" | "IMAGE_PUSH_DENIED" | "LEGACY_DOCKER_BUILDER" | "GIT_CREDENTIAL_REFUSED" | "GIT_REPOSITORY_NOT_FOUND" | "GIT_HOST_REFUSED_COMMIT" | "GIT_HOST_UNREACHABLE" | "SUBMODULE_FETCH_FAILED" | "SUBMODULE_FETCH_TIMED_OUT" | "GIT_LFS_UNAVAILABLE" | "COMMIT_NOT_IN_REPOSITORY" | "COMMIT_AMBIGUOUS" | "NPM_PACKAGE_NOT_FOUND" | "BUILD_HEAP_OUT_OF_MEMORY" | "BUILD_STEP_OOM_KILLED" | "BUILD_STEP_FAILED" | "IMAGE_TAG_UNREADABLE" | "BUILD_RUNNER_FAILED" | "SUBMODULE_PRIVATE_ADDRESS" | "SUBMODULE_URL_NOT_FETCHABLE" | "SUBMODULE_HOST_UNRESOLVED" | "GIT_LFS_FOREIGN_SERVER" | "GIT_HOST_ADDRESS_REFUSED" | "BUILDER_GIT_TOO_OLD" | "BASE_IMAGE_REGISTRY_REFUSED" | "BASE_IMAGE_NOT_FOUND" | "BASE_IMAGE_CACHE_UNAVAILABLE" | "DEPLOY_DISPATCH_FAILED" | "DEPLOY_EDGE_AUTH_TOKEN_MISSING" | "DEPLOY_TIMED_OUT" | "DEPLOY_FAILED_TO_START" | "DEPLOY_HEALTH_CHECK_FAILED" | "DEPLOY_CRASH_LOOPED_DURING_ROLLOUT" | "DEPLOY_CRASH_LOOPED_WHILE_SERVING_RESTORED" | "DEPLOY_CRASH_LOOPED_WHILE_SERVING_APP_DOWN" | "DEPLOY_SMOKE_FAILED_RESTORED" | "DEPLOY_SMOKE_FAILED_APP_DOWN" | "IMAGE_PULL_AUTH_FAILED" | "IMAGE_PULL_AUTH_FAILED_APP_DOWN" | "COST_SAFETY_ROLLBACK" | null;
+      createdAt: string;
+      screenshot: {
+        url: string;
+        versionNumber: number;
+        capturedAt: string;
+      } | null;
+    } | null | undefined;
+  }[];
+};
+
+/** `VibeGetApp` — path parameters. */
+export type VibeGetAppPathVars = {
+  appId: string;
+};
+
+/** `VibeGetApp` — response `data`. */
+export type VibeGetAppResponse = {
+  app: {
+    id: string;
+    organizationId: string;
+    name: string;
+    displayName: string | null;
+    description: string | null;
+    requireApprovals: boolean;
+    sessionAffinity: boolean;
+    shipGateMode: "OFF" | "WARN" | "ENFORCE" | string;
+    requireVerification: boolean;
+    deployBranch: string;
+    resourceQuotas: {
+      cpuMhz: number;
+      memoryMiB: number;
+      maxInstances: number;
+    };
+    buildComputeSize: "MEDIUM" | "LARGE" | string;
+    healthCheckConfig: {
+      path: string;
+      port: number | null;
+      initialDelaySeconds: number;
+      timeoutSeconds: number;
+      intervalSeconds: number;
+      healthyThreshold: number;
+      unhealthyThreshold: number;
+      smokeRoutes?: {
+        name: string;
+        path: string;
+        expectStatus: number;
+        auth: "none" | "edge_token" | string;
+        assert: {
+          kind: "json_path_absent";
+          path: string;
+        } | {
+          kind: "json_path_present";
+          path: string;
+        } | {
+          kind: "json_path_equals";
+          path: string;
+          value: string | number | boolean | null;
+        } | {
+          kind: string;
+          [key: string]: unknown;
+        } | null;
+      }[] | undefined;
+      smokeFailureThreshold?: number | undefined;
+    };
+    publicUrl: string | null;
+    linkedToolId: string | null;
+    visibility: "PRIVATE" | "PUBLIC" | string;
+    edgeReachability: "ROUTED" | "UNROUTED" | "UNAVAILABLE" | "NO_SUCH_APP" | "UNKNOWN" | string | null;
+    edgeReachabilityAt: string | null;
+    edgeReachabilityDetail: string | null;
+    icon?: {
+      url: string;
+      source: "UPLOAD" | "FAVICON" | string;
+    } | null | undefined;
+    archivedAt?: string | null | undefined;
+    createdByUserId: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+  deployability: "DEPLOYABLE" | "NO_SOURCE_ATTACHED" | "SOURCE_NOT_READY" | string;
+  gitProject: {
+    id: string;
+    name: string;
+    status: "PENDING" | "READY" | "FAILED" | "ARCHIVED";
+  } | null;
+  archivedBy?: {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+  } | null | undefined;
+  parkedDeployment?: {
+    id: string;
+    versionNumber: number;
+    status: "BUILDING" | "AWAITING_APPROVAL" | "DEPLOYING" | "HEALTHY" | "FAILED" | "ROLLED_BACK" | "SUPERSEDED" | "DISPLACED" | "CANCELLED" | "RETIRED" | "ARCHIVED";
+    triggerSha: string;
+    triggerSource?: "GIT_PUSH" | "CLI" | "CONSOLE" | string | undefined;
+    detectedPort?: number | null | undefined;
+    errorReason: string | null;
+    reasonCode: "BUILD_DISPATCH_FAILED" | "BUILD_TIMED_OUT" | "BUILD_PLACEMENT_TIMED_OUT" | "BUILD_LEASE_EXPIRED" | "BUILD_NODE_LOST" | "BUILD_LOST_BY_EXECUTOR" | "BUILD_EXECUTOR_FAULT" | "BUILD_EXECUTOR_QUEUE_TIMED_OUT" | "BUILD_EXECUTOR_TIMED_OUT" | "BUILD_EXECUTOR_STOPPED" | "BUILD_EXECUTOR_FAILED" | "IMAGE_PUSH_DENIED" | "LEGACY_DOCKER_BUILDER" | "GIT_CREDENTIAL_REFUSED" | "GIT_REPOSITORY_NOT_FOUND" | "GIT_HOST_REFUSED_COMMIT" | "GIT_HOST_UNREACHABLE" | "SUBMODULE_FETCH_FAILED" | "SUBMODULE_FETCH_TIMED_OUT" | "GIT_LFS_UNAVAILABLE" | "COMMIT_NOT_IN_REPOSITORY" | "COMMIT_AMBIGUOUS" | "NPM_PACKAGE_NOT_FOUND" | "BUILD_HEAP_OUT_OF_MEMORY" | "BUILD_STEP_OOM_KILLED" | "BUILD_STEP_FAILED" | "IMAGE_TAG_UNREADABLE" | "BUILD_RUNNER_FAILED" | "SUBMODULE_PRIVATE_ADDRESS" | "SUBMODULE_URL_NOT_FETCHABLE" | "SUBMODULE_HOST_UNRESOLVED" | "GIT_LFS_FOREIGN_SERVER" | "GIT_HOST_ADDRESS_REFUSED" | "BUILDER_GIT_TOO_OLD" | "BASE_IMAGE_REGISTRY_REFUSED" | "BASE_IMAGE_NOT_FOUND" | "BASE_IMAGE_CACHE_UNAVAILABLE" | "DEPLOY_DISPATCH_FAILED" | "DEPLOY_EDGE_AUTH_TOKEN_MISSING" | "DEPLOY_TIMED_OUT" | "DEPLOY_FAILED_TO_START" | "DEPLOY_HEALTH_CHECK_FAILED" | "DEPLOY_CRASH_LOOPED_DURING_ROLLOUT" | "DEPLOY_CRASH_LOOPED_WHILE_SERVING_RESTORED" | "DEPLOY_CRASH_LOOPED_WHILE_SERVING_APP_DOWN" | "DEPLOY_SMOKE_FAILED_RESTORED" | "DEPLOY_SMOKE_FAILED_APP_DOWN" | "IMAGE_PULL_AUTH_FAILED" | "IMAGE_PULL_AUTH_FAILED_APP_DOWN" | "COST_SAFETY_ROLLBACK" | null;
+    createdAt: string;
+    screenshot: {
+      url: string;
+      versionNumber: number;
+      capturedAt: string;
+    } | null;
+  } | null | undefined;
+};
+
+/** `VibeQuoteAppSize` — path parameters. */
+export type VibeQuoteAppSizePathVars = VibeGetAppPathVars;
+
+/** `VibeQuoteAppSize` — query parameters.
+ *
+ * Narrower than the contract's inference at `$.cpuMhz` (z.coerce.number() — zod infers its input as unknown): the type it parses to.
+ *
+ * Narrower than the contract's inference at `$.memoryMiB` (z.coerce.number() — zod infers its input as unknown): the type it parses to.
+ *
+ * Narrower than the contract's inference at `$.maxInstances` (z.coerce.number() — zod infers its input as unknown): the type it parses to.
+ */
+export type VibeQuoteAppSizeParams = {
+  cpuMhz?: number | undefined;
+  memoryMiB?: number | undefined;
+  maxInstances?: number | undefined;
+};
+
+/** `VibeQuoteAppSize` — response `data`. */
+export type VibeQuoteAppSizeResponse = {
+  minutesPerMonth: number;
+  current: {
+    resourceQuotas: {
+      cpuMhz: number;
+      memoryMiB: number;
+      maxInstances: number;
+    };
+    monthly: {
+      currency: "USD" | "EUR" | "GBP" | string;
+      amountTenThousandths: number;
+    };
+    lines: {
+      usageType: "VIBE_COMPUTE_MIN" | "VIBE_BUILD_MIN" | "VIBE_EGRESS_MB" | "VIBE_BACKUP_MIN" | "VIBE_MEMORY_GIB_MIN" | "VIBE_VCPU_MIN" | string;
+      quantity: number;
+      amount: {
+        currency: "USD" | "EUR" | "GBP" | string;
+        amountTenThousandths: number;
+      };
+    }[];
+  };
+  proposed: {
+    resourceQuotas: {
+      cpuMhz: number;
+      memoryMiB: number;
+      maxInstances: number;
+    };
+    monthly: {
+      currency: "USD" | "EUR" | "GBP" | string;
+      amountTenThousandths: number;
+    };
+    lines: {
+      usageType: "VIBE_COMPUTE_MIN" | "VIBE_BUILD_MIN" | "VIBE_EGRESS_MB" | "VIBE_BACKUP_MIN" | "VIBE_MEMORY_GIB_MIN" | "VIBE_VCPU_MIN" | string;
+      quantity: number;
+      amount: {
+        currency: "USD" | "EUR" | "GBP" | string;
+        amountTenThousandths: number;
+      };
+    }[];
+  };
+  monthlyChange: {
+    currency: "USD" | "EUR" | "GBP" | string;
+    amountTenThousandths: number;
+  };
+  raisesMonthlyEstimate: boolean;
+  spendCeiling: {
+    monthly: {
+      currency: "USD" | "EUR" | "GBP" | string;
+      amountTenThousandths: number;
+    };
+    forecastWithChange: {
+      currency: "USD" | "EUR" | "GBP" | string;
+      amountTenThousandths: number;
+    };
+    headroom: {
+      currency: "USD" | "EUR" | "GBP" | string;
+      amountTenThousandths: number;
+    };
+    withinCeiling: boolean;
+  } | null;
+};
+
+/** `VibeResizeApp` — path parameters. */
+export type VibeResizeAppPathVars = VibeGetAppPathVars;
+
+/** `VibeResizeApp` — request body. */
+export type VibeResizeAppBody = {
+  resourceQuotas: {
+    cpuMhz: number;
+    memoryMiB: number;
+    maxInstances: number;
+  };
+  confirmPrice?: boolean | undefined;
+};
+
+/** `VibeResizeApp` — response `data`. */
+export type VibeResizeAppResponse = {
+  status: "updated";
+  app: {
+    id: string;
+    organizationId: string;
+    name: string;
+    displayName: string | null;
+    description: string | null;
+    requireApprovals: boolean;
+    sessionAffinity: boolean;
+    shipGateMode: "OFF" | "WARN" | "ENFORCE" | string;
+    requireVerification: boolean;
+    deployBranch: string;
+    resourceQuotas: {
+      cpuMhz: number;
+      memoryMiB: number;
+      maxInstances: number;
+    };
+    buildComputeSize: "MEDIUM" | "LARGE" | string;
+    healthCheckConfig: {
+      path: string;
+      port: number | null;
+      initialDelaySeconds: number;
+      timeoutSeconds: number;
+      intervalSeconds: number;
+      healthyThreshold: number;
+      unhealthyThreshold: number;
+      smokeRoutes?: {
+        name: string;
+        path: string;
+        expectStatus: number;
+        auth: "none" | "edge_token" | string;
+        assert: {
+          kind: "json_path_absent";
+          path: string;
+        } | {
+          kind: "json_path_present";
+          path: string;
+        } | {
+          kind: "json_path_equals";
+          path: string;
+          value: string | number | boolean | null;
+        } | {
+          kind: string;
+          [key: string]: unknown;
+        } | null;
+      }[] | undefined;
+      smokeFailureThreshold?: number | undefined;
+    };
+    publicUrl: string | null;
+    linkedToolId: string | null;
+    visibility: "PRIVATE" | "PUBLIC" | string;
+    edgeReachability: "ROUTED" | "UNROUTED" | "UNAVAILABLE" | "NO_SUCH_APP" | "UNKNOWN" | string | null;
+    edgeReachabilityAt: string | null;
+    edgeReachabilityDetail: string | null;
+    icon?: {
+      url: string;
+      source: "UPLOAD" | "FAVICON" | string;
+    } | null | undefined;
+    archivedAt?: string | null | undefined;
+    createdByUserId: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+} | {
+  status: "price_confirmation_required";
+  quote: {
+    minutesPerMonth: number;
+    current: {
+      resourceQuotas: {
+        cpuMhz: number;
+        memoryMiB: number;
+        maxInstances: number;
+      };
+      monthly: {
+        currency: "USD" | "EUR" | "GBP" | string;
+        amountTenThousandths: number;
+      };
+      lines: {
+        usageType: "VIBE_COMPUTE_MIN" | "VIBE_BUILD_MIN" | "VIBE_EGRESS_MB" | "VIBE_BACKUP_MIN" | "VIBE_MEMORY_GIB_MIN" | "VIBE_VCPU_MIN" | string;
+        quantity: number;
+        amount: {
+          currency: "USD" | "EUR" | "GBP" | string;
+          amountTenThousandths: number;
+        };
+      }[];
+    };
+    proposed: {
+      resourceQuotas: {
+        cpuMhz: number;
+        memoryMiB: number;
+        maxInstances: number;
+      };
+      monthly: {
+        currency: "USD" | "EUR" | "GBP" | string;
+        amountTenThousandths: number;
+      };
+      lines: {
+        usageType: "VIBE_COMPUTE_MIN" | "VIBE_BUILD_MIN" | "VIBE_EGRESS_MB" | "VIBE_BACKUP_MIN" | "VIBE_MEMORY_GIB_MIN" | "VIBE_VCPU_MIN" | string;
+        quantity: number;
+        amount: {
+          currency: "USD" | "EUR" | "GBP" | string;
+          amountTenThousandths: number;
+        };
+      }[];
+    };
+    monthlyChange: {
+      currency: "USD" | "EUR" | "GBP" | string;
+      amountTenThousandths: number;
+    };
+    raisesMonthlyEstimate: boolean;
+    spendCeiling: {
+      monthly: {
+        currency: "USD" | "EUR" | "GBP" | string;
+        amountTenThousandths: number;
+      };
+      forecastWithChange: {
+        currency: "USD" | "EUR" | "GBP" | string;
+        amountTenThousandths: number;
+      };
+      headroom: {
+        currency: "USD" | "EUR" | "GBP" | string;
+        amountTenThousandths: number;
+      };
+      withinCeiling: boolean;
+    } | null;
+  };
+  message: string;
+} | {
+  status: string;
+  [key: string]: unknown;
+};
+
+/** `VibeGetSpendCeiling` — response `data`. */
+export type VibeGetSpendCeilingResponse = {
+  monthly: {
+    currency: "USD" | "EUR" | "GBP" | string;
+    amountTenThousandths: number;
+  } | null;
+  reached: boolean;
+  month: {
+    billingPeriod: string;
+    actual: {
+      currency: "USD" | "EUR" | "GBP" | string;
+      amountTenThousandths: number;
+    };
+    forecast: {
+      currency: "USD" | "EUR" | "GBP" | string;
+      amountTenThousandths: number;
+    };
+  };
+};
+
+/** `VibeSetSpendCeiling` — request body. */
+export type VibeSetSpendCeilingBody = {
+  monthly: {
+    currency: "USD" | "EUR" | "GBP";
+    amountTenThousandths: number;
+  };
+};
+
+/** `VibeSetSpendCeiling` — response `data`. */
+export type VibeSetSpendCeilingResponse = VibeGetSpendCeilingResponse;
+
+/** `VibeClearSpendCeiling` — response `data`. */
+export type VibeClearSpendCeilingResponse = {
+  cleared: boolean;
+};
 
 /** `VoiceList` — query parameters.
  *

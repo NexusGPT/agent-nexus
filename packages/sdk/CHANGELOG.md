@@ -1,5 +1,37 @@
 # @agent-nexus/sdk
 
+## 6.10.3
+### Patch Changes
+
+- a14c450: `documents.uploadFile` now delegates to the generated `client.v1.documents.documentUploadFile`. Its signature is unchanged: `description` and `metadata` stay positional and map onto the generated `fields`, with `metadata` sent as JSON text. The multipart request is unchanged, and an empty description or metadata is still left out.
+
+## 6.10.2
+### Patch Changes
+
+- 2815894: `AvatarSettings` is a type alias, so the documented `client.deployments.update(id, { settings: { avatarSettings } })` call compiles against the JSON-typed `settings`. Its fields are unchanged.
+- 679ed01: Nineteen methods move onto the generated `client.v1`:
+  
+  - `analytics.getOverview`, `analytics.listFeedback`, `analytics.queryStructured`
+  - `agents.tools.create`, `agents.tools.update`
+  - `htmlMessageTemplates.create`, `htmlMessageTemplates.update`
+  - `deployments.create`, `deployments.update`
+  - `evaluations.addDatasetRow`
+  - `roles.update`, `roles.listAccessRequests`, `roles.listCreationRequests`, `roles.listDeletionRequests`
+  - `agents.uploadProfilePicture`, `agents.generateProfilePicture`
+  - `tracks.readRollups`, `workflowExecutions.diagnose`, `workflows.listPlatformListenerEvents`
+  
+  Their types narrow to what the server already validates:
+  
+  - `timePeriod` on `getOverview`, `listFeedback` and `exportCsv` becomes `AnalyticsTimePeriod` (`"last_7_days" | "last_30_days" | "last_90_days" | "last_12_months"`). The old doc example `"7d"` was always refused.
+  - `queryStructured`'s `view` and `period` become the server's closed sets.
+  - A tool's `agentInputSchema` becomes an object (or `null` on update), and its `config` is typed as `AgentToolConfigInput`, with each parameter a `ToolParameterSetup`. `config` is required on create, as the server already required.
+  - A template's body `inputSchema` becomes a record of `HtmlMessageTemplateInputField`.
+  - A deployment's `settings` becomes a record of `JsonValue`. `create` and `update` gain the connection fields the server already accepts: `phoneNumberId`, `oauthConnectionId`, `apiKeyConnectionId`, and `whatsappSenderId` on create.
+  - An evaluation dataset row's `input` and `expectedOutput` become text or an object, and `metadata` an object.
+  - `UpdateRoleBody` becomes a type alias so it fits the contract's open body.
+  
+  Every value these types now refuse was already a 400 from the server.
+
 ## 6.10.1
 ### Patch Changes
 

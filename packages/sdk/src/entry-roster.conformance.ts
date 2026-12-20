@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { stripComments } from "@nexus/config/lib/strip-comments.mjs";
+import { stripComments } from "@nexusgpt/config/lib/strip-comments.mjs";
 
 /**
  * The entry roster `tsup.config.ts` declares, read off that config itself.

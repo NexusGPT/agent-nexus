@@ -7,12 +7,12 @@ import type { JsonShapeId } from "./json-shape-help";
  * reaches. `commands/json-shape.scan.ts` holds the derivation and what it refuses to answer;
  * `json-shape-help.ts` holds the sentence each shape renders into `--help`.
  *
- * 488 of 1143 leaves are answered here. The
+ * 488 of 1153 leaves are answered here. The
  * rest carry NO shape line, which is the honest output rather than a gap:
  *
- *    540  no-registration
+ *    547  no-registration
  *      0  ambiguous
- *     90  writes-its-own-json
+ *     93  writes-its-own-json
  *      6  no-printer
  *     19  branches
  *

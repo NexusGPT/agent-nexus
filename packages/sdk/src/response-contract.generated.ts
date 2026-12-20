@@ -10,8 +10,8 @@
 // o object, a array, 0 null. An EMPTY string is the projection declining to
 // make a claim, and matches every value.
 //
-// 537 routes: 511 with a checkable shape, 13 publishing no
-// response schema, 13 whose payload has no key set to check.
+// 544 routes: 517 with a checkable shape, 13 publishing no
+// response schema, 14 whose payload has no key set to check.
 
 import type { RouteShapeManifest } from "./response-contract";
 
@@ -68,6 +68,7 @@ export const V1_RESPONSE_CONTRACT: RouteShapeManifest = {
   "DELETE /tracks/:trackId/memory/:key": {name:"TrackDeleteMemoryEntry",method:"DELETE",path:"/tracks/:trackId/memory/:key",payload:{kind:"object",fields:{"deleted":"b","trackMemoryBytes":"n"},required:["deleted","trackMemoryBytes"]}},
   "DELETE /user-groups/:userGroupId": {name:"UserGroupsDelete",method:"DELETE",path:"/user-groups/:userGroupId",payload:{kind:"object",fields:{"deleted":"b","revokedPermissionCount":"n"},required:["deleted","revokedPermissionCount"]}},
   "DELETE /vault/secrets/:provider": {name:"VaultSecretDelete",method:"DELETE",path:"/vault/secrets/:provider",payload:{kind:"object",fields:{"deleted":"b","provider":"s"},required:["deleted","provider"]}},
+  "DELETE /vibe/spend-ceiling": {name:"VibeClearSpendCeiling",method:"DELETE",path:"/vibe/spend-ceiling",payload:{kind:"object",fields:{"cleared":"b"},required:["cleared"]}},
   "DELETE /webhook-endpoints/:endpointId": {name:"WebhookEndpointDelete",method:"DELETE",path:"/webhook-endpoints/:endpointId",payload:{kind:"object",fields:{"deleted":"b","id":"s"},required:["deleted","id"]}},
   "DELETE /workflows/:workflowId": {name:"WorkflowDelete",method:"DELETE",path:"/workflows/:workflowId",payload:{kind:"object",fields:{"archivedAt":"s","id":"s","status":"s"},required:["archivedAt","id","status"]}},
   "DELETE /workflows/:workflowId/edges/:edgeId": {name:"WorkflowEdgeDelete",method:"DELETE",path:"/workflows/:workflowId/edges/:edgeId",payload:{kind:"undeclared",why:"noResponse"}},
@@ -266,6 +267,10 @@ export const V1_RESPONSE_CONTRACT: RouteShapeManifest = {
   "GET /user-groups": {name:"UserGroupsList",method:"GET",path:"/user-groups",payload:{kind:"object",fields:{"userGroups":"a"},required:["userGroups"]}},
   "GET /vault/providers": {name:"VaultProviderList",method:"GET",path:"/vault/providers",payload:{kind:"object",fields:{"providers":"a"},required:["providers"]}},
   "GET /vault/secrets": {name:"VaultSecretList",method:"GET",path:"/vault/secrets",payload:{kind:"object",fields:{"secrets":"a"},required:["secrets"]}},
+  "GET /vibe/apps": {name:"VibeListApps",method:"GET",path:"/vibe/apps",payload:{kind:"object",fields:{"apps":"a"},required:["apps"]}},
+  "GET /vibe/apps/:appId": {name:"VibeGetApp",method:"GET",path:"/vibe/apps/:appId",payload:{kind:"object",fields:{"app":"o","archivedBy":"0o","deployability":"s","gitProject":"0o","parkedDeployment":"0o"},required:["app","deployability","gitProject"]}},
+  "GET /vibe/apps/:appId/quote": {name:"VibeQuoteAppSize",method:"GET",path:"/vibe/apps/:appId/quote",payload:{kind:"object",fields:{"current":"o","minutesPerMonth":"n","monthlyChange":"o","proposed":"o","raisesMonthlyEstimate":"b","spendCeiling":"0o"},required:["current","minutesPerMonth","monthlyChange","proposed","raisesMonthlyEstimate","spendCeiling"]}},
+  "GET /vibe/spend-ceiling": {name:"VibeGetSpendCeiling",method:"GET",path:"/vibe/spend-ceiling",payload:{kind:"object",fields:{"month":"o","monthly":"0o","reached":"b"},required:["month","monthly","reached"]}},
   "GET /voices": {name:"VoiceList",method:"GET",path:"/voices",payload:{kind:"object",fields:{"hasMore":"b","limit":"n","model":"s","page":"n","provider":"s","source":"s","total":"n","voices":"a"},required:["hasMore","limit","model","page","provider","source","total","voices"]}},
   "GET /webhook-endpoints": {name:"WebhookEndpointList",method:"GET",path:"/webhook-endpoints",payload:{kind:"object",fields:{"items":"a","nextCursor":"0s"},required:["items","nextCursor"]}},
   "GET /webhook-endpoints/:endpointId": {name:"WebhookEndpointGet",method:"GET",path:"/webhook-endpoints/:endpointId",payload:{kind:"object",fields:{"createdAt":"s","eventTypes":"0a","externalId":"0s","failingSince":"0s","id":"s","lastStatusChange":"0o","status":"s","url":"s"},required:["createdAt","eventTypes","externalId","failingSince","id","lastStatusChange","status","url"]}},
@@ -552,5 +557,7 @@ export const V1_RESPONSE_CONTRACT: RouteShapeManifest = {
   "PUT /tracks/:trackId/memory": {name:"TrackPutMemoryEntry",method:"PUT",path:"/tracks/:trackId/memory",payload:{kind:"object",fields:{"entry":"o","trackMemoryBytes":"n"},required:["entry","trackMemoryBytes"]}},
   "PUT /user-groups/:userGroupId": {name:"UserGroupsUpdate",method:"PUT",path:"/user-groups/:userGroupId",payload:{kind:"object",fields:{"userGroup":"o"},required:["userGroup"]}},
   "PUT /vault/secrets/:provider": {name:"VaultSecretPut",method:"PUT",path:"/vault/secrets/:provider",payload:{kind:"object",fields:{"category":"s","createdAt":"s","label":"0s","provider":"s","source":"s","updatedAt":"s"},required:["category","createdAt","label","provider","source","updatedAt"]}},
+  "PUT /vibe/apps/:appId/size": {name:"VibeResizeApp",method:"PUT",path:"/vibe/apps/:appId/size",payload:{kind:"opaque",why:"a union at the top level has no single key set"}},
+  "PUT /vibe/spend-ceiling": {name:"VibeSetSpendCeiling",method:"PUT",path:"/vibe/spend-ceiling",payload:{kind:"object",fields:{"month":"o","monthly":"0o","reached":"b"},required:["month","monthly","reached"]}},
   "PUT /workflows/:workflowId/trigger": {name:"WorkflowNodeReplaceTrigger",method:"PUT",path:"/workflows/:workflowId/trigger",payload:{kind:"object",fields:{"node":"o","reconnectedEdges":"a"},required:["node","reconnectedEdges"]}}
 };

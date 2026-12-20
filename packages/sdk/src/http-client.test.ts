@@ -1,4 +1,4 @@
-import { defined } from "@nexus/types-testing/defined";
+import { defined } from "@nexusgpt/types-testing/defined";
 import { describe, expect, it, vi } from "vitest";
 
 import {

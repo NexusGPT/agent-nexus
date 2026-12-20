@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { eachOrRefuse } from "@nexus/types-testing/each-or-refuse";
+import { eachOrRefuse } from "@nexusgpt/types-testing/each-or-refuse";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -432,7 +432,13 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "VersionPublish",
   "VersionRestore",
   "VersionUpdate",
+  "VibeClearSpendCeiling",
+  "VibeGetApp",
+  "VibeGetSpendCeiling",
+  "VibeListApps",
+  "VibeQuoteAppSize",
   "VibeRegisterAppAsTool",
+  "VibeSetSpendCeiling",
   "WorkflowBuilderGetNodeTypeSchema",
   "WorkflowBuilderListNodeTypes",
   "WorkflowBuilderListPlatformListenerEvents",

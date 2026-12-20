@@ -1,4 +1,4 @@
-import { stripComments } from "@nexus/config/lib/strip-comments.mjs";
+import { stripComments } from "@nexusgpt/config/lib/strip-comments.mjs";
 
 /**
  * Remove `//` and block comments from TypeScript source, leaving string,

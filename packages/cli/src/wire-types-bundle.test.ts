@@ -47,7 +47,7 @@ function sourceFiles(dir = SRC_DIR): string[] {
  * generated Prisma enums a shallow one does. A matcher allowing ONE segment
  * reads every deeper import as compliant, which is a gate whose stated rule is
  * broader than what it enforces. The closing quote is what keeps
- * `@nexus/types-testing` out: that is a different package — the dev-only test
+ * `@nexusgpt/types-testing` out: that is a different package — the dev-only test
  * harness, which depends on `zod` alone and never on this package — so after
  * `types` the next character must be `/` or the quote, never `-`.
  *

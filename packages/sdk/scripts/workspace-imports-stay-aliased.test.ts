@@ -16,9 +16,9 @@
  * each dependency's `exports`, so a dependency that declares NO `exports` map
  * contributes no rows to it and every specifier into that package is absent by
  * construction — while node resolves a SUBPATH into such a package to the literal
- * file path, which is source unless the written path says `dist/`. `@nexus/config`
+ * file path, which is source unless the written path says `dist/`. `@nexusgpt/config`
  * is exactly that: no `exports`, no `main`, helpers that ship as source. So
- * `@nexus/config/lib/strip-comments.mjs` already resolves to the file this gate
+ * `@nexusgpt/config/lib/strip-comments.mjs` already resolves to the file this gate
  * wants, and demanding a row for it is a remedy nobody can write — the derivation
  * has no `exports` entry to give a source target to.
  *
@@ -39,7 +39,7 @@
  * derived table: a specifier naming a file that is not on disk resolves nowhere and
  * is reported here, where a table lookup is silent about it.
  *
- * The classification itself is `@nexus/config/lib/unaliased-resolution.cjs`, shared
+ * The classification itself is `@nexusgpt/config/lib/unaliased-resolution.cjs`, shared
  * with the CLI's and the frontend's twins of this gate so the three cannot disagree
  * about what counts as a build read. The SCAN below stays this package's own.
  *
@@ -75,8 +75,8 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-import { eachOrRefuse } from "@nexus/types-testing/each-or-refuse";
-import { moduleLoadsIn } from "@nexus/types-testing/module-loads";
+import { eachOrRefuse } from "@nexusgpt/types-testing/each-or-refuse";
+import { moduleLoadsIn } from "@nexusgpt/types-testing/module-loads";
 import { describe, expect, it } from "vitest";
 
 import { WORKSPACE_SOURCE_ALIASES } from "../vitest.aliases";
@@ -88,17 +88,16 @@ const PKG = path.resolve(__dirname, "..");
  * spelling of the directory a workspace build writes, shared with the derivation
  * behind `vitest.aliases.ts` so the two cannot disagree about what "built" means.
  */
-const WORKSPACE_SOURCES: typeof import("@nexus/config/lib/workspace-sources.cjs") = createRequire(
-  __filename
-)("@nexus/config/lib/workspace-sources.cjs");
+const WORKSPACE_SOURCES: typeof import("@nexusgpt/config/lib/workspace-sources.cjs") =
+  createRequire(__filename)("@nexusgpt/config/lib/workspace-sources.cjs");
 
 /**
  * The shared classifier: where a specifier lands with no alias applied, asked of
  * node's own resolver. REQUIRED at run time for the same reason as the line above.
  */
-const RESOLUTION: typeof import("@nexus/config/lib/unaliased-resolution.cjs") = createRequire(
+const RESOLUTION: typeof import("@nexusgpt/config/lib/unaliased-resolution.cjs") = createRequire(
   __filename
-)("@nexus/config/lib/unaliased-resolution.cjs");
+)("@nexusgpt/config/lib/unaliased-resolution.cjs");
 
 /** Read off the function rather than imported, so the two cannot drift. */
 type UnaliasedResolution = ReturnType<typeof RESOLUTION.unaliasedResolution>;

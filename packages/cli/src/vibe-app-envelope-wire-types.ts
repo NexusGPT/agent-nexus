@@ -49,12 +49,12 @@ export interface ListVibeAppsResponse {
 }
 
 /**
- * Just the app — `UpdateVibeAppResponseSchema` exactly, and the base that
- * CREATE and GET each extend in their own direction.
+ * Just the app — the base that CREATE and GET each extend in their own
+ * direction, and what the visibility and deployment-watch reads take off GET.
+ * The update answer is its own union in `vibe-app-update-wire-types.ts`.
  *
- * Neither of those extensions carries `deployability`: create has no project
- * yet, and update does not resolve one. Typing them as the richer get-response
- * below would be a lie the CLI could then print as `undefined`.
+ * Create carries no `deployability`: it has no project yet. Typing it as the
+ * richer get-response below would be a lie the CLI could then print as `undefined`.
  */
 export interface SingleVibeAppResponse {
   app: VibeAppDto;

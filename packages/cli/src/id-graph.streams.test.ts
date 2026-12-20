@@ -52,7 +52,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { includesInCode } from "@nexus/config/lib/strip-comments.mjs";
+import { includesInCode } from "@nexusgpt/config/lib/strip-comments.mjs";
 import { describe, expect, it } from "vitest";
 
 import { splitLeafOutput } from "./id-graph.streams";

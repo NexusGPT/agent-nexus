@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
  * this package's test run, overrides resolution before the `exports` map is
  * consulted, and changes nothing about what is published.
  *
- * DERIVED, NOT LISTED. `sourceAliasesFor` (`@nexus/config/lib/source-aliases.cjs`) reads
+ * DERIVED, NOT LISTED. `sourceAliasesFor` (`@nexusgpt/config/lib/source-aliases.cjs`) reads
  * the table off every `workspace:` dependency's `exports` — `@agent-nexus/sdk`,
  * `@nexus/types` and `@nexus/vibe-app-vendoring` — through the derivation the backend's
  * jest resolver aliases from, so a new subpath is aliased the moment it is exported.
@@ -38,16 +38,15 @@ import { fileURLToPath } from "node:url";
  * WHY THIS SITS AT THE PACKAGE ROOT, NOT IN `src/`. The mirror gate
  * (`packages/config/lib/mirror-manifests.mjs`, `classifyStrippedImports`) audits every non-test file
  * under `src/` that `published-inputs.json` does not list inert, and this module imports
- * `@nexus/config`, a devDependency the public mirror strips. Here it is outside the bundle's
+ * `@nexusgpt/config`, a devDependency the public mirror strips. Here it is outside the bundle's
  * tree and outside that gate's walk, as `packages/sdk/vitest.aliases.ts` is. `package.json`'s `files` ships `dist` only, and
  * tsup's entry graph starts at `src/index.ts` and never reaches it.
  *
  * Values are ABSOLUTE paths; `vitest.config.ts`'s `path.resolve(__dirname, source)`
  * leaves them as they are.
  */
-const { sourceAliasesFor }: typeof import("@nexus/config/lib/source-aliases.cjs") = createRequire(
-  import.meta.url
-)("@nexus/config/lib/source-aliases.cjs");
+const { sourceAliasesFor }: typeof import("@nexusgpt/config/lib/source-aliases.cjs") =
+  createRequire(import.meta.url)("@nexusgpt/config/lib/source-aliases.cjs");
 
 export const WORKSPACE_SOURCE_ALIASES: Readonly<Record<string, string>> = sourceAliasesFor(
   path.dirname(fileURLToPath(import.meta.url))

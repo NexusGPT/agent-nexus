@@ -1,4 +1,4 @@
-import { deadlineOf, failureOf } from "@nexus/types-testing/settle-outcome";
+import { deadlineOf, failureOf } from "@nexusgpt/types-testing/settle-outcome";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { handleError } from "../../../errors";

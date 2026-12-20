@@ -1,4 +1,4 @@
-import "@nexus/config/lib/public-api-v1-reads-source.cjs";
+import "@nexusgpt/config/lib/public-api-v1-reads-source.cjs";
 
 import {
   JSON_TYPE_CODES,

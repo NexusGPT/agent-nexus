@@ -1,4 +1,3 @@
-import { appendFilePart } from "../multipart";
 import type { PageResponse } from "../types/common";
 import type {
   AddWebsiteDocumentBody,
@@ -29,8 +28,6 @@ import { BaseResource } from "./base-resource";
  * Accessed via `client.documents`.
  */
 export class DocumentsResource extends BaseResource {
-  // `uploadFile` stays hand-written: it takes `description` and `metadata` as
-  // positional arguments, where the generated method takes one `fields` object.
   private readonly v1 = new V1Documents(this.http);
 
   /**
@@ -76,15 +73,19 @@ export class DocumentsResource extends BaseResource {
     description?: string,
     metadata?: DocumentMetadataInput
   ): Promise<DocumentInfo> {
-    const formData = new FormData();
-    appendFilePart(formData, "file", file, fileName);
-    if (description) {
-      formData.append("description", description);
-    }
-    if (metadata && Object.keys(metadata).length > 0) {
-      formData.append("metadata", JSON.stringify(metadata));
-    }
-    return this.http.request<DocumentInfo>("POST", "/documents/file", { body: formData });
+    // The contract takes `metadata` as JSON TEXT inside the multipart form, so the
+    // object is serialised here. An empty description or metadata is not sent,
+    // which is what the route reads as "none".
+    return this.v1.documentUploadFile(
+      file,
+      {
+        ...(description ? { description } : {}),
+        ...(metadata && Object.keys(metadata).length > 0
+          ? { metadata: JSON.stringify(metadata) }
+          : {})
+      },
+      fileName
+    );
   }
 
   /**

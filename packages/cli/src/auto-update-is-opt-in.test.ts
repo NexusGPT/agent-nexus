@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { matchesInCode } from "@nexus/config/lib/strip-comments.mjs";
+import { matchesInCode } from "@nexusgpt/config/lib/strip-comments.mjs";
 import { Command } from "commander";
 import { describe, expect, it } from "vitest";
 

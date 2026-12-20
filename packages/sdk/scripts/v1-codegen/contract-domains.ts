@@ -1,4 +1,4 @@
-import "@nexus/config/lib/public-api-v1-reads-source.cjs";
+import "@nexusgpt/config/lib/public-api-v1-reads-source.cjs";
 
 import { V1_CONTRACT_DOMAINS, ZPublicApiV1 } from "@nexus/types/public-api-v1";
 

@@ -30,7 +30,7 @@ const SANDBOX = vi.hoisted(() => {
   return dir;
 });
 
-import { eachOrRefuse } from "@nexus/types-testing/each-or-refuse";
+import { eachOrRefuse } from "@nexusgpt/types-testing/each-or-refuse";
 
 import { DASHBOARD_ROUTES, dashboardPathMatches } from "./dashboard-routes.conformance";
 import { DASHBOARD_PATHS, type DashboardResource, dashboardUrlFor } from "./dashboard-url";

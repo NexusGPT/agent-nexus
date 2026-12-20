@@ -1,4 +1,4 @@
-import { deadlineOf, settled } from "@nexus/types-testing/settle-outcome";
+import { deadlineOf, settled } from "@nexusgpt/types-testing/settle-outcome";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setJsonMode } from "../output";

@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { deadlineOf } from "@nexus/types-testing/settle-outcome";
+import { deadlineOf } from "@nexusgpt/types-testing/settle-outcome";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setJsonMode } from "../../output";

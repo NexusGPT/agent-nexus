@@ -3,10 +3,10 @@
  * through, and the `#` predicate it restates.
  *
  * The predicate is restated rather than imported because the public mirror
- * ships every `packages/cli/src/` file and strips `@nexus/types-testing`. A spec is not
+ * ships every `packages/cli/src/` file and strips `@nexusgpt/types-testing`. A spec is not
  * shipped, so it may import the shared predicate, and it holds the copy EQUAL
  * to it so the two cannot drift. The reader itself is restated for the same reason: the
- * workflow readers in `@nexus/types-testing` carry their own `shellCode`, and the last block
+ * workflow readers in `@nexusgpt/types-testing` carry their own `shellCode`, and the last block
  * holds this copy EQUAL to it over every script in this package.
  *
  * Every `shellCode` arm that blanks a carrier is paired with a control the same
@@ -16,11 +16,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { isHashCommentLine } from "@nexus/types-testing/hash-comments";
+import { isHashCommentLine } from "@nexusgpt/types-testing/hash-comments";
 import {
   atStatement as sharedAtStatement,
   shellCode as sharedShellCode
-} from "@nexus/types-testing/shell-code";
+} from "@nexusgpt/types-testing/shell-code";
 import { describe, expect, it } from "vitest";
 
 import { isShellCommentLine, shellCode } from "./shell-code.testkit";
@@ -202,7 +202,7 @@ describe("a statement pin reads shellCode, so no carrier that starts a line sati
 describe("the testkit's reader is the shared one", () => {
   const scripts = readdirSync(SCRIPTS).filter((name) => name.endsWith(".sh"));
 
-  it("projects every script in this package exactly as `@nexus/types-testing/shell-code` does", () => {
+  it("projects every script in this package exactly as `@nexusgpt/types-testing/shell-code` does", () => {
     // The floor: an emptied directory would make the loop below vacuous.
     expect(scripts.length).toBeGreaterThan(1);
     for (const script of scripts) {

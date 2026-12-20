@@ -12,13 +12,13 @@ import type { SurfaceLeaf } from "./cli-surface.model";
  *
  * ── THE TREE TODAY ──────────────────────────────────────────────────────────
  *
- * 1309 command nodes; 1143 invocable leaves; 57 top-level commands — 57 visible, 0 hidden.
+ * 1320 command nodes; 1153 invocable leaves; 57 top-level commands — 57 visible, 0 hidden.
  * Leaves with no root-program binding: none.
  *
- *   tier         1075 STABLE, 68 UNSTABLE
- *   disposition  28 never-execute, 1048 registration-only, 62 safe, 5 safe-with-fixture
- *   --yes        125 destructive — 125 confirmable
- *   --json       488 answered, 655 abstain
+ *   tier         1082 STABLE, 71 UNSTABLE
+ *   disposition  28 never-execute, 1058 registration-only, 62 safe, 5 safe-with-fixture
+ *   --yes        126 destructive — 126 confirmable
+ *   --json       488 answered, 665 abstain
  *
  * ── THE TIER IS ABOUT THE PATH AND THE REQUIRED POSITIONALS ─────────────────
  *
@@ -175,8 +175,11 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "apps reprovision-repo", tier: "UNSTABLE", module: "apps.ts", disposition: "registration-only", args: ["<appId>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "1edbb67deaa8" },
   { path: "apps rollback", tier: "UNSTABLE", module: "apps.ts", disposition: "registration-only", args: ["<appId>"], flags: ["--to-version <n>", "--to <sha>", "--skip-verification", "--confirm-overage", "--watch"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "e9a2f5c3647b" },
   { path: "apps rotate-edge-token", tier: "UNSTABLE", module: "apps.ts", disposition: "registration-only", args: ["<appId>"], flags: ["--yes"], aliases: [], hidden: false, confirm: "confirmable", json: "(abstains)", shape: "34066257f565" },
+  { path: "apps spend-ceiling clear", tier: "UNSTABLE", module: "apps.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "c239a694ba96" },
+  { path: "apps spend-ceiling get", tier: "UNSTABLE", module: "apps.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "616a5cdbe946" },
+  { path: "apps spend-ceiling set", tier: "UNSTABLE", module: "apps.ts", disposition: "registration-only", args: ["<amount>"], flags: ["--currency <code>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "4fc4a93e4d96" },
   { path: "apps starter", tier: "UNSTABLE", module: "apps.ts", disposition: "registration-only", args: ["<dir>"], flags: ["--starter-version <version>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "e3ecdd83dd5c" },
-  { path: "apps update", tier: "UNSTABLE", module: "apps.ts", disposition: "registration-only", args: ["<appId>"], flags: ["--display-name <text>", "--deploy-branch <branch>", "--description <text>", "--require-approvals <bool>", "--ship-gate <mode>", "--require-verification <bool>", "--resource-quotas <json>", "--build-size <size>", "--health-check <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "f478851f2b01" },
+  { path: "apps update", tier: "UNSTABLE", module: "apps.ts", disposition: "registration-only", args: ["<appId>"], flags: ["--display-name <text>", "--deploy-branch <branch>", "--description <text>", "--require-approvals <bool>", "--session-affinity <bool>", "--ship-gate <mode>", "--require-verification <bool>", "--resource-quotas <json>", "--build-size <size>", "--health-check <json>", "--confirm-price"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "36125bf55a28" },
   { path: "apps vendor-package", tier: "UNSTABLE", module: "apps.ts", disposition: "registration-only", args: ["[package]"], flags: ["--dir <dir>", "--package-version <version>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "50ea3be27486" },
   { path: "apps visibility", tier: "UNSTABLE", module: "apps.ts", disposition: "registration-only", args: ["<appId>", "<mode>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "64732e5a68af" },
   { path: "asset delete", tier: "STABLE", module: "asset.ts", disposition: "registration-only", args: ["<id>"], flags: ["--yes", "--print-contract"], aliases: [], hidden: false, confirm: "confirmable", json: "success", shape: "db44892a7773" },
@@ -1064,7 +1067,14 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "v1 vault secret-delete", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<provider>"], flags: ["--yes"], aliases: [], hidden: false, confirm: "confirmable", json: "(abstains)", shape: "2e9ccbda6c2c" },
   { path: "v1 vault secret-list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "fde8839ac230" },
   { path: "v1 vault secret-put", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<provider>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "7f4970402ef6" },
+  { path: "v1 vibe clear-spend-ceiling", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["--yes"], aliases: [], hidden: false, confirm: "confirmable", json: "(abstains)", shape: "fb112e7990db" },
+  { path: "v1 vibe get-app", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<app-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "7aadfe33a171" },
+  { path: "v1 vibe get-spend-ceiling", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "0202e61dad7e" },
+  { path: "v1 vibe list-apps", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["--archived <value> {include|exclude|only}"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "c625f5e34e84" },
+  { path: "v1 vibe quote-app-size", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<app-id>"], flags: ["--cpu-mhz <number>", "--memory-mi-b <number>", "--max-instances <number>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "09b764fba6f6" },
   { path: "v1 vibe register-app-as-tool", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<app-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "d58cb0c155d7" },
+  { path: "v1 vibe resize-app", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<app-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "154f1f862e8e" },
+  { path: "v1 vibe set-spend-ceiling", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "9ab64e7d0cc3" },
   { path: "v1 voices list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--provider <value> {openai|gemini|gpt-live}", "!--model <value>", "--search <value>", "--language <value>", "--page <number>", "--limit <number>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "9df1d1491fe3" },
   { path: "v1 voices preview", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>", "--output <file>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "297a7e34c55f" },
   { path: "v1 webhook-endpoints create", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "3cbe21011bb9" },

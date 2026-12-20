@@ -1,4 +1,4 @@
-import "@nexus/config/lib/public-api-v1-reads-source.cjs";
+import "@nexusgpt/config/lib/public-api-v1-reads-source.cjs";
 
 import { ZPublicApiV1 } from "@nexus/types/public-api-v1";
 import { z } from "zod";
@@ -34,7 +34,7 @@ import { z } from "zod";
  * re-runs this generator read the same stale copy and called the artifact current.
  * Measured: with `INSTAGRAM` removed from the built copy only, that check passed.
  * The workspace manifest gives the entry a `source` condition, the package scripts run `tsx
- * --conditions=source`, and the first import (`@nexus/config/lib/public-api-v1-reads-source.cjs`)
+ * --conditions=source`, and the first import (`@nexusgpt/config/lib/public-api-v1-reads-source.cjs`)
  * refuses a run that does not land on the source, before the contract loads. A published manifest carries no `source`
  * condition, so where this package is installed the installed version is the contract.
  *

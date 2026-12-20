@@ -30,7 +30,7 @@
  * that would clean up after exactly this, and no such job had ever been written;
  * prose is measured not to fire. A test does.
  */
-import { stripHashComments } from "@nexus/types-testing/hash-comments";
+import { stripHashComments } from "@nexusgpt/types-testing/hash-comments";
 import * as fs from "fs";
 import * as path from "path";
 import { describe, expect, it } from "vitest";

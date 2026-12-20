@@ -1,0 +1,177 @@
+import { Command } from "commander";
+import { describe, expect, it, vi } from "vitest";
+
+import { installArgumentRefusalReporting } from "../errors";
+import { installJsonTerminalContract } from "../json-terminal-contract";
+import { setJsonMode } from "../output";
+import type { UpdateVibeAppResponse, VibeAppDto } from "../vibe-wire-types";
+import { buildAppUpdateRerun } from "./apps/_shared/build-app-update-rerun";
+import { formatVibeMoney } from "./apps/_shared/format-vibe-money";
+
+/**
+ * `apps update` and the price a bigger size asks. Every arm reads the REQUESTS
+ * sent, the exit status or the rendered text — never a helper's return alone.
+ * One arm per `it`, so a mutant that reaches two arms scores both.
+ */
+
+const APP_ID = "11111111-2222-4333-8444-555555555555";
+const QUOTAS = '{"cpuMhz":4000,"memoryMiB":16384,"maxInstances":1}';
+
+const APP: VibeAppDto = {
+  id: APP_ID,
+  organizationId: "22222222-2222-4222-8222-222222222222",
+  name: "greeter",
+  displayName: null,
+  description: null,
+  requireApprovals: false,
+  requireVerification: false,
+  shipGateMode: "OFF",
+  deployBranch: "main",
+  resourceQuotas: { cpuMhz: 4000, memoryMiB: 16384, maxInstances: 1 },
+  buildComputeSize: "LARGE",
+  healthCheckConfig: {},
+  publicUrl: null,
+  visibility: "PRIVATE",
+  edgeReachability: null,
+  edgeReachabilityAt: null,
+  edgeReachabilityDetail: null,
+  createdByUserId: null,
+  createdAt: "2026-12-19T10:00:00.000Z",
+  updatedAt: "2026-12-19T10:00:00.000Z"
+};
+
+const usd = (amountTenThousandths: number) => ({ currency: "USD", amountTenThousandths });
+const size = (memoryMiB: number, monthly: number) => ({
+  resourceQuotas: { cpuMhz: 4000, memoryMiB, maxInstances: 1 },
+  monthly: usd(monthly),
+  lines: []
+});
+
+const QUESTION_QUOTE = {
+  minutesPerMonth: 43_800,
+  current: size(512, 120_000),
+  proposed: size(16_384, 1_020_000),
+  monthlyChange: usd(900_000),
+  raisesMonthlyEstimate: true,
+  spendCeiling: null
+};
+const QUESTION: UpdateVibeAppResponse = {
+  status: "price_confirmation_required",
+  quote: QUESTION_QUOTE,
+  message: "This size raises the app's monthly estimate."
+};
+const UPDATED: UpdateVibeAppResponse = { status: "updated", app: APP };
+
+const tenantRequest = vi.hoisted(() => vi.fn());
+vi.mock("../util/tenant-http", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../util/tenant-http")>();
+  return { ...actual, tenantRequest };
+});
+// Nobody to ask: the arm a script and CI run through.
+vi.mock("../util/confirm", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../util/confirm")>();
+  return { ...actual, canAsk: () => false };
+});
+
+const { registerAppsCommands } = await import("./apps");
+
+function serveInOrder(...responses: unknown[]): void {
+  tenantRequest.mockReset();
+  for (const response of responses) tenantRequest.mockResolvedValueOnce(response);
+}
+
+function sentBodies(): unknown[] {
+  return tenantRequest.mock.calls.map((call) => (call[1] as { body?: unknown }).body);
+}
+
+/** What the last `drive` wrote to stderr, one entry per `console.error` call. */
+let stderrLines: string[] = [];
+
+/** Drive the real command tree; returns the exit status the run left. */
+async function drive(argv: readonly string[]): Promise<number | undefined> {
+  const realLog = console.log;
+  const realError = console.error;
+  stderrLines = [];
+  console.log = (): void => {};
+  console.error = (...args: unknown[]): void => {
+    stderrLines.push(args.map(String).join(" "));
+  };
+  const previous = process.exitCode;
+  process.exitCode = undefined;
+  try {
+    const program = new Command();
+    program.name("nexus").option("--json", "Output as JSON").option("--api-key <key>", "key");
+    registerAppsCommands(program);
+    installArgumentRefusalReporting(program, { onSuccessfulExit: "throw" });
+    installJsonTerminalContract(program);
+    await program.parseAsync(["node", "nexus", ...argv, "--api-key", "nxs_stub"]);
+    return typeof process.exitCode === "number" ? process.exitCode : undefined;
+  } finally {
+    console.log = realLog;
+    console.error = realError;
+    setJsonMode(false);
+    process.exitCode = previous;
+  }
+}
+
+describe("apps update — a bigger size asks for its price", () => {
+  // Red if `--confirm-price` is not declared or `buildAppUpdateBody` drops it.
+  it("sends confirmPrice: true when --confirm-price is passed", async () => {
+    serveInOrder(UPDATED);
+    await drive(["apps", "update", APP_ID, "--resource-quotas", QUOTAS, "--confirm-price"]);
+    expect(sentBodies()).toEqual([{ resourceQuotas: JSON.parse(QUOTAS), confirmPrice: true }]);
+  });
+
+  // Red if the price question is read as success (exit 0) with nobody to ask.
+  it("exits non-zero when the price is asked and nobody can answer", async () => {
+    serveInOrder(QUESTION);
+    const status = await drive(["apps", "update", APP_ID, "--resource-quotas", QUOTAS]);
+    expect(status).not.toBe(0);
+    expect(status).toBeDefined();
+  });
+
+  // Red if the flow re-sends confirmed without anybody having said yes.
+  it("never re-sends confirmed on its own", async () => {
+    serveInOrder(QUESTION, UPDATED);
+    await drive(["apps", "update", APP_ID, "--resource-quotas", QUOTAS]);
+    expect(sentBodies()).toEqual([{ resourceQuotas: JSON.parse(QUOTAS) }]);
+  });
+
+  // Red if an absent `spendCeiling` is read as present: a backend older than the
+  // ceiling omits the field, and `.monthly` off undefined throws mid-question. The
+  // throw would still exit non-zero through the command's error handler, so the arm
+  // reads the price lines, which only the price question prints.
+  it("prints the price for a backend that sends no spendCeiling at all", async () => {
+    const quote: Record<string, unknown> = { ...QUESTION_QUOTE };
+    delete quote.spendCeiling;
+    serveInOrder({ ...QUESTION, quote });
+    await drive(["apps", "update", APP_ID, "--resource-quotas", QUOTAS]);
+    expect(stderrLines.join("\n")).toContain("Change:");
+  });
+
+  // Red if the answer's status is ignored and `.app` is read off any answer.
+  it("exits clean on an updated answer", async () => {
+    serveInOrder(UPDATED);
+    const status = await drive(["apps", "update", APP_ID, "--display-name", "Portal"]);
+    expect(status ?? 0).toBe(0);
+  });
+});
+
+describe("the re-run hint repeats the change as typed", () => {
+  // Red if a value is not shell-quoted: the JSON object would not survive a paste.
+  it("quotes every value and appends --confirm-price", () => {
+    expect(buildAppUpdateRerun(APP_ID, { resourceQuotas: QUOTAS, displayName: "it's" })).toBe(
+      `nexus apps update ${APP_ID} --display-name 'it'\\''s' --resource-quotas '${QUOTAS}' --confirm-price`
+    );
+  });
+});
+
+describe("formatVibeMoney", () => {
+  it("prints ten-thousandths as two decimals", () => {
+    expect(formatVibeMoney(usd(1_023_400))).toBe("USD 102.34");
+  });
+
+  it("keeps the sign of a change that costs less", () => {
+    expect(formatVibeMoney(usd(-125_000))).toBe("USD -12.50");
+  });
+});

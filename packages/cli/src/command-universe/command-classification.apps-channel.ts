@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 73 leaves, `apps approvals decide` … `channel whatsapp-template test-send`. */
+/** 76 leaves, `apps approvals decide` … `channel whatsapp-template test-send`. */
 export const APPS_TO_CHANNEL: Readonly<Record<string, CommandDisposition>> = {
   // ── apps ───────────────────────────────────────────────────────────────────
   "apps approvals decide": "registration-only",
@@ -64,6 +64,12 @@ export const APPS_TO_CHANNEL: Readonly<Record<string, CommandDisposition>> = {
   "apps reprovision-repo": "registration-only",
   "apps rollback": "registration-only",
   "apps rotate-edge-token": "registration-only",
+  "apps spend-ceiling clear": "registration-only",
+  // A read with no arguments, and still not `safe`: the route is behind the
+  // org-admin guard, so a sweep key without that role reads 403, which is the
+  // key's answer and not the command's.
+  "apps spend-ceiling get": "registration-only",
+  "apps spend-ceiling set": "registration-only",
   "apps starter": "registration-only",
   "apps update": "registration-only",
   // Writes into the app directory on disk, so it is not a read whatever its

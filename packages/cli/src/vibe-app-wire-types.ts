@@ -74,6 +74,11 @@ export interface VibeAppDto {
   description: string | null;
   requireApprovals: boolean;
   /**
+   * Whether each browser is pinned to one copy (a sticky cookie). Optional: a
+   * backend one release behind this binary omits the key, which means off.
+   */
+  sessionAffinity?: boolean;
+  /**
    * `shipGateMode === "ENFORCE"`, projected by the server for clients that
    * predate the mode. LOSSY BY CONSTRUCTION: `WARN` projects to `false`, so this
    * field cannot tell a warning app from an ungated one. Read `shipGateMode`.

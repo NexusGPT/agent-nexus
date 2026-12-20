@@ -24,7 +24,7 @@ import { fileURLToPath } from "node:url";
  * all of them. The alias is local to this package's test run and changes nothing
  * that is built or published.
  *
- * DERIVED, NOT LISTED. `sourceAliasesFor` (`@nexus/config/lib/source-aliases.cjs`) reads
+ * DERIVED, NOT LISTED. `sourceAliasesFor` (`@nexusgpt/config/lib/source-aliases.cjs`) reads
  * the table off each `workspace:` dependency's `exports`, through the derivation the
  * backend's jest resolver aliases from, so a new `@nexus/types` subpath is aliased here the
  * moment it is exported. `scripts/workspace-imports-stay-aliased.test.ts` asserts every
@@ -41,15 +41,14 @@ import { fileURLToPath } from "node:url";
  * import it.
  *
  * The public mirror (`NexusGPT/agent-nexus`) copies this whole directory and strips
- * devDependencies, `@nexus/config` among them, so no suite runs there and this module is
+ * devDependencies, `@nexusgpt/config` among them, so no suite runs there and this module is
  * never loaded.
  *
  * Values are ABSOLUTE paths; `vitest.config.ts`'s `path.resolve(__dirname, source)` leaves
  * them as they are.
  */
-const { sourceAliasesFor }: typeof import("@nexus/config/lib/source-aliases.cjs") = createRequire(
-  import.meta.url
-)("@nexus/config/lib/source-aliases.cjs");
+const { sourceAliasesFor }: typeof import("@nexusgpt/config/lib/source-aliases.cjs") =
+  createRequire(import.meta.url)("@nexusgpt/config/lib/source-aliases.cjs");
 
 export const WORKSPACE_SOURCE_ALIASES: Readonly<Record<string, string>> = sourceAliasesFor(
   path.dirname(fileURLToPath(import.meta.url))

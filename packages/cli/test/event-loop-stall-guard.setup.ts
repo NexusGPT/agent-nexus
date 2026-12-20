@@ -1,7 +1,7 @@
 import {
   installStallGuard,
   STALL_GUARD_INSTALLED
-} from "@nexus/types-testing/event-loop-stall-guard";
+} from "@nexusgpt/types-testing/event-loop-stall-guard";
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
 
 // Binds the guard to THIS runner's hooks, in every worker `vitest.config.ts` starts, and

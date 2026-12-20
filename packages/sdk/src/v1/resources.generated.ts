@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 537 routes across 66 contract files,
+// One method per Public API v1 route, 544 routes across 66 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -3417,6 +3417,55 @@ export class V1Vibe extends V1Resource {
   async vibeRegisterAppAsTool(appId: string, body: T.VibeRegisterAppAsToolBody): Promise<T.VibeRegisterAppAsToolResponse> {
     return this.http.request<T.VibeRegisterAppAsToolResponse>("POST", `/vibe/apps/${encodeURIComponent(appId)}/register-as-tool`, this.with({ body }));
   }
+
+  /**
+   * `GET /public/v1/vibe/apps` — contract route `VibeListApps`.
+   */
+  async vibeListApps(params?: T.VibeListAppsParams): Promise<T.VibeListAppsResponse> {
+    return this.http.request<T.VibeListAppsResponse>("GET", "/vibe/apps", this.with({ query: toQuery(params) }));
+  }
+
+  /**
+   * `GET /public/v1/vibe/apps/:appId` — contract route `VibeGetApp`.
+   */
+  async vibeGetApp(appId: string): Promise<T.VibeGetAppResponse> {
+    return this.http.request<T.VibeGetAppResponse>("GET", `/vibe/apps/${encodeURIComponent(appId)}`, this.with());
+  }
+
+  /**
+   * `GET /public/v1/vibe/apps/:appId/quote` — contract route `VibeQuoteAppSize`.
+   */
+  async vibeQuoteAppSize(appId: string, params?: T.VibeQuoteAppSizeParams): Promise<T.VibeQuoteAppSizeResponse> {
+    return this.http.request<T.VibeQuoteAppSizeResponse>("GET", `/vibe/apps/${encodeURIComponent(appId)}/quote`, this.with({ query: toQuery(params) }));
+  }
+
+  /**
+   * `PUT /public/v1/vibe/apps/:appId/size` — contract route `VibeResizeApp`.
+   */
+  async vibeResizeApp(appId: string, body: T.VibeResizeAppBody): Promise<T.VibeResizeAppResponse> {
+    return this.http.request<T.VibeResizeAppResponse>("PUT", `/vibe/apps/${encodeURIComponent(appId)}/size`, this.with({ body }));
+  }
+
+  /**
+   * `GET /public/v1/vibe/spend-ceiling` — contract route `VibeGetSpendCeiling`.
+   */
+  async vibeGetSpendCeiling(): Promise<T.VibeGetSpendCeilingResponse> {
+    return this.http.request<T.VibeGetSpendCeilingResponse>("GET", "/vibe/spend-ceiling", this.with());
+  }
+
+  /**
+   * `PUT /public/v1/vibe/spend-ceiling` — contract route `VibeSetSpendCeiling`.
+   */
+  async vibeSetSpendCeiling(body: T.VibeSetSpendCeilingBody): Promise<T.VibeSetSpendCeilingResponse> {
+    return this.http.request<T.VibeSetSpendCeilingResponse>("PUT", "/vibe/spend-ceiling", this.with({ body }));
+  }
+
+  /**
+   * `DELETE /public/v1/vibe/spend-ceiling` — contract route `VibeClearSpendCeiling`.
+   */
+  async vibeClearSpendCeiling(): Promise<T.VibeClearSpendCeilingResponse> {
+    return this.http.request<T.VibeClearSpendCeilingResponse>("DELETE", "/vibe/spend-ceiling", this.with());
+  }
 }
 
 /** Generated from `ZVoices` (`contract/voices.ts`). Mounted at `client.v1.voices`. */
@@ -4126,7 +4175,7 @@ export class V1Api {
   readonly userGroups: V1UserGroups;
   /** 4 route(s) from `contract/vault.ts`. */
   readonly vault: V1Vault;
-  /** 1 route(s) from `contract/vibe.ts`. */
+  /** 8 route(s) from `contract/vibe.ts`. */
   readonly vibe: V1Vibe;
   /** 2 route(s) from `contract/voices.ts`. */
   readonly voices: V1Voices;

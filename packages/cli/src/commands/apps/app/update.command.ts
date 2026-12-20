@@ -1,11 +1,7 @@
 import type { Command } from "commander";
 
-import { handleError } from "../../../errors";
-import { tenantRequest } from "../../../util/tenant-http";
-import { type SingleVibeAppResponse } from "../../../vibe-wire-types";
-import { buildAppUpdateBody } from "../_shared/build-app-update-body";
-import { printVibeApp } from "../_shared/print-vibe-app";
-import { resolveTenantOpts } from "../_shared/resolve-tenant-opts";
+import { booleanFlag } from "../../../util/boolean-flag";
+import { type AppsUpdateOptions, runAppsUpdate } from "./update.handler";
 
 const UPDATE_HELP = `
 Every field is optional; only the flags you pass are changed (the rest are
@@ -18,6 +14,7 @@ Examples:
   $ nexus apps update 11111111-2222-4333-8444-555555555555 --display-name ""
   $ nexus apps update 11111111-2222-4333-8444-555555555555 --deploy-branch release/prod
   $ nexus apps update 11111111-2222-4333-8444-555555555555 --require-approvals true
+  $ nexus apps update 11111111-2222-4333-8444-555555555555 --session-affinity true
   $ nexus apps update 11111111-2222-4333-8444-555555555555 --ship-gate warn
   $ nexus apps update 11111111-2222-4333-8444-555555555555 --build-size medium
   $ nexus apps update 11111111-2222-4333-8444-555555555555 --resource-quotas '{"cpuMhz":1000,"memoryMiB":1024,"maxInstances":5}'
@@ -49,6 +46,12 @@ Notes:
   outgrows it fails with the step that ran out of memory named. It applies to
   the next build; a build already running keeps its size. It bites on the
   CodeBuild build executor only.
+  --resource-quotas THAT RAISES THE MONTHLY ESTIMATE ASKS FIRST. Nothing changes
+  until the new price is confirmed: at a terminal you are shown the month now,
+  at the new size and the difference, and asked y/N. Pass --confirm-price to
+  agree up front (scripts, CI); without a terminal and without it, the command
+  prints the price and exits non-zero having changed nothing. A change that
+  costs the same or less never asks.
 `;
 
 /** `nexus apps update` */
@@ -66,6 +69,11 @@ export function registerAppsUpdateCommand(apps: Command, program: Command): Comm
     )
     .option("--description <text>", "Set the app description.")
     .option("--require-approvals <bool>", "Gate prod deploys behind approval. One of: true, false.")
+    .option(
+      "--session-affinity <bool>",
+      "Pin each browser to one copy of the app (sticky cookie), for an app that keeps per-user state in memory. One of: true, false. Off by default.",
+      booleanFlag
+    )
     .option(
       "--ship-gate <mode>",
       "How hard the ship gate applies. One of: off, warn, enforce. warn checks the artifacts and ships anyway."
@@ -86,41 +94,14 @@ export function registerAppsUpdateCommand(apps: Command, program: Command): Comm
       "--health-check <json>",
       "Full health-check policy object (path/port/timeouts/thresholds). Replaces the whole object."
     )
+    .option(
+      "--confirm-price",
+      "Agree up front to the new monthly price a bigger --resource-quotas would cost. Without it you are asked."
+    )
     .addHelpText("after", UPDATE_HELP)
-    .action(
-      async (
-        appId: string,
-        cmdOpts: {
-          displayName?: string;
-          deployBranch?: string;
-          description?: string;
-          requireApprovals?: string;
-          // Both gate writers, and `requireVerification` was missing here while
-          // `buildAppUpdateBody` read it — harmless only because every field is
-          // optional, so the narrower object still satisfied the wider one and
-          // the flag kept working. A field the action does not declare is a
-          // field the next reader believes is unhandled.
-          shipGate?: string;
-          requireVerification?: string;
-          resourceQuotas?: string;
-          buildSize?: string;
-          healthCheck?: string;
-        }
-      ) => {
-        try {
-          const body = buildAppUpdateBody(cmdOpts);
-          const opts = resolveTenantOpts(program);
-          const data = await tenantRequest<SingleVibeAppResponse>(opts, {
-            method: "PATCH",
-            path: `/api/vibe/apps/${encodeURIComponent(appId)}`,
-            body
-          });
-          printVibeApp(data.app);
-        } catch (err) {
-          process.exitCode = handleError(err);
-        }
-      }
-    );
+    .action(async (appId: string, cmdOpts: AppsUpdateOptions) => {
+      await runAppsUpdate(program, appId, cmdOpts);
+    });
 
   return leaf;
 }

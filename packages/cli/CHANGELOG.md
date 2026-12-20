@@ -1,5 +1,11 @@
 # @agent-nexus/cli
 
+## 3.10.2
+### Patch Changes
+
+- 530fa9d: `--print-contract` lists the boolean query parameters (`includeArchived`, `includeChildExecutions`, `includeTestRuns`, `verbose`) as `boolean`. Before this they showed as `unknown`.
+- 490bb0a: `analytics metrics` builds against the SDK's narrowed `analytics.queryStructured` types. Its `<view>`, `--period`, `--granularity`, `--order` and `-f` operator values are typed from the generated contract enums that already validate them, so the command's behaviour and output are unchanged.
+
 ## 3.10.1
 ### Patch Changes
 

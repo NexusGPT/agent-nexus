@@ -41,14 +41,27 @@ export type Received<S extends { _output: unknown }> = Wire<S["_output"]>;
  * `Partial<Pick<T, "a">> & Omit<T, "a">` is not identical to the flat object it
  * describes, and an assertion built from `Omit` / `Pick` / `Partial` would
  * otherwise fail for a reason that has nothing to do with the contract.
+ *
+ * A BRANDED string becomes `string`. A brand is a type-only key intersected onto
+ * `string` (`z.string().brand()`), so the server sends a plain string and the
+ * brand does not survive JSON. The read side of a lenient enum
+ * (`enumReadSchema`) is `"a" | "b" | UnlistedEnumValue`, which arrives as
+ * `"a" | "b" | string`; carried through, the brand would be walked as an object
+ * and no SDK type could ever equal it. A brand is recognised by having a key
+ * `string` lacks, so a literal, a TS string enum member and `string` itself are
+ * untouched.
  */
 export type Wire<T> = T extends Date
   ? string
-  : T extends (infer U)[]
-    ? Wire<U>[]
-    : T extends object
-      ? { [K in keyof T]: Wire<T[K]> }
-      : T;
+  : T extends string
+    ? [keyof T] extends [keyof string]
+      ? T
+      : string
+    : T extends (infer U)[]
+      ? Wire<U>[]
+      : T extends object
+        ? { [K in keyof T]: Wire<T[K]> }
+        : T;
 
 /**
  * Exact type equality — NOT mutual assignability.

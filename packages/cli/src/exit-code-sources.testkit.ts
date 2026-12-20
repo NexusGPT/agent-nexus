@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { blankCommentsAndLiterals } from "@nexus/config/lib/strip-comments.mjs";
+import { blankCommentsAndLiterals } from "@nexusgpt/config/lib/strip-comments.mjs";
 import type { Command } from "commander";
 
 import { captureHelp } from "./command-universe";

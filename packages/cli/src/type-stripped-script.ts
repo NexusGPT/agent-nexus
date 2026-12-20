@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 /**
  * This package's scripts that a spec runs as a CHILD PROCESS under Node's own
  * type stripping — never through `tsx`. The reasoning and the measurement live in
- * `@nexus/config/lib/resolve-extensionless.hook.mjs`, the resolve hook this loads.
+ * `@nexusgpt/config/lib/resolve-extensionless.hook.mjs`, the resolve hook this loads.
  *
  * This file builds the same argv rather than importing that launcher because
  * `tsconfig.json` compiles `src` with `rootDir: "src"`, so an import of the
@@ -21,7 +21,7 @@ const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** The shared resolve hook, absolute. */
 export const RESOLVE_HOOK = createRequire(import.meta.url).resolve(
-  "@nexus/config/lib/resolve-extensionless.hook.mjs"
+  "@nexusgpt/config/lib/resolve-extensionless.hook.mjs"
 );
 
 /** Every script a spec runs this way, relative to the package root. */

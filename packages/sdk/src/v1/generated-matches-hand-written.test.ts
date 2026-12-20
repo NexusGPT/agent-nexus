@@ -318,7 +318,7 @@ import {
  * | `roles` | 60 reads and writes — `update`, and the three status-filtered request lists, stay hand-written |
  * | `tracks` | 33 reads and writes — `readRollups` stays hand-written |
  * | `workflows` | CRUD, publish, icon upload, webhook secret, and the node, edge, builder, overview, testing and batch routes across seven generated classes |
- * | `documents` | reads, text/website/sheet creates, folders, reprocess — `uploadFile` stays hand-written |
+ * | `documents` | reads, uploads, text/website/sheet creates, folders, reprocess |
  * | `evaluations` | sessions, dataset rows and upload, execute, judge, results — `addDatasetRow` stays hand-written |
  * | `deployments` | reads, embed config, avatar sessions, WhatsApp templates — `create`, `update` and `duplicate` stay hand-written |
  * | `skills` | tasks, collections, document templates and external tools across `V1Skills` and `V1ExternalTools` — external-tool update/delete, client-credentials and `duplicateTask` stay hand-written |
@@ -1205,6 +1205,9 @@ export type WorkflowsParity = [
 
 export type DocumentsParity = [
   Expect<Equals<DocumentsResource["get"], V1Documents["documentGet"]>>,
+  // ADAPTED: positional `description`/`metadata` become the generated `fields`, with
+  // `metadata` serialised to the JSON text the multipart contract takes.
+  Expect<ResultSafe<DocumentsResource["uploadFile"], V1Documents["documentUploadFile"]>>,
   Expect<Equals<DocumentsResource["createText"], V1Documents["documentCreateText"]>>,
   Expect<Equals<DocumentsResource["addWebsite"], V1Documents["documentAddWebsite"]>>,
   Expect<Equals<DocumentsResource["createGoogleSheet"], V1Documents["documentCreateGoogleSheet"]>>,
@@ -2868,6 +2871,44 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("PATCH", "/roles/roleId-1/cards/workflow/cardId-1", '{"probe":1}')
     ]);
     expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("documents.uploadFile sends the file, description and metadata JSON as form parts", async () => {
+    const forms: [string, string][][] = [];
+    const http = new HttpClient({
+      baseUrl: "https://example.invalid",
+      apiKey: "k",
+      maxRetries: 0,
+      fetch: async (_input, init) => {
+        const body = init?.body;
+        forms.push(
+          body instanceof FormData
+            ? [...body.entries()].map(([k, v]) => [
+                k,
+                typeof v === "string" ? v : `<file ${v.size}>`
+              ])
+            : []
+        );
+        return new Response(JSON.stringify({ success: true, data: {} }), {
+          status: 200,
+          headers: { "content-type": "application/json" }
+        });
+      }
+    });
+    const docs = new DocumentsResourceImpl(http);
+    const file = new Blob(["abc"], { type: "application/pdf" });
+
+    await docs.uploadFile(file, "r.pdf", "Q4", { team: "finance", year: 2026 });
+    await docs.uploadFile(file, "r.pdf", "", {});
+
+    expect(forms).toEqual([
+      [
+        ["file", "<file 3>"],
+        ["description", "Q4"],
+        ["metadata", '{"team":"finance","year":2026}']
+      ],
+      [["file", "<file 3>"]]
+    ]);
   });
 
   it("profile pictures, rollups, diagnose, listener events: same requests", async () => {

@@ -216,11 +216,11 @@ const DEADLINE_MS = 2_000;
  * ══════════════════════════════════════════════════════════════════════════════
  *
  * The seven `packages/cli` twins of this helper were retired onto
- * `deadlineOf` in `@nexus/types-testing/settle-outcome`. This one was NOT, and
+ * `deadlineOf` in `@nexusgpt/types-testing/settle-outcome`. This one was NOT, and
  * the reason is mechanical rather than a preference. Measured 2026-12-03, every
  * link read directly:
  *
- *   1. `@nexus/types-testing` is `workspace:*` and appears in NEITHER
+ *   1. `@nexusgpt/types-testing` is `workspace:*` and appears in NEITHER
  *      `MIRROR_PACKAGES` ("cli sdk mcp-server") nor `MIRROR_SUPPORT_PACKAGES`
  *      ("vibe-app-vendoring") in `.github/workflows/mirror-public-packages.yml`.
  *      So `classifyManifest` in `packages/config/lib/mirror-manifests.mjs` puts it in
@@ -252,7 +252,7 @@ const DEADLINE_MS = 2_000;
  *       only, held to the canon by a gate in another package.
  *       Ceiling: the MECHANISM is gated for equality; the message PROSE is free
  *       to differ, exactly as it differs across the converged cli specs.
- *       Upgrade trigger: `@nexus/types-testing` entering `MIRROR_PACKAGES` or
+ *       Upgrade trigger: `@nexusgpt/types-testing` entering `MIRROR_PACKAGES` or
  *       `MIRROR_SUPPORT_PACKAGES`, or `release-mcp-server.yml` dropping its test
  *       step. Either one makes the import safe and this copy deletable.
  */

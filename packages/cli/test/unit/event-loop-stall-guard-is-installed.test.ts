@@ -1,4 +1,4 @@
-import { STALL_GUARD_INSTALLED } from "@nexus/types-testing/event-loop-stall-guard";
+import { STALL_GUARD_INSTALLED } from "@nexusgpt/types-testing/event-loop-stall-guard";
 import { describe, expect, it } from "vitest";
 
 /**

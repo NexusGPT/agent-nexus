@@ -129,12 +129,16 @@ type Assignable<A, B> = [A] extends [B] ? true : false;
  * \`string\`, intersections collapse — plus one more mapping. A string-valued TS
  * \`enum\` (\`z.nativeEnum(DbEnum.X)\`) infers as the ENUM type, and its members
  * are spelled here as the template literal of each one, which is exactly the
- * string the server sends and the literal union the generator writes.
+ * string the server sends and the literal union the generator writes. A
+ * BRANDED string (\`enumReadSchema\`'s unlisted arm) is \`string\`, as \`Wire\`
+ * maps it: the brand is a key \`string\` lacks and never reaches the wire.
  */
 type Out<T> = T extends Date
   ? string
   : T extends string
-    ? \`\${T}\`
+    ? [keyof T] extends [keyof string]
+      ? \`\${T}\`
+      : string
     : T extends (infer U)[]
       ? Out<U>[]
       : T extends object

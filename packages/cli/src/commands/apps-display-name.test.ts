@@ -112,7 +112,7 @@ describe("apps update --display-name puts the label on the wire", () => {
   // Red if the flag is not declared on the command, or if `buildAppUpdateBody`
   // drops `displayName` (the "Nothing to update" refusal then fires, no PATCH).
   it("sends the text it was given as displayName", async () => {
-    serve({ app: APP });
+    serve({ status: "updated", app: APP });
     await drive(["apps", "update", APP_ID, "--display-name", "Customer Portal"]);
     expect(requests()).toEqual([
       expect.objectContaining({
@@ -126,7 +126,7 @@ describe("apps update --display-name puts the label on the wire", () => {
   // Red if the wiring tests truthiness (`if (cmdOpts.displayName)`) instead of
   // `!== undefined`: the clear then refuses client-side and sends nothing.
   it('sends "" for --display-name "" — the server stores that as a clear', async () => {
-    serve({ app: { ...APP, displayName: null } });
+    serve({ status: "updated", app: { ...APP, displayName: null } });
     await drive(["apps", "update", APP_ID, "--display-name", ""]);
     expect(requests().map((r) => r.body)).toEqual([{ displayName: "" }]);
   });
@@ -134,7 +134,7 @@ describe("apps update --display-name puts the label on the wire", () => {
   // Red if `displayName` is written unconditionally (as `undefined` or `null`),
   // which would clear the label on every unrelated update.
   it("leaves displayName out of the body when the flag is not passed", async () => {
-    serve({ app: APP });
+    serve({ status: "updated", app: APP });
     await drive(["apps", "update", APP_ID, "--deploy-branch", "release/prod"]);
     expect(requests().map((r) => r.body)).toEqual([{ deployBranch: "release/prod" }]);
   });

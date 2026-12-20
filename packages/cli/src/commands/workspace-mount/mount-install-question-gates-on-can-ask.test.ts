@@ -1,4 +1,4 @@
-import { deadlineOf, settled } from "@nexus/types-testing/settle-outcome";
+import { deadlineOf, settled } from "@nexusgpt/types-testing/settle-outcome";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The install itself is faked: this spec pins the QUESTION and what happens

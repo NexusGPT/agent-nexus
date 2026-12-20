@@ -1,4 +1,4 @@
-import "@nexus/config/lib/public-api-v1-reads-source.cjs";
+import "@nexusgpt/config/lib/public-api-v1-reads-source.cjs";
 
 import { BOOLEAN_QUERY_SPELLINGS } from "@nexus/types/public-api-v1";
 import { z } from "zod";

@@ -17,7 +17,6 @@ import type {
   CreateVibeAppResponse,
   GetVibeAppResponse,
   ListVibeAppsResponse,
-  SingleVibeAppResponse,
   VibeAppGitProjectSummaryDto
 } from "./vibe-app-envelope-wire-types";
 import type { VibeAppDeployability } from "./vibe-app-wire-types";
@@ -90,12 +89,6 @@ const _createApp: Mirrors<
   VibeData<"CreateApp">
 > = AGREES;
 
-const _updateApp: Mirrors<
-  "SingleVibeAppResponse",
-  SingleVibeAppResponse,
-  VibeData<"UpdateApp">
-> = AGREES;
-
 const _deployabilities: SameMembers<
   "VibeAppDeployability",
   VibeAppDeployability,
@@ -117,7 +110,6 @@ export const VIBE_APP_ENVELOPE_WIRE_TYPES_CONFORM = [
   _appListItem,
   _getApp,
   _createApp,
-  _updateApp,
   _deployabilities,
   _gitProjectSummary
 ] as const;

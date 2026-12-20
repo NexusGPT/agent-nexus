@@ -39,7 +39,7 @@ import { McpServerToolCountsSchema } from "@nexus/types/public-api-v1";
  * which spelling let it in, and neither does the gate.
  *
  * The test harness is the one thing that LOOKS like an exception and is not:
- * `@nexus/types-testing` is a different package, depending on `zod` alone and
+ * `@nexusgpt/types-testing` is a different package, depending on `zod` alone and
  * never on `@nexus/types`, so importing it from an ordinary spec ships nothing
  * and needs no gate beside it.
  *

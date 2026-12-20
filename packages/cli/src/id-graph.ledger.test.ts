@@ -1,5 +1,5 @@
-import { eachOrRefuse } from "@nexus/types-testing/each-or-refuse";
-import { shrinkOnlyLedger } from "@nexus/types-testing/shrink-only-ledger";
+import { eachOrRefuse } from "@nexusgpt/types-testing/each-or-refuse";
+import { shrinkOnlyLedger } from "@nexusgpt/types-testing/shrink-only-ledger";
 import { describe, expect, it } from "vitest";
 
 import { deriveIdGraph } from "./id-graph";
@@ -263,7 +263,13 @@ const gate = shrinkOnlyLedger({
   // IS bound and a GET, but the route answers only for a Slack deployment with a bot token
   // and `deployment list` offers no filter, so the threaded id 404s on ordinary tenant data —
   // the `route-conditional-on-resource-shape` row in `id-graph.leaf-residue.ts`.
-  ceiling: 348,
+  //
+  // 348 -> 349: `apps spend-ceiling set <amount>`, `unbound-no-provable-method` like every
+  // `apps` leaf beside it — the namespace speaks to the tenant `/api/vibe` routes, which have
+  // no v1 descriptor to bind, and binding it to the v1 twin would claim a route it never
+  // sends. Its one positional is a MONEY AMOUNT, not an id, so no producer could ever fill
+  // it; and the call is a PUT that would cap a tenant's whole Vibe month and stop its apps.
+  ceiling: 349,
   remedy:
     "Add a `bindCommand(...)` call to the leaf so its HTTP method is provable, or declare it " +
     "in `id-graph.leaf-residue.ts` with the refusal verbatim. Regenerating the ledger " +

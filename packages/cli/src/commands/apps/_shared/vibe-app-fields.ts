@@ -61,6 +61,11 @@ export function policyFields(app: VibeAppDto): RecordField<VibeAppRow>[] {
       format: (v) => (v === true ? "required" : "off")
     },
     {
+      key: "sessionAffinity",
+      label: "Session affinity",
+      format: (v) => (v === true ? "on (sticky cookie)" : "off")
+    },
+    {
       // `shipGateMode`, NEVER the `requireVerification` boolean beside it. That
       // boolean is the server's compatibility projection of this same field and
       // it is lossy in one direction: `WARN` projects to `false`, so this row

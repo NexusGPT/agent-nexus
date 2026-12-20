@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { eachOrRefuse } from "@nexus/types-testing/each-or-refuse";
-import { shrinkOnlyLedger } from "@nexus/types-testing/shrink-only-ledger";
+import { eachOrRefuse } from "@nexusgpt/types-testing/each-or-refuse";
+import { shrinkOnlyLedger } from "@nexusgpt/types-testing/shrink-only-ledger";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
@@ -195,7 +195,7 @@ const LEDGER: Readonly<Record<string, number>> = {
   // RAISED +9: the nine `nexus v1 webhook-endpoints` route leaves. RAISED +5: its five
   // delivery, replay and test route leaves. RAISED +1: the
   // `nexus v1 analytics-reports list-slack-channels` route leaf.
-  "cli-surface.generated.ts": 1223,
+  "cli-surface.generated.ts": 1233,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -251,7 +251,7 @@ const LEDGER: Readonly<Record<string, number>> = {
   // RAISED +6: the six folder `upload-icon` / `remove-icon` leaves, each a bound
   // write (`bound-but-mutates`). RAISED +1: `analytics report slack-channels`,
   // `declared-unsweepable`.
-  "id-graph.uncovered.generated.ts": 376,
+  "id-graph.uncovered.generated.ts": 377,
   // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf. RAISED +6:
   // the six hand-written folder `upload-icon` / `remove-icon` leaves. RAISED +1:
   // `conversation live-calls`. RAISED +1: `conversation hang-up`.
@@ -621,7 +621,7 @@ describe("packages/cli/src file sizes are ledgered and can only shrink", () => {
 
   /**
    * PROPERTY 4 — a staleness arm, which the meta-gate in
-   * `@nexus/types-testing/ledger-assertion-scan` reports as an ADVISORY and
+   * `@nexusgpt/types-testing/ledger-assertion-scan` reports as an ADVISORY and
    * never refuses, because it stays quiet under a complete cure: the file goes
    * and its row goes in one change.
    *

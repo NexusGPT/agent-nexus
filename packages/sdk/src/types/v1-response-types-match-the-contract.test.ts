@@ -2124,6 +2124,44 @@ export type V1ResponseAssertions = [
       MethodResult<NexusClient["v1"]["vibe"]["vibeRegisterAppAsTool"]>
     >
   >,
+  // VibeListApps  GET /public/v1/vibe/apps  ->  client.v1.vibe.vibeListApps()  (generated)
+  Expect<
+    Equals<ResponseOf<"VibeListApps">, MethodResult<NexusClient["v1"]["vibe"]["vibeListApps"]>>
+  >,
+  // VibeGetApp  GET /public/v1/vibe/apps/:appId  ->  client.v1.vibe.vibeGetApp()  (generated)
+  Expect<Equals<ResponseOf<"VibeGetApp">, MethodResult<NexusClient["v1"]["vibe"]["vibeGetApp"]>>>,
+  // VibeQuoteAppSize  GET /public/v1/vibe/apps/:appId/quote  ->  client.v1.vibe.vibeQuoteAppSize()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"VibeQuoteAppSize">,
+      MethodResult<NexusClient["v1"]["vibe"]["vibeQuoteAppSize"]>
+    >
+  >,
+  // VibeResizeApp  PUT /public/v1/vibe/apps/:appId/size  ->  client.v1.vibe.vibeResizeApp()  (generated)
+  Expect<
+    Equals<ResponseOf<"VibeResizeApp">, MethodResult<NexusClient["v1"]["vibe"]["vibeResizeApp"]>>
+  >,
+  // VibeGetSpendCeiling  GET /public/v1/vibe/spend-ceiling  ->  client.v1.vibe.vibeGetSpendCeiling()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"VibeGetSpendCeiling">,
+      MethodResult<NexusClient["v1"]["vibe"]["vibeGetSpendCeiling"]>
+    >
+  >,
+  // VibeSetSpendCeiling  PUT /public/v1/vibe/spend-ceiling  ->  client.v1.vibe.vibeSetSpendCeiling()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"VibeSetSpendCeiling">,
+      MethodResult<NexusClient["v1"]["vibe"]["vibeSetSpendCeiling"]>
+    >
+  >,
+  // VibeClearSpendCeiling  DELETE /public/v1/vibe/spend-ceiling  ->  client.v1.vibe.vibeClearSpendCeiling()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"VibeClearSpendCeiling">,
+      MethodResult<NexusClient["v1"]["vibe"]["vibeClearSpendCeiling"]>
+    >
+  >,
   // AgentList  GET /public/v1/agents  ->  client.agents.list()  [paged]
   Expect<Equals<ResponseOf<"AgentList">, PageItems<MethodResult<NexusClient["agents"]["list"]>>>>,
   // AgentGet  GET /public/v1/agents/:agentId  ->  client.agents.get()
@@ -2790,6 +2828,13 @@ const GATED_ROUTES = [
   "PermissionsRevokeImpact",
   "PermissionsUpdateOrgSettings",
   "VibeRegisterAppAsTool",
+  "VibeListApps",
+  "VibeGetApp",
+  "VibeQuoteAppSize",
+  "VibeResizeApp",
+  "VibeGetSpendCeiling",
+  "VibeSetSpendCeiling",
+  "VibeClearSpendCeiling",
   "ChatStopTurn",
   "ChatTurnStatus",
   "ChatHistoryList",
@@ -3965,7 +4010,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 505;
+const GATED_ROUTE_COUNT = 512;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

@@ -43,6 +43,7 @@ import { registerAppsAttachRepoCommand } from "./apps/repo/attach-repo.command";
 import { registerAppsGitCredentialsCommand } from "./apps/repo/git-credentials.command";
 import { registerAppsProvisionRepoCommand } from "./apps/repo/provision-repo.command";
 import { registerAppsReprovisionRepoCommand } from "./apps/repo/reprovision-repo.command";
+import { registerAppsSpendCeilingCommands } from "./apps/spend-ceiling/spend-ceiling.commands";
 import { registerStarterCommand } from "./apps/starter/starter.command";
 import { registerAppsEdgeTokenCommand } from "./apps/token/edge-token.command";
 import { registerAppsRegisterAsToolCommand } from "./apps/token/register-as-tool.command";
@@ -78,6 +79,8 @@ Subcommands:
   env              An app's environment — list, set and remove plaintext vars,
                    and read the access cards imported into it.
   approvals        Review gated deployments — pending queue, get, approve/reject.
+  spend-ceiling    The org's monthly Vibe spend ceiling — get, set, clear. A
+                   ceiling blocks: growth past it is refused, and at it apps stop.
   audit            Inspect the per-org Vibe audit feed (deployments, approvals,
                    cost-safety state changes, rollbacks).
 
@@ -135,6 +138,7 @@ export function registerAppsCommands(program: Command): void {
   registerAppsRollbackCommand(apps, program);
   registerAppsDeploymentsCommands(apps, program);
   registerAppsEnvCommands(apps, program);
+  registerAppsSpendCeilingCommands(apps, program);
   registerAppsDomainsCommands(apps, program);
   registerAppsApprovalsCommands(apps, program);
   registerAppsAuditCommands(apps, program);

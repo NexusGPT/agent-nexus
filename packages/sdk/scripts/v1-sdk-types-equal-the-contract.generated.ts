@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1215 aliases asserted — 1138 EQUAL to the inference, 77 ASSIGNABLE to it
+// 1229 aliases asserted — 1151 EQUAL to the inference, 78 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 19 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -52,12 +52,16 @@ type Assignable<A, B> = [A] extends [B] ? true : false;
  * `string`, intersections collapse — plus one more mapping. A string-valued TS
  * `enum` (`z.nativeEnum(DbEnum.X)`) infers as the ENUM type, and its members
  * are spelled here as the template literal of each one, which is exactly the
- * string the server sends and the literal union the generator writes.
+ * string the server sends and the literal union the generator writes. A
+ * BRANDED string (`enumReadSchema`'s unlisted arm) is `string`, as `Wire`
+ * maps it: the brand is a key `string` lacks and never reaches the wire.
  */
 type Out<T> = T extends Date
   ? string
   : T extends string
-    ? `${T}`
+    ? [keyof T] extends [keyof string]
+      ? `${T}`
+      : string
     : T extends (infer U)[]
       ? Out<U>[]
       : T extends object
@@ -1111,6 +1115,20 @@ export type AssertsVaultSecretDeleteResponse = Expect<Equals<Out<V1.VaultSecretD
 export type AssertsVibeRegisterAppAsToolPathVars = Expect<Equals<Shape<V1.VibeRegisterAppAsToolPathVars>, Shape<C["VibeRegisterAppAsTool"]["PathVars"]["_input"]>>>;
 export type AssertsVibeRegisterAppAsToolBody = Expect<Equals<Shape<V1.VibeRegisterAppAsToolBody>, Shape<C["VibeRegisterAppAsTool"]["Body"]["_input"]>>>;
 export type AssertsVibeRegisterAppAsToolResponse = Expect<Equals<Out<V1.VibeRegisterAppAsToolResponse>, Out<C["VibeRegisterAppAsTool"]["Response"]["_output"]>>>;
+export type AssertsVibeListAppsParams = Expect<Equals<Shape<V1.VibeListAppsParams>, Shape<C["VibeListApps"]["Params"]["_input"]>>>;
+export type AssertsVibeListAppsResponse = Expect<Equals<Out<V1.VibeListAppsResponse>, Out<C["VibeListApps"]["Response"]["_output"]>>>;
+export type AssertsVibeGetAppPathVars = Expect<Equals<Shape<V1.VibeGetAppPathVars>, Shape<C["VibeGetApp"]["PathVars"]["_input"]>>>;
+export type AssertsVibeGetAppResponse = Expect<Equals<Out<V1.VibeGetAppResponse>, Out<C["VibeGetApp"]["Response"]["_output"]>>>;
+export type AssertsVibeQuoteAppSizePathVars = Expect<Equals<Shape<V1.VibeQuoteAppSizePathVars>, Shape<C["VibeQuoteAppSize"]["PathVars"]["_input"]>>>;
+export type AssertsVibeQuoteAppSizeParams = Expect<Assignable<Shape<V1.VibeQuoteAppSizeParams>, Shape<C["VibeQuoteAppSize"]["Params"]["_input"]>>>;
+export type AssertsVibeQuoteAppSizeResponse = Expect<Equals<Out<V1.VibeQuoteAppSizeResponse>, Out<C["VibeQuoteAppSize"]["Response"]["_output"]>>>;
+export type AssertsVibeResizeAppPathVars = Expect<Equals<Shape<V1.VibeResizeAppPathVars>, Shape<C["VibeResizeApp"]["PathVars"]["_input"]>>>;
+export type AssertsVibeResizeAppBody = Expect<Equals<Shape<V1.VibeResizeAppBody>, Shape<C["VibeResizeApp"]["Body"]["_input"]>>>;
+export type AssertsVibeResizeAppResponse = Expect<Equals<Out<V1.VibeResizeAppResponse>, Out<C["VibeResizeApp"]["Response"]["_output"]>>>;
+export type AssertsVibeGetSpendCeilingResponse = Expect<Equals<Out<V1.VibeGetSpendCeilingResponse>, Out<C["VibeGetSpendCeiling"]["Response"]["_output"]>>>;
+export type AssertsVibeSetSpendCeilingBody = Expect<Equals<Shape<V1.VibeSetSpendCeilingBody>, Shape<C["VibeSetSpendCeiling"]["Body"]["_input"]>>>;
+export type AssertsVibeSetSpendCeilingResponse = Expect<Equals<Out<V1.VibeSetSpendCeilingResponse>, Out<C["VibeSetSpendCeiling"]["Response"]["_output"]>>>;
+export type AssertsVibeClearSpendCeilingResponse = Expect<Equals<Out<V1.VibeClearSpendCeilingResponse>, Out<C["VibeClearSpendCeiling"]["Response"]["_output"]>>>;
 export type AssertsVoiceListParams = Expect<Assignable<Shape<V1.VoiceListParams>, Shape<C["VoiceList"]["Params"]["_input"]>>>;
 export type AssertsVoiceListResponse = Expect<Equals<Out<V1.VoiceListResponse>, Out<C["VoiceList"]["Response"]["_output"]>>>;
 export type AssertsVoicePreviewBody = Expect<Equals<Shape<V1.VoicePreviewBody>, Shape<C["VoicePreview"]["Body"]["_input"]>>>;

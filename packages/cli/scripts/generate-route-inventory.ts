@@ -54,7 +54,7 @@
  * first import below refuses any run that did not.
  */
 
-import "@nexus/config/lib/public-api-v1-reads-source.cjs";
+import "@nexusgpt/config/lib/public-api-v1-reads-source.cjs";
 
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";

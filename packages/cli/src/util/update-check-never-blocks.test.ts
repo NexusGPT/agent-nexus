@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { eachOrRefuse } from "@nexus/types-testing/each-or-refuse";
+import { eachOrRefuse } from "@nexusgpt/types-testing/each-or-refuse";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type SpawnCall = { command: string; args: string[]; options: Record<string, unknown> };
@@ -100,7 +100,7 @@ vi.mock("node:child_process", async (importOriginal) => {
   };
 });
 
-import { includesInCode } from "@nexus/config/lib/strip-comments.mjs";
+import { includesInCode } from "@nexusgpt/config/lib/strip-comments.mjs";
 
 import {
   acquireRefreshLock,

@@ -66,6 +66,16 @@ export const AUDIT_EVENT_TONE: Record<VibeAuditEventType, AuditEventTone> = {
   // serving, and that is the row a person asking "why is it down?" has to find.
   APP_ARCHIVED: "warning",
   APP_UNARCHIVED: "success",
+  // Warning, not success: a person agreed to a higher monthly bill, and that is
+  // the row someone asking "why did the invoice go up?" has to find.
+  APP_SIZE_PRICE_CONFIRMED: "warning",
+  // The spend ceiling. Setting or clearing it is routine; reaching it stops the
+  // organization's apps, which is the row someone asking "why is it down?" needs,
+  // and a release is those apps serving again.
+  SPEND_CEILING_SET: "neutral",
+  SPEND_CEILING_CLEARED: "neutral",
+  SPEND_CEILING_REACHED: "failure",
+  SPEND_CEILING_RELEASED: "success",
   GIT_PUSH_NO_DEPLOY: "neutral",
   DEPLOYMENT_SERVED: "success",
   DEPLOYMENT_VERIFICATION_REFUSED: "failure",

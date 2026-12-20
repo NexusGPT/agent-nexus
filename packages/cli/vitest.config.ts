@@ -1,9 +1,53 @@
 import { createRequire } from "node:module";
+import { availableParallelism } from "node:os";
 import path from "node:path";
 
 import { defineConfig } from "vitest/config";
 
 import { WORKSPACE_SOURCE_ALIASES } from "./vitest.aliases";
+
+/**
+ * The widest fork pool this suite is measured healthy at.
+ *
+ * Without a cap vitest starts `availableParallelism() - 1` forks, and a CI pod carries a CPU
+ * REQUEST and no LIMIT, so that count is the NODE's cores, not the pod's share. About twenty
+ * spec files here load the whole command tree (every module in `src/commands/`, the root
+ * program, the id graph) before their first case, and every fork loads it cold. On the usual
+ * node the pool is 7 wide; on a wider one it ran 20-24 files at once, and every tree-loading
+ * file in that first wave slowed roughly tenfold — `command-universe.test.ts`'s `beforeAll`
+ * went from 3-20 s to past its 60 s budget.
+ *
+ * Measured over the 43 `Tests: Vitest [3/3]` jobs of `pr-checks.yml` on 2026-12-19 (concurrency
+ * read as the most files whose test phase overlapped, off each job log): 38 ran 7 wide, with
+ * `command-universe.test.ts` at median 9.3 s, p90 15.5 s, max 19.8 s and no failure; 5 ran 20-24
+ * wide, and 3 of those 5 failed on that hook. The wide pool bought no wall time worth keeping:
+ * vitest's `Duration` median 315 s against 366 s, over n=5 against n=38.
+ *
+ * debt: 7 is the width every green run used, not a derivation of the pod's CPU share.
+ *       Upgrade trigger: the runner pods gain a CPU LIMIT (libuv then reads `cpu.max` and the
+ *       default is right on its own), or this suite's `Tests: Vitest [3/3]` wall time becomes
+ *       the PR's critical path. The `[test-workers]` line in the job log names the count used.
+ */
+const MEASURED_WORKER_CAP = 7;
+
+/**
+ * vitest's own run-mode default, `availableParallelism() - 1`, lowered to the cap — so a
+ * machine with fewer cores is sized exactly as before, and only a wider one changes.
+ *
+ * Local to this package rather than `@nexus/config/test-runner/worker-budget.mjs`'s `cap`,
+ * because that module is in the toolchain unit, which leaves this repository for
+ * NexusGPT/nexus-toolchain; a pool size this suite depends on must not move with it.
+ */
+function cappedForkCount(): number {
+  const cores = availableParallelism();
+  const workers = Math.min(MEASURED_WORKER_CAP, Math.max(cores - 1, 1));
+  if (process.env.CI)
+    process.stderr.write(
+      `[test-workers] ${workers} worker(s) — availableParallelism()=${cores}, minus one for ` +
+        `the main process, capped at ${MEASURED_WORKER_CAP} (packages/cli/vitest.config.ts)\n`
+    );
+  return workers;
+}
 
 const { anchoredAliasEntries }: typeof import("@nexus/config/lib/source-aliases.cjs") =
   createRequire(__filename)("@nexus/config/lib/source-aliases.cjs");
@@ -18,6 +62,8 @@ export default defineConfig({
     // test-runners-start-without-sparkplug.spec.ts pins it to `V8_WORKAROUND_FLAGS`
     // in packages/config/test-runner/v8-workaround.mjs.
     poolOptions: { forks: { execArgv: ["--no-sparkplug"] } },
+    // See `MEASURED_WORKER_CAP` above for why this suite is not left at vitest's default.
+    maxWorkers: cappedForkCount(),
     environment: "node",
     // BOTH TREES, ONE RUNNER. `test/` used to be a SECOND runner — the package's
     // `test` script was `vitest run && tsx --test test/unit/*.test.ts`, so the

@@ -789,6 +789,13 @@ export type V1ResponseAssertions = [
   Expect<
     Equals<ResponseOf<"ConversationClose">, MethodResult<NexusClient["conversations"]["close"]>>
   >,
+  // ConversationListMessages  GET /public/v1/conversations/:conversationId/messages  ->  client.conversations.getMessages()
+  Expect<
+    Equals<
+      ResponseOf<"ConversationListMessages">,
+      MethodResult<NexusClient["conversations"]["getMessages"]>
+    >
+  >,
   // EvaluationDatasetUpload  POST /public/v1/skills/tasks/:taskId/evaluations/:sessionId/dataset  ->  client.evaluations.uploadDataset()
   Expect<
     Equals<
@@ -2896,6 +2903,7 @@ const GATED_ROUTES = [
   "ConversationSendAgentMessage",
   "ConversationMarkAsRead",
   "ConversationClose",
+  "ConversationListMessages",
   "EvaluationDatasetUpload",
   "EvaluationDatasetAddRow",
   "EvaluationExecute",
@@ -3332,25 +3340,22 @@ const V1_RESPONSE_DRIFT: Record<string, string> = {
     "`ParameterDefinition.type` is `string` here against a nine-member literal union (`string`/`number`/`boolean`/`object`/`array`/`text`/`url`/`email`/`phone`). The SDK is WIDER, so nothing is hidden; a caller rendering a form input per type cannot exhaust it.",
   // GET /public/v1/conversations/:conversationId  ->  client.conversations.get()
   ConversationGet:
-    "Two independent causes on `ConversationDetail`. (1) All five `contact` fields are REQUIRED here and optional in the contract, so the SDK claims a key is always present that the server may omit — the value reads `undefined` under a `string | null` type and a `=== null` check misses it. (2) `Satisfaction`'s `framework` and `source` are this package's own unions and do not equal the contract's, which is a member-set difference behind an identical NAME.",
-  // GET /public/v1/conversations/:conversationId/messages  ->  client.conversations.getMessages()
-  ConversationListMessages:
-    "`Message.toolCalls` is absent from this package — NEX-3487 added it to the contract with a docblock saying the payload lives there and nowhere else, so an agent's tool activity is unreadable from typed code. Thirteen further fields (`author.*`, `sender.*`, `tool.*`, `nextBefore`) are REQUIRED here and optional in the contract.",
+    "`Satisfaction`'s `framework` and `source` on `ConversationDetail` are this package's own unions and do not equal the contract's, which is a member-set difference behind an identical NAME.",
   // GET /public/v1/conversations/:conversationId/assigned-users  ->  client.conversations.getAssignedUsers()
   ConversationGetAssignedUsers:
     '`responseHandling` is `string` here against `"AUTO" | "ON_APPROVAL" | "MANUAL"`. The SDK is WIDER, so nothing is hidden; the three modes cannot be named by a caller switching on them.',
   // PATCH /public/v1/conversations/:conversationId/statuses  ->  client.conversations.updateStatuses()
   ConversationUpdateStatuses:
-    "Two independent causes on `ConversationDetail`. (1) All five `contact` fields are REQUIRED here and optional in the contract, so the SDK claims a key is always present that the server may omit — the value reads `undefined` under a `string | null` type and a `=== null` check misses it. (2) `Satisfaction`'s `framework` and `source` are this package's own unions and do not equal the contract's, which is a member-set difference behind an identical NAME.",
+    "`Satisfaction`'s `framework` and `source` on `ConversationDetail` are this package's own unions and do not equal the contract's, which is a member-set difference behind an identical NAME.",
   // PATCH /public/v1/conversations/:conversationId/topic  ->  client.conversations.updateTopic()
   ConversationUpdateTopic:
-    "Two independent causes on `ConversationDetail`. (1) All five `contact` fields are REQUIRED here and optional in the contract, so the SDK claims a key is always present that the server may omit — the value reads `undefined` under a `string | null` type and a `=== null` check misses it. (2) `Satisfaction`'s `framework` and `source` are this package's own unions and do not equal the contract's, which is a member-set difference behind an identical NAME.",
+    "`Satisfaction`'s `framework` and `source` on `ConversationDetail` are this package's own unions and do not equal the contract's, which is a member-set difference behind an identical NAME.",
   // PATCH /public/v1/conversations/:conversationId/metadata  ->  client.conversations.updateMetadata()
   ConversationUpdateMetadata:
-    "Two independent causes on `ConversationDetail`. (1) All five `contact` fields are REQUIRED here and optional in the contract, so the SDK claims a key is always present that the server may omit — the value reads `undefined` under a `string | null` type and a `=== null` check misses it. (2) `Satisfaction`'s `framework` and `source` are this package's own unions and do not equal the contract's, which is a member-set difference behind an identical NAME.",
+    "`Satisfaction`'s `framework` and `source` on `ConversationDetail` are this package's own unions and do not equal the contract's, which is a member-set difference behind an identical NAME.",
   // PUT /public/v1/conversations/:conversationId/assigned-users  ->  client.conversations.setAssignedUsers()
   ConversationSetAssignedUsers:
-    "Two independent causes on `ConversationDetail`. (1) All five `contact` fields are REQUIRED here and optional in the contract, so the SDK claims a key is always present that the server may omit — the value reads `undefined` under a `string | null` type and a `=== null` check misses it. (2) `Satisfaction`'s `framework` and `source` are this package's own unions and do not equal the contract's, which is a member-set difference behind an identical NAME.",
+    "`Satisfaction`'s `framework` and `source` on `ConversationDetail` are this package's own unions and do not equal the contract's, which is a member-set difference behind an identical NAME.",
   // GET /public/v1/documents/imports/providers  ->  client.cloudImports.listProviders()
   CloudImportListProviders:
     "`providers[].slug` is `CloudImportProviderSlug` here and bare `string` in the contract — the SDK is NARROWER than the server on a field the schema does not constrain.",
@@ -3466,16 +3471,6 @@ export type V1ResponseDrift = [
   Expect<
     Equals<
       Equals<ResponseOf<"ConversationGet">, MethodResult<NexusClient["conversations"]["get"]>>,
-      false
-    >
-  >,
-  // ConversationListMessages  ->  client.conversations.getMessages()
-  Expect<
-    Equals<
-      Equals<
-        ResponseOf<"ConversationListMessages">,
-        MethodResult<NexusClient["conversations"]["getMessages"]>
-      >,
       false
     >
   >,
@@ -3696,19 +3691,12 @@ const TOOL_CONFIG_PATHS = ["config"] as const;
  * the response rather than a nested one. */
 const SKILL_TUNING_PATHS = ["thinkingDisplay"] as const;
 
-/** Both causes the row names, at the paths they actually occupy.
- *
- * `contact.identifier` is deliberately ABSENT: it is required on both sides, so
- * erasing it would exempt a field that is not drifting. `framework` and `source`
- * live on `SatisfactionScore`, which is reachable at TWO paths — `satisfaction
- * .latest` and the `satisfaction.all` array — and both have to be named or the
- * remainder still differs. */
+/** The cause the row names, at the paths it actually occupies. `framework` and
+ * `source` live on `SatisfactionScore`, which is reachable at TWO paths —
+ * `satisfaction.latest` and the `satisfaction.all` array — and both have to be
+ * named or the remainder still differs. `contact` is NOT erased: every key is
+ * always present on both sides, so the narrowed row checks it. */
 const CONVERSATION_DETAIL_PATHS = [
-  "contact.service",
-  "contact.displayName",
-  "contact.primaryPhone",
-  "contact.primaryEmail",
-  "contact.externalUserId",
   "satisfaction.latest.framework",
   "satisfaction.latest.source",
   "satisfaction.all.framework",
@@ -3738,20 +3726,6 @@ const HTML_TEMPLATE_LIST_PATHS = ["items.inputSchema"] as const;
 /** All three exist on the CONTRACT side only. `DeepOmit` is a no-op on the side
  * that lacks the key, which is what lets a one-sided absence be narrowed at all. */
 const WORKSPACE_LISTING_PATHS = ["references", "folders.modifiedAt", "folders.size"] as const;
-
-/** `toolCalls` is contract-only. `tool` is erased whole because the drift is on
- * the KEY's optionality — required here, nullish in the contract — which no
- * sub-path erase can reach. */
-const MESSAGE_PATHS = [
-  "messages.toolCalls",
-  "messages.author.userId",
-  "messages.author.agentId",
-  "messages.author.name",
-  "messages.sender.identifier",
-  "messages.sender.displayName",
-  "messages.tool",
-  "nextBefore"
-] as const;
 
 /**
  * One POSITIVE assertion per narrowed ledger row: everything the row does NOT
@@ -3897,13 +3871,6 @@ export type V1ResponseDriftNarrowed = [
       >
     >
   >,
-  // ConversationListMessages
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"ConversationListMessages">, typeof MESSAGE_PATHS>,
-      DeepOmitAll<MethodResult<NexusClient["conversations"]["getMessages"]>, typeof MESSAGE_PATHS>
-    >
-  >,
   // CloudImportListProviders
   Expect<
     Equals<
@@ -3996,7 +3963,6 @@ const V1_RESPONSE_DRIFT_NARROWED: Record<string, readonly string[]> = {
   ConversationUpdateMetadata: CONVERSATION_DETAIL_PATHS,
   ConversationSetAssignedUsers: CONVERSATION_DETAIL_PATHS,
   ConversationGetAssignedUsers: ASSIGNED_USERS_PATHS,
-  ConversationListMessages: MESSAGE_PATHS,
   CloudImportListProviders: CLOUD_PROVIDER_PATHS,
   WorkspaceListFolder: WORKSPACE_LISTING_PATHS,
   HtmlMessageTemplateList: HTML_TEMPLATE_LIST_PATHS,
@@ -4045,7 +4011,6 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
   "ConversationUpdateMetadata",
   "ConversationSetAssignedUsers",
   "ConversationGetAssignedUsers",
-  "ConversationListMessages",
   "CloudImportListProviders",
   "WorkspaceListFolder",
   "HtmlMessageTemplateList",
@@ -4090,7 +4055,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 499;
+const GATED_ROUTE_COUNT = 500;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

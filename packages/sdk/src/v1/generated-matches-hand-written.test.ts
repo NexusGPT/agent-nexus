@@ -328,7 +328,7 @@ import {
  * | `emulator` | sessions, messages, scenarios — `streamMessage`, `deleteSession` and `deleteScenario` stay hand-written |
  * | `workspaces` | reads, files, writes — `list`, `getFileUrl`, `history`, `uploadBatch`, `downloadFolderArchive` and `mintMountCredentials` stay hand-written |
  * | `cloudImports` | browse, search, import — `listProviders` stays hand-written |
- * | `conversations` | reads, comments, assignment, messages, call recording across `V1Conversations` and `V1Calls` — `getMessages` stays hand-written |
+ * | `conversations` | reads, comments, assignment, messages, call recording across `V1Conversations` and `V1Calls` |
  * | `chat` | the visitor routes, authenticated per call by a chat-session token — `stop`, `status`, `uploadAttachments` and `streamRaw` delegate; session mint/refresh, SSE decoding, resume and history stay hand-written |
  * | `phoneNumbers` | a paged list (`PageResponse<T>`), a bounded search, CRUD |
  * | `assets` | a multipart file upload, get, delete, and a paged list |
@@ -1587,6 +1587,17 @@ export type ConversationsParity = [
   Expect<Equals<ConversationsResource["updateTopic"], V1Conversations["conversationUpdateTopic"]>>,
   Expect<
     Equals<ConversationsResource["updateMetadata"], V1Conversations["conversationUpdateMetadata"]>
+  >,
+  // `visibleOnly` also takes its query spellings ("0"/"1"/"true"/"false") on the
+  // generated side, so the hand method's `boolean` is a caller-safe subset.
+  Expect<
+    Equals<
+      Equals<ConversationsResource["getMessages"], V1Conversations["conversationListMessages"]>,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<ConversationsResource["getMessages"], V1Conversations["conversationListMessages"]>
   >,
   Expect<
     Equals<
@@ -3465,6 +3476,8 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await g.conversationUpdateMetadata("conversationId-1", probe());
     await h.updateStatuses("conversationId-1", probe());
     await g.conversationUpdateStatuses("conversationId-1", probe());
+    await h.getMessages("conversationId-1", probe());
+    await g.conversationListMessages("conversationId-1", probe());
 
     expect(hand.sent).toEqual([
       sentAs("POST", "/conversations/conversationId-1/comments", '{"probe":1}'),
@@ -3482,7 +3495,8 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("PUT", "/conversations/conversationId-1/assigned-users", '{"probe":1}'),
       sentAs("PATCH", "/conversations/conversationId-1/topic", '{"probe":1}'),
       sentAs("PATCH", "/conversations/conversationId-1/metadata", '{"probe":1}'),
-      sentAs("PATCH", "/conversations/conversationId-1/statuses", '{"probe":1}')
+      sentAs("PATCH", "/conversations/conversationId-1/statuses", '{"probe":1}'),
+      sentAs("GET", "/conversations/conversationId-1/messages?probe=1", null)
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });

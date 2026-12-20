@@ -2467,23 +2467,23 @@ export type ConversationListMessagesResponse = {
     type: "USER_MESSAGE" | "REPLY" | "TOOL_CALL" | "TOOL_RESULT" | "SYSTEM" | "INTERNAL";
     customerVisible: boolean;
     author: {
-      userId?: string | null | undefined;
-      agentId?: string | null | undefined;
-      name?: string | null | undefined;
+      userId: string | null;
+      agentId: string | null;
+      name: string | null;
     };
-    sender?: {
-      identifier?: string | null | undefined;
-      displayName?: string | null | undefined;
-    } | null | undefined;
-    tool?: {
-      callId?: string | null | undefined;
-      name?: string | null | undefined;
-      toolType?: "TASK" | "INTERNAL_TOOL" | "COLLECTION" | "EXTERNAL_TOOL" | "FLOW" | "WORKFLOW" | "IMAGE_GENERATION" | "WHATSAPP" | "PIPEDREAM" | "PLUGIN" | "END_CONVERSATION" | "DOCUMENT_TEMPLATE" | "MEMORY" | null | undefined;
-      calls?: {
-        id?: string | null | undefined;
-        name?: string | null | undefined;
-      }[] | null | undefined;
-    } | null | undefined;
+    sender: {
+      identifier: string | null;
+      displayName: string | null;
+    } | null;
+    tool: {
+      callId: string | null;
+      name: string | null;
+      toolType: "TASK" | "INTERNAL_TOOL" | "COLLECTION" | "EXTERNAL_TOOL" | "FLOW" | "WORKFLOW" | "IMAGE_GENERATION" | "WHATSAPP" | "PIPEDREAM" | "PLUGIN" | "END_CONVERSATION" | "DOCUMENT_TEMPLATE" | "MEMORY" | null;
+      calls: {
+        id: string | null;
+        name: string | null;
+      }[] | null;
+    } | null;
     content: string | null;
     status: "PROCESSED" | "IN_PROGRESS" | "RUNNING_TOOL" | "RUNNING_TASK" | "CANCELLED" | "WAITING_VALIDATION" | "INVALIDATED" | "FAILED" | null;
     createdAt: string;
@@ -2501,7 +2501,7 @@ export type ConversationListMessagesResponse = {
     }[] | undefined;
   }[];
   hasMore: boolean;
-  nextBefore?: string | null | undefined;
+  nextBefore: string | null;
 };
 
 /** `ConversationListComments` — path parameters. */

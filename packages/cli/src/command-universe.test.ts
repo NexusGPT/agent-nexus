@@ -51,7 +51,13 @@ import {
 const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 /**
- * Pay the walk ONCE, on a budget that is not the default 5s.
+ * Pay the walk ONCE, on a budget of its own.
+ *
+ * 60s is deliberately TIGHTER than the package's 180s `hookTimeout`. In CI this hook
+ * takes 3-20s at the fork width `vitest.config.ts` caps the suite to; it crossed 60s
+ * only when the pool ran 20-24 forks wide and every one loaded the command tree cold
+ * at once. So a red here means the pool is oversubscribed again — read the
+ * `[test-workers]` line in the job log before raising this number.
  *
  * 🚨 THIS IS A FLAKE FIX, AND THE FLAKE READ AS SOMETHING ELSE. The walk
  * imports every module in `src/commands/`, and whichever case ran first paid

@@ -122,6 +122,16 @@ export interface MessageTool {
   calls: Array<{ id: string | null; name: string | null }> | null;
 }
 
+/**
+ * One tool invocation an AI row asked for. `arguments` is the raw JSON string
+ * the model emitted, unparsed, because models do produce malformed JSON.
+ */
+export interface MessageToolCall {
+  id: string | null;
+  name: string | null;
+  arguments: string | null;
+}
+
 export interface ConversationMessage {
   id: string;
   role: MessageRole;
@@ -135,7 +145,7 @@ export interface ConversationMessage {
    */
   customerVisible: boolean;
   author: MessageAuthor;
-  sender?: MessageSender | null;
+  sender: MessageSender | null;
   /** Tool provenance on TOOL_CALL / TOOL_RESULT rows; null on every other type. */
   tool: MessageTool | null;
   content: string | null;
@@ -147,6 +157,13 @@ export interface ConversationMessage {
    * Documents arrive under `files` instead. Absent on servers predating the field.
    */
   images?: string[];
+  /**
+   * Tool invocations this row asked for; empty on every row that asked for
+   * none. Channel tools (`send_message` on WhatsApp, the embed card) never
+   * write a row of their own, so this is the only record of what the customer
+   * was actually sent. Absent on servers predating the field.
+   */
+  toolCalls?: MessageToolCall[];
 }
 
 export interface ConversationComment {

@@ -21,7 +21,6 @@ import { V1Calls, V1Conversations } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 export class ConversationsResource extends BaseResource {
-  // `getMessages` stays hand-written: its message shape and the contract's disagree.
   private readonly v1 = new V1Conversations(this.http);
   private readonly v1Calls = new V1Calls(this.http);
 
@@ -60,11 +59,7 @@ export class ConversationsResource extends BaseResource {
     conversationId: string,
     params?: GetMessagesParams
   ): Promise<GetMessagesResult> {
-    return this.http.request<GetMessagesResult>(
-      "GET",
-      `/conversations/${conversationId}/messages`,
-      { query: params as Record<string, string | number | boolean | undefined> }
-    );
+    return this.v1.conversationListMessages(conversationId, params);
   }
 
   async getComments(conversationId: string): Promise<{ comments: ConversationComment[] }> {

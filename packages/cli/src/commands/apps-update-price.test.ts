@@ -149,6 +149,24 @@ describe("apps update — a bigger size asks for its price", () => {
     expect(stderrLines.join("\n")).toContain("Change:");
   });
 
+  // Red if the exact change is rounded on its own: 2.1836 reads 2.18 beside 8.40 and 10.59.
+  it("prints a change that is the difference of the two prices shown", async () => {
+    const quote = {
+      ...QUESTION_QUOTE,
+      current: size(512, 84_044),
+      proposed: size(1024, 105_880),
+      monthlyChange: usd(21_836)
+    };
+    serveInOrder({ ...QUESTION, quote });
+    await drive(["apps", "update", APP_ID, "--resource-quotas", QUOTAS]);
+    const printed = stderrLines.join("\n").match(/(?:Now|New size|Change): +USD \d+\.\d{2}/g);
+    expect(printed?.map((line) => line.replace(/: +/, ": "))).toEqual([
+      "Now: USD 8.40",
+      "New size: USD 10.59",
+      "Change: USD 2.19"
+    ]);
+  });
+
   // Red if the answer's status is ignored and `.app` is read off any answer.
   it("exits clean on an updated answer", async () => {
     serveInOrder(UPDATED);

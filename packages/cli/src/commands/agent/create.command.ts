@@ -63,10 +63,11 @@ export function registerAgentCreateCommand(agent: Command, program: Command): Co
         if (opts.model !== undefined) flags.model = opts.model;
         if (opts.customModelId !== undefined) {
           // The custom model rides INSIDE modelConfig — there is no top-level mirror
-          // for it — and modelConfig requires the platform model it falls back to.
+          // for it — beside the platform model it falls back to, sent only as given:
+          // the SERVER names whichever half is missing.
           flags.modelConfig = {
-            modelName: opts.modelName ?? "gpt-5.6-sol",
-            modelProvider: opts.modelProvider ?? "OPEN_AI",
+            ...(opts.modelName !== undefined && { modelName: opts.modelName }),
+            ...(opts.modelProvider !== undefined && { modelProvider: opts.modelProvider }),
             customModelId: opts.customModelId
           };
         } else {

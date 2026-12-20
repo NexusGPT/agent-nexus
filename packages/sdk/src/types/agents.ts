@@ -1,6 +1,7 @@
 import type {
   AgentModel,
   AgentStatus,
+  CreateModelConfigInput,
   ModelConfig,
   ModelConfigInput,
   TextModelProvider
@@ -90,7 +91,7 @@ export interface CreateAgentBody {
   /** Legacy model enum field. Prefer `modelConfig` instead for full provider support (Claude, Gemini, etc.). */
   model?: AgentModel;
   /** Unified model configuration. Use `client.models.list()` to get available models. */
-  modelConfig?: ModelConfigInput;
+  modelConfig?: CreateModelConfigInput;
   /** Human-readable model name (e.g. "Claude Sonnet 4.5"). */
   modelName?: string;
   /** Model provider, used when `modelConfig` is not sent. A voice vendor is refused. */

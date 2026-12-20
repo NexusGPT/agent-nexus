@@ -321,7 +321,7 @@ import {
  * | `documents` | reads, uploads, text/website/sheet creates, folders, reprocess |
  * | `evaluations` | sessions, dataset rows and upload, execute, judge, results — `addDatasetRow` stays hand-written |
  * | `deployments` | reads, embed config, avatar sessions, WhatsApp templates — `create`, `update` and `duplicate` stay hand-written |
- * | `skills` | tasks, collections, document templates and external tools across `V1Skills` and `V1ExternalTools` — external-tool update/delete, client-credentials and `duplicateTask` stay hand-written |
+ * | `skills` | tasks, collections, document templates and external tools across `V1Skills` and `V1ExternalTools` — external-tool update/delete, client-credentials and `duplicateTask` adapt their arguments (`V1ToolConnection` for client-credentials) |
  * | `channels` | setup, connections, phone numbers, WhatsApp — `createConnection` stays hand-written |
  * | `promptVariants` | list, CRUD, versions, fork, compare — `promote` stays hand-written |
  * | `toolDiscovery` | search, browse, actions, schemas |
@@ -1461,6 +1461,22 @@ export type SkillsParity = [
     ResultSafe<
       SkillsResource["updateExternalToolAuth"],
       V1ExternalTools["skillsUpdateExternalTool"]
+    >
+  >,
+  // These four adapt their ARGUMENTS: a `force` boolean becomes the contract's `"true"`
+  // query literal, a credential `name` becomes `{ name }`, and `duplicateTask`'s body
+  // defaults to `{}`. Their results read as the hand-written ones.
+  Expect<ResultSafe<SkillsResource["duplicateTask"], V1Skills["skillsDuplicateTask"]>>,
+  Expect<
+    ResultSafe<SkillsResource["updateExternalTool"], V1ExternalTools["skillsUpdateExternalTool"]>
+  >,
+  Expect<
+    ResultSafe<SkillsResource["deleteExternalTool"], V1ExternalTools["skillsDeleteExternalTool"]>
+  >,
+  Expect<
+    ResultSafe<
+      SkillsResource["initiateClientCredentials"],
+      V1ToolConnection["toolConnectionInitiateClientCredentials"]
     >
   >,
   Expect<Equals<SkillsResource["createCollection"], V1Skills["skillsCreateCollection"]>>,
@@ -3396,6 +3412,7 @@ describe("the generated v1 client sends what the hand-written resources send", (
     const h = new SkillsResourceImpl(hand.http);
     const g = new V1SkillsImpl(gen.http);
     const g2 = new V1ExternalToolsImpl(gen.http);
+    const g3 = new V1ToolConnectionImpl(gen.http);
 
     await h.listWorkflows(probe());
     await g.skillsListWorkflows(probe());
@@ -3462,6 +3479,20 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await g2.skillsCreateExternalTool(probe());
     await h.updateExternalToolAuth("externalToolId-1", probe());
     await g2.skillsUpdateExternalTool("externalToolId-1", { auth: probe() });
+    await h.duplicateTask("taskId-1", probe());
+    await g.skillsDuplicateTask("taskId-1", probe());
+    await h.updateExternalTool("externalToolId-1", probe(), { force: true });
+    await g2.skillsUpdateExternalTool("externalToolId-1", probe(), { force: "true" });
+    await h.updateExternalTool("externalToolId-1", probe(), { force: false });
+    await g2.skillsUpdateExternalTool("externalToolId-1", probe());
+    await h.deleteExternalTool("externalToolId-1");
+    await g2.skillsDeleteExternalTool("externalToolId-1");
+    await h.deleteExternalTool("externalToolId-1", { force: true });
+    await g2.skillsDeleteExternalTool("externalToolId-1", { force: "true" });
+    await h.initiateClientCredentials("externalToolId-1", "ops");
+    await g3.toolConnectionInitiateClientCredentials("externalToolId-1", { name: "ops" });
+    await h.initiateClientCredentials("externalToolId-1");
+    await g3.toolConnectionInitiateClientCredentials("externalToolId-1");
 
     expect(hand.sent).toEqual([
       sentAs("GET", "/skills/workflows?probe=1", null),
@@ -3507,7 +3538,14 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("PATCH", "/skills/tasks/taskId-1", '{"probe":1}'),
       sentAs("POST", "/skills/tasks/taskId-1/execute", '{"probe":1}'),
       sentAs("POST", "/skills/external-tools", '{"probe":1}'),
-      sentAs("PATCH", "/skills/external-tools/externalToolId-1", '{"auth":{"probe":1}}')
+      sentAs("PATCH", "/skills/external-tools/externalToolId-1", '{"auth":{"probe":1}}'),
+      sentAs("POST", "/skills/tasks/taskId-1/duplicate", '{"probe":1}'),
+      sentAs("PATCH", "/skills/external-tools/externalToolId-1?force=true", '{"probe":1}'),
+      sentAs("PATCH", "/skills/external-tools/externalToolId-1", '{"probe":1}'),
+      sentAs("DELETE", "/skills/external-tools/externalToolId-1", null),
+      sentAs("DELETE", "/skills/external-tools/externalToolId-1?force=true", null),
+      sentAs("POST", "/tools/externalToolId-1/initiate-client-credentials?name=ops", null),
+      sentAs("POST", "/tools/externalToolId-1/initiate-client-credentials", null)
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });

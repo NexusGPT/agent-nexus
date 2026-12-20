@@ -44,8 +44,17 @@ import type {
   UpdateTaskResult,
   WorkflowSummary
 } from "../types/skills";
-import { V1ExternalTools, V1Skills } from "../v1/resources.generated";
+import { V1ExternalTools, V1Skills, V1ToolConnection } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
+
+/**
+ * The `?force=true` query the external-tool update and delete routes read. The
+ * contract types it as the literal string, so the SDK's boolean option maps to
+ * it here; `false` and an absent option both send no query at all.
+ */
+function forceParam(opts?: { force?: boolean }): { force: "true" } | undefined {
+  return opts?.force ? { force: "true" } : undefined;
+}
 
 /**
  * Skills discovery resource.
@@ -75,6 +84,7 @@ export class SkillsResource extends BaseResource {
   // argument as `{ auth }` for the generated update.
   private readonly v1 = new V1Skills(this.http);
   private readonly v1ExternalTools = new V1ExternalTools(this.http);
+  private readonly v1ToolConnection = new V1ToolConnection(this.http);
 
   /**
    * List the organization's workflows.
@@ -369,7 +379,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async duplicateTask(taskId: string, body: DuplicateTaskBody = {}): Promise<TaskDetail> {
-    return this.http.request<TaskDetail>("POST", `/skills/tasks/${taskId}/duplicate`, { body });
+    return this.v1.skillsDuplicateTask(taskId, body);
   }
 
   /**
@@ -558,10 +568,11 @@ export class SkillsResource extends BaseResource {
     externalToolId: string,
     name?: string
   ): Promise<InitiateClientCredentialsResponse> {
-    const query = name ? `?name=${encodeURIComponent(name)}` : "";
-    return this.http.request<InitiateClientCredentialsResponse>(
-      "POST",
-      `/tools/${externalToolId}/initiate-client-credentials${query}`
+    // The request on the wire (`?name=` only when a name is given) is pinned by the
+    // skills arm of `../v1/generated-matches-hand-written.test.ts`.
+    return this.v1ToolConnection.toolConnectionInitiateClientCredentials(
+      externalToolId,
+      name ? { name } : undefined
     );
   }
 
@@ -609,12 +620,7 @@ export class SkillsResource extends BaseResource {
     body: UpdateExternalToolBody,
     opts?: { force?: boolean }
   ): Promise<ExternalToolDetail> {
-    const query = opts?.force ? "?force=true" : "";
-    return this.http.request<ExternalToolDetail>(
-      "PATCH",
-      `/skills/external-tools/${externalToolId}${query}`,
-      { body }
-    );
+    return this.v1ExternalTools.skillsUpdateExternalTool(externalToolId, body, forceParam(opts));
   }
 
   /**
@@ -645,11 +651,9 @@ export class SkillsResource extends BaseResource {
     externalToolId: string,
     opts?: { force?: boolean }
   ): Promise<DeleteExternalToolResponse> {
-    const query = opts?.force ? "?force=true" : "";
-    return this.http.request<DeleteExternalToolResponse>(
-      "DELETE",
-      `/skills/external-tools/${externalToolId}${query}`
-    );
+    // `?force=true` only for `{ force: true }`; the skills arm of
+    // `../v1/generated-matches-hand-written.test.ts` pins both requests.
+    return this.v1ExternalTools.skillsDeleteExternalTool(externalToolId, forceParam(opts));
   }
 
   // =========================================================================

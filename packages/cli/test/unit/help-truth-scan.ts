@@ -679,11 +679,11 @@ const CONTRACT_PREFIX = "/public/v1";
  * descriptor and judged their examples against the wrong schema.
  *
  * ⚠️ A SEGMENT CAN CARRY A TRAILING INTERPOLATION THAT IS NOT PART OF THE PATH.
- * `skills.ts` sends `` `/tools/${id}/initiate-client-credentials${query}` ``, so
- * the last segment reads `initiate-client-credentials${query}` — not a variable
- * (it does not START with `${`) and not equal to the contract's literal either.
- * The match failed and the command was reported as having NO DESCRIPTOR, when
- * `/public/v1/tools/:toolId/initiate-client-credentials` had existed all along.
+ * A hand-written SDK path that appends its query inside the template — the shape
+ * `` `/tools/${id}/initiate-client-credentials${query}` `` — has a last segment
+ * reading `initiate-client-credentials${query}`: not a variable (it does not
+ * START with `${`) and not equal to the contract's literal either, so an exact
+ * comparison reports a command whose route plainly exists as having NO DESCRIPTOR.
  * {@link pathLiteral} takes the part before the first `${`, which is the real
  * segment. A segment that IS a slot is untouched, so `${id}${query}` still reads
  * as one variable and still matches a `:var`.

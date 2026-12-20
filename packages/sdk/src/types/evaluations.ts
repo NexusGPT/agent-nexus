@@ -1,3 +1,5 @@
+import type { JsonValue } from "./common";
+
 // ============================================================================
 // Session status
 // ============================================================================
@@ -71,16 +73,29 @@ export interface DeleteEvalSessionResponse {
 // Dataset
 // ============================================================================
 
-/** One row of the dataset an evaluation session runs against. */
+/**
+ * A dataset cell: any non-null JSON value. An uploaded file stores each cell as it
+ * holds it, so numbers, booleans and arrays come back as they went in.
+ */
+export type EvalDatasetCell = string | number | boolean | JsonValue[] | Record<string, unknown>;
+
+/**
+ * One row of the dataset an evaluation session runs against. It has the shape
+ * {@link AddEvalDatasetRowBody} accepts, so a row read here can be re-sent as-is.
+ */
 export interface EvalDatasetRow {
   /** Row UUID. */
   id: string;
-  /** Input handed to the task. Shape is task-specific. */
-  input: unknown;
+  /**
+   * Input handed to the task. Shape is task-specific. Never `null`: the column
+   * is NOT NULL, no writer can store a JSON `null` in it, and an upload row with
+   * a `null` input is refused as a parse error.
+   */
+  input: EvalDatasetCell;
   /** Expected output to judge against, or `null` when the row has none. */
-  expectedOutput: unknown;
-  /** Caller-supplied metadata carried alongside the row. */
-  metadata: unknown;
+  expectedOutput: EvalDatasetCell | null;
+  /** Caller-supplied metadata carried alongside the row, or `null` when it has none. */
+  metadata: Record<string, unknown> | null;
 }
 
 // ============================================================================
@@ -204,12 +219,12 @@ export interface CreateEvalSessionBody {
 
 /** Request body for `client.evaluations.addDatasetRow()`. */
 export interface AddEvalDatasetRowBody {
-  /** Input to hand the task: text, or an object of named inputs. */
-  input: string | Record<string, unknown>;
-  /** Expected output to judge against: text, or an object. */
-  expectedOutput?: string | Record<string, unknown>;
-  /** Metadata to carry alongside the row. */
-  metadata?: Record<string, unknown>;
+  /** Input to hand the task: text, an object of named inputs, or any other JSON value. */
+  input: EvalDatasetCell;
+  /** Expected output to judge against; `null` is read as absent. */
+  expectedOutput?: EvalDatasetCell | null;
+  /** Metadata to carry alongside the row; `null` is read as absent. */
+  metadata?: Record<string, unknown> | null;
 }
 
 /** Request body for `client.evaluations.judge()`. */

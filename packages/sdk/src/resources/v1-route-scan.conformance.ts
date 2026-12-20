@@ -70,34 +70,22 @@ export function collectRoutes(): V1Route[] {
  * being scanned. The control is the unreached count, which must stay at the
  * ledger's size.
  */
-function readSource(dir: string, includeGenerated: boolean): string {
+function readSource(dir: string): string {
   let out = "";
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out += readSource(full, includeGenerated);
+    if (entry.isDirectory()) out += readSource(full);
     else if (
       full.endsWith(".ts") &&
       !full.endsWith(".test.ts") &&
-      !full.endsWith(".conformance.ts") &&
-      (includeGenerated || !full.endsWith(".generated.ts"))
+      !full.endsWith(".conformance.ts")
     )
       out += fs.readFileSync(full, "utf8");
   }
   return out;
 }
 
-const SDK_SOURCE = readSource(SDK_SRC, true);
-
-/**
- * The same scan with every `.generated.ts` left out — the HAND-WRITTEN resources
- * alone.
- *
- * `../v1/resources.generated.ts` calls every v1 route, so against the full source
- * every route is reached and a fixture asserting that one hand-written method
- * reaches its route passes whether or not that method still exists. A fixture
- * about the matcher's behaviour on hand-written call sites passes this instead.
- */
-export const HAND_WRITTEN_SDK_SOURCE = readSource(SDK_SRC, false);
+const SDK_SOURCE = readSource(SDK_SRC);
 
 /**
  * Does a call site name this verb at this path?

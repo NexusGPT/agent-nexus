@@ -2,7 +2,7 @@ import { eachOrRefuse } from "@nexusgpt/types-testing/each-or-refuse";
 import { shrinkOnlyLedger } from "@nexusgpt/types-testing/shrink-only-ledger";
 import { describe, expect, it } from "vitest";
 
-import { collectRoutes, HAND_WRITTEN_SDK_SOURCE, reachedBySdk } from "./v1-route-scan.conformance";
+import { collectRoutes, reachedBySdk } from "./v1-route-scan.conformance";
 
 /**
  * THE GATE between a Public API v1 route and an SDK method that can reach it.
@@ -281,26 +281,48 @@ describe("every Public API v1 route has an SDK method", () => {
   /**
    * Regression fixtures for the trailing-expression clause.
    *
-   * Both routes below have a real SDK method AND a CLI caller, and both were
-   * reported unreached — then ledgered, which is the expensive half: a ledgered
-   * route is a route this gate has stopped watching, so deleting either method
-   * would have gone unnoticed. They are asserted against the LIVE source
-   * because that is the claim that regresses — the HAND-WRITTEN source, because
-   * the generated client reaches both routes too and would satisfy the assertion
-   * with either method deleted.
+   * A hand-written call that appends its query inside the path template —
+   * `"DELETE", \`/skills/external-tools/${id}${query}\`` — must still count as
+   * reaching the route, or the route is reported unreached and gets ledgered: a
+   * ledgered route is one this gate has stopped watching. Both routes below were
+   * once ledgered for exactly that reason.
+   *
+   * The fixtures pass a LITERAL call site, so they assert about the MATCHER. The
+   * SDK methods for both routes now delegate to `client.v1`, so the hand-written
+   * source no longer carries the shape, and the generated source reaches every
+   * route whatever the matcher does. The last row is the control: a trailing
+   * LITERAL is a longer route, never this one.
    */
   it.each([
-    ["SkillsDeleteExternalTool", "DELETE", "/public/v1/skills/external-tools/:externalToolId"],
+    [
+      "SkillsDeleteExternalTool",
+      "DELETE",
+      "/public/v1/skills/external-tools/:externalToolId",
+      '"DELETE", `/skills/external-tools/${externalToolId}${query}`',
+      true
+    ],
     [
       "ToolConnectionInitiateClientCredentials",
       "POST",
-      "/public/v1/tools/:toolId/initiate-client-credentials"
+      "/public/v1/tools/:toolId/initiate-client-credentials",
+      '"POST", `/tools/${id}/initiate-client-credentials${query}`',
+      true
+    ],
+    [
+      "SkillsDeleteExternalTool",
+      "DELETE",
+      "/public/v1/skills/external-tools/:externalToolId",
+      '"DELETE", `/skills/external-tools/${externalToolId}/icon${query}`',
+      false
     ]
-  ])("%s is reached even though the call appends a query expression", (name, method, routePath) => {
-    expect(reachedBySdk(method, routePath, HAND_WRITTEN_SDK_SOURCE)).toBe(true);
-    // And it must NOT be ledgered — a ledgered route is one this gate no longer watches.
-    expect(Object.keys(V1_ROUTES_WITHOUT_AN_SDK_METHOD)).not.toContain(name);
-  });
+  ])(
+    "%s: a call appending a query expression is matched (fixture %#)",
+    (name, method, routePath, callSite, reached) => {
+      expect(reachedBySdk(method, routePath, callSite)).toBe(reached);
+      // And it must NOT be ledgered — a ledgered route is one this gate no longer watches.
+      expect(Object.keys(V1_ROUTES_WITHOUT_AN_SDK_METHOD)).not.toContain(name);
+    }
+  );
 
   /**
    * The bound on that clause, asserted against a FIXTURE rather than the live

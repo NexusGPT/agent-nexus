@@ -46,6 +46,13 @@ Notes:
   outgrows it fails with the step that ran out of memory named. It applies to
   the next build; a build already running keeps its size. It bites on the
   CodeBuild build executor only.
+  --resource-quotas IS THE SIZE THE APP RUNS AT:
+    cpuMhz        CPU per copy. 1000 is one vCPU. From 100.
+    memoryMiB     memory per copy. 1024 is 1 GiB. From 128.
+    maxInstances  how many copies run. From 1.
+  The largest size is the platform's to say and it grows as bigger machines come
+  into service, so it is not written here: a value past it is refused, naming the
+  field and its current maximum.
   --resource-quotas THAT RAISES THE MONTHLY ESTIMATE ASKS FIRST. Nothing changes
   until the new price is confirmed: at a terminal you are shown the month now,
   at the new size and the difference, and asked y/N. Pass --confirm-price to

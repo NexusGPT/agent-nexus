@@ -208,14 +208,27 @@ export interface ModelConfig {
 }
 
 /**
- * Model configuration as a WRITE sends it — the `modelConfig` of an agent create or
- * update. Identical to {@link ModelConfig} except that `modelProvider` is a
+ * Model configuration as a WRITE sends it — the `modelConfig` of an agent update, and
+ * what {@link CreateModelConfigInput} loosens for a create. Identical to {@link ModelConfig} except that `modelProvider` is a
  * {@link TextModelProvider}: a voice vendor is refused by the compiler here, as the
  * API refuses it with a 400.
  */
 export interface ModelConfigInput extends Omit<ModelConfig, "modelProvider"> {
   /** Provider: "OPEN_AI", "ANTHROPIC", "GOOGLE_AI", "KIMI", or "JEV". */
   modelProvider: TextModelProvider;
+}
+
+/**
+ * Model configuration as a CREATE sends it. Beside a `customModelId`, the platform model it
+ * falls back to may be left out, whole or in half, and the API names it from the default the
+ * deployment offers. Without one both halves are required, and leaving one out is a 400.
+ */
+export interface CreateModelConfigInput
+  extends Omit<ModelConfigInput, "modelName" | "modelProvider"> {
+  /** Model name. Required unless `customModelId` is set. */
+  modelName?: string;
+  /** Provider. Required unless `customModelId` is set. */
+  modelProvider?: TextModelProvider;
 }
 
 /**

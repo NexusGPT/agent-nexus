@@ -38,6 +38,7 @@ import {
   CreateDeploymentFolderBodySchema,
   CreateDocumentTemplateFolderBodySchema,
   CreateFolderBodySchema,
+  CreateModelConfigInputSchema,
   CreateSkillFolderBodySchema,
   CreateUserGroupV1BodySchema,
   DeleteDeploymentFolderResponseSchema,
@@ -130,6 +131,7 @@ import type { SendChatMessageBody } from "./chat";
 import type {
   AgentModel,
   AgentToolConfigType,
+  CreateModelConfigInput,
   DeleteResponse,
   ModelConfig,
   ModelConfigInput,
@@ -502,6 +504,16 @@ export type V1ContractAssertions = [
       ModelConfigInput,
       Omit<
         Sent<typeof ModelConfigInputSchema>,
+        Exclude<keyof Sent<typeof ModelConfigInputSchema>, keyof Sent<typeof ModelConfigSchema>>
+      >
+    >
+  >,
+  // The create's twin: the platform pair may be left out beside a custom model.
+  Expect<
+    Equals<
+      CreateModelConfigInput,
+      Omit<
+        Sent<typeof CreateModelConfigInputSchema>,
         Exclude<keyof Sent<typeof ModelConfigInputSchema>, keyof Sent<typeof ModelConfigSchema>>
       >
     >
@@ -915,6 +927,7 @@ const GATED_PAIRS = [
   "ModelConfig ↔ ModelConfigSchema",
   "TextModelProvider ↔ TextModelProviderInputSchema",
   "ModelConfigInput ↔ ModelConfigInputSchema",
+  "CreateModelConfigInput ↔ CreateModelConfigInputSchema",
   "AgentModel ↔ AgentModelSchema",
   "AgentToolConfigType ↔ AgentToolConfigTypeSchema",
   "WritableAgentToolConfigType ↔ WritableAgentToolConfigTypeSchema",
@@ -1187,7 +1200,7 @@ const UNGATED_WITH_REASON: ReadonlyArray<readonly [string, string]> = [
 // The response enum widened to every stored provider, voice vendors included,
 // and the agent write bodies were typed with the READ shape, so the SDK accepted
 // a voice vendor the API refuses.
-const GATED_PAIR_FLOOR = 124;
+const GATED_PAIR_FLOOR = 125;
 
 /**
  * The COMPILE-TIME half of the ratchet.

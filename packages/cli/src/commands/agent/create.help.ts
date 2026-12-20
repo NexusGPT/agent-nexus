@@ -25,10 +25,9 @@ Notes:
   go in the system prompt via --prompt.
   THE SERVER FILLS A MISSING MODEL FLAG. --model-name alone takes that model's own
   provider, --model-provider alone takes that provider's designated agent model,
-  and omitting both takes the default your deployment offers (gpt-5.6-sol /
-  OPEN_AI where OpenAI is offered). A model whose provider your deployment does
-  not offer is a 400. Take the pair from "nexus model list" (modelId →
-  --model-name, provider → --model-provider).
+  and omitting both takes the default your deployment offers. A model
+  whose provider your deployment does not offer is a 400. Take the pair from
+  "nexus model list" (modelId → --model-name, provider → --model-provider).
   THAT PAIR RULE DOES NOT APPLY TO YOUR OWN MODELS, AND FOLLOWING IT ON ONE IS A
   400. "nexus model list" also returns the endpoints you added with
   "nexus custom-model create", as source "custom", provider "CUSTOM_<PROTOCOL>"
@@ -36,10 +35,9 @@ Notes:
   None of those is a member of --model-provider and none is going to become one
   — a custom model is selected BY ID:
     --custom-model-id <the id from "nexus custom-model list">
-  Pass --model-name / --model-provider alongside it naming the PLATFORM model to
-  fall back to; they stay required, and a stored config missing either is
-  discarded whole at inference, taking the custom model with it. Omit them and
-  the fallback is gpt-5.6-sol / OPEN_AI.
+  Pass --model-name / --model-provider alongside it to name the PLATFORM model to
+  fall back to. Omit either and the server names it, from the default your
+  deployment offers.
   An id that is not your organization's is a 404, never a 403.
   --prompt accepts literal text, a file path (auto-detected), or '-' for stdin.
   A VALUE ENDING IN .md OR .txt IS READ AS A PATH AND REFUSED IF IT CANNOT BE

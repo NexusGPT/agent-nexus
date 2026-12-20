@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1248 aliases; 19 hold a part whose inferred type is not derivable from
+// 1248 aliases; 23 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -39,13 +39,16 @@ export type V1RecursiveInput1 = {
 export type V1RecursiveInput2 = string | number | boolean | null | V1RecursiveInput2[] | { [key: string]: V1RecursiveInput2 };
 
 /** A recursive contract schema, named so it can refer to itself. */
-export type V1RecursiveInput3 = {
+export type V1RecursiveInput3 = string | number | boolean | null | V1RecursiveInput3[] | { [key: string]: V1RecursiveInput3 };
+
+/** A recursive contract schema, named so it can refer to itself. */
+export type V1RecursiveInput4 = {
   id?: string | undefined;
   handler: "manual" | "prompt" | "variable";
   type: "string" | "number" | "boolean" | "object" | "array" | "null";
   prompt?: string | undefined;
-  properties?: { [key: string]: V1RecursiveInput3 } | undefined;
-  items?: V1RecursiveInput3[] | undefined;
+  properties?: { [key: string]: V1RecursiveInput4 } | undefined;
+  items?: V1RecursiveInput4[] | undefined;
   [key: string]: unknown;
 };
 
@@ -76,21 +79,24 @@ export type V1RecursiveOutput1 = {
 };
 
 /** A recursive contract schema, named so it can refer to itself. */
-export type V1RecursiveOutput2 = {
+export type V1RecursiveOutput2 = string | number | boolean | null | V1RecursiveOutput2[] | { [key: string]: V1RecursiveOutput2 };
+
+/** A recursive contract schema, named so it can refer to itself. */
+export type V1RecursiveOutput3 = {
   id?: string | undefined;
   handler: "manual" | "prompt" | "variable";
   type: "string" | "number" | "boolean" | "object" | "array" | "null";
   prompt?: string | undefined;
-  properties?: { [key: string]: V1RecursiveOutput2 } | undefined;
-  items?: V1RecursiveOutput2[] | undefined;
+  properties?: { [key: string]: V1RecursiveOutput3 } | undefined;
+  items?: V1RecursiveOutput3[] | undefined;
   [key: string]: unknown;
 };
 
 /** A recursive contract schema, named so it can refer to itself. */
-export type V1RecursiveOutput3 = string | number | boolean | null | V1RecursiveOutput3[] | { [key: string]: V1RecursiveOutput3 };
+export type V1RecursiveOutput4 = string | number | boolean | null | V1RecursiveOutput4[] | { [key: string]: V1RecursiveOutput4 };
 
 /** A recursive contract schema, named so it can refer to itself. */
-export type V1RecursiveOutput4 = {
+export type V1RecursiveOutput5 = {
   nodeId: string;
   label: string | null;
   nodeType: string | null;
@@ -103,18 +109,18 @@ export type V1RecursiveOutput4 = {
   loopIterations: {
     iteration: number;
     status: "PENDING" | "RUNNING" | "COMPLETED" | "FAILED" | "CANCELLED" | "UNKNOWN";
-    nodes: V1RecursiveOutput4[];
+    nodes: V1RecursiveOutput5[];
   }[] | null;
 };
 
 /** A recursive contract schema, named so it can refer to itself. */
-export type V1RecursiveOutput5 = {
+export type V1RecursiveOutput6 = {
   path: string;
   reference: string;
   type: unknown;
   label: string;
   source: string;
-  children: V1RecursiveOutput5[];
+  children: V1RecursiveOutput6[];
 };
 
 /** `AccessCardListByCredential` — path parameters. */
@@ -547,7 +553,7 @@ export type ToolListResponse = {
   iconUrl: string | null;
   iconType: string | null;
   type: "WORKFLOW" | "PLUGIN" | "TASK" | "COLLECTION" | "DOCUMENT_TEMPLATE" | "MEMORY" | "MCP";
-  agentInputSchema: unknown;
+  agentInputSchema: { [key: string]: unknown } | null;
   config: {
     toolId?: string | undefined;
     workflowId?: string | undefined;
@@ -580,7 +586,7 @@ export type ToolGetResponse = {
   iconUrl: string | null;
   iconType: string | null;
   type: "WORKFLOW" | "PLUGIN" | "TASK" | "COLLECTION" | "DOCUMENT_TEMPLATE" | "MEMORY" | "MCP";
-  agentInputSchema: unknown;
+  agentInputSchema: { [key: string]: unknown } | null;
   config: {
     toolId?: string | undefined;
     workflowId?: string | undefined;
@@ -942,8 +948,8 @@ export type AgentCreateBody = {
   gender?: string | undefined;
   model?: "DEFAULT" | "GPT_4_TURBO" | "GPT_4" | "GPT_4_5" | "GPT_4_1" | "GPT_4_1_MINI" | "GPT_4_1_NANO" | "GPT_3_5_TURBO" | "GPT_3_5_TURBO_16K" | "MISTRAL_LARGE" | "OPENAI_O1" | "OPENAI_O1_MINI" | "OPENAI_O3_MINI" | "OPENAI_O3" | "OPENAI_O3_PRO" | "OPENAI_O4_MINI" | undefined;
   modelConfig?: {
-    modelName: string;
-    modelProvider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
+    modelName?: string | undefined;
+    modelProvider?: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | undefined;
     reasoningLevel?: "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | "fast" | "detailed" | "extended" | "dynamic" | "none" | undefined;
     thinkingDisplay?: "summarized" | "omitted" | undefined;
     temperature?: number | undefined;
@@ -4662,33 +4668,61 @@ export type EvaluationDatasetRowsPathVars = EvaluationGetPathVars;
  */
 export type EvaluationDatasetRowsParams = DocumentListChildrenParams;
 
-/** `EvaluationDatasetRows` — response `data`. */
+/** `EvaluationDatasetRows` — response `data`.
+ *
+ * Not asserted equal to the contract at `$[].input[]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ *
+ * Not asserted equal to the contract at `$[].input[][]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ *
+ * Not asserted equal to the contract at `$[].input[]{value}`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ *
+ * Not asserted equal to the contract at `$[].expectedOutput[]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ */
 export type EvaluationDatasetRowsResponse = {
   id: string;
-  input: unknown;
-  expectedOutput: unknown;
-  metadata: unknown;
+  input: string | number | boolean | V1RecursiveOutput2[] | { [key: string]: unknown };
+  expectedOutput: string | number | boolean | V1RecursiveOutput2[] | { [key: string]: unknown } | null;
+  metadata: { [key: string]: unknown } | null;
 }[];
 
-/** `EvaluationDatasetRows` — one element of the page. */
+/** `EvaluationDatasetRows` — one element of the page.
+ *
+ * Not asserted equal to the contract at `$.input[]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ *
+ * Not asserted equal to the contract at `$.expectedOutput[]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ */
 export type EvaluationDatasetRowsItem = {
   id: string;
-  input: unknown;
-  expectedOutput: unknown;
-  metadata: unknown;
+  input: string | number | boolean | V1RecursiveOutput2[] | { [key: string]: unknown };
+  expectedOutput: string | number | boolean | V1RecursiveOutput2[] | { [key: string]: unknown } | null;
+  metadata: { [key: string]: unknown } | null;
 };
 
 /** `EvaluationDatasetAddRow` — path parameters. */
 export type EvaluationDatasetAddRowPathVars = EvaluationGetPathVars;
 
-/** `EvaluationDatasetAddRow` — request body. */
+/** `EvaluationDatasetAddRow` — request body.
+ *
+ * Not asserted equal to the contract at `$.input[]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ *
+ * Not asserted equal to the contract at `$.input[][]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ *
+ * Not asserted equal to the contract at `$.input[]{value}`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ *
+ * Not asserted equal to the contract at `$.expectedOutput[]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ */
 export type EvaluationDatasetAddRowBody = {
-  input: string | { [key: string]: unknown };
-  expectedOutput?: string | { [key: string]: unknown } | undefined;
-  metadata?: { [key: string]: unknown } | undefined;
+  input: string | number | boolean | V1RecursiveInput3[] | { [key: string]: unknown };
+  expectedOutput?: string | number | boolean | V1RecursiveInput3[] | { [key: string]: unknown } | null | undefined;
+  metadata?: { [key: string]: unknown } | null | undefined;
 };
 
-/** `EvaluationDatasetAddRow` — response `data`. */
+/** `EvaluationDatasetAddRow` — response `data`.
+ *
+ * Not asserted equal to the contract at `$.input[]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ *
+ * Not asserted equal to the contract at `$.expectedOutput[]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
+ */
 export type EvaluationDatasetAddRowResponse = EvaluationDatasetRowsItem;
 
 /** `EvaluationExecute` — path parameters. */
@@ -5178,7 +5212,7 @@ export type HtmlMessageTemplateListResponse = {
     id: string;
     name: string;
     description: string | null;
-    inputSchema: { [key: string]: V1RecursiveOutput2 } | null;
+    inputSchema: { [key: string]: V1RecursiveOutput3 } | null;
     endsTurn: boolean;
     deploymentId: string;
     createdAt: string;
@@ -5200,7 +5234,7 @@ export type HtmlMessageTemplateGetResponse = {
   name: string;
   description: string | null;
   htmlContent: string;
-  inputSchema: { [key: string]: V1RecursiveOutput2 } | null;
+  inputSchema: { [key: string]: V1RecursiveOutput3 } | null;
   endsTurn: boolean;
   deploymentId: string;
   createdAt: string;
@@ -5219,7 +5253,7 @@ export type HtmlMessageTemplateCreateBody = {
   name: string;
   description?: string | undefined;
   htmlContent: string;
-  inputSchema?: { [key: string]: V1RecursiveInput3 } | undefined;
+  inputSchema?: { [key: string]: V1RecursiveInput4 } | undefined;
   endsTurn?: boolean | undefined;
   deploymentId: string;
 };
@@ -5241,7 +5275,7 @@ export type HtmlMessageTemplateUpdateBody = {
   name?: string | undefined;
   description?: string | null | undefined;
   htmlContent?: string | undefined;
-  inputSchema?: { [key: string]: V1RecursiveInput3 } | null | undefined;
+  inputSchema?: { [key: string]: V1RecursiveInput4 } | null | undefined;
   endsTurn?: boolean | undefined;
 };
 
@@ -11457,7 +11491,7 @@ export type WebhookEventTypeListResponse = {
   eventTypes: {
     name: string;
     description: string;
-    sample: { [key: string]: V1RecursiveOutput3 };
+    sample: { [key: string]: V1RecursiveOutput4 };
   }[];
 };
 
@@ -12065,7 +12099,7 @@ export type WorkflowExecutionDiagnoseResponse = {
     running: number;
     skipped: number;
   };
-  nodes: V1RecursiveOutput4[];
+  nodes: V1RecursiveOutput5[];
 };
 
 /** `WorkflowExecutionGet` — path parameters. */
@@ -12375,7 +12409,7 @@ export type WorkflowOverviewGetAvailableVariablesPathVars = WorkflowNodeGetPathV
  * Not asserted equal to the contract at `$.variables[].children[]`: a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape.
  */
 export type WorkflowOverviewGetAvailableVariablesResponse = {
-  variables: V1RecursiveOutput5[];
+  variables: V1RecursiveOutput6[];
 };
 
 /** `WorkflowOverviewGetOutputFormat` — path parameters. */

@@ -3,17 +3,17 @@ import { color } from "../../../output";
 import { askYesNo } from "../../../util/ask";
 import { canAsk, promptLine, promptStream } from "../../../util/confirm";
 import { type UpdateVibeAppResponse } from "../../../vibe-wire-types";
-import { formatVibeMoney } from "./format-vibe-money";
+import { formatVibeMoney, formatVibeMoneyChange } from "./format-vibe-money";
 
 type PriceQuestion = Extract<UpdateVibeAppResponse, { status: "price_confirmation_required" }>;
 
 /** The quote as lines a person reads: the month now, at the new size, and the change. */
 function priceLines(question: PriceQuestion): string[] {
-  const { current, proposed, monthlyChange, spendCeiling } = question.quote;
+  const { current, proposed, spendCeiling } = question.quote;
   const lines = [
     `  Now:      ${formatVibeMoney(current.monthly)} a month`,
     `  New size: ${formatVibeMoney(proposed.monthly)} a month`,
-    `  Change:   ${formatVibeMoney(monthlyChange)} a month`
+    `  Change:   ${formatVibeMoneyChange(current.monthly, proposed.monthly)} a month`
   ];
   // Only a change that stays under the ceiling is asked about, so this says how much room is left.
   // A backend older than the ceiling omits the field, so absent reads like null rather than

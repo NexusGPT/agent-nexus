@@ -10,13 +10,13 @@ import { descriptorFor, descriptorIndex, sdkRouteIndex } from "./help-truth-scan
  * A TRAILING INTERPOLATION IS NOT PART OF THE PATH (NEX-3927).
  *
  * `descriptorFor` compares a path segment by segment. A segment that IS a slot
- * (`${id}`) matches a `:var`; anything else is compared literally. The SDK also
- * appends a query string INSIDE the template —
- * `` `/tools/${id}/initiate-client-credentials${query}` `` — so the last segment
- * reads `initiate-client-credentials${query}`: not a slot, and not equal to the
- * contract's literal. The route went unresolved and the command was reported as
- * having NO DESCRIPTOR, while
- * `/public/v1/tools/:toolId/initiate-client-credentials` had existed all along.
+ * (`${id}`) matches a `:var`; anything else is compared literally. A hand-written
+ * SDK path can append a query string INSIDE the template —
+ * `` `/tools/${id}/initiate-client-credentials${query}` `` is the shape — so the
+ * last segment reads `initiate-client-credentials${query}`: not a slot, and not
+ * equal to the contract's literal. Compared literally, the route goes unresolved
+ * and the command reads as having NO DESCRIPTOR although
+ * `/public/v1/tools/:toolId/initiate-client-credentials` exists.
  *
  * ⚠️ THIS IS THE THIRD DEFECT IN THE SAME DETECTOR, and each was invisible in
  * the same way: a command whose route does not resolve is not judged by rules

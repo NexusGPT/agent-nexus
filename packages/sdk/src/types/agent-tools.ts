@@ -29,8 +29,9 @@ export interface AgentToolConfig {
   /**
    * JSON Schema defining the input the agent must provide when invoking this tool.
    * For PLUGIN tools, this is typically auto-generated from the action's parameter schema.
+   * Always a JSON object or `null`, so it can be sent back to `update()` as read.
    */
-  agentInputSchema: unknown | null;
+  agentInputSchema: Record<string, unknown> | null;
   /**
    * Internal tool configuration. For PLUGIN tools this contains:
    * - `toolId` — Marketplace tool ID

@@ -6,12 +6,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  *
  * The server resolves a missing half against the deployment's vendor selection — a
  * model's own provider, a provider's designated model, or the offered default with
- * neither. A CLI that filled a missing half itself pinned `gpt-5.6-sol` / `OPEN_AI`
- * into an explicit choice, which a deployment with OpenAI switched off refuses, and
- * paired `--model-provider ANTHROPIC` with an OpenAI model id.
+ * neither. A CLI that filled a missing half itself would pin one model
+ * into an explicit choice, which a deployment with its provider switched off refuses, and
+ * pair `--model-provider ANTHROPIC` with an OpenAI model id.
  *
  * So these cases assert the WIRE: the one request body the run sent. With no custom
- * model there is no `modelConfig` at all — only the flat mirrors the caller typed.
+ * model there is no `modelConfig` at all — only the flat mirrors the caller typed; with
+ * one, `modelConfig` holds it and the halves the caller typed, and nothing else.
  */
 
 const sent: Record<string, unknown>[] = [];
@@ -92,7 +93,7 @@ describe("agent create — the model flags reach the wire as given", () => {
     });
   });
 
-  it("only --model-provider: the provider alone, never paired with gpt-5.6-sol", async () => {
+  it("only --model-provider: the provider alone, never paired with a model", async () => {
     expect(modelKeysOf(await create("--model-provider", "ANTHROPIC"))).toStrictEqual({
       modelConfig: undefined,
       modelName: undefined,
@@ -104,5 +105,24 @@ describe("agent create — the model flags reach the wire as given", () => {
     expect(
       modelKeysOf(await create("--model-name", "gpt-5.5", "--model-provider", "OPEN_AI"))
     ).toStrictEqual({ modelConfig: undefined, modelName: "gpt-5.5", modelProvider: "OPEN_AI" });
+  });
+
+  // Reds when the CLI names a fallback itself: an admin's change of default would never reach it.
+  it("--custom-model-id alone: the id alone, so the server names the fallback", async () => {
+    expect(modelKeysOf(await create("--custom-model-id", "cm-1"))).toStrictEqual({
+      modelConfig: { customModelId: "cm-1" },
+      modelName: undefined,
+      modelProvider: undefined
+    });
+  });
+
+  it("--custom-model-id with half a fallback: that half as given", async () => {
+    expect(
+      modelKeysOf(await create("--custom-model-id", "cm-1", "--model-provider", "ANTHROPIC"))
+    ).toStrictEqual({
+      modelConfig: { customModelId: "cm-1", modelProvider: "ANTHROPIC" },
+      modelName: undefined,
+      modelProvider: undefined
+    });
   });
 });

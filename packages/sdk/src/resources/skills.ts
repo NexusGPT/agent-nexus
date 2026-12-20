@@ -1,4 +1,3 @@
-import { LONG_RUNNING_TIMEOUT_MS } from "../timeouts";
 import type {
   AttachCollectionDocumentsBody,
   AttachCollectionDocumentsResponse
@@ -70,11 +69,10 @@ import { BaseResource } from "./base-resource";
  * Accessed via `client.skills`.
  */
 export class SkillsResource extends BaseResource {
-  // Stay hand-written: `createTask`, `updateTask`, `executeTask`, `createExternalTool` and
-  // `updateExternalToolAuth` (their types and the contract's disagree, so the parity census
-  // cannot prove a caller safe across the switch); `updateExternalTool`, `deleteExternalTool`
-  // and `initiateClientCredentials` (they build their query string by hand from an options
-  // object); `duplicateTask` (a default-param body).
+  // Stay hand-written: `updateExternalTool`, `deleteExternalTool` and
+  // `initiateClientCredentials` (they build their query string by hand from an options
+  // object); `duplicateTask` (a default-param body). `updateExternalToolAuth` wraps its
+  // argument as `{ auth }` for the generated update.
   private readonly v1 = new V1Skills(this.http);
   private readonly v1ExternalTools = new V1ExternalTools(this.http);
 
@@ -335,7 +333,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async createTask(body: CreateTaskBody): Promise<TaskDetail> {
-    return this.http.request<TaskDetail>("POST", "/skills/tasks", { body });
+    return this.v1.skillsCreateTask(body);
   }
 
   /**
@@ -386,7 +384,7 @@ export class SkillsResource extends BaseResource {
    * @returns Updated task detail, plus the version snapshot this edit created.
    */
   async updateTask(taskId: string, body: UpdateTaskBody): Promise<UpdateTaskResult> {
-    return this.http.request<UpdateTaskResult>("PATCH", `/skills/tasks/${taskId}`, { body });
+    return this.v1.skillsUpdateTask(taskId, body);
   }
 
   /**
@@ -490,7 +488,7 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async createExternalTool(body: CreateExternalToolBody): Promise<ExternalToolDetail> {
-    return this.http.request<ExternalToolDetail>("POST", "/skills/external-tools", { body });
+    return this.v1ExternalTools.skillsCreateExternalTool(body);
   }
 
   /**
@@ -581,11 +579,7 @@ export class SkillsResource extends BaseResource {
     externalToolId: string,
     auth: ExternalToolAuth
   ): Promise<ExternalToolDetail> {
-    return this.http.request<ExternalToolDetail>(
-      "PATCH",
-      `/skills/external-tools/${externalToolId}`,
-      { body: { auth } }
-    );
+    return this.v1ExternalTools.skillsUpdateExternalTool(externalToolId, { auth });
   }
 
   /**
@@ -746,14 +740,8 @@ export class SkillsResource extends BaseResource {
    * ```
    */
   async executeTask(taskId: string, body: ExecuteTaskBody): Promise<ExecuteTaskResponse> {
-    return this.http.request<ExecuteTaskResponse>("POST", `/skills/tasks/${taskId}/execute`, {
-      body,
-      // The route runs the model before it can answer. On a frontier model with
-      // a structured-JSON output that is 60–90 s, so the transport's 30 s
-      // default aborted every correct generation and let only the degenerate
-      // ones through (NEX-2492). A caller-set client `timeout` still wins.
-      timeoutMs: LONG_RUNNING_TIMEOUT_MS
-    });
+    // The generated method carries the long deadline the contract declares for this route.
+    return this.v1.skillsExecuteTask(taskId, body);
   }
 
   // ===== COLLECTION MANAGEMENT (Enhanced) =====

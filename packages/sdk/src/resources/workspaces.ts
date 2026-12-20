@@ -40,9 +40,10 @@ import { BaseResource } from "./base-resource";
  * `nexus workspace mount <slug>`.
  */
 export class WorkspacesResource extends BaseResource {
-  // Stay hand-written: `list`, `getFileUrl`, `history` and `uploadBatch` (their types and the
-  // contract's disagree, so the parity census cannot prove a caller safe across the switch);
-  // `downloadFolderArchive` and `mintMountCredentials` (default-param arguments).
+  // Stay hand-written: `uploadBatch` (it sends under its own upload deadline, which the
+  // generated method does not carry); `downloadFolderArchive` and `mintMountCredentials`
+  // (default-param arguments). `list`, `getFileUrl` and `history` adapt their arguments to
+  // the generated methods' params objects.
   private readonly v1 = new V1Workspaces(this.http);
 
   /**
@@ -58,9 +59,7 @@ export class WorkspacesResource extends BaseResource {
    * breakdown under each workspace's `stats.folders`.
    */
   async list(params?: ListWorkspacesParams): Promise<ListWorkspacesResponse> {
-    return this.http.request<ListWorkspacesResponse>("GET", "/workspaces", {
-      query: params?.folderStats ? { include: "folder-stats" } : undefined
-    });
+    return this.v1.workspaceList(params?.folderStats ? { include: "folder-stats" } : undefined);
   }
 
   /** Create a new workspace. The slug is derived from `name` at creation. */
@@ -92,11 +91,7 @@ export class WorkspacesResource extends BaseResource {
     path: string,
     options: { workspaceId?: string } = {}
   ): Promise<WorkspaceFileUrl> {
-    return this.http.request<WorkspaceFileUrl>(
-      "GET",
-      `/workspaces/${encodeURIComponent(slug)}/file`,
-      { query: { path, workspaceId: options.workspaceId } }
-    );
+    return this.v1.workspaceGetFile(slug, { path, workspaceId: options.workspaceId });
   }
 
   /**
@@ -149,11 +144,7 @@ export class WorkspacesResource extends BaseResource {
     path: string,
     params: WorkspaceFileHistoryParams = {}
   ): Promise<WorkspaceFileHistoryResponse> {
-    return this.http.request<WorkspaceFileHistoryResponse>(
-      "GET",
-      `/workspaces/${encodeURIComponent(slug)}/history`,
-      { query: { path, workspaceId: params.workspaceId } }
-    );
+    return this.v1.workspaceFileHistory(slug, { path, workspaceId: params.workspaceId });
   }
 
   /**

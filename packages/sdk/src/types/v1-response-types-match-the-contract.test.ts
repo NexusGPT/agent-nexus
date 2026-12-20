@@ -419,6 +419,16 @@ export type V1ResponseAssertions = [
   Expect<Equals<ResponseOf<"SkillsListTasks">, MethodResult<NexusClient["skills"]["listTasks"]>>>,
   // SkillsDeleteTask  DELETE /public/v1/skills/tasks/:taskId  ->  client.skills.deleteTask()
   Expect<Equals<ResponseOf<"SkillsDeleteTask">, MethodResult<NexusClient["skills"]["deleteTask"]>>>,
+  // SkillsGetTask  GET /public/v1/skills/tasks/:taskId  ->  client.skills.getTask()
+  Expect<Equals<ResponseOf<"SkillsGetTask">, MethodResult<NexusClient["skills"]["getTask"]>>>,
+  // SkillsCreateTask  POST /public/v1/skills/tasks  ->  client.skills.createTask()
+  Expect<Equals<ResponseOf<"SkillsCreateTask">, MethodResult<NexusClient["skills"]["createTask"]>>>,
+  // SkillsDuplicateTask  POST /public/v1/skills/tasks/:taskId/duplicate  ->  client.skills.duplicateTask()
+  Expect<
+    Equals<ResponseOf<"SkillsDuplicateTask">, MethodResult<NexusClient["skills"]["duplicateTask"]>>
+  >,
+  // SkillsUpdateTask  PATCH /public/v1/skills/tasks/:taskId  ->  client.skills.updateTask()
+  Expect<Equals<ResponseOf<"SkillsUpdateTask">, MethodResult<NexusClient["skills"]["updateTask"]>>>,
   // SkillsListCollections  GET /public/v1/skills/collections  ->  client.skills.listCollections()
   Expect<
     Equals<
@@ -1081,6 +1091,13 @@ export type V1ResponseAssertions = [
   // CloudImportItems  POST /public/v1/documents/imports/:provider/import  ->  client.cloudImports.import()
   Expect<
     Equals<ResponseOf<"CloudImportItems">, MethodResult<NexusClient["cloudImports"]["import"]>>
+  >,
+  // CloudImportListProviders  GET /public/v1/documents/imports/providers  ->  client.cloudImports.listProviders()
+  Expect<
+    Equals<
+      ResponseOf<"CloudImportListProviders">,
+      MethodResult<NexusClient["cloudImports"]["listProviders"]>
+    >
   >,
   // TracingListTraces  GET /public/v1/tracing/traces  ->  client.tracing.listTraces()  [paged]
   Expect<
@@ -2834,6 +2851,10 @@ const GATED_ROUTES = [
   "SkillsGetWorkflow",
   "SkillsListTasks",
   "SkillsDeleteTask",
+  "SkillsGetTask",
+  "SkillsCreateTask",
+  "SkillsDuplicateTask",
+  "SkillsUpdateTask",
   "SkillsListCollections",
   "SkillsGetCollection",
   "SkillsListDocumentTemplates",
@@ -2952,6 +2973,7 @@ const GATED_ROUTES = [
   "CloudImportBrowse",
   "CloudImportSearch",
   "CloudImportItems",
+  "CloudImportListProviders",
   "TracingListTraces",
   "TracingGetTrace",
   "TracingListGenerations",
@@ -3323,18 +3345,6 @@ const V1_RESPONSE_DRIFT: Record<string, string> = {
   // POST /public/v1/agents/:agentId/tools/attach-collection  ->  client.agents.tools.attachCollection()
   ToolAttachCollection:
     "`AgentToolConfig.config` is `unknown` here against a seven-key object in the contract (`toolId`, `workflowId`, `collectionId`, `action`, `toolCredentialId`, `instructions`, `parameters`). Opaque BY DESIGN — the shape varies by tool type and the SDK deliberately refuses to pick one. Typing it means modelling the per-type union first.",
-  // GET /public/v1/skills/tasks/:taskId  ->  client.skills.getTask()
-  SkillsGetTask:
-    "`thinkingDisplay` is `string` here against the `summarized` | `omitted` literal union in the contract. The SDK is WIDER, so no field is hidden; what is lost is the ability to name a legal value. The union is Anthropic-specific and belongs to the model-provider surface, so narrowing it here is a contract question rather than a transcription fix.",
-  // POST /public/v1/skills/tasks  ->  client.skills.createTask()
-  SkillsCreateTask:
-    "`thinkingDisplay` is `string` here against the `summarized` | `omitted` literal union in the contract. The SDK is WIDER, so no field is hidden; what is lost is the ability to name a legal value. The union is Anthropic-specific and belongs to the model-provider surface, so narrowing it here is a contract question rather than a transcription fix.",
-  // POST /public/v1/skills/tasks/:taskId/duplicate  ->  client.skills.duplicateTask()
-  SkillsDuplicateTask:
-    "`thinkingDisplay` is `string` here against the `summarized` | `omitted` literal union in the contract. The SDK is WIDER, so no field is hidden; what is lost is the ability to name a legal value. The union is Anthropic-specific and belongs to the model-provider surface, so narrowing it here is a contract question rather than a transcription fix.",
-  // PATCH /public/v1/skills/tasks/:taskId  ->  client.skills.updateTask()
-  SkillsUpdateTask:
-    "`thinkingDisplay` is `string` here against the `summarized` | `omitted` literal union in the contract. The SDK is WIDER, so no field is hidden; what is lost is the ability to name a legal value. The union is Anthropic-specific and belongs to the model-provider surface, so narrowing it here is a contract question rather than a transcription fix.",
   // GET /public/v1/access-cards/available-actions  ->  client.credentials.cards.availableActions()
   AccessCardAvailableActions:
     "`ParameterDefinition.type` is `string` here against a nine-member literal union (`string`/`number`/`boolean`/`object`/`array`/`text`/`url`/`email`/`phone`). The SDK is WIDER, so nothing is hidden; a caller rendering a form input per type cannot exhaust it.",
@@ -3356,9 +3366,6 @@ const V1_RESPONSE_DRIFT: Record<string, string> = {
   // PUT /public/v1/conversations/:conversationId/assigned-users  ->  client.conversations.setAssignedUsers()
   ConversationSetAssignedUsers:
     "`Satisfaction`'s `framework` and `source` on `ConversationDetail` are this package's own unions and do not equal the contract's, which is a member-set difference behind an identical NAME.",
-  // GET /public/v1/documents/imports/providers  ->  client.cloudImports.listProviders()
-  CloudImportListProviders:
-    "`providers[].slug` is `CloudImportProviderSlug` here and bare `string` in the contract — the SDK is NARROWER than the server on a field the schema does not constrain.",
   // GET /public/v1/workspaces/:slug/files  ->  client.workspaces.listFiles()
   WorkspaceListFolder:
     "`WorkspaceListing` omits `references` and both optional folder stats (`modifiedAt`, `size`). `WorkspaceListingSchema.references` is `.default([])`, so it is REQUIRED on output and its docblock says a consumer must not be able to drop it silently — which is exactly what this type does.",
@@ -3426,37 +3433,6 @@ export type V1ResponseDrift = [
       false
     >
   >,
-  // SkillsGetTask  ->  client.skills.getTask()
-  Expect<
-    Equals<
-      Equals<ResponseOf<"SkillsGetTask">, MethodResult<NexusClient["skills"]["getTask"]>>,
-      false
-    >
-  >,
-  // SkillsCreateTask  ->  client.skills.createTask()
-  Expect<
-    Equals<
-      Equals<ResponseOf<"SkillsCreateTask">, MethodResult<NexusClient["skills"]["createTask"]>>,
-      false
-    >
-  >,
-  // SkillsDuplicateTask  ->  client.skills.duplicateTask()
-  Expect<
-    Equals<
-      Equals<
-        ResponseOf<"SkillsDuplicateTask">,
-        MethodResult<NexusClient["skills"]["duplicateTask"]>
-      >,
-      false
-    >
-  >,
-  // SkillsUpdateTask  ->  client.skills.updateTask()
-  Expect<
-    Equals<
-      Equals<ResponseOf<"SkillsUpdateTask">, MethodResult<NexusClient["skills"]["updateTask"]>>,
-      false
-    >
-  >,
   // AccessCardAvailableActions  ->  client.credentials.cards.availableActions()
   Expect<
     Equals<
@@ -3520,16 +3496,6 @@ export type V1ResponseDrift = [
       Equals<
         ResponseOf<"ConversationSetAssignedUsers">,
         MethodResult<NexusClient["conversations"]["setAssignedUsers"]>
-      >,
-      false
-    >
-  >,
-  // CloudImportListProviders  ->  client.cloudImports.listProviders()
-  Expect<
-    Equals<
-      Equals<
-        ResponseOf<"CloudImportListProviders">,
-        MethodResult<NexusClient["cloudImports"]["listProviders"]>
       >,
       false
     >
@@ -3686,11 +3652,6 @@ export type V1ResponseDrift = [
  * contract. Opaque by design; the other eleven keys — `type` among them — are not. */
 const TOOL_CONFIG_PATHS = ["config"] as const;
 
-/** `thinkingDisplay` is `string` here against a literal union in the contract. It
- * sits on `TaskModelTuning`, which `TaskDetail` extends, so it is a TOP-LEVEL key of
- * the response rather than a nested one. */
-const SKILL_TUNING_PATHS = ["thinkingDisplay"] as const;
-
 /** The cause the row names, at the paths it actually occupies. `framework` and
  * `source` live on `SatisfactionScore`, which is reachable at TWO paths —
  * `satisfaction.latest` and the `satisfaction.all` array — and both have to be
@@ -3705,9 +3666,6 @@ const CONVERSATION_DETAIL_PATHS = [
 
 /** `responseHandling` is `string` here against a three-member union. */
 const ASSIGNED_USERS_PATHS = ["responseHandling"] as const;
-
-/** `providers[].slug` — array traversal is implicit, so no index segment. */
-const CLOUD_PROVIDER_PATHS = ["providers.slug"] as const;
 
 /** `ParameterDefinition.type` is `string` here against a nine-member union,
  * three levels down through two arrays. */
@@ -3771,34 +3729,6 @@ export type V1ResponseDriftNarrowed = [
         MethodResult<NexusClient["agents"]["tools"]["attachCollection"]>,
         typeof TOOL_CONFIG_PATHS
       >
-    >
-  >,
-  // SkillsGetTask
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"SkillsGetTask">, typeof SKILL_TUNING_PATHS>,
-      DeepOmitAll<MethodResult<NexusClient["skills"]["getTask"]>, typeof SKILL_TUNING_PATHS>
-    >
-  >,
-  // SkillsCreateTask
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"SkillsCreateTask">, typeof SKILL_TUNING_PATHS>,
-      DeepOmitAll<MethodResult<NexusClient["skills"]["createTask"]>, typeof SKILL_TUNING_PATHS>
-    >
-  >,
-  // SkillsDuplicateTask
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"SkillsDuplicateTask">, typeof SKILL_TUNING_PATHS>,
-      DeepOmitAll<MethodResult<NexusClient["skills"]["duplicateTask"]>, typeof SKILL_TUNING_PATHS>
-    >
-  >,
-  // SkillsUpdateTask
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"SkillsUpdateTask">, typeof SKILL_TUNING_PATHS>,
-      DeepOmitAll<MethodResult<NexusClient["skills"]["updateTask"]>, typeof SKILL_TUNING_PATHS>
     >
   >,
   // AccessCardAvailableActions
@@ -3868,16 +3798,6 @@ export type V1ResponseDriftNarrowed = [
       DeepOmitAll<
         MethodResult<NexusClient["conversations"]["getAssignedUsers"]>,
         typeof ASSIGNED_USERS_PATHS
-      >
-    >
-  >,
-  // CloudImportListProviders
-  Expect<
-    Equals<
-      DeepOmitAll<ResponseOf<"CloudImportListProviders">, typeof CLOUD_PROVIDER_PATHS>,
-      DeepOmitAll<
-        MethodResult<NexusClient["cloudImports"]["listProviders"]>,
-        typeof CLOUD_PROVIDER_PATHS
       >
     >
   >,
@@ -3952,10 +3872,6 @@ const V1_RESPONSE_DRIFT_NARROWED: Record<string, readonly string[]> = {
   ToolCreate: TOOL_CONFIG_PATHS,
   ToolUpdate: TOOL_CONFIG_PATHS,
   ToolAttachCollection: TOOL_CONFIG_PATHS,
-  SkillsGetTask: SKILL_TUNING_PATHS,
-  SkillsCreateTask: SKILL_TUNING_PATHS,
-  SkillsDuplicateTask: SKILL_TUNING_PATHS,
-  SkillsUpdateTask: SKILL_TUNING_PATHS,
   AccessCardAvailableActions: ACCESS_CARD_PATHS,
   ConversationGet: CONVERSATION_DETAIL_PATHS,
   ConversationUpdateStatuses: CONVERSATION_DETAIL_PATHS,
@@ -3963,7 +3879,6 @@ const V1_RESPONSE_DRIFT_NARROWED: Record<string, readonly string[]> = {
   ConversationUpdateMetadata: CONVERSATION_DETAIL_PATHS,
   ConversationSetAssignedUsers: CONVERSATION_DETAIL_PATHS,
   ConversationGetAssignedUsers: ASSIGNED_USERS_PATHS,
-  CloudImportListProviders: CLOUD_PROVIDER_PATHS,
   WorkspaceListFolder: WORKSPACE_LISTING_PATHS,
   HtmlMessageTemplateList: HTML_TEMPLATE_LIST_PATHS,
   HtmlMessageTemplateGet: HTML_TEMPLATE_PATHS,
@@ -4000,10 +3915,6 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
   "ToolCreate",
   "ToolUpdate",
   "ToolAttachCollection",
-  "SkillsGetTask",
-  "SkillsCreateTask",
-  "SkillsDuplicateTask",
-  "SkillsUpdateTask",
   "AccessCardAvailableActions",
   "ConversationGet",
   "ConversationUpdateStatuses",
@@ -4011,7 +3922,6 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
   "ConversationUpdateMetadata",
   "ConversationSetAssignedUsers",
   "ConversationGetAssignedUsers",
-  "CloudImportListProviders",
   "WorkspaceListFolder",
   "HtmlMessageTemplateList",
   "HtmlMessageTemplateGet",
@@ -4055,7 +3965,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 500;
+const GATED_ROUTE_COUNT = 505;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1215 aliases asserted — 1139 EQUAL to the inference, 76 ASSIGNABLE to it
+// 1215 aliases asserted — 1138 EQUAL to the inference, 77 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 19 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -665,7 +665,7 @@ export type AssertsPromptEvalRunResultsResponse = Expect<Equals<Out<V1.PromptEva
 export type AssertsPromptEvalRunCaseGetPathVars = Expect<Equals<Shape<V1.PromptEvalRunCaseGetPathVars>, Shape<C["PromptEvalRunCaseGet"]["PathVars"]["_input"]>>>;
 export type AssertsPromptEvalRunCaseGetResponse = Expect<Equals<Out<V1.PromptEvalRunCaseGetResponse>, Out<C["PromptEvalRunCaseGet"]["Response"]["_output"]>>>;
 export type AssertsPromptVariantListPathVars = Expect<Equals<Shape<V1.PromptVariantListPathVars>, Shape<C["PromptVariantList"]["PathVars"]["_input"]>>>;
-export type AssertsPromptVariantListParams = Expect<Equals<Shape<V1.PromptVariantListParams>, Shape<C["PromptVariantList"]["Params"]["_input"]>>>;
+export type AssertsPromptVariantListParams = Expect<Assignable<Shape<V1.PromptVariantListParams>, Shape<C["PromptVariantList"]["Params"]["_input"]>>>;
 export type AssertsPromptVariantListResponse = Expect<Equals<Out<V1.PromptVariantListResponse>, Out<C["PromptVariantList"]["Response"]["_output"]>>>;
 export type AssertsPromptVariantCreatePathVars = Expect<Equals<Shape<V1.PromptVariantCreatePathVars>, Shape<C["PromptVariantCreate"]["PathVars"]["_input"]>>>;
 export type AssertsPromptVariantCreateBody = Expect<Equals<Shape<V1.PromptVariantCreateBody>, Shape<C["PromptVariantCreate"]["Body"]["_input"]>>>;

@@ -70,8 +70,7 @@ import { BaseResource } from "./base-resource";
 export class WorkflowsResource extends BaseResource {
   // One field per generated class this resource spans: the workflow routes live on
   // `V1Workflows`, the node, edge, builder, overview, testing and batch routes on six
-  // classes of their own. `deleteBranch` and `deleteEdge` stay hand-written: the
-  // contract answers `unknown` where these promise `void`.
+  // classes of their own.
   private readonly v1 = new V1Workflows(this.http);
   private readonly v1Batch = new V1WorkflowBatch(this.http);
   private readonly v1Builder = new V1WorkflowBuilder(this.http);
@@ -393,10 +392,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Nothing — the endpoint replies `204 No Content`.
    */
   async deleteBranch(workflowId: string, nodeId: string, branchId: string): Promise<void> {
-    await this.http.request<void>(
-      "DELETE",
-      `/workflows/${workflowId}/nodes/${nodeId}/branches/${branchId}`
-    );
+    return this.v1Nodes.workflowNodeDeleteBranch(workflowId, nodeId, branchId);
   }
 
   // =========================================================================
@@ -422,7 +418,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns Nothing — the endpoint replies `204 No Content`.
    */
   async deleteEdge(workflowId: string, edgeId: string): Promise<void> {
-    await this.http.request<void>("DELETE", `/workflows/${workflowId}/edges/${edgeId}`);
+    return this.v1Edges.workflowEdgeDelete(workflowId, edgeId);
   }
 
   // =========================================================================

@@ -20,6 +20,7 @@ import type {
   WhatsAppTemplateDetail
 } from "../types/channels";
 import type { PageResponse } from "../types/common";
+import type { DeploymentType } from "../types/deployments";
 import type {
   AvailablePhoneNumber,
   BuyPhoneNumberBody,
@@ -31,23 +32,21 @@ import { V1Channels } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 export class ChannelsResource extends BaseResource {
-  // Stay hand-written: `getSetupStatus` and `autoProvision` (their types and the contract's
-  // disagree, so the parity census cannot prove a caller safe across the switch);
-  // `createConnection` (it sends `{}` when called with no body; the generated method sends none).
+  // `createConnection` stays hand-written: it sends `{}` when called with no body; the
+  // generated method sends none. `getSetupStatus` adapts its positional `type` to the
+  // generated method's params object.
   private readonly v1 = new V1Channels(this.http);
 
   // ===========================================================================
   // Setup Orchestrator
   // ===========================================================================
 
-  async getSetupStatus(type: string): Promise<ChannelSetupResponse> {
-    return this.http.request<ChannelSetupResponse>("GET", "/channels/setup", {
-      query: { type }
-    });
+  async getSetupStatus(type: DeploymentType): Promise<ChannelSetupResponse> {
+    return this.v1.channelSetupGet({ type });
   }
 
   async autoProvision(body: AutoProvisionBody): Promise<ChannelAutoProvisionResponse> {
-    return this.http.request<ChannelAutoProvisionResponse>("POST", "/channels/setup", { body });
+    return this.v1.channelSetupAutoProvision(body);
   }
 
   // ===========================================================================

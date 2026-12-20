@@ -317,17 +317,17 @@ import {
  * | `workflowExecutions` | lists, reads, retry, cancel, polls, export — `diagnose` composes them |
  * | `roles` | 60 reads and writes — `update`, and the three status-filtered request lists, stay hand-written |
  * | `tracks` | 33 reads and writes — `readRollups` stays hand-written |
- * | `workflows` | CRUD, publish, icon upload, webhook secret, and the node, edge, builder, overview, testing and batch routes across seven generated classes — `deleteBranch` and `deleteEdge` stay hand-written |
+ * | `workflows` | CRUD, publish, icon upload, webhook secret, and the node, edge, builder, overview, testing and batch routes across seven generated classes |
  * | `documents` | reads, text/website/sheet creates, folders, reprocess — `uploadFile` stays hand-written |
  * | `evaluations` | sessions, dataset rows and upload, execute, judge, results — `addDatasetRow` stays hand-written |
  * | `deployments` | reads, embed config, avatar sessions, WhatsApp templates — `create`, `update` and `duplicate` stay hand-written |
- * | `skills` | tasks, collections, document templates and external tools across `V1Skills` and `V1ExternalTools` — task create/update/execute, external-tool create/auth/update/delete, client-credentials and `duplicateTask` stay hand-written |
- * | `channels` | setup, connections, phone numbers, WhatsApp — `getSetupStatus`, `autoProvision` and `createConnection` stay hand-written |
- * | `promptVariants` | CRUD, versions, fork, compare — `list` and `promote` stay hand-written |
- * | `toolDiscovery` | browse, actions, schemas — `search` stays hand-written |
- * | `emulator` | sessions, messages, scenarios — `streamMessage`, `deleteSession` and `deleteScenario` stay hand-written |
- * | `workspaces` | reads, files, writes — `list`, `getFileUrl`, `history`, `uploadBatch`, `downloadFolderArchive` and `mintMountCredentials` stay hand-written |
- * | `cloudImports` | browse, search, import — `listProviders` stays hand-written |
+ * | `skills` | tasks, collections, document templates and external tools across `V1Skills` and `V1ExternalTools` — external-tool update/delete, client-credentials and `duplicateTask` stay hand-written |
+ * | `channels` | setup, connections, phone numbers, WhatsApp — `createConnection` stays hand-written |
+ * | `promptVariants` | list, CRUD, versions, fork, compare — `promote` stays hand-written |
+ * | `toolDiscovery` | search, browse, actions, schemas |
+ * | `emulator` | sessions, messages, scenarios — `streamMessage` stays hand-written |
+ * | `workspaces` | reads, files, writes — `uploadBatch`, `downloadFolderArchive` and `mintMountCredentials` stay hand-written |
+ * | `cloudImports` | providers, browse, search, import |
  * | `conversations` | reads, comments, assignment, messages, call recording across `V1Conversations` and `V1Calls` |
  * | `chat` | the visitor routes, authenticated per call by a chat-session token — `stop`, `status`, `uploadAttachments` and `streamRaw` delegate; session mint/refresh, SSE decoding, resume and history stay hand-written |
  * | `phoneNumbers` | a paged list (`PageResponse<T>`), a bounded search, CRUD |
@@ -1279,6 +1279,8 @@ export type WorkflowSubResourcesParity = [
   Expect<Equals<WorkflowsResource["listBranches"], V1WorkflowNodes["workflowNodeListBranches"]>>,
   Expect<Equals<WorkflowsResource["createBranch"], V1WorkflowNodes["workflowNodeCreateBranch"]>>,
   Expect<Equals<WorkflowsResource["createEdge"], V1WorkflowEdges["workflowEdgeCreate"]>>,
+  Expect<Equals<WorkflowsResource["deleteEdge"], V1WorkflowEdges["workflowEdgeDelete"]>>,
+  Expect<Equals<WorkflowsResource["deleteBranch"], V1WorkflowNodes["workflowNodeDeleteBranch"]>>,
   Expect<Equals<WorkflowsResource["getOverview"], V1WorkflowOverview["workflowOverviewGet"]>>,
   Expect<Equals<WorkflowsResource["layout"], V1WorkflowOverview["workflowOverviewLayout"]>>,
   Expect<
@@ -1364,6 +1366,30 @@ export type SkillsParity = [
     Equals<SkillsResource["deleteDocumentTemplate"], V1Skills["skillsDeleteDocumentTemplate"]>
   >,
   Expect<Equals<SkillsResource["deleteTask"], V1Skills["skillsDeleteTask"]>>,
+  // The generated bodies also name the legacy keys the contract refuses (typed `?: undefined`),
+  // so the hand bodies are caller-safe subsets.
+  Expect<Equals<Equals<SkillsResource["createTask"], V1Skills["skillsCreateTask"]>, false>>,
+  Expect<CallerSafe<SkillsResource["createTask"], V1Skills["skillsCreateTask"]>>,
+  Expect<Equals<Equals<SkillsResource["updateTask"], V1Skills["skillsUpdateTask"]>, false>>,
+  Expect<CallerSafe<SkillsResource["updateTask"], V1Skills["skillsUpdateTask"]>>,
+  Expect<Equals<Equals<SkillsResource["executeTask"], V1Skills["skillsExecuteTask"]>, false>>,
+  Expect<CallerSafe<SkillsResource["executeTask"], V1Skills["skillsExecuteTask"]>>,
+  Expect<
+    Equals<
+      Equals<SkillsResource["createExternalTool"], V1ExternalTools["skillsCreateExternalTool"]>,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<SkillsResource["createExternalTool"], V1ExternalTools["skillsCreateExternalTool"]>
+  >,
+  // `updateExternalToolAuth` wraps its argument as `{ auth }` for the generated update.
+  Expect<
+    ResultSafe<
+      SkillsResource["updateExternalToolAuth"],
+      V1ExternalTools["skillsUpdateExternalTool"]
+    >
+  >,
   Expect<Equals<SkillsResource["createCollection"], V1Skills["skillsCreateCollection"]>>,
   Expect<Equals<SkillsResource["listExternalTools"], V1ExternalTools["skillsListExternalTools"]>>,
   Expect<Equals<SkillsResource["getExternalTool"], V1ExternalTools["skillsGetExternalTool"]>>,
@@ -1395,8 +1421,7 @@ export type SkillsParity = [
     Equals<SkillsResource["searchMultipleCollections"], V1Skills["skillsSearchMultipleCollections"]>
   >,
   Expect<Equals<SkillsResource["deleteCollection"], V1Skills["skillsDeleteCollection"]>>,
-  Expect<Equals<Equals<SkillsResource["getTask"], V1Skills["skillsGetTask"]>, false>>,
-  Expect<CallerSafe<SkillsResource["getTask"], V1Skills["skillsGetTask"]>>,
+  Expect<Equals<SkillsResource["getTask"], V1Skills["skillsGetTask"]>>,
   Expect<
     Equals<Equals<SkillsResource["updateCollection"], V1Skills["skillsUpdateCollection"]>, false>
   >,
@@ -1405,6 +1430,9 @@ export type SkillsParity = [
 
 export type ChannelsParity = [
   Expect<Equals<ChannelsResource["listConnections"], V1Channels["channelConnectionList"]>>,
+  Expect<Equals<ChannelsResource["autoProvision"], V1Channels["channelSetupAutoProvision"]>>,
+  // `getSetupStatus` takes `type` positionally; the delegation wraps it in the params object.
+  Expect<ResultSafe<ChannelsResource["getSetupStatus"], V1Channels["channelSetupGet"]>>,
   Expect<Equals<ChannelsResource["getConnection"], V1Channels["channelConnectionGet"]>>,
   Expect<
     Equals<
@@ -1470,6 +1498,11 @@ export type ChannelsParity = [
 
 export type PromptVariantsParity = [
   Expect<Equals<PromptVariantsResource["create"], V1PromptVariants["promptVariantCreate"]>>,
+  // The generated `includeArchived` also takes its query spellings; the hand `boolean` is a subset.
+  Expect<
+    Equals<Equals<PromptVariantsResource["list"], V1PromptVariants["promptVariantList"]>, false>
+  >,
+  Expect<CallerSafe<PromptVariantsResource["list"], V1PromptVariants["promptVariantList"]>>,
   Expect<Equals<PromptVariantsResource["rename"], V1PromptVariants["promptVariantRename"]>>,
   Expect<Equals<PromptVariantsResource["archive"], V1PromptVariants["promptVariantArchive"]>>,
   Expect<Equals<PromptVariantsResource["fork"], V1PromptVariants["promptVariantFork"]>>,
@@ -1491,6 +1524,7 @@ export type PromptVariantsParity = [
 
 export type ToolDiscoveryParity = [
   Expect<Equals<ToolDiscoveryResource["get"], V1ToolDiscovery["toolDiscoveryGet"]>>,
+  Expect<Equals<ToolDiscoveryResource["search"], V1ToolDiscovery["toolDiscoverySearch"]>>,
   Expect<Equals<ToolDiscoveryResource["credentials"], V1ToolDiscovery["toolDiscoveryCredentials"]>>,
   Expect<
     Equals<ToolDiscoveryResource["resolveOptions"], V1ToolDiscovery["toolDiscoveryResolveOptions"]>
@@ -1505,6 +1539,8 @@ export type ToolDiscoveryParity = [
 
 export type EmulatorParity = [
   Expect<Equals<EmulatorResource["createSession"], V1Emulator["emulatorCreateSession"]>>,
+  Expect<Equals<EmulatorResource["deleteSession"], V1Emulator["emulatorDeleteSession"]>>,
+  Expect<Equals<EmulatorResource["deleteScenario"], V1Emulator["emulatorDeleteScenario"]>>,
   Expect<Equals<EmulatorResource["listSessions"], V1Emulator["emulatorListSessions"]>>,
   Expect<Equals<EmulatorResource["getSession"], V1Emulator["emulatorGetSession"]>>,
   Expect<Equals<EmulatorResource["sendMessage"], V1Emulator["emulatorSendMessage"]>>,
@@ -1516,6 +1552,10 @@ export type EmulatorParity = [
 
 export type WorkspacesParity = [
   Expect<Equals<WorkspacesResource["create"], V1Workspaces["workspaceCreate"]>>,
+  // These three adapt their arguments to the generated params objects; the results are equal.
+  Expect<ResultSafe<WorkspacesResource["list"], V1Workspaces["workspaceList"]>>,
+  Expect<ResultSafe<WorkspacesResource["getFileUrl"], V1Workspaces["workspaceGetFile"]>>,
+  Expect<ResultSafe<WorkspacesResource["history"], V1Workspaces["workspaceFileHistory"]>>,
   Expect<Equals<WorkspacesResource["rename"], V1Workspaces["workspaceRename"]>>,
   Expect<Equals<WorkspacesResource["delete"], V1Workspaces["workspaceDelete"]>>,
   Expect<Equals<WorkspacesResource["restore"], V1Workspaces["workspaceRestore"]>>,
@@ -1538,7 +1578,8 @@ export type CloudImportsParity = [
   >,
   Expect<CallerSafe<CloudImportsResource["search"], V1CloudImports["cloudImportSearch"]>>,
   Expect<Equals<Equals<CloudImportsResource["import"], V1CloudImports["cloudImportItems"]>, false>>,
-  Expect<CallerSafe<CloudImportsResource["import"], V1CloudImports["cloudImportItems"]>>
+  Expect<CallerSafe<CloudImportsResource["import"], V1CloudImports["cloudImportItems"]>>,
+  Expect<Equals<CloudImportsResource["listProviders"], V1CloudImports["cloudImportListProviders"]>>
 ];
 
 export type ConversationsParity = [
@@ -3081,6 +3122,13 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await h.updateBranch("workflowId-1", "nodeId-1", "branchId-1", probe());
     await g.nodes.workflowNodeUpdateBranch("workflowId-1", "nodeId-1", "branchId-1", probe());
 
+    expect(await h.deleteEdge("workflowId-1", "edgeId-1")).toBeUndefined();
+    expect(await g.edges.workflowEdgeDelete("workflowId-1", "edgeId-1")).toBeUndefined();
+    expect(await h.deleteBranch("workflowId-1", "nodeId-1", "branchId-1")).toBeUndefined();
+    expect(
+      await g.nodes.workflowNodeDeleteBranch("workflowId-1", "nodeId-1", "branchId-1")
+    ).toBeUndefined();
+
     expect(hand.sent).toEqual([
       sentAs("GET", "/workflows/node-types", null),
       sentAs("GET", "/workflows/node-types/nodeType-1", null),
@@ -3106,7 +3154,9 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("POST", "/workflows/workflowId-1/batch", '{"probe":1}'),
       sentAs("PATCH", "/workflows/workflowId-1/nodes/nodeId-1", '{"probe":1}'),
       sentAs("POST", "/workflows/workflowId-1/nodes/nodeId-1/reload-props", '{"probe":1}'),
-      sentAs("PATCH", "/workflows/workflowId-1/nodes/nodeId-1/branches/branchId-1", '{"probe":1}')
+      sentAs("PATCH", "/workflows/workflowId-1/nodes/nodeId-1/branches/branchId-1", '{"probe":1}'),
+      sentAs("DELETE", "/workflows/workflowId-1/edges/edgeId-1", null),
+      sentAs("DELETE", "/workflows/workflowId-1/nodes/nodeId-1/branches/branchId-1", null)
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });
@@ -3173,6 +3223,17 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await h.updateCollection("collectionId-1", probe());
     await g.skillsUpdateCollection("collectionId-1", probe());
 
+    await h.createTask(probe());
+    await g.skillsCreateTask(probe());
+    await h.updateTask("taskId-1", probe());
+    await g.skillsUpdateTask("taskId-1", probe());
+    await h.executeTask("taskId-1", probe());
+    await g.skillsExecuteTask("taskId-1", probe());
+    await h.createExternalTool(probe());
+    await g2.skillsCreateExternalTool(probe());
+    await h.updateExternalToolAuth("externalToolId-1", probe());
+    await g2.skillsUpdateExternalTool("externalToolId-1", { auth: probe() });
+
     expect(hand.sent).toEqual([
       sentAs("GET", "/skills/workflows?probe=1", null),
       sentAs("GET", "/skills/workflows/workflowId-1", null),
@@ -3212,7 +3273,12 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("POST", "/skills/collections/search", '{"probe":1}'),
       sentAs("DELETE", "/skills/collections/collectionId-1", null),
       sentAs("GET", "/skills/tasks/taskId-1", null),
-      sentAs("PATCH", "/skills/collections/collectionId-1", '{"probe":1}')
+      sentAs("PATCH", "/skills/collections/collectionId-1", '{"probe":1}'),
+      sentAs("POST", "/skills/tasks", '{"probe":1}'),
+      sentAs("PATCH", "/skills/tasks/taskId-1", '{"probe":1}'),
+      sentAs("POST", "/skills/tasks/taskId-1/execute", '{"probe":1}'),
+      sentAs("POST", "/skills/external-tools", '{"probe":1}'),
+      sentAs("PATCH", "/skills/external-tools/externalToolId-1", '{"auth":{"probe":1}}')
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });
@@ -3258,6 +3324,11 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await h.createWhatsAppTemplate(probe());
     await g.channelWhatsappTemplateCreate(probe());
 
+    await h.getSetupStatus("WHATSAPP");
+    await g.channelSetupGet({ type: "WHATSAPP" });
+    await h.autoProvision(probe());
+    await g.channelSetupAutoProvision(probe());
+
     expect(hand.sent).toEqual([
       sentAs("GET", "/channels/connections", null),
       sentAs("GET", "/channels/connections/connectionId-1", null),
@@ -3275,7 +3346,9 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("POST", "/channels/whatsapp-templates/approvals", '{"probe":1}'),
       sentAs("POST", "/channels/whatsapp-templates/templateId-1/test-send", '{"probe":1}'),
       sentAs("GET", "/channels/whatsapp-templates/test-send/messageSid-1/status?probe=1", null),
-      sentAs("POST", "/channels/whatsapp-templates", '{"probe":1}')
+      sentAs("POST", "/channels/whatsapp-templates", '{"probe":1}'),
+      sentAs("GET", "/channels/setup?type=WHATSAPP", null),
+      sentAs("POST", "/channels/setup", '{"probe":1}')
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });
@@ -3303,6 +3376,11 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await h.saveVersion("agentId-1", "variantRef-1", probe());
     await g.promptVariantSaveVersion("agentId-1", "variantRef-1", probe());
 
+    await h.list("agentId-1", { includeArchived: true });
+    await g.promptVariantList("agentId-1", { includeArchived: true });
+    await h.list("agentId-1");
+    await g.promptVariantList("agentId-1");
+
     expect(hand.sent).toEqual([
       sentAs("POST", "/agents/agentId-1/prompt-variants", '{"probe":1}'),
       sentAs("PATCH", "/agents/agentId-1/prompt-variants/variantRef-1", '{"probe":1}'),
@@ -3311,7 +3389,9 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("GET", "/agents/agentId-1/prompt-variants/variantRef-1/versions", null),
       sentAs("GET", "/agents/agentId-1/prompt-graph", null),
       sentAs("GET", "/agents/agentId-1/prompt-compare?probe=1", null),
-      sentAs("POST", "/agents/agentId-1/prompt-variants/variantRef-1/versions", '{"probe":1}')
+      sentAs("POST", "/agents/agentId-1/prompt-variants/variantRef-1/versions", '{"probe":1}'),
+      sentAs("GET", "/agents/agentId-1/prompt-variants?includeArchived=true", null),
+      sentAs("GET", "/agents/agentId-1/prompt-variants", null)
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });
@@ -3335,13 +3415,17 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await h.execute("toolId-1", probe());
     await g.toolDiscoveryExecute("toolId-1", probe());
 
+    await h.search(probe());
+    await g.toolDiscoverySearch(probe());
+
     expect(hand.sent).toEqual([
       sentAs("GET", "/tools/toolId-1?probe=1", null),
       sentAs("GET", "/tools/toolId-1/credentials", null),
       sentAs("POST", "/tools/toolId-1/resolve-options", '{"probe":1}'),
       sentAs("GET", "/tools/skills?probe=1", null),
       sentAs("POST", "/agents/agentId-1/tools/toolConfigId-1/test", '{"probe":1}'),
-      sentAs("POST", "/tools/toolId-1/execute", '{"probe":1}')
+      sentAs("POST", "/tools/toolId-1/execute", '{"probe":1}'),
+      sentAs("GET", "/tools/search?probe=1", null)
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });
@@ -3369,6 +3453,12 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await h.replayScenario("scenarioId-1", probe());
     await g.emulatorReplayScenario("scenarioId-1", probe());
 
+    // A 204 route resolves to `undefined`, never to the body the transport hands back.
+    expect(await h.deleteSession("deploymentId-1", "sessionId-1")).toBeUndefined();
+    expect(await g.emulatorDeleteSession("deploymentId-1", "sessionId-1")).toBeUndefined();
+    expect(await h.deleteScenario("scenarioId-1")).toBeUndefined();
+    expect(await g.emulatorDeleteScenario("scenarioId-1")).toBeUndefined();
+
     expect(hand.sent).toEqual([
       sentAs("POST", "/emulator/deploymentId-1/sessions", '{"probe":1}'),
       sentAs("GET", "/emulator/deploymentId-1/sessions", null),
@@ -3377,7 +3467,9 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("POST", "/emulator/scenarios", '{"probe":1}'),
       sentAs("GET", "/emulator/scenarios?probe=1", null),
       sentAs("GET", "/emulator/scenarios/scenarioId-1", null),
-      sentAs("POST", "/emulator/scenarios/scenarioId-1/replay", '{"probe":1}')
+      sentAs("POST", "/emulator/scenarios/scenarioId-1/replay", '{"probe":1}'),
+      sentAs("DELETE", "/emulator/deploymentId-1/sessions/sessionId-1", null),
+      sentAs("DELETE", "/emulator/scenarios/scenarioId-1", null)
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });
@@ -3403,6 +3495,15 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await h.search("slug-1", probe());
     await g.workspaceSearch("slug-1", probe());
 
+    await h.list({ folderStats: true });
+    await g.workspaceList({ include: "folder-stats" });
+    await h.list();
+    await g.workspaceList();
+    await h.getFileUrl("slug-1", "docs/a.md", { workspaceId: "ws-1" });
+    await g.workspaceGetFile("slug-1", { path: "docs/a.md", workspaceId: "ws-1" });
+    await h.history("slug-1", "docs/a.md");
+    await g.workspaceFileHistory("slug-1", { path: "docs/a.md" });
+
     expect(hand.sent).toEqual([
       sentAs("POST", "/workspaces", '{"probe":1}'),
       sentAs("PATCH", "/workspaces/slug-1", '{"probe":1}'),
@@ -3410,7 +3511,11 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("POST", "/workspaces/slug-1/restore", '{"probe":1}'),
       sentAs("POST", "/workspaces/slug-1/revert", '{"probe":1}'),
       sentAs("GET", "/workspaces/slug-1/files?probe=1", null),
-      sentAs("GET", "/workspaces/slug-1/search?probe=1", null)
+      sentAs("GET", "/workspaces/slug-1/search?probe=1", null),
+      sentAs("GET", "/workspaces?include=folder-stats", null),
+      sentAs("GET", "/workspaces", null),
+      sentAs("GET", "/workspaces/slug-1/file?path=docs%2Fa.md&workspaceId=ws-1", null),
+      sentAs("GET", "/workspaces/slug-1/history?path=docs%2Fa.md", null)
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });
@@ -3428,10 +3533,14 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await h.import("google-drive", probe());
     await g.cloudImportItems("google-drive", probe());
 
+    await h.listProviders();
+    await g.cloudImportListProviders();
+
     expect(hand.sent).toEqual([
       sentAs("GET", "/documents/imports/google-drive/items?probe=1", null),
       sentAs("GET", "/documents/imports/google-drive/search?probe=1", null),
-      sentAs("POST", "/documents/imports/google-drive/import", '{"probe":1}')
+      sentAs("POST", "/documents/imports/google-drive/import", '{"probe":1}'),
+      sentAs("GET", "/documents/imports/providers", null)
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });

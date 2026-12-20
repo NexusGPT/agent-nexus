@@ -37,8 +37,6 @@ import { BaseResource } from "./base-resource";
  * Accessed via `client.tools`.
  */
 export class ToolDiscoveryResource extends BaseResource {
-  // `search` stays hand-written: its type and the contract's disagree, so the parity census
-  // cannot prove a caller safe across the switch.
   private readonly v1 = new V1ToolDiscovery(this.http);
 
   /**
@@ -58,9 +56,7 @@ export class ToolDiscoveryResource extends BaseResource {
    * ```
    */
   async search(params?: SearchMarketplaceToolsParams): Promise<SearchMarketplaceToolsResponse> {
-    return this.http.request<SearchMarketplaceToolsResponse>("GET", "/tools/search", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.toolDiscoverySearch(params);
   }
 
   /**

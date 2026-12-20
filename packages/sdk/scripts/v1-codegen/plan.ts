@@ -38,6 +38,9 @@ export type CallShape =
   | { kind: "json"; result: string }
   | { kind: "page"; item: string }
   | { kind: "raw" }
+  // A route that DECLARES it writes no body (`noResponse`) resolves to `void`;
+  // one that declares neither a body nor its absence stays `unknown`.
+  | { kind: "none"; because: string }
   | { kind: "unknown"; because: string };
 
 /** One generated method. */
@@ -191,8 +194,10 @@ export function planV1(domains: V1Domain[]): V1Plan {
         call = element
           ? { kind: "page", item: emit(`${d.name}Item`, "Item", "output", element) }
           : { kind: "json", result: response };
+      } else if (d.noResponse) {
+        call = { kind: "none", because: d.noResponse.because };
       } else {
-        call = { kind: "unknown", because: d.noResponse?.because ?? "no response schema" };
+        call = { kind: "unknown", because: "no response schema" };
       }
 
       return {

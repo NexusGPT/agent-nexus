@@ -40,9 +40,8 @@ import { BaseResource } from "./base-resource";
  * a save aimed at Main leaves the production pointer untouched.
  */
 export class PromptVariantsResource extends BaseResource {
-  // Stay hand-written: `list` (its type and the contract's disagree, so the parity census
-  // cannot prove a caller safe across the switch); `promote` (it sends `{}` when called with no
-  // body, which keeps publishing a deliberate act; the generated method sends none).
+  // `promote` stays hand-written: it sends `{}` when called with no body, which keeps
+  // publishing a deliberate act; the generated method sends none.
   private readonly v1 = new V1PromptVariants(this.http);
 
   /**
@@ -53,10 +52,7 @@ export class PromptVariantsResource extends BaseResource {
    * @returns Bare array of variants (no pagination — the set is small).
    */
   async list(agentId: string, params?: ListPromptVariantsParams): Promise<PromptVariant[]> {
-    return this.http.request<PromptVariant[]>("GET", `/agents/${agentId}/prompt-variants`, {
-      query:
-        params?.includeArchived === undefined ? {} : { includeArchived: params.includeArchived }
-    });
+    return this.v1.promptVariantList(agentId, params);
   }
 
   /**

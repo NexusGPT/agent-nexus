@@ -15,16 +15,7 @@
 // the flag sits in a command module pulled in by this namespace's registrar, `commands/prompt.ts`.
 // The contract has already been the wrong one: it lists a deployment type the server 500s on.
 
-import type { ContractEnum } from "../contract-binding";
 import type { ProjectedDescriptor } from "../contract-help.render";
-
-export const PROMPT_VARIANT_LIST__PARAMS_INCLUDE_ARCHIVED = {
-  path: "PromptVariantList.Params.includeArchived",
-  contractValues: [
-    "true",
-    "false"
-  ]
-} as const satisfies ContractEnum;
 
 export const PROMPT_COMPARE_CONTRACT = {
   name: "PromptCompare",
@@ -74,7 +65,7 @@ export const PROMPT_VARIANT_LIST_CONTRACT = {
   route: "/public/v1/agents/:agentId/prompt-variants",
   fields: [
     { path: "PathVars.agentId", slot: "PathVars", type: "string", required: true, depth: 0 },
-    { path: "Params.includeArchived", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["true", "false"] }
+    { path: "Params.includeArchived", slot: "Params", type: "unknown", required: false, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;
 

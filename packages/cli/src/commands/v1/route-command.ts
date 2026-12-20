@@ -47,8 +47,11 @@ export interface V1RouteCommand {
   } | null;
   readonly body: { readonly required: boolean } | null;
   readonly upload: { readonly multiple: boolean; readonly field: string } | null;
-  /** `raw` answers an undecoded body; `page` carries paging meta; the rest are JSON. */
-  readonly result: "json" | "page" | "raw" | "unknown";
+  /**
+   * `raw` answers an undecoded body; `page` carries paging meta; `none` is a route that
+   * declares it writes no body (204); the rest are JSON.
+   */
+  readonly result: "json" | "page" | "raw" | "none" | "unknown";
   /** Present when the route runs a model or waits on a third party before it answers. */
   readonly longRunning?: true;
   /** One runnable invocation, every positional and required input sampled from the contract. */

@@ -134,6 +134,9 @@ export type ModelProvider =
  */
 export type TextModelProvider = "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
 
+/** Anthropic adaptive thinking display mode — whether thinking is summarized back or withheld. */
+export type ThinkingDisplay = "summarized" | "omitted";
+
 /**
  * Model configuration as a READ returns it — `AgentDetail.modelConfig`. Its
  * `modelProvider` may name any stored provider, voice vendors included. A write
@@ -179,7 +182,7 @@ export interface ModelConfig {
    * Anthropic adaptive thinking display mode — whether the model's thinking is
    * summarized back to you or withheld. Anthropic-only; ignored elsewhere.
    */
-  thinkingDisplay?: "summarized" | "omitted";
+  thinkingDisplay?: ThinkingDisplay;
   /** Sampling temperature (0-1). */
   temperature?: number;
   /**

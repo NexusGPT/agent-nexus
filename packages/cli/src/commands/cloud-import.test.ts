@@ -239,7 +239,7 @@ describe("cloud-import commands", () => {
 
     await run(["cloud-import", "providers"]);
 
-    expect(request).toHaveBeenCalledWith("GET", "/documents/imports/providers");
+    expect(request).toHaveBeenCalledWith("GET", "/documents/imports/providers", expect.anything());
   });
 });
 

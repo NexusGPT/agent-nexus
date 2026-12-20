@@ -99,7 +99,7 @@ export interface CreateWhatsAppSenderBody {
 }
 
 export interface AutoProvisionBody {
-  type: string;
+  type: DeploymentType;
   region?: "us1" | "ie1";
 }
 

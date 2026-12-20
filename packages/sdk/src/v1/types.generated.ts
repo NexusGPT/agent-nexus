@@ -2220,7 +2220,7 @@ export type ClaudeCodeSkillExistsResponse = {
 export type CloudImportListProvidersResponse = {
   providers: {
     provider: "GOOGLE_DRIVE" | "SHAREPOINT" | "NOTION";
-    slug: string;
+    slug: "google-drive" | "sharepoint" | "notion";
     supportsFolders: boolean;
     supportsSearch: boolean;
     supportsSync: boolean;
@@ -4851,6 +4851,7 @@ export type SkillsCreateExternalToolBody = {
     client_url: string;
     authorization_url: string;
     scope?: string | undefined;
+    extra_body_params?: { [key: string]: string } | undefined;
     tokenExchangeMethod?: "post" | "basicAuthHeader" | undefined;
   } | {
     type: "user_oauth";
@@ -4898,6 +4899,7 @@ export type SkillsUpdateExternalToolBody = {
     client_url: string;
     authorization_url: string;
     scope?: string | undefined;
+    extra_body_params?: { [key: string]: string } | undefined;
     tokenExchangeMethod?: "post" | "basicAuthHeader" | undefined;
   } | {
     type: "user_oauth";
@@ -6821,9 +6823,12 @@ export type PromptEvalRunCaseGetResponse = {
 /** `PromptVariantList` — path parameters. */
 export type PromptVariantListPathVars = AgentCollectionListPathVars;
 
-/** `PromptVariantList` — query parameters. */
+/** `PromptVariantList` — query parameters.
+ *
+ * Narrower than the contract's inference at `$.includeArchived` (z.preprocess() — zod infers its input as unknown): the type it parses to.
+ */
 export type PromptVariantListParams = {
-  includeArchived?: "true" | "false" | undefined;
+  includeArchived?: boolean | "0" | "1" | "true" | "false" | undefined;
 };
 
 /** `PromptVariantList` — response `data`. */
@@ -10874,6 +10879,7 @@ export type VibeRegisterAppAsToolBody = {
     client_url: string;
     authorization_url: string;
     scope?: string | undefined;
+    extra_body_params?: { [key: string]: string } | undefined;
     tokenExchangeMethod?: "post" | "basicAuthHeader" | undefined;
   } | {
     type: "user_oauth";

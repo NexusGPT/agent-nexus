@@ -1451,10 +1451,10 @@ export class V1Emulator extends V1Resource {
   /**
    * `DELETE /public/v1/emulator/:deploymentId/sessions/:sessionId` — contract route `EmulatorDeleteSession`.
    *
-   * The contract publishes no response schema: it returns 204 No Content — the handler writes no body at all.
+   * Resolves with no value: it returns 204 No Content — the handler writes no body at all.
    */
-  async emulatorDeleteSession(deploymentId: string, sessionId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/emulator/${encodeURIComponent(deploymentId)}/sessions/${encodeURIComponent(sessionId)}`, this.with());
+  async emulatorDeleteSession(deploymentId: string, sessionId: string): Promise<void> {
+    await this.http.request<void>("DELETE", `/emulator/${encodeURIComponent(deploymentId)}/sessions/${encodeURIComponent(sessionId)}`, this.with());
   }
 
   /**
@@ -1488,10 +1488,10 @@ export class V1Emulator extends V1Resource {
   /**
    * `DELETE /public/v1/emulator/scenarios/:scenarioId` — contract route `EmulatorDeleteScenario`.
    *
-   * The contract publishes no response schema: it returns 204 No Content — the handler writes no body at all.
+   * Resolves with no value: it returns 204 No Content — the handler writes no body at all.
    */
-  async emulatorDeleteScenario(scenarioId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/emulator/scenarios/${encodeURIComponent(scenarioId)}`, this.with());
+  async emulatorDeleteScenario(scenarioId: string): Promise<void> {
+    await this.http.request<void>("DELETE", `/emulator/scenarios/${encodeURIComponent(scenarioId)}`, this.with());
   }
 }
 
@@ -3587,10 +3587,10 @@ export class V1WorkflowEdges extends V1Resource {
   /**
    * `DELETE /public/v1/workflows/:workflowId/edges/:edgeId` — contract route `WorkflowEdgeDelete`.
    *
-   * The contract publishes no response schema: the handler is `@HttpCode(204)` and returns no body.
+   * Resolves with no value: the handler is `@HttpCode(204)` and returns no body.
    */
-  async workflowEdgeDelete(workflowId: string, edgeId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/workflows/${encodeURIComponent(workflowId)}/edges/${encodeURIComponent(edgeId)}`, this.with());
+  async workflowEdgeDelete(workflowId: string, edgeId: string): Promise<void> {
+    await this.http.request<void>("DELETE", `/workflows/${encodeURIComponent(workflowId)}/edges/${encodeURIComponent(edgeId)}`, this.with());
   }
 }
 
@@ -3742,10 +3742,10 @@ export class V1WorkflowNodes extends V1Resource {
   /**
    * `DELETE /public/v1/workflows/:workflowId/nodes/:nodeId/branches/:branchId` — contract route `WorkflowNodeDeleteBranch`.
    *
-   * The contract publishes no response schema: 204 No Content — no response payload.
+   * Resolves with no value: 204 No Content — no response payload.
    */
-  async workflowNodeDeleteBranch(workflowId: string, nodeId: string, branchId: string): Promise<unknown> {
-    return this.http.request<unknown>("DELETE", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/branches/${encodeURIComponent(branchId)}`, this.with());
+  async workflowNodeDeleteBranch(workflowId: string, nodeId: string, branchId: string): Promise<void> {
+    await this.http.request<void>("DELETE", `/workflows/${encodeURIComponent(workflowId)}/nodes/${encodeURIComponent(nodeId)}/branches/${encodeURIComponent(branchId)}`, this.with());
   }
 }
 

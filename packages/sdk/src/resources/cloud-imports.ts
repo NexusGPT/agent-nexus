@@ -20,8 +20,7 @@ import { BaseResource } from "./base-resource";
  * access token. Connect an account through the app to obtain one.
  */
 export class CloudImportsResource extends BaseResource {
-  // `listProviders` stays hand-written: its type and the contract's disagree. The three
-  // per-provider imports are convenience wrappers over `import`, which delegates.
+  // The three per-provider imports are convenience wrappers over `import`, which delegates.
   private readonly v1 = new V1CloudImports(this.http);
 
   /**
@@ -37,7 +36,7 @@ export class CloudImportsResource extends BaseResource {
    * ```
    */
   async listProviders(): Promise<CloudImportProviderList> {
-    return this.http.request<CloudImportProviderList>("GET", "/documents/imports/providers");
+    return this.v1.cloudImportListProviders();
   }
 
   /**

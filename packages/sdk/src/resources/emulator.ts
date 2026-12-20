@@ -22,8 +22,8 @@ import { BaseResource } from "./base-resource";
  * sending messages, and managing replayable scenarios.
  */
 export class EmulatorResource extends BaseResource {
-  // `streamMessage`, `deleteSession` and `deleteScenario` stay hand-written: their types and
-  // the contract's disagree, so the parity census cannot prove a caller safe across the switch.
+  // `streamMessage` stays hand-written: it decodes the server-sent event stream into events,
+  // where the generated method hands back the undecoded `Response`.
   private readonly v1 = new V1Emulator(this.http);
 
   // ─── Sessions ───────────────────────────────────────────────────────────────
@@ -95,7 +95,7 @@ export class EmulatorResource extends BaseResource {
 
   /** Delete an emulator session. */
   async deleteSession(deploymentId: string, sessionId: string): Promise<void> {
-    await this.http.request<void>("DELETE", `/emulator/${deploymentId}/sessions/${sessionId}`);
+    return this.v1.emulatorDeleteSession(deploymentId, sessionId);
   }
 
   // ─── Scenarios ──────────────────────────────────────────────────────────────
@@ -125,6 +125,6 @@ export class EmulatorResource extends BaseResource {
 
   /** Delete a scenario. */
   async deleteScenario(scenarioId: string): Promise<void> {
-    await this.http.request<void>("DELETE", `/emulator/scenarios/${scenarioId}`);
+    return this.v1.emulatorDeleteScenario(scenarioId);
   }
 }

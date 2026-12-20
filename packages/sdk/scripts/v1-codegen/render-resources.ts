@@ -133,6 +133,13 @@ function renderMethod(m: MethodPlan): string {
         `Returns the undecoded \`Response\` (${(d.rawResponse?.contentTypes ?? []).join(", ")}); the caller owns its body.`
       );
       break;
+    case "none":
+      result = "void";
+      invocation = `this.http.request<void>(${call})`;
+      // `request` hands back the `{}` it synthesizes for a 204, so the body awaits
+      // it and returns nothing: a `void` method must resolve to `undefined`.
+      notes.push(`Resolves with no value: ${m.call.because}`);
+      break;
     case "unknown":
       result = "unknown";
       invocation = `this.http.request<unknown>(${call})`;
@@ -146,7 +153,8 @@ function renderMethod(m: MethodPlan): string {
     ...notes.map((n) => `   *\n   * ${n.replace(/\*\//g, "*\\/")}`),
     `   */`
   ].join("\n");
-  return `${doc}\n  async ${m.methodName}(${signature(args)}): Promise<${result}> {\n    return ${invocation};\n  }`;
+  const body = m.call.kind === "none" ? `await ${invocation};` : `return ${invocation};`;
+  return `${doc}\n  async ${m.methodName}(${signature(args)}): Promise<${result}> {\n    ${body}\n  }`;
 }
 
 function renderDomain(p: DomainPlan): string {

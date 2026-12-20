@@ -1,4 +1,4 @@
-import type { ModelConfig, TextModelProvider } from "./common";
+import type { ModelConfig, TextModelProvider, ThinkingDisplay } from "./common";
 import type { DocumentSourceType, DocumentStatus, DocumentType } from "./documents";
 import type { FolderRef, WorkflowStatus, WorkflowTriggerType } from "./workflows";
 
@@ -188,7 +188,7 @@ export interface TaskModelTuning {
     | "minimal"
     | "none";
   /** Anthropic adaptive thinking display mode. */
-  thinkingDisplay?: string;
+  thinkingDisplay?: ThinkingDisplay;
   /**
    * Id of the custom model (BYOM) this task runs on, when one is attached.
    *
@@ -429,11 +429,11 @@ export interface CreateTaskBody {
     /** Expected input description (required when inputFormat is "text"). */
     expectedInput?: string;
     /** JSON input schema (required when inputFormat is "json"). */
-    jsonInputSchema?: unknown;
+    jsonInputSchema?: Record<string, unknown> | null;
     /** Expected output description (required when outputFormat is "text"). */
     expectedOutput?: string;
     /** JSON output schema (required when outputFormat is "json"). */
-    jsonOutputSchema?: unknown;
+    jsonOutputSchema?: Record<string, unknown> | null;
     /** Document template ID (required when outputFormat is "template"). */
     documentTemplateId?: string;
   };
@@ -469,9 +469,9 @@ export interface UpdateTaskBody {
   generation?: {
     multimodal?: boolean;
     expectedInput?: string;
-    jsonInputSchema?: unknown;
+    jsonInputSchema?: Record<string, unknown> | null;
     expectedOutput?: string;
-    jsonOutputSchema?: unknown;
+    jsonOutputSchema?: Record<string, unknown> | null;
     documentTemplateId?: string;
   };
 }
@@ -546,7 +546,7 @@ export interface AiTaskModelOverride {
     | "dynamic"
     | "minimal";
   /** Anthropic adaptive thinking display mode. */
-  thinkingDisplay?: string;
+  thinkingDisplay?: ThinkingDisplay;
 }
 
 /** Body for `client.skills.executeTask()`. */
@@ -678,7 +678,8 @@ export type ExternalToolAuth =
       authorization_url: string;
       scope?: string;
       extra_body_params?: Record<string, string>;
-      tokenExchangeMethod?: string;
+      /** How the token request carries the client credentials; absent means the server default. */
+      tokenExchangeMethod?: "basicAuthHeader" | "post";
     }
   | {
       type: "user_oauth";

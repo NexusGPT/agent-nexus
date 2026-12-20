@@ -51,7 +51,7 @@
  * Other readers scan SOURCE rather than an artefact through this file —
  * `apps/backend/src/admin-panel/__tests__/admin-catalog-grants-are-served.spec.ts`
  * discovers which admin resource paths a guard or a gate names through
- * `codeMatches` (`@nexus/types-testing/tracked-files`), which counts a match only
+ * `codeMatches` (`@nexusgpt/types-testing/tracked-files`), which counts a match only
  * where `matchesInCode` here finds its head in code, and must not count a path that
  * only appears in a doc comment.
  *
@@ -577,7 +577,7 @@ export function matchesInCode(text, pattern, options) {
   const search = searchFor(pattern);
   /** @type {RegExpExecArray[]} */
   const kept = [];
-  for (let match = search(text, 0); match !== null; ) {
+  for (let match = search(text, 0); match !== null;) {
     const { index } = match;
     const { length } = match[0];
     const isAtCode = isCode(index, length);

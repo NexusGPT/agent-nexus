@@ -1,5 +1,5 @@
 {
-  "//": "GENERATED — do not edit. Regenerate with: pnpm exec tsx scripts/published-inputs.ts --write. Lists the src modules no tsup entry bundles and no declaration program emits; packages/config/lib/inert-sources.mjs says why the release gate may trust it.",
+  "//": "GENERATED — do not edit. Regenerate with: pnpm exec tsx node_modules/@nexusgpt/config/scripts/published-inputs.ts --write. Lists the src modules no tsup entry bundles and no declaration program emits; packages/config/lib/inert-sources.mjs says why the release gate may trust it.",
   "declarations": ["tsconfig.build.json"],
   "inert": []
 }

@@ -178,6 +178,9 @@ export class WorkspacesResource extends BaseResource {
     files: readonly WorkspaceUploadBatchFile[],
     options: WorkspaceUploadBatchOptions = {}
   ): Promise<WorkspaceUploadBatchResponse> {
+    // Hand-written, not `client.v1.workspaces.workspaceUploadBatch`: the generated call
+    // runs on the default deadline where a 45 MB batch needs UPLOAD_TIMEOUT_MS, and it
+    // appends the files BEFORE `paths`, where this sends `paths` first.
     const formData = new FormData();
     formData.append("paths", JSON.stringify(files.map((entry) => entry.path)));
     if (options.workspaceId !== undefined) formData.append("workspaceId", options.workspaceId);
@@ -208,10 +211,6 @@ export class WorkspacesResource extends BaseResource {
     slug: string,
     body: MintWorkspaceMountCredentialsBody = {}
   ): Promise<WorkspaceMountCredentials> {
-    return this.http.request<WorkspaceMountCredentials>(
-      "POST",
-      `/workspaces/${encodeURIComponent(slug)}/mount-credentials`,
-      { body }
-    );
+    return this.v1.workspaceMintMountCredentials(slug, body);
   }
 }

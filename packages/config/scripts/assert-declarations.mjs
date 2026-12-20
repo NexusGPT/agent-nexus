@@ -35,7 +35,7 @@
  * to nothing, and the package publishes a subpath whose runtime file was never
  * built. A consumer's first `require` of it is MODULE_NOT_FOUND.
  *
- * Measured on `@nexus/types-testing` by removing one `entry` from its tsup
+ * Measured on `@nexusgpt/types-testing` by removing one `entry` from its tsup
  * config: the whole publish-parity spec arm stayed green (30 tests, exit 0), the
  * `published-inputs.json` census stayed byte-for-byte current — a module that is
  * still in the declaration program never becomes `inert` — and the manifest
@@ -59,27 +59,27 @@
  * vitest spec covers none of them. Wired into the build script, the assertion
  * cannot be reached around.
  *
- * ── Why it is a `bin` of `@nexus/config` and not a path ────────────────────
+ * ── Why it is a `bin` of `@nexusgpt/config` and not a path ────────────────────
  *
- * Every caller depends on `@nexus/config` and runs `assert-declarations dist`,
+ * Every caller depends on `@nexusgpt/config` and runs `assert-declarations dist`,
  * so the file is found through the dependency rather than through the repository's
  * layout. A caller reaching it as `../config/scripts/...` would stop resolving the
- * moment `@nexus/config` comes from the registry instead of from this workspace.
- * Two build contexts have no installed `@nexus/config` behind that bin, and each
+ * moment `@nexusgpt/config` comes from the registry instead of from this workspace.
+ * Two build contexts have no installed `@nexusgpt/config` behind that bin, and each
  * carries this one file instead:
  *
  *  - the backend image installs before it copies sources, and pnpm 10 creates NO
  *    bin shim whose target file is absent at install time (a `WARN Failed to create
  *    bin` and exit 0), so `deployment/backend/Dockerfile` copies this file into the
  *    install layer beside `packages/config/package.json`;
- *  - the public mirror strips `@nexus/config`, so `scripts/_lib/mirror-stripped-bins.mjs`
+ *  - the public mirror strips `@nexusgpt/config`, so `scripts/_lib/mirror-stripped-bins.mjs`
  *    rewrites the mirrored call to `node ../config/scripts/assert-declarations.mjs`
  *    and the sync carries this file (`MIRROR_ROOT_PATHS`).
  *
  * Zero dependencies, plain `node`, on purpose: both of those contexts carry this
  * file ALONE, and anything it imported would be one more thing absent exactly there.
  *
- * Usage, from the package root of a package that depends on `@nexus/config`:
+ * Usage, from the package root of a package that depends on `@nexusgpt/config`:
  *   assert-declarations <outDir>
  */
 import fs from "node:fs";

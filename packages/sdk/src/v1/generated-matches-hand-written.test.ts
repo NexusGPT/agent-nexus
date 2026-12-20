@@ -326,10 +326,10 @@ import {
  * | `promptVariants` | list, CRUD, versions, fork, compare — `promote` stays hand-written |
  * | `toolDiscovery` | search, browse, actions, schemas |
  * | `emulator` | sessions, messages, scenarios — `streamMessage` stays hand-written |
- * | `workspaces` | reads, files, writes — `uploadBatch`, `downloadFolderArchive` and `mintMountCredentials` stay hand-written |
+ * | `workspaces` | reads, files, writes, the mount-credential mint — `uploadBatch` and `downloadFolderArchive` stay hand-written |
  * | `cloudImports` | providers, browse, search, import |
  * | `conversations` | reads, comments, assignment, messages, call recording across `V1Conversations` and `V1Calls` |
- * | `chat` | the visitor routes, authenticated per call by a chat-session token — `stop`, `status`, `uploadAttachments` and `streamRaw` delegate; session mint/refresh, SSE decoding, resume and history stay hand-written |
+ * | `chat` | the visitor routes, authenticated per call by a chat-session token — `stop`, `status`, `uploadAttachments`, `streamRaw` and `history` delegate, and the session mint and refresh go through `V1Deployments`; SSE decoding and resume stay hand-written |
  * | `phoneNumbers` | a paged list (`PageResponse<T>`), a bounded search, CRUD |
  * | `assets` | a multipart file upload, get, delete, and a paged list |
  *
@@ -1654,7 +1654,15 @@ export type WorkspacesParity = [
   >,
   Expect<CallerSafe<WorkspacesResource["listFiles"], V1Workspaces["workspaceListFolder"]>>,
   Expect<Equals<Equals<WorkspacesResource["search"], V1Workspaces["workspaceSearch"]>, false>>,
-  Expect<CallerSafe<WorkspacesResource["search"], V1Workspaces["workspaceSearch"]>>
+  Expect<CallerSafe<WorkspacesResource["search"], V1Workspaces["workspaceSearch"]>>,
+  // `mintMountCredentials` defaults its body to `{}`, so it always sends one; the result
+  // is the generated one exactly.
+  Expect<
+    ResultSafe<
+      WorkspacesResource["mintMountCredentials"],
+      V1Workspaces["workspaceMintMountCredentials"]
+    >
+  >
 ];
 
 export type CloudImportsParity = [
@@ -1756,7 +1764,12 @@ export type ChatParity = [
   Expect<ResultSafe<ChatResource["stop"], V1Chat["chatStopTurn"]>>,
   Expect<ResultSafe<ChatResource["status"], V1Chat["chatTurnStatus"]>>,
   Expect<ResultSafe<ChatResource["uploadAttachments"], V1Chat["chatUploadAttachments"]>>,
-  Expect<ResultSafe<ChatResource["streamRaw"], V1Chat["chatSendMessageStream"]>>
+  Expect<ResultSafe<ChatResource["streamRaw"], V1Chat["chatSendMessageStream"]>>,
+  Expect<ResultSafe<ChatResource["history"], V1Chat["chatHistoryList"]>>,
+  // The session mint is on the org API key, the refresh on the token being exchanged;
+  // both live on the generated deployments client.
+  Expect<ResultSafe<ChatResource["createSession"], V1Deployments["deploymentChatSessionCreate"]>>,
+  Expect<ResultSafe<ChatResource["refresh"], V1Deployments["deploymentChatSessionRefresh"]>>
 ];
 
 // ─── The arm that must NOT compile — proof the checks above can bite ────────
@@ -3770,6 +3783,10 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await g.workspaceGetFile("slug-1", { path: "docs/a.md", workspaceId: "ws-1" });
     await h.history("slug-1", "docs/a.md");
     await g.workspaceFileHistory("slug-1", { path: "docs/a.md" });
+    await h.mintMountCredentials("slug-1");
+    await g.workspaceMintMountCredentials("slug-1", {});
+    await h.mintMountCredentials("slug-1", { access: "read" });
+    await g.workspaceMintMountCredentials("slug-1", { access: "read" });
 
     expect(hand.sent).toEqual([
       sentAs("POST", "/workspaces", '{"probe":1}'),
@@ -3782,7 +3799,9 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("GET", "/workspaces?include=folder-stats", null),
       sentAs("GET", "/workspaces", null),
       sentAs("GET", "/workspaces/slug-1/file?path=docs%2Fa.md&workspaceId=ws-1", null),
-      sentAs("GET", "/workspaces/slug-1/history?path=docs%2Fa.md", null)
+      sentAs("GET", "/workspaces/slug-1/history?path=docs%2Fa.md", null),
+      sentAs("POST", "/workspaces/slug-1/mount-credentials", "{}"),
+      sentAs("POST", "/workspaces/slug-1/mount-credentials", '{"access":"read"}')
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });
@@ -3881,7 +3900,9 @@ describe("the generated v1 client sends what the hand-written resources send", (
     const hand = recordingHttp({});
     const gen = recordingHttp({});
     const h = new ChatResource(hand.http);
-    const g = new V1Api(gen.http).withRequestOptions({ chatSessionToken: "tok" }).chat;
+    const asTok = new V1Api(gen.http).withRequestOptions({ chatSessionToken: "tok" });
+    const g = asTok.chat;
+    const gd = asTok.deployments;
     const file = new Blob(["z"]);
 
     await h.stop("deploymentId-1", probe(), { token: "tok" });
@@ -3892,6 +3913,17 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await g.chatUploadAttachments("deploymentId-1", [{ file, fileName: "f.bin" }]);
     await h.streamRaw("deploymentId-1", probe(), { token: "tok" });
     await g.chatSendMessageStream("deploymentId-1", probe());
+    // Only `before` and `limit` travel: a caller's object carrying more sends no more.
+    const query = { before: "m-1", limit: 5, extra: "x" };
+    await h.history("deploymentId-1", { token: "tok" }, query);
+    await g.chatHistoryList("deploymentId-1", { before: "m-1", limit: 5 });
+    await h.history("deploymentId-1", { token: "tok" });
+    await g.chatHistoryList("deploymentId-1");
+    await h.refresh("deploymentId-1", { token: "tok" });
+    await gd.deploymentChatSessionRefresh("deploymentId-1");
+    // The mint is the one chat route on the ORG KEY, never on a session token.
+    await h.createSession("deploymentId-1", probe());
+    await new V1DeploymentsImpl(gen.http).deploymentChatSessionCreate("deploymentId-1", probe());
 
     const asVisitor = (sent: Sent): Sent => ({ ...sent, credential: "chat-session" });
     expect(hand.sent).toEqual([
@@ -3904,7 +3936,13 @@ describe("the generated v1 client sends what the hand-written resources send", (
         formKeys: ["files"],
         credential: "chat-session"
       },
-      asVisitor(sentAs("POST", "/deployments/deploymentId-1/chat", '{"probe":1}'))
+      asVisitor(sentAs("POST", "/deployments/deploymentId-1/chat", '{"probe":1}')),
+      asVisitor(
+        sentAs("GET", "/deployments/deploymentId-1/chat/messages?before=m-1&limit=5", null)
+      ),
+      asVisitor(sentAs("GET", "/deployments/deploymentId-1/chat/messages", null)),
+      asVisitor(sentAs("POST", "/deployments/deploymentId-1/chat-session/refresh", null)),
+      sentAs("POST", "/deployments/deploymentId-1/chat-session", '{"probe":1}')
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });

@@ -244,12 +244,13 @@ const DEADLINE_MS = 2_000;
  *
  * `confirm.stream.ts` beside this file is the same call made the same way, and
  * `confirm.stream.mirrored.test.ts` is the gate on it. The gate on THIS copy is
- * `settle-outcome-mirrored-deadline.test.ts` in `packages/types-testing` — it
+ * `scripts/__tests__/settle-outcome-mirrored-deadline-describes-this-repo.spec.ts`,
+ * which compares it against the installed build of `@nexusgpt/types-testing` — it
  * cannot live here, because the canon it compares against is the one thing the
  * mirror does not carry.
  *
  * debt: one hand-maintained copy of a 15-line deadline helper, in this package
- *       only, held to the canon by a gate in another package.
+ *       only, held to the canon by a gate outside the mirrored packages.
  *       Ceiling: the MECHANISM is gated for equality; the message PROSE is free
  *       to differ, exactly as it differs across the converged cli specs.
  *       Upgrade trigger: `@nexusgpt/types-testing` entering `MIRROR_PACKAGES` or

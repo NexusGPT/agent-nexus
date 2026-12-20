@@ -15,7 +15,7 @@ import type {
   UploadChatAttachmentsResponse
 } from "../types/chat";
 import type { ChatHistoryPage, ChatHistoryQuery } from "../types/chat-history";
-import { V1Chat } from "../v1/resources.generated";
+import { V1Chat, V1Deployments } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 /**
@@ -121,14 +121,24 @@ export class ChatResource extends BaseResource {
    * with each call, so no client bound at construction can carry it — and the
    * visitor routes refuse the org API key a field would send.
    *
-   * Kept hand-written, each for its own reason: `createSession` and `refresh` have no
-   * generated method (their routes sit outside the v1 contract); `stream` and `resume`
-   * decode the SSE frames themselves; `resumeRaw` adds the `Last-Event-ID` header;
-   * `history` defaults its query and picks the fields it sends.
+   * Kept hand-written, each for its own reason: `stream` and `resume` decode the SSE
+   * frames themselves; `resumeRaw` adds the `Last-Event-ID` header.
    */
   private v1As(auth: ChatStreamAuth): V1Chat {
     return new V1Chat(this.http, { chatSessionToken: auth.token });
   }
+
+  /**
+   * The generated deployments client, authenticated as the visitor holding `auth`.
+   * `refresh` exchanges a chat-session token, so it must send THAT token and never
+   * the org API key; `createSession` mints one and goes through {@link v1Deployments}.
+   */
+  private v1DeploymentsAs(auth: ChatStreamAuth): V1Deployments {
+    return new V1Deployments(this.http, { chatSessionToken: auth.token });
+  }
+
+  /** The generated deployments client on the org API key, for the session mint. */
+  private readonly v1Deployments = new V1Deployments(this.http);
 
   /**
    * Mint a short-lived, deployment-scoped credential a BROWSER may hold.
@@ -148,9 +158,7 @@ export class ChatResource extends BaseResource {
     deploymentId: string,
     body: CreateChatSessionBody = {}
   ): Promise<ChatSession> {
-    return this.http.request<ChatSession>("POST", `/deployments/${deploymentId}/chat-session`, {
-      body
-    });
+    return this.v1Deployments.deploymentChatSessionCreate(deploymentId, body);
   }
 
   /**
@@ -180,11 +188,7 @@ export class ChatResource extends BaseResource {
    *   holding a leaked conversation id append to somebody else's chat.
    */
   async refresh(deploymentId: string, auth: ChatStreamAuth): Promise<ChatSession> {
-    return this.http.request<ChatSession>(
-      "POST",
-      `/deployments/${deploymentId}/chat-session/refresh`,
-      { chatSessionToken: auth.token }
-    );
+    return this.v1DeploymentsAs(auth).deploymentChatSessionRefresh(deploymentId);
   }
 
   /**
@@ -427,9 +431,10 @@ export class ChatResource extends BaseResource {
     auth: ChatStreamAuth,
     query: ChatHistoryQuery = {}
   ): Promise<ChatHistoryPage> {
-    return this.http.request<ChatHistoryPage>("GET", `/deployments/${deploymentId}/chat/messages`, {
-      chatSessionToken: auth.token,
-      query: { before: query.before, limit: query.limit }
+    // Only the two documented fields travel, whatever else the caller's object carries.
+    return this.v1As(auth).chatHistoryList(deploymentId, {
+      before: query.before,
+      limit: query.limit
     });
   }
 

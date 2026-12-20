@@ -1,5 +1,16 @@
 # @agent-nexus/sdk
 
+## 6.11.0
+### Minor Changes
+
+- 1243230: `client.v1.vibe` can grow a Vibe app: `vibeListApps()` and `vibeGetApp()` read apps, `vibeQuoteAppSize()` prices a size (CPU, memory, copies) against the current one, and `vibeResizeApp()` applies it — a bigger size answers the price first and applies once called again with `confirmPrice: true`. `vibeGetSpendCeiling()`, `vibeSetSpendCeiling()` and `vibeClearSpendCeiling()` read, set and clear the organization's monthly spend ceiling.
+
+### Patch Changes
+
+- 377cd91: `client.v1.calls.callRetryCancel` and the `retry` and `retryOf` fields of a call are withdrawn before their
+  first release. No published version carried them.
+- 7d9f65a: Build and test tooling now comes from the published `@nexusgpt/config` and `@nexusgpt/types-testing` packages instead of the in-repo workspace copies. No change to what this package ships.
+
 ## 6.10.3
 ### Patch Changes
 

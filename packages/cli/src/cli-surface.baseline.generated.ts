@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.10.2 ───────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.11.0 ───────────────────────────────────────────────────
  *
- * 1143 promised paths — 1075 STABLE, 68 UNSTABLE.
+ * 1153 promised paths — 1082 STABLE, 71 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.10.2",
+  version: "3.11.0",
   leaves: [
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
     { path: "access-card create", shape: "18251f2155ff", tier: "STABLE" },
@@ -132,8 +132,11 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "apps reprovision-repo", shape: "1edbb67deaa8", tier: "UNSTABLE" },
     { path: "apps rollback", shape: "e9a2f5c3647b", tier: "UNSTABLE" },
     { path: "apps rotate-edge-token", shape: "34066257f565", tier: "UNSTABLE" },
+    { path: "apps spend-ceiling clear", shape: "c239a694ba96", tier: "UNSTABLE" },
+    { path: "apps spend-ceiling get", shape: "616a5cdbe946", tier: "UNSTABLE" },
+    { path: "apps spend-ceiling set", shape: "4fc4a93e4d96", tier: "UNSTABLE" },
     { path: "apps starter", shape: "e3ecdd83dd5c", tier: "UNSTABLE" },
-    { path: "apps update", shape: "f478851f2b01", tier: "UNSTABLE" },
+    { path: "apps update", shape: "36125bf55a28", tier: "UNSTABLE" },
     { path: "apps vendor-package", shape: "50ea3be27486", tier: "UNSTABLE" },
     { path: "apps visibility", shape: "64732e5a68af", tier: "UNSTABLE" },
     { path: "asset delete", shape: "db44892a7773", tier: "STABLE" },
@@ -1021,7 +1024,14 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 vault secret-delete", shape: "2e9ccbda6c2c", tier: "STABLE" },
     { path: "v1 vault secret-list", shape: "fde8839ac230", tier: "STABLE" },
     { path: "v1 vault secret-put", shape: "7f4970402ef6", tier: "STABLE" },
+    { path: "v1 vibe clear-spend-ceiling", shape: "fb112e7990db", tier: "STABLE" },
+    { path: "v1 vibe get-app", shape: "7aadfe33a171", tier: "STABLE" },
+    { path: "v1 vibe get-spend-ceiling", shape: "0202e61dad7e", tier: "STABLE" },
+    { path: "v1 vibe list-apps", shape: "c625f5e34e84", tier: "STABLE" },
+    { path: "v1 vibe quote-app-size", shape: "09b764fba6f6", tier: "STABLE" },
     { path: "v1 vibe register-app-as-tool", shape: "d58cb0c155d7", tier: "STABLE" },
+    { path: "v1 vibe resize-app", shape: "154f1f862e8e", tier: "STABLE" },
+    { path: "v1 vibe set-spend-ceiling", shape: "9ab64e7d0cc3", tier: "STABLE" },
     { path: "v1 voices list", shape: "9df1d1491fe3", tier: "STABLE" },
     { path: "v1 voices preview", shape: "297a7e34c55f", tier: "STABLE" },
     { path: "v1 webhook-endpoints create", shape: "3cbe21011bb9", tier: "STABLE" },

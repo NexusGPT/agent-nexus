@@ -1,5 +1,19 @@
 # @agent-nexus/cli
 
+## 3.11.0
+### Minor Changes
+
+- f853662: `nexus apps spend-ceiling get | set <amount> | clear` read, set and remove the organization's monthly Vibe spend ceiling. `get` shows the ceiling, what the month has cost so far and its forecast, and says when the ceiling is reached and the apps are stopped. `set 500` takes the amount in the organization's billing currency (read from the organization, or `--currency`). A ceiling blocks: a bigger app size past it is refused, and at it the apps stop until the month ends or the ceiling is raised or cleared. `nexus apps update`'s price question now also shows the ceiling and how much room the change leaves.
+- d366ec0: `nexus apps update --resource-quotas` shows the new monthly price and asks before applying a size that costs more. Pass `--confirm-price` to agree up front in scripts and CI; without a terminal and without it, the command prints the price and exits non-zero having changed nothing. `nexus apps audit list` lists the new `APP_SIZE_PRICE_CONFIRMED` event.
+- 6d0edd5: `nexus apps update <appId> --session-affinity true|false` pins each browser to one copy of an app running several copies (a sticky cookie), for an app that keeps per-user state in memory. `nexus apps get` shows it as "Session affinity". Off by default.
+
+### Patch Changes
+
+- 857e8b8: `nexus apps audit list` names and colours the four spend-ceiling audit events: set, cleared, reached and released.
+- 377cd91: `nexus conversation cancel-retry` and `nexus v1 calls retry-cancel` are withdrawn before their first
+  release. No published version carried them.
+- 7d9f65a: Build and test tooling now comes from the published `@nexusgpt/config` and `@nexusgpt/types-testing` packages instead of the in-repo workspace copies. No change to what this package ships.
+
 ## 3.10.2
 ### Patch Changes
 

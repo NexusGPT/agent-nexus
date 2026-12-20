@@ -1,5 +1,10 @@
 # @nexus/vibe-app-vendoring
 
+## 0.2.2
+### Patch Changes
+
+- 7d9f65a: Build and test tooling now comes from the published `@nexusgpt/config` and `@nexusgpt/types-testing` packages instead of the in-repo workspace copies. No change to what this package ships.
+
 ## 0.2.1
 ### Patch Changes
 

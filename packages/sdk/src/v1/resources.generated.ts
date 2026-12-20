@@ -119,9 +119,11 @@ export class V1AgentFolders extends V1Resource {
 
   /**
    * `POST /public/v1/folders/:folderId/icon` — contract route `FolderUpdateIcon`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async folderUpdateIcon(folderId: string, file: Blob, fileName?: string): Promise<T.FolderUpdateIconResponse> {
-    return this.http.request<T.FolderUpdateIconResponse>("POST", `/folders/${encodeURIComponent(folderId)}/icon`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+    return this.http.request<T.FolderUpdateIconResponse>("POST", `/folders/${encodeURIComponent(folderId)}/icon`, this.withUploadDeadline({ body: toFormData("file", [{ file, fileName }], undefined) }));
   }
 
   /**
@@ -143,9 +145,11 @@ export class V1AgentSkills extends V1Resource {
 
   /**
    * `POST /public/v1/agents/:agentId/skills` — contract route `AgentSkillCreate`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async agentSkillCreate(agentId: string, file: Blob, fields: T.AgentSkillCreateBody, fileName?: string): Promise<T.AgentSkillCreateResponse> {
-    return this.http.request<T.AgentSkillCreateResponse>("POST", `/agents/${encodeURIComponent(agentId)}/skills`, this.with({ body: toFormData("file", [{ file, fileName }], fields) }));
+    return this.http.request<T.AgentSkillCreateResponse>("POST", `/agents/${encodeURIComponent(agentId)}/skills`, this.withUploadDeadline({ body: toFormData("file", [{ file, fileName }], fields) }));
   }
 
   /**
@@ -171,9 +175,11 @@ export class V1AgentSkills extends V1Resource {
 
   /**
    * `POST /public/v1/agents/:agentId/skills/:skillId/upload` — contract route `AgentSkillUpload`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async agentSkillUpload(agentId: string, skillId: string, file: Blob, fileName?: string): Promise<T.AgentSkillUploadResponse> {
-    return this.http.request<T.AgentSkillUploadResponse>("POST", `/agents/${encodeURIComponent(agentId)}/skills/${encodeURIComponent(skillId)}/upload`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+    return this.http.request<T.AgentSkillUploadResponse>("POST", `/agents/${encodeURIComponent(agentId)}/skills/${encodeURIComponent(skillId)}/upload`, this.withUploadDeadline({ body: toFormData("file", [{ file, fileName }], undefined) }));
   }
 
   /**
@@ -351,9 +357,11 @@ export class V1Agents extends V1Resource {
 
   /**
    * `POST /public/v1/agents/:agentId/profile-picture` — contract route `AgentUploadProfilePicture`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async agentUploadProfilePicture(agentId: string, file: Blob, fileName?: string): Promise<T.AgentUploadProfilePictureResponse> {
-    return this.http.request<T.AgentUploadProfilePictureResponse>("POST", `/agents/${encodeURIComponent(agentId)}/profile-picture`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+    return this.http.request<T.AgentUploadProfilePictureResponse>("POST", `/agents/${encodeURIComponent(agentId)}/profile-picture`, this.withUploadDeadline({ body: toFormData("file", [{ file, fileName }], undefined) }));
   }
 
   /**
@@ -486,9 +494,11 @@ export class V1Assets extends V1Resource {
 
   /**
    * `POST /public/v1/assets` — contract route `AssetUpload`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async assetUpload(file: Blob, fileName?: string): Promise<T.AssetUploadResponse> {
-    return this.http.request<T.AssetUploadResponse>("POST", "/assets", this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+    return this.http.request<T.AssetUploadResponse>("POST", "/assets", this.withUploadDeadline({ body: toFormData("file", [{ file, fileName }], undefined) }));
   }
 
   /**
@@ -747,9 +757,11 @@ export class V1Chat extends V1Resource {
 
   /**
    * `POST /public/v1/deployments/:deploymentId/chat/attachments` — contract route `ChatUploadAttachments`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async chatUploadAttachments(deploymentId: string, files: readonly V1UploadFile[]): Promise<T.ChatUploadAttachmentsResponse> {
-    return this.http.request<T.ChatUploadAttachmentsResponse>("POST", `/deployments/${encodeURIComponent(deploymentId)}/chat/attachments`, this.with({ body: toFormData("files", files, undefined) }));
+    return this.http.request<T.ChatUploadAttachmentsResponse>("POST", `/deployments/${encodeURIComponent(deploymentId)}/chat/attachments`, this.withUploadDeadline({ body: toFormData("files", files, undefined) }));
   }
 }
 
@@ -1118,9 +1130,11 @@ export class V1DeploymentFolders extends V1Resource {
 
   /**
    * `POST /public/v1/deployment-folders/:folderId/icon` — contract route `DeploymentFolderUpdateIcon`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async deploymentFolderUpdateIcon(folderId: string, file: Blob, fileName?: string): Promise<T.DeploymentFolderUpdateIconResponse> {
-    return this.http.request<T.DeploymentFolderUpdateIconResponse>("POST", `/deployment-folders/${encodeURIComponent(folderId)}/icon`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+    return this.http.request<T.DeploymentFolderUpdateIconResponse>("POST", `/deployment-folders/${encodeURIComponent(folderId)}/icon`, this.withUploadDeadline({ body: toFormData("file", [{ file, fileName }], undefined) }));
   }
 
   /**
@@ -1326,9 +1340,11 @@ export class V1Documents extends V1Resource {
 
   /**
    * `POST /public/v1/documents/file` — contract route `DocumentUploadFile`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async documentUploadFile(file: Blob, fields?: T.DocumentUploadFileBody, fileName?: string): Promise<T.DocumentUploadFileResponse> {
-    return this.http.request<T.DocumentUploadFileResponse>("POST", "/documents/file", this.with({ body: toFormData("file", [{ file, fileName }], fields) }));
+    return this.http.request<T.DocumentUploadFileResponse>("POST", "/documents/file", this.withUploadDeadline({ body: toFormData("file", [{ file, fileName }], fields) }));
   }
 
   /**
@@ -1527,9 +1543,11 @@ export class V1Evaluations extends V1Resource {
 
   /**
    * `POST /public/v1/skills/tasks/:taskId/evaluations/:sessionId/dataset` — contract route `EvaluationDatasetUpload`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async evaluationDatasetUpload(taskId: string, sessionId: string, file: Blob, fileName?: string): Promise<T.EvaluationDatasetUploadResponse> {
-    return this.http.request<T.EvaluationDatasetUploadResponse>("POST", `/skills/tasks/${encodeURIComponent(taskId)}/evaluations/${encodeURIComponent(sessionId)}/dataset`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+    return this.http.request<T.EvaluationDatasetUploadResponse>("POST", `/skills/tasks/${encodeURIComponent(taskId)}/evaluations/${encodeURIComponent(sessionId)}/dataset`, this.withUploadDeadline({ body: toFormData("file", [{ file, fileName }], undefined) }));
   }
 
   /**
@@ -2631,9 +2649,11 @@ export class V1SkillFolders extends V1Resource {
 
   /**
    * `POST /public/v1/skill-folders/:folderId/icon` — contract route `SkillFolderUpdateIcon`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async skillFolderUpdateIcon(folderId: string, file: Blob, fileName?: string): Promise<T.SkillFolderUpdateIconResponse> {
-    return this.http.request<T.SkillFolderUpdateIconResponse>("POST", `/skill-folders/${encodeURIComponent(folderId)}/icon`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+    return this.http.request<T.SkillFolderUpdateIconResponse>("POST", `/skill-folders/${encodeURIComponent(folderId)}/icon`, this.withUploadDeadline({ body: toFormData("file", [{ file, fileName }], undefined) }));
   }
 
   /**
@@ -2718,9 +2738,11 @@ export class V1Skills extends V1Resource {
 
   /**
    * `POST /public/v1/skills/document-templates/:templateId/upload-file` — contract route `SkillsUploadDocumentTemplateFile`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async skillsUploadDocumentTemplateFile(templateId: string, file: Blob, fileName?: string): Promise<T.SkillsUploadDocumentTemplateFileResponse> {
-    return this.http.request<T.SkillsUploadDocumentTemplateFileResponse>("POST", `/skills/document-templates/${encodeURIComponent(templateId)}/upload-file`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+    return this.http.request<T.SkillsUploadDocumentTemplateFileResponse>("POST", `/skills/document-templates/${encodeURIComponent(templateId)}/upload-file`, this.withUploadDeadline({ body: toFormData("file", [{ file, fileName }], undefined) }));
   }
 
   /**
@@ -2783,9 +2805,11 @@ export class V1Skills extends V1Resource {
 
   /**
    * `POST /public/v1/skills/external-tools/:externalToolId/upload-icon` — contract route `SkillsUploadExternalToolIcon`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async skillsUploadExternalToolIcon(externalToolId: string, file: Blob, fileName?: string): Promise<T.SkillsUploadExternalToolIconResponse> {
-    return this.http.request<T.SkillsUploadExternalToolIconResponse>("POST", `/skills/external-tools/${encodeURIComponent(externalToolId)}/upload-icon`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+    return this.http.request<T.SkillsUploadExternalToolIconResponse>("POST", `/skills/external-tools/${encodeURIComponent(externalToolId)}/upload-icon`, this.withUploadDeadline({ body: toFormData("file", [{ file, fileName }], undefined) }));
   }
 
   /**
@@ -2891,9 +2915,11 @@ export class V1Tickets extends V1Resource {
 
   /**
    * `POST /public/v1/tickets/:ticketId/attachments` — contract route `TicketUploadAttachment`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async ticketUploadAttachment(ticketId: string, file: Blob, fileName?: string): Promise<T.TicketUploadAttachmentResponse> {
-    return this.http.request<T.TicketUploadAttachmentResponse>("POST", `/tickets/${encodeURIComponent(ticketId)}/attachments`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+    return this.http.request<T.TicketUploadAttachmentResponse>("POST", `/tickets/${encodeURIComponent(ticketId)}/attachments`, this.withUploadDeadline({ body: toFormData("file", [{ file, fileName }], undefined) }));
   }
 
   /**
@@ -3929,9 +3955,11 @@ export class V1Workflows extends V1Resource {
 
   /**
    * `POST /public/v1/workflows/:workflowId/icon` — contract route `WorkflowUploadIcon`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async workflowUploadIcon(workflowId: string, file: Blob, fileName?: string): Promise<T.WorkflowUploadIconResponse> {
-    return this.http.request<T.WorkflowUploadIconResponse>("POST", `/workflows/${encodeURIComponent(workflowId)}/icon`, this.with({ body: toFormData("file", [{ file, fileName }], undefined) }));
+    return this.http.request<T.WorkflowUploadIconResponse>("POST", `/workflows/${encodeURIComponent(workflowId)}/icon`, this.withUploadDeadline({ body: toFormData("file", [{ file, fileName }], undefined) }));
   }
 
   /**
@@ -4046,9 +4074,11 @@ export class V1Workspaces extends V1Resource {
 
   /**
    * `POST /public/v1/workspaces/:slug/upload-batch` — contract route `WorkspaceUploadBatch`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
    */
   async workspaceUploadBatch(slug: string, files: readonly V1UploadFile[], fields: T.WorkspaceUploadBatchBody): Promise<T.WorkspaceUploadBatchResponse> {
-    return this.http.request<T.WorkspaceUploadBatchResponse>("POST", `/workspaces/${encodeURIComponent(slug)}/upload-batch`, this.with({ body: toFormData("files", files, fields) }));
+    return this.http.request<T.WorkspaceUploadBatchResponse>("POST", `/workspaces/${encodeURIComponent(slug)}/upload-batch`, this.withUploadDeadline({ body: toFormData("files", files, fields) }));
   }
 
   /**

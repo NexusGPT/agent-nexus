@@ -187,6 +187,23 @@ describe("the deadline a request runs under", () => {
     expect(err?.timeoutMs).toBe(LONG_RUNNING_TIMEOUT_MS);
   });
 
+  // Reds if the generator renders a multipart route through `with`: an asset upload was cut
+  // off at 30 s like any read, while the body was still being sent.
+  it("does NOT abort a generated multipart upload at 30 s, and aborts it at the upload deadline", async () => {
+    const file = new Blob(["x"], { type: "image/png" });
+    const stillSending = await timeoutAfter(
+      clientThatNeverAnswers().v1.assets.assetUpload(file, "a.png"),
+      DEFAULT_REQUEST_TIMEOUT_MS
+    );
+    expect(stillSending).toBeNull();
+
+    const err = await timeoutAfter(
+      clientThatNeverAnswers().v1.assets.assetUpload(file, "a.png"),
+      UPLOAD_TIMEOUT_MS
+    );
+    expect(err?.timeoutMs).toBe(UPLOAD_TIMEOUT_MS);
+  });
+
   // Reds if `withLongDeadline` lays the route's deadline over the bound options.
   it("keeps a deadline the caller bound on the generated client", async () => {
     const bound = clientThatNeverAnswers().v1.withRequestOptions({ timeoutMs: 5_000 });
@@ -304,6 +321,29 @@ const GENERATED_LONG_RUNNING_METHODS = [
   "voicePreview",
   "workflowTestingTestNode"
 ];
+
+/**
+ * Every generated method that builds a multipart body, read out of
+ * `v1/resources.generated.ts`, with the deadline helper its call goes through.
+ */
+function generatedMultipartBindings(): Array<[string, string]> {
+  const source = readFileSync(join(__dirname, "v1", "resources.generated.ts"), "utf8");
+  return [
+    ...source.matchAll(/^ {2}async (\w+)\([^\n]*\n[^\n]*this\.(\w+)\(\{ body: toFormData\(/gm)
+  ].map(([, name, bind]) => [name, bind]);
+}
+
+describe("multipart uploads", () => {
+  // Reds when a multipart route is rendered on the default deadline. The long deadline is
+  // also ten minutes, so a route that is both may take either.
+  it("every generated multipart method takes the upload or the long deadline", () => {
+    const bindings = generatedMultipartBindings();
+    // The scan is alive: fifteen multipart routes when this was written.
+    expect(bindings.length).toBeGreaterThan(10);
+    expect(bindings.filter(([, bind]) => bind === "with")).toEqual([]);
+    expect(bindings.map(([name]) => name)).toContain("workspaceUploadBatch");
+  });
+});
 
 describe("the set of long-running operations", () => {
   // Reds when a contract route gains or loses `longRunning` without this list moving.

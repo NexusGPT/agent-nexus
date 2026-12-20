@@ -1,6 +1,6 @@
 import type { HttpClient, RequestOptions } from "../http-client";
 import { BaseResource } from "../resources/base-resource";
-import { LONG_RUNNING_TIMEOUT_MS } from "../timeouts";
+import { LONG_RUNNING_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from "../timeouts";
 
 /**
  * Per-call request settings a caller can bind onto the generated client —
@@ -61,6 +61,18 @@ export abstract class V1Resource extends BaseResource {
   protected withLongDeadline(options: RequestOptions = {}): RequestOptions {
     return mergeRequestOptions<RequestOptions>(
       { timeoutMs: LONG_RUNNING_TIMEOUT_MS },
+      this.with(options)
+    );
+  }
+
+  /**
+   * {@link with}, for a `multipart` route: the body is the work, so its transfer gets
+   * {@link UPLOAD_TIMEOUT_MS} instead of the default that covers a read. Like the long
+   * deadline it sits UNDER the bound options, so a caller's own `timeoutMs` wins.
+   */
+  protected withUploadDeadline(options: RequestOptions = {}): RequestOptions {
+    return mergeRequestOptions<RequestOptions>(
+      { timeoutMs: UPLOAD_TIMEOUT_MS },
       this.with(options)
     );
   }

@@ -326,7 +326,7 @@ import {
  * | `promptVariants` | list, CRUD, versions, fork, compare — `promote` stays hand-written |
  * | `toolDiscovery` | search, browse, actions, schemas |
  * | `emulator` | sessions, messages, scenarios — `streamMessage` stays hand-written |
- * | `workspaces` | reads, files, writes, the mount-credential mint — `uploadBatch` and `downloadFolderArchive` stay hand-written |
+ * | `workspaces` | reads, files, writes, the batch upload, the mount-credential mint — `downloadFolderArchive` stays hand-written |
  * | `cloudImports` | providers, browse, search, import |
  * | `conversations` | reads, comments, assignment, messages, call recording across `V1Conversations` and `V1Calls` |
  * | `chat` | the visitor routes, authenticated per call by a chat-session token — `stop`, `status`, `uploadAttachments`, `streamRaw` and `history` delegate, and the session mint and refresh go through `V1Deployments`; SSE decoding and resume stay hand-written |
@@ -1662,7 +1662,10 @@ export type WorkspacesParity = [
       WorkspacesResource["mintMountCredentials"],
       V1Workspaces["workspaceMintMountCredentials"]
     >
-  >
+  >,
+  // `uploadBatch` takes `{ path, file }` entries and builds the `paths` field the generated
+  // method takes as a JSON string; the result is the generated one.
+  Expect<ResultSafe<WorkspacesResource["uploadBatch"], V1Workspaces["workspaceUploadBatch"]>>
 ];
 
 export type CloudImportsParity = [
@@ -3804,6 +3807,41 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("POST", "/workspaces/slug-1/mount-credentials", '{"access":"read"}')
     ]);
     expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("workspaces.uploadBatch sends each file under `files` and their paths as one JSON field", async () => {
+    const forms: FormData[] = [];
+    const fetchImpl: typeof globalThis.fetch = async (_input, init) => {
+      if (init?.body instanceof FormData) forms.push(init.body);
+      return new Response(JSON.stringify({ success: true, data: { results: [] } }), {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      });
+    };
+    const http = new HttpClient({
+      baseUrl: "https://example.invalid",
+      apiKey: "k",
+      fetch: fetchImpl,
+      maxRetries: 0
+    });
+    const docs = new WorkspacesResourceImpl(http);
+    const entries = [
+      { path: "a/one.txt", file: new Blob(["1"]), fileName: "one.txt" },
+      { path: "b/two.txt", file: new Blob(["2"]), fileName: "two.txt" }
+    ];
+
+    await docs.uploadBatch("slug-1", entries, { noClobber: true, workspaceId: "ws-1" });
+    await docs.uploadBatch("slug-1", entries, { noClobber: false });
+
+    const [clobberSafe, plain] = forms;
+    expect(clobberSafe?.getAll("files")).toHaveLength(2);
+    expect(clobberSafe?.get("paths")).toBe('["a/one.txt","b/two.txt"]');
+    expect(clobberSafe?.get("noClobber")).toBe("true");
+    expect(clobberSafe?.get("workspaceId")).toBe("ws-1");
+    // `noClobber: false` and an absent `workspaceId` send no field at all.
+    expect(plain?.has("noClobber")).toBe(false);
+    expect(plain?.has("workspaceId")).toBe(false);
+    expect(plain?.get("paths")).toBe('["a/one.txt","b/two.txt"]');
   });
 
   it("cloudImports: every delegated method sends the same request", async () => {

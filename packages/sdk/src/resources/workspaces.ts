@@ -1,5 +1,3 @@
-import { appendFilePart } from "../multipart";
-import { UPLOAD_TIMEOUT_MS } from "../timeouts";
 import type {
   CreateWorkspaceBody,
   DeleteWorkspaceResponse,
@@ -178,18 +176,17 @@ export class WorkspacesResource extends BaseResource {
     files: readonly WorkspaceUploadBatchFile[],
     options: WorkspaceUploadBatchOptions = {}
   ): Promise<WorkspaceUploadBatchResponse> {
-    // Hand-written, not `client.v1.workspaces.workspaceUploadBatch`: the generated call
-    // runs on the default deadline where a 45 MB batch needs UPLOAD_TIMEOUT_MS, and it
-    // appends the files BEFORE `paths`, where this sends `paths` first.
-    const formData = new FormData();
-    formData.append("paths", JSON.stringify(files.map((entry) => entry.path)));
-    if (options.workspaceId !== undefined) formData.append("workspaceId", options.workspaceId);
-    if (options.noClobber) formData.append("noClobber", "true");
-    for (const entry of files) appendFilePart(formData, "files", entry.file, entry.fileName);
-    return this.http.request<WorkspaceUploadBatchResponse>(
-      "POST",
-      `/workspaces/${encodeURIComponent(slug)}/upload-batch`,
-      { body: formData, timeoutMs: UPLOAD_TIMEOUT_MS }
+    // The generated method takes the upload deadline (`withUploadDeadline`). `paths` is the
+    // positional pair of `files`; the server reads form fields only after the whole body,
+    // so part order does not matter. `noClobber: false` sends no field, as before.
+    return this.v1.workspaceUploadBatch(
+      slug,
+      files.map((entry) => ({ file: entry.file, fileName: entry.fileName })),
+      {
+        paths: JSON.stringify(files.map((entry) => entry.path)),
+        workspaceId: options.workspaceId,
+        noClobber: options.noClobber ? true : undefined
+      }
     );
   }
 

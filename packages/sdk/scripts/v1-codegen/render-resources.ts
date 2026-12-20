@@ -106,8 +106,10 @@ function renderMethod(m: MethodPlan): string {
   if (m.params) opts.push("query: toQuery(params)");
   // Every call goes through `this.with(…)`, which lays the options bound by
   // `client.v1.withRequestOptions(…)` — a chat-session token, say — underneath. A route
-  // that declares `longRunning` goes through `withLongDeadline` instead.
-  const bind = d.longRunning ? "withLongDeadline" : "with";
+  // that declares `longRunning` goes through `withLongDeadline` instead, and a multipart
+  // upload, whose body is the work, through `withUploadDeadline`. Both deadlines are ten
+  // minutes today; a route that is both takes the long one, which names why it waits.
+  const bind = d.longRunning ? "withLongDeadline" : m.multipart ? "withUploadDeadline" : "with";
   const optsText = `, this.${bind}(${opts.length ? `{ ${opts.join(", ")} }` : ""})`;
   const call = `${JSON.stringify(d.method)}, ${pathLiteral(m)}${optsText}`;
 
@@ -116,6 +118,10 @@ function renderMethod(m: MethodPlan): string {
   const notes: string[] = [];
   if (d.longRunning) {
     notes.push(`Waits up to \`LONG_RUNNING_TIMEOUT_MS\`: ${d.longRunning.because}.`);
+  } else if (m.multipart) {
+    notes.push(
+      "Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline."
+    );
   }
   switch (m.call.kind) {
     case "json":

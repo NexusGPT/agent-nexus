@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
  * are what make the wiring a fact rather than a line in a config.
  *
  * The guard's own behaviour — the hold arithmetic, the refusal, the CPU bound —
- * is proven by `scripts/__tests__/event-loop-stall-guard.spec.ts` against the same
+ * is proven by NexusGPT/nexus-toolchain's `scripts/__tests__/event-loop-stall-guard.spec.ts` against the same
  * module. What is proven HERE is only that this package's run installs it.
  *
  * The marker is read by the symbol the guard exports, the one the setup file sets.

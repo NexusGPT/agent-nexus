@@ -1,5 +1,11 @@
 # @agent-nexus/cli
 
+## 3.11.1
+### Patch Changes
+
+- 1736cdf: `nexus apps update --resource-quotas` prints a price change that equals the difference of the two monthly prices beside it, and its help says what each size field means and where the largest size comes from.
+- 55e4c60: Creating an agent on a custom model no longer has to name the platform model it falls back to. `POST /agents` takes `modelConfig: { customModelId }` alone, or with half the pair, and fills the rest from the default the deployment offers. `modelName` and `modelProvider` stay required when no `customModelId` is set. The SDK types it as `CreateModelConfigInput`, and `nexus agent create --custom-model-id` sends only the flags given.
+
 ## 3.11.0
 ### Minor Changes
 

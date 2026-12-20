@@ -1,5 +1,29 @@
 # @agent-nexus/sdk
 
+## 6.12.0
+### Minor Changes
+
+- 55e4c60: Creating an agent on a custom model no longer has to name the platform model it falls back to. `POST /agents` takes `modelConfig: { customModelId }` alone, or with half the pair, and fills the rest from the default the deployment offers. `modelName` and `modelProvider` stay required when no `customModelId` is set. The SDK types it as `CreateModelConfigInput`, and `nexus agent create --custom-model-id` sends only the flags given.
+- 470bfb5: The hand-written SDK types now match the narrowed v1 reads:
+  
+  - `AgentToolConfig.agentInputSchema` is `Record<string, unknown> | null`.
+  - `EvalDatasetRow.input` is the new `EvalDatasetCell` type (any non-null JSON value), `expectedOutput` is `EvalDatasetCell | null`, and `metadata` is `Record<string, unknown> | null`.
+  - `AddEvalDatasetRowBody` accepts the same cell, and `null` for `expectedOutput` and `metadata`, so a row you read can be sent back unchanged.
+- dc4dc06: Three v1 read types now have the same shape the matching write accepts, so a value you read can be sent straight back:
+  
+  - An agent tool's `agentInputSchema` is `{ [key: string]: unknown } | null` instead of `unknown`.
+  - An evaluation dataset row's `input` is any non-null JSON value: `string | number | boolean | JsonValue[] | { [key: string]: unknown }`.
+  - Its `expectedOutput` is the same type or `null`.
+  - Its `metadata` is `{ [key: string]: unknown } | null`.
+  - Adding a dataset row now accepts those same `input` values, and `null` for `expectedOutput` and `metadata` (read as absent).
+  
+  The wire is unchanged for reads, and every value a write can store fits these types. Code that narrowed `unknown` by hand still compiles. Code that assigned these fields to a type outside these shapes now fails at compile time instead of at runtime.
+
+### Patch Changes
+
+- ba672ac: `client.chat.createSession`, `refresh` and `history`, and `client.workspaces.mintMountCredentials`, now send their requests through the generated `client.v1` methods. Signatures, results and the request on the wire are unchanged: the mint stays on the org API key, `refresh` and `history` on the chat-session token, `history` sends only `before` and `limit`, and the mount-credential mint always sends a body (`{}` when none is given). The deployment id in the chat-session paths is now URL-encoded, like every other v1 path.
+- 732b297: `client.skills.duplicateTask`, `updateExternalTool`, `deleteExternalTool` and `initiateClientCredentials` now send their requests through the generated `client.v1` methods. Signatures, results and the request on the wire are unchanged: `{ force: true }` still sends `?force=true`, `{ force: false }` and no option send no query, and a credential `name` still travels as `?name=`.
+
 ## 6.11.0
 ### Minor Changes
 

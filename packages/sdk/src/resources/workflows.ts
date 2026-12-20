@@ -236,10 +236,7 @@ export class WorkflowsResource extends BaseResource {
    * @returns The list of available platform listener events.
    */
   async listPlatformListenerEvents(): Promise<{ events: PlatformListenerEvent[] }> {
-    return this.http.request<{ events: PlatformListenerEvent[] }>(
-      "GET",
-      "/workflows/platform-listener-events"
-    );
+    return this.v1Builder.workflowBuilderListPlatformListenerEvents();
   }
 
   // =========================================================================

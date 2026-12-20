@@ -61,8 +61,13 @@ export type AvatarSelection =
  * 🔴 `enabled: true` IS NOT ENOUGH ON ITS OWN. An avatar call also needs
  * `voiceSettings.enabled` on the same deployment and a non-null `avatar`; the
  * mint answers 403 while any of the three is missing.
+ *
+ * A `type` alias and not an `interface` because it is a value of the
+ * deployment's `settings`, which is JSON: TypeScript gives an alias an implicit
+ * index signature and an interface none, so an interface-typed value is not
+ * assignable to `JsonValue` and the call above would not compile.
  */
-export interface AvatarSettings {
+export type AvatarSettings = {
   /** Whether the deployment's voice call is shown with the avatar. */
   enabled: boolean;
   setup: AvatarSetup;
@@ -76,7 +81,7 @@ export interface AvatarSettings {
   maxCallSeconds: number;
   /** How many avatar calls this deployment may run at once: an integer from 1 to 50. */
   maxConcurrentCalls: number;
-}
+};
 
 // ============================================================================
 // Avatar sessions

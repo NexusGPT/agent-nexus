@@ -19,9 +19,6 @@ import { BaseResource } from "./base-resource";
  * `client.tools.search()` and `client.tools.get()`.
  */
 export class AgentToolsResource extends BaseResource {
-  // `create` and `update` stay hand-written: their bodies type `agentInputSchema` as `unknown`,
-  // which the generated body (an object, or null on update) refuses, so routing them through it
-  // would break callers that pass a schema the type cannot see into.
   private readonly v1 = new V1AgentTools(this.http);
 
   /**
@@ -53,7 +50,7 @@ export class AgentToolsResource extends BaseResource {
    * @returns The created tool configuration.
    */
   async create(agentId: string, body: CreateAgentToolBody): Promise<AgentToolConfig> {
-    return this.http.request<AgentToolConfig>("POST", `/agents/${agentId}/tools`, { body });
+    return this.v1.toolCreate(agentId, body);
   }
 
   /**
@@ -69,9 +66,7 @@ export class AgentToolsResource extends BaseResource {
     toolId: string,
     body: UpdateAgentToolBody
   ): Promise<AgentToolConfig> {
-    return this.http.request<AgentToolConfig>("PATCH", `/agents/${agentId}/tools/${toolId}`, {
-      body
-    });
+    return this.v1.toolUpdate(agentId, toolId, body);
   }
 
   /**

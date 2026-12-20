@@ -27,14 +27,28 @@ export interface AnalyticsStructuredFilter {
 
 /** Body for a structured (non-SQL) analytics query. */
 export interface AnalyticsStructuredQuery {
-  /** Curated view: generations | traces | conversations | messages | executions | node_runs | scores | score_events. */
-  view: string;
+  /** Curated view to query. */
+  view:
+    | "generations"
+    | "traces"
+    | "conversations"
+    | "messages"
+    | "executions"
+    | "node_runs"
+    | "scores"
+    | "score_events";
   /** Each metric is `count` or `<agg>:<column>` (agg = sum|avg|min|max). */
   metrics: string[];
   groupBy?: string[];
   filters?: AnalyticsStructuredFilter[];
   granularity?: "hour" | "day" | "week" | "month";
-  period?: string;
+  period?:
+    | "last_24_hours"
+    | "last_7_days"
+    | "last_30_days"
+    | "last_90_days"
+    | "last_12_months"
+    | "all_time";
   limit?: number;
   orderBy?: string;
   order?: "asc" | "desc";
@@ -46,19 +60,16 @@ export interface AnalyticsStructuredQueryResult extends AnalyticsQueryResult {
 }
 
 export class AnalyticsResource extends BaseResource {
-  // `getOverview`, `listFeedback` and `queryStructured` stay hand-written: their params type
-  // `timePeriod` and `view` as `string`, which the generated enums refuse, and `exportCsv`
-  // returns the raw CSV text.
+  // `exportCsv` stays hand-written: it returns the CSV text, where the generated method
+  // hands back the raw `Response`.
   private readonly v1 = new V1Analytics(this.http);
 
   /** Headline conversation, message, user and cost metrics for a time window. */
   async getOverview(params?: AnalyticsOverviewParams): Promise<AnalyticsOverview> {
-    return this.http.request<AnalyticsOverview>("GET", "/analytics/overview", {
-      query: params as Record<string, string | undefined>
-    });
+    return this.v1.analyticsOverview(params);
   }
 
-  async exportCsv(params?: { timePeriod?: string; deploymentId?: string }): Promise<string> {
+  async exportCsv(params?: AnalyticsOverviewParams): Promise<string> {
     return this.http.requestRaw("GET", "/analytics/export", {
       query: params as Record<string, string | undefined>
     });
@@ -72,9 +83,7 @@ export class AnalyticsResource extends BaseResource {
    * straight through, unnormalized.
    */
   async listFeedback(params?: ListFeedbackParams): Promise<PageResponse<FeedbackEntry>> {
-    return this.http.requestPage<FeedbackEntry>("GET", "/analytics/feedback", {
-      query: params as Record<string, string | number | undefined>
-    });
+    return this.v1.analyticsFeedback(params);
   }
 
   /** Run a single read-only SQL query over the curated, org-scoped analytics views. */
@@ -88,12 +97,6 @@ export class AnalyticsResource extends BaseResource {
    * `generatedSql` the request compiled to.
    */
   async queryStructured(body: AnalyticsStructuredQuery): Promise<AnalyticsStructuredQueryResult> {
-    return this.http.request<AnalyticsStructuredQueryResult>(
-      "POST",
-      "/analytics/query/structured",
-      {
-        body
-      }
-    );
+    return this.v1.analyticsQueryStructured(body);
   }
 }

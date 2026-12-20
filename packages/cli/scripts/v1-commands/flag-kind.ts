@@ -1,5 +1,7 @@
 /** The CLI flag a v1 query field becomes, read off the SDK's rendering of its request type. */
 
+import { BOOLEAN_QUERY_SPELLINGS } from "@nexus/types/public-api-v1";
+
 export type FlagKind =
   | { kind: "string" }
   | { kind: "number" }
@@ -16,7 +18,8 @@ function stripNullish(text: string): string[] {
     .filter((part) => part !== "undefined" && part !== "null" && part !== "");
 }
 
-const BOOLEAN_SPELLINGS = new Set(['"true"', '"false"', '"0"', '"1"']);
+/** `BooleanQueryParamSchema`'s text spellings, as the SDK renders each literal. */
+const BOOLEAN_SPELLINGS = new Set(BOOLEAN_QUERY_SPELLINGS.map((spelling) => `"${spelling}"`));
 
 /** The CLI flag kind, read off the SDK's own rendering of the field's request type. */
 export function flagKindOf(text: string): FlagKind {

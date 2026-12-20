@@ -302,7 +302,7 @@ import {
  * | `goldenConversations` | CRUD plus index-addressed turn writes |
  * | `promptEvalRuns` | create, preview, reads and an abort |
  * | `models`, `me`, `knownIssues` | reads; `knownIssues` adapts its one argument |
- * | `htmlMessageTemplates` | reads, delete, render and fill — `create`/`update` stay hand-written |
+ * | `htmlMessageTemplates` | every method |
  * | `agentCollections`, `avatars`, `apiKeyConnections`, `docs` | small reads and writes |
  * | `cueTranscripts` | a paged list and a read — `export` stays hand-written (raw CSV) |
  * | `versions` | a paged list, CRUD, restore and publish |
@@ -310,11 +310,11 @@ import {
  * | `tracing` | paged lists, reads, analytics with an array query, exports |
  * | `agentTools` | reads, delete, attachCollection — `create`/`update` stay hand-written |
  * | `agentSkills` | reads, update, delete, the ZIP upload — `create` stays hand-written |
- * | `analytics` | `query` — the overview, feedback and structured reads stay hand-written |
+ * | `analytics` | `query`, `getOverview`, `listFeedback`, `queryStructured` — `exportCsv` returns text |
  * | `agents` | a list, CRUD, duplicate — the picture upload and generation stay hand-written |
  * | `mcpServers`, `permissions`, `vault`, `toolConnection` | small reads and writes |
  * | `promptAssistant` | chat and threads — `awaitThread` composes them |
- * | `workflowExecutions` | lists, reads, retry, cancel, polls, export — `diagnose` composes them |
+ * | `workflowExecutions` | lists, reads, retry, cancel, polls, export, `diagnose` |
  * | `roles` | 60 reads and writes — `update`, and the three status-filtered request lists, stay hand-written |
  * | `tracks` | 33 reads and writes — `readRollups` stays hand-written |
  * | `workflows` | CRUD, publish, icon upload, webhook secret, and the node, edge, builder, overview, testing and batch routes across seven generated classes |
@@ -740,6 +740,38 @@ export type HtmlMessageTemplatesParity = [
   >,
   Expect<
     Equals<HtmlMessageTemplatesResource["fill"], V1HtmlMessageTemplates["htmlMessageTemplateFill"]>
+  >,
+  // DIVERGENCE — `create` and `update`: the bodies are equal; the result types `inputSchema`
+  // as the contract's `ParameterSetup` where the hand type keeps it opaque.
+  Expect<
+    Equals<
+      Equals<
+        HtmlMessageTemplatesResource["create"],
+        V1HtmlMessageTemplates["htmlMessageTemplateCreate"]
+      >,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<
+      HtmlMessageTemplatesResource["create"],
+      V1HtmlMessageTemplates["htmlMessageTemplateCreate"]
+    >
+  >,
+  Expect<
+    Equals<
+      Equals<
+        HtmlMessageTemplatesResource["update"],
+        V1HtmlMessageTemplates["htmlMessageTemplateUpdate"]
+      >,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<
+      HtmlMessageTemplatesResource["update"],
+      V1HtmlMessageTemplates["htmlMessageTemplateUpdate"]
+    >
   >
 ];
 
@@ -838,6 +870,12 @@ export type AgentToolsParity = [
   Expect<Equals<Equals<AgentToolsResource["get"], V1AgentTools["toolGet"]>, false>>,
   Expect<CallerSafe<AgentToolsResource["get"], V1AgentTools["toolGet"]>>,
   Expect<Equals<AgentToolsResource["delete"], V1AgentTools["toolDelete"]>>,
+  // DIVERGENCE — `create` and `update`: the bodies are equal; the result types `config` as the
+  // contract's shape where the hand type keeps it opaque.
+  Expect<Equals<Equals<AgentToolsResource["create"], V1AgentTools["toolCreate"]>, false>>,
+  Expect<CallerSafe<AgentToolsResource["create"], V1AgentTools["toolCreate"]>>,
+  Expect<Equals<Equals<AgentToolsResource["update"], V1AgentTools["toolUpdate"]>, false>>,
+  Expect<CallerSafe<AgentToolsResource["update"], V1AgentTools["toolUpdate"]>>,
   Expect<
     Equals<
       Equals<AgentToolsResource["attachCollection"], V1AgentTools["toolAttachCollection"]>,
@@ -861,13 +899,18 @@ export type AgentSkillsParity = [
 ];
 
 export type AnalyticsParity = [
-  Expect<Equals<AnalyticsResource["query"], V1Analytics["analyticsQuery"]>>
+  Expect<Equals<AnalyticsResource["query"], V1Analytics["analyticsQuery"]>>,
+  Expect<Equals<AnalyticsResource["getOverview"], V1Analytics["analyticsOverview"]>>,
+  Expect<Equals<AnalyticsResource["listFeedback"], V1Analytics["analyticsFeedback"]>>,
+  Expect<Equals<AnalyticsResource["queryStructured"], V1Analytics["analyticsQueryStructured"]>>
 ];
 
 // ─── agents, mcpServers, permissions, promptAssistant, toolConnection, vault,
 // workflowExecutions ─────────────────────────────────────────────────────────
 
 export type AgentsParity = [
+  Expect<Equals<AgentsResource["uploadProfilePicture"], V1Agents["agentUploadProfilePicture"]>>,
+  Expect<Equals<AgentsResource["generateProfilePicture"], V1Agents["agentGenerateProfilePicture"]>>,
   Expect<Equals<AgentsResource["list"], V1Agents["agentList"]>>,
   Expect<Equals<AgentsResource["get"], V1Agents["agentGet"]>>,
   Expect<Equals<Equals<AgentsResource["create"], V1Agents["agentCreate"]>, false>>,
@@ -950,6 +993,13 @@ export type VaultParity = [
 ];
 
 export type WorkflowExecutionsParity = [
+  // `diagnose` adapts `{ verbose }` to the generated params, sending `verbose` only when true.
+  Expect<
+    ResultSafe<
+      WorkflowExecutionsResource["diagnose"],
+      V1WorkflowExecutions["workflowExecutionDiagnose"]
+    >
+  >,
   Expect<
     Equals<
       Equals<WorkflowExecutionsResource["list"], V1WorkflowExecutions["workflowExecutionList"]>,
@@ -1014,6 +1064,13 @@ export type WorkflowExecutionsParity = [
 // the hand-written one accepts, so they keep their own request.
 
 export type RolesParity = [
+  // DIVERGENCE — `update`: the contract reads the raw body through `.passthrough()` so it can
+  // name an unknown key in its 400, which widens the generated body with an index signature.
+  Expect<Equals<Equals<RolesResource["update"], V1Roles["rolesUpdate"]>, false>>,
+  Expect<CallerSafe<RolesResource["update"], V1Roles["rolesUpdate"]>>,
+  Expect<Equals<RolesResource["listAccessRequests"], V1Roles["rolesListAccessRequests"]>>,
+  Expect<Equals<RolesResource["listCreationRequests"], V1Roles["roleCreationRequestsList"]>>,
+  Expect<Equals<RolesResource["listDeletionRequests"], V1Roles["roleDeletionRequestsList"]>>,
   Expect<Equals<RolesResource["list"], V1Roles["rolesList"]>>,
   Expect<Equals<RolesResource["get"], V1Roles["rolesGet"]>>,
   Expect<Equals<RolesResource["listSystems"], V1Roles["rolesListResources"]>>,
@@ -1087,6 +1144,8 @@ export type RolesParity = [
 ];
 
 export type TracksParity = [
+  // `readRollups` adapts its id array to the generated comma-joined `trackIds`.
+  Expect<ResultSafe<TracksResource["readRollups"], V1Tracks["trackListRollups"]>>,
   Expect<Equals<TracksResource["create"], V1Tracks["trackCreate"]>>,
   Expect<Equals<TracksResource["updateCurrentStep"], V1Tracks["trackUpdateCurrentStep"]>>,
   Expect<Equals<TracksResource["setStatus"], V1Tracks["trackSetStatus"]>>,
@@ -1124,6 +1183,12 @@ export type TracksParity = [
 ];
 
 export type WorkflowsParity = [
+  Expect<
+    Equals<
+      WorkflowsResource["listPlatformListenerEvents"],
+      V1WorkflowBuilder["workflowBuilderListPlatformListenerEvents"]
+    >
+  >,
   Expect<Equals<WorkflowsResource["list"], V1Workflows["workflowList"]>>,
   Expect<Equals<WorkflowsResource["create"], V1Workflows["workflowCreate"]>>,
   Expect<Equals<WorkflowsResource["get"], V1Workflows["workflowGet"]>>,
@@ -1155,6 +1220,7 @@ export type DocumentsParity = [
 ];
 
 export type EvaluationsParity = [
+  Expect<Equals<EvaluationsResource["addDatasetRow"], V1Evaluations["evaluationDatasetAddRow"]>>,
   Expect<Equals<EvaluationsResource["createSession"], V1Evaluations["evaluationCreate"]>>,
   Expect<Equals<EvaluationsResource["listSessions"], V1Evaluations["evaluationList"]>>,
   Expect<Equals<EvaluationsResource["getSession"], V1Evaluations["evaluationGet"]>>,
@@ -1175,6 +1241,10 @@ export type EvaluationsParity = [
 ];
 
 export type DeploymentsParity = [
+  Expect<Equals<DeploymentsResource["create"], V1Deployments["deploymentCreate"]>>,
+  // DIVERGENCE — `update`: the generated body is optional, the hand body required.
+  Expect<Equals<Equals<DeploymentsResource["update"], V1Deployments["deploymentUpdate"]>, false>>,
+  Expect<CallerSafe<DeploymentsResource["update"], V1Deployments["deploymentUpdate"]>>,
   Expect<Equals<DeploymentsResource["list"], V1Deployments["deploymentList"]>>,
   Expect<Equals<DeploymentsResource["get"], V1Deployments["deploymentGet"]>>,
   Expect<Equals<DeploymentsResource["delete"], V1Deployments["deploymentDelete"]>>,
@@ -2153,13 +2223,26 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await g.htmlMessageTemplateRender("t-1", { data: { a: 1 } });
     await h.fill("t-1", { context: "c" });
     await g.htmlMessageTemplateFill("t-1", { context: "c" });
+    const field = { handler: "prompt" as const, type: "string" as const, prompt: "p" };
+    const created = {
+      name: "n",
+      htmlContent: "<p/>",
+      deploymentId: "d-1",
+      inputSchema: { f: field }
+    };
+    await h.create(created);
+    await g.htmlMessageTemplateCreate(created);
+    await h.update("t-1", { inputSchema: null });
+    await g.htmlMessageTemplateUpdate("t-1", { inputSchema: null });
 
     expect(hand.sent).toEqual([
       sentAs("GET", "/html-message-templates?search=s&limit=2", null),
       sentAs("GET", "/html-message-templates/t-1", null),
       sentAs("DELETE", "/html-message-templates/t-1", null),
       sentAs("POST", "/html-message-templates/t-1/render", '{"data":{"a":1}}'),
-      sentAs("POST", "/html-message-templates/t-1/fill", '{"context":"c"}')
+      sentAs("POST", "/html-message-templates/t-1/fill", '{"context":"c"}'),
+      sentAs("POST", "/html-message-templates", JSON.stringify(created)),
+      sentAs("PATCH", "/html-message-templates/t-1", '{"inputSchema":null}')
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });
@@ -2325,6 +2408,19 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await gt.toolList("a-1");
     await ht.get("a-1", "t-1");
     await gt.toolGet("a-1", "t-1");
+    const tool = {
+      label: "l",
+      type: "WORKFLOW" as const,
+      agentInputSchema: {},
+      config: {
+        workflowId: "w-1",
+        parameters: { p: { type: "string" as const, handler: "prompt" as const } }
+      }
+    };
+    await ht.create("a-1", tool);
+    await gt.toolCreate("a-1", tool);
+    await ht.update("a-1", "t-1", { agentInputSchema: null });
+    await gt.toolUpdate("a-1", "t-1", { agentInputSchema: null });
     await ht.delete("a-1", "t-1");
     await gt.toolDelete("a-1", "t-1");
     await ht.attachCollection("a-1", { collectionId: "c-1" });
@@ -2343,6 +2439,14 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await gs.agentSkillDownloadUrl("a-1", "s-1");
     await new AnalyticsResourceImpl(hand.http).query({ query: "q" });
     await new V1AnalyticsImpl(gen.http).analyticsQuery({ query: "q" });
+    const ha = new AnalyticsResourceImpl(hand.http);
+    const ga = new V1AnalyticsImpl(gen.http);
+    await ha.getOverview({ timePeriod: "last_7_days", deploymentId: "d-1" });
+    await ga.analyticsOverview({ timePeriod: "last_7_days", deploymentId: "d-1" });
+    await ha.listFeedback({ score: 1, page: 2 });
+    await ga.analyticsFeedback({ score: 1, page: 2 });
+    await ha.queryStructured({ view: "traces", metrics: ["count"], period: "all_time" });
+    await ga.analyticsQueryStructured({ view: "traces", metrics: ["count"], period: "all_time" });
 
     const upload: Sent = {
       method: "POST",
@@ -2354,6 +2458,8 @@ describe("the generated v1 client sends what the hand-written resources send", (
     expect(hand.sent).toEqual([
       sentAs("GET", "/agents/a-1/tools", null),
       sentAs("GET", "/agents/a-1/tools/t-1", null),
+      sentAs("POST", "/agents/a-1/tools", JSON.stringify(tool)),
+      sentAs("PATCH", "/agents/a-1/tools/t-1", '{"agentInputSchema":null}'),
       sentAs("DELETE", "/agents/a-1/tools/t-1", null),
       sentAs("POST", "/agents/a-1/tools/attach-collection", '{"collectionId":"c-1"}'),
       sentAs("GET", "/agents/a-1/skills", null),
@@ -2362,7 +2468,14 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("DELETE", "/agents/a-1/skills/s-1", null),
       upload,
       sentAs("GET", "/agents/a-1/skills/s-1/download", null),
-      sentAs("POST", "/analytics/query", '{"query":"q"}')
+      sentAs("POST", "/analytics/query", '{"query":"q"}'),
+      sentAs("GET", "/analytics/overview?timePeriod=last_7_days&deploymentId=d-1", null),
+      sentAs("GET", "/analytics/feedback?score=1&page=2", null),
+      sentAs(
+        "POST",
+        "/analytics/query/structured",
+        '{"view":"traces","metrics":["count"],"period":"all_time"}'
+      )
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });
@@ -2561,6 +2674,14 @@ describe("the generated v1 client sends what the hand-written resources send", (
 
     await h.list();
     await g.rolesList();
+    await h.update("roleId-1", { name: "n" });
+    await g.rolesUpdate("roleId-1", { name: "n" });
+    await h.listAccessRequests("roleId-1", { status: "PENDING" });
+    await g.rolesListAccessRequests("roleId-1", { status: "PENDING" });
+    await h.listCreationRequests({ status: "PENDING" });
+    await g.roleCreationRequestsList({ status: "PENDING" });
+    await h.listDeletionRequests();
+    await g.roleDeletionRequestsList();
     await h.get("roleId-1");
     await g.rolesGet("roleId-1");
     await h.listSystems("roleId-1");
@@ -2682,6 +2803,10 @@ describe("the generated v1 client sends what the hand-written resources send", (
 
     expect(hand.sent).toEqual([
       sentAs("GET", "/roles", null),
+      sentAs("PATCH", "/roles/roleId-1", '{"name":"n"}'),
+      sentAs("GET", "/roles/roleId-1/access-requests?status=PENDING", null),
+      sentAs("GET", "/role-creation-requests?status=PENDING", null),
+      sentAs("GET", "/role-deletion-requests", null),
       sentAs("GET", "/roles/roleId-1", null),
       sentAs("GET", "/roles/roleId-1/resources", null),
       sentAs("GET", "/roles/roleId-1/members", null),
@@ -2741,6 +2866,43 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("PATCH", "/roles/roleId-1/boards/boardId-1", '{"probe":1}'),
       sentAs("DELETE", "/roles/roleId-1/boards/boardId-1", null),
       sentAs("PATCH", "/roles/roleId-1/cards/workflow/cardId-1", '{"probe":1}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
+  });
+
+  it("profile pictures, rollups, diagnose, listener events: same requests", async () => {
+    const hand = recordingHttp({});
+    const gen = recordingHttp({});
+    const picture = new Blob(["p"], { type: "image/png" });
+
+    await new AgentsResourceImpl(hand.http).uploadProfilePicture("a-1", picture, "p.png");
+    await new V1AgentsImpl(gen.http).agentUploadProfilePicture("a-1", picture, "p.png");
+    await new AgentsResourceImpl(hand.http).generateProfilePicture("a-1", { customPrompt: "c" });
+    await new V1AgentsImpl(gen.http).agentGenerateProfilePicture("a-1", { customPrompt: "c" });
+    await new TracksResourceImpl(hand.http).readRollups(["t-1", "t-2"]);
+    await new V1TracksImpl(gen.http).trackListRollups({ trackIds: "t-1,t-2" });
+    await new WorkflowExecutionsResourceImpl(hand.http).diagnose("e-1", { verbose: true });
+    await new V1WorkflowExecutionsImpl(gen.http).workflowExecutionDiagnose("e-1", {
+      verbose: true
+    });
+    await new WorkflowExecutionsResourceImpl(hand.http).diagnose("e-1", { verbose: false });
+    await new V1WorkflowExecutionsImpl(gen.http).workflowExecutionDiagnose("e-1");
+    await new WorkflowsResourceImpl(hand.http).listPlatformListenerEvents();
+    await new V1WorkflowBuilderImpl(gen.http).workflowBuilderListPlatformListenerEvents();
+
+    expect(hand.sent).toEqual([
+      {
+        method: "POST",
+        url: "https://example.invalid/api/public/v1/agents/a-1/profile-picture",
+        body: null,
+        formKeys: ["file"],
+        credential: "api-key"
+      },
+      sentAs("POST", "/agents/a-1/generate-profile-picture", '{"customPrompt":"c"}'),
+      sentAs("GET", "/tracks/rollup?trackIds=t-1%2Ct-2", null),
+      sentAs("GET", "/workflows/executions/e-1/diagnose?verbose=true", null),
+      sentAs("GET", "/workflows/executions/e-1/diagnose", null),
+      sentAs("GET", "/workflows/platform-listener-events", null)
     ]);
     expect(gen.sent).toEqual(hand.sent);
   });
@@ -2960,6 +3122,11 @@ describe("the generated v1 client sends what the hand-written resources send", (
 
     await h.createSession("taskId-1", probe());
     await g.evaluationCreate("taskId-1", probe());
+    await h.addDatasetRow("taskId-1", "sessionId-1", { input: { q: "x" }, expectedOutput: "y" });
+    await g.evaluationDatasetAddRow("taskId-1", "sessionId-1", {
+      input: { q: "x" },
+      expectedOutput: "y"
+    });
     await h.listSessions("taskId-1", probe());
     await g.evaluationList("taskId-1", probe());
     await h.getSession("taskId-1", "sessionId-1");
@@ -2983,6 +3150,11 @@ describe("the generated v1 client sends what the hand-written resources send", (
 
     expect(hand.sent).toEqual([
       sentAs("POST", "/skills/tasks/taskId-1/evaluations", '{"probe":1}'),
+      sentAs(
+        "POST",
+        "/skills/tasks/taskId-1/evaluations/sessionId-1/dataset/rows",
+        '{"input":{"q":"x"},"expectedOutput":"y"}'
+      ),
       sentAs("GET", "/skills/tasks/taskId-1/evaluations?probe=1", null),
       sentAs("GET", "/skills/tasks/taskId-1/evaluations/sessionId-1", null),
       sentAs("DELETE", "/skills/tasks/taskId-1/evaluations/sessionId-1", null),
@@ -3008,6 +3180,15 @@ describe("the generated v1 client sends what the hand-written resources send", (
     const gen = recordingHttp([]);
     const h = new DeploymentsResourceImpl(hand.http);
     const g = new V1DeploymentsImpl(gen.http);
+    await h.create({ name: "n", type: "EMBED", settings: { a: [1] }, phoneNumberId: "p-1" });
+    await g.deploymentCreate({
+      name: "n",
+      type: "EMBED",
+      settings: { a: [1] },
+      phoneNumberId: "p-1"
+    });
+    await h.update("deploymentId-1", { apiKeyConnectionId: null });
+    await g.deploymentUpdate("deploymentId-1", { apiKeyConnectionId: null });
 
     await h.list(probe());
     await g.deploymentList(probe());
@@ -3037,6 +3218,12 @@ describe("the generated v1 client sends what the hand-written resources send", (
     await g.deploymentWhatsappTemplateSettingsUpdate("deploymentId-1", probe());
 
     expect(hand.sent).toEqual([
+      sentAs(
+        "POST",
+        "/deployments",
+        '{"name":"n","type":"EMBED","settings":{"a":[1]},"phoneNumberId":"p-1"}'
+      ),
+      sentAs("PATCH", "/deployments/deploymentId-1", '{"apiKeyConnectionId":null}'),
       sentAs("GET", "/deployments?probe=1", null),
       sentAs("GET", "/deployments/deploymentId-1", null),
       sentAs("DELETE", "/deployments/deploymentId-1", null),
@@ -3051,6 +3238,7 @@ describe("the generated v1 client sends what the hand-written resources send", (
       sentAs("PATCH", "/deployments/deploymentId-1/whatsapp-templates/templateId-1", '{"probe":1}'),
       sentAs("PATCH", "/deployments/deploymentId-1/whatsapp-templates/settings", '{"probe":1}')
     ]);
+
     expect(gen.sent).toEqual(hand.sent);
   });
 

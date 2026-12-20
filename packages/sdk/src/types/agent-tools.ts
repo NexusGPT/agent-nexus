@@ -53,6 +53,49 @@ export interface AgentToolConfig {
 // Request bodies
 // ============================================================================
 
+/** A JSON value a tool parameter may hold. */
+export type ToolParameterValue =
+  | string
+  | number
+  | boolean
+  | null
+  | unknown[]
+  | Record<string, unknown>;
+
+/**
+ * How one tool parameter gets its value: fixed (`manual`), filled by the agent
+ * (`prompt`), read from a variable, or taken from the session.
+ */
+export interface ToolParameterSetup {
+  id?: string;
+  type: "string" | "number" | "boolean" | "object" | "array" | "null";
+  handler: "manual" | "prompt" | "variable" | "session";
+  value?: ToolParameterValue;
+  prompt?: string;
+  variable?: string;
+  constraints?: {
+    description?: string;
+    allowedValues?: ToolParameterValue[];
+    allowedOptions?: { label: string; value?: ToolParameterValue }[];
+    remoteOptions?: boolean;
+    validation?: string;
+  };
+  properties?: Record<string, ToolParameterSetup>;
+  items?: ToolParameterSetup[];
+  itemsSchema?: { type: string; properties?: Record<string, unknown> };
+}
+
+/** What a tool config points at, and how its parameters are filled. */
+export interface AgentToolConfigInput {
+  toolId?: string;
+  workflowId?: string;
+  collectionId?: string;
+  action?: string;
+  toolCredentialId?: string;
+  instructions?: string;
+  parameters?: Record<string, ToolParameterSetup>;
+}
+
 /** Request body for `client.agents.tools.create()`. */
 export interface CreateAgentToolBody {
   /** Display name for the tool (required). */
@@ -69,9 +112,9 @@ export interface CreateAgentToolBody {
    * JSON Schema defining the input the agent must provide when invoking this tool (required).
    * Use `{ type: "object", properties: { ... } }` or `{}` if no input is needed.
    */
-  agentInputSchema: unknown;
-  /** Internal tool configuration (provider-specific). */
-  config?: unknown;
+  agentInputSchema: Record<string, unknown>;
+  /** What the tool points at, and how its parameters are filled (required). */
+  config: AgentToolConfigInput;
   /** Whether this tool is enabled (default `true`). */
   isActive?: boolean;
   /** When true, the agent does not wait for tool execution to complete (default `false`). */
@@ -103,9 +146,9 @@ export interface UpdateAgentToolBody {
   /** Tool type. */
   type?: WritableAgentToolConfigType;
   /** JSON Schema defining the input the agent must provide when invoking this tool. */
-  agentInputSchema?: unknown;
-  /** Internal tool configuration (provider-specific). */
-  config?: unknown;
+  agentInputSchema?: Record<string, unknown> | null;
+  /** What the tool points at, and how its parameters are filled. */
+  config?: AgentToolConfigInput;
   /** Whether this tool is enabled. */
   isActive?: boolean;
   /** When true, the agent does not wait for tool execution to complete. */

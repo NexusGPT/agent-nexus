@@ -1,6 +1,4 @@
 import type { HttpClient } from "../http-client";
-import { appendFilePart } from "../multipart";
-import { LONG_RUNNING_TIMEOUT_MS } from "../timeouts";
 import type {
   AgentDetail,
   AgentSummary,
@@ -115,16 +113,10 @@ export class AgentsResource extends BaseResource {
    */
   async uploadProfilePicture(
     agentId: string,
-    file: Blob | File,
+    file: Blob,
     fileName?: string
   ): Promise<UploadProfilePictureResponse> {
-    const formData = new FormData();
-    appendFilePart(formData, "file", file, fileName);
-    return this.http.request<UploadProfilePictureResponse>(
-      "POST",
-      `/agents/${agentId}/profile-picture`,
-      { body: formData }
-    );
+    return this.v1.agentUploadProfilePicture(agentId, file, fileName);
   }
 
   /**
@@ -138,10 +130,6 @@ export class AgentsResource extends BaseResource {
     agentId: string,
     body?: { customPrompt?: string }
   ): Promise<{ profilePicture: string; sizes: Record<string, string> }> {
-    return this.http.request("POST", `/agents/${agentId}/generate-profile-picture`, {
-      body,
-      // An image model draws the picture before the route can answer.
-      timeoutMs: LONG_RUNNING_TIMEOUT_MS
-    });
+    return this.v1.agentGenerateProfilePicture(agentId, body);
   }
 }

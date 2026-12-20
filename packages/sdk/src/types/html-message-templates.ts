@@ -9,6 +9,20 @@
  */
 export type HtmlMessageTemplateInputSchema = Record<string, unknown>;
 
+/**
+ * One field of a template's input schema, as the create and update routes
+ * validate it. Extra keys pass through, so a richer `ParameterSetup` entry fits.
+ */
+export interface HtmlMessageTemplateInputField {
+  id?: string;
+  handler: "manual" | "prompt" | "variable";
+  type: "string" | "number" | "boolean" | "object" | "array" | "null";
+  prompt?: string;
+  properties?: Record<string, HtmlMessageTemplateInputField>;
+  items?: HtmlMessageTemplateInputField[];
+  [key: string]: unknown;
+}
+
 /** List/summary view of an HTML message template (omits `htmlContent`). */
 export interface HtmlMessageTemplateSummary {
   id: string;
@@ -46,7 +60,7 @@ export interface CreateHtmlMessageTemplateBody {
   name: string;
   description?: string;
   htmlContent: string;
-  inputSchema?: HtmlMessageTemplateInputSchema;
+  inputSchema?: Record<string, HtmlMessageTemplateInputField>;
   /** End the agent's turn when this card is its last tool call. Defaults to `false`. */
   endsTurn?: boolean;
   /** The EMBED deployment the template belongs to. */
@@ -57,7 +71,7 @@ export interface UpdateHtmlMessageTemplateBody {
   name?: string;
   description?: string | null;
   htmlContent?: string;
-  inputSchema?: HtmlMessageTemplateInputSchema | null;
+  inputSchema?: Record<string, HtmlMessageTemplateInputField> | null;
   endsTurn?: boolean;
 }
 

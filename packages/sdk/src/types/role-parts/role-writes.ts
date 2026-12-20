@@ -191,14 +191,14 @@ export type CreateRoleResult =
  * scope and the capability is necessary and not sufficient: a refused transfer is
  * a 403 and NOTHING ELSE IN THE BODY IS APPLIED.
  */
-export interface UpdateRoleBody {
+export type UpdateRoleBody = {
   /** New display name. */
   name?: string;
   /** New job description, or `null` to clear it. */
   jobDescription?: string | null;
   /** New owner, or `null` to leave the Role unowned. Omit to leave ownership alone. */
   ownerUserId?: string | null;
-}
+};
 
 /**
  * Response from `client.roles.update()` — the row that was just written.

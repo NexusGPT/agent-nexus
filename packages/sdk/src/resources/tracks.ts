@@ -216,9 +216,7 @@ export class TracksResource extends BaseResource {
    * a de-duplicated list if you want the lengths to match.
    */
   async readRollups(trackIds: readonly string[]): Promise<ListTrackRollupsResponse> {
-    return this.http.request<ListTrackRollupsResponse>("GET", `/tracks/rollup`, {
-      query: { trackIds: trackIds.join(",") }
-    });
+    return this.v1.trackListRollups({ trackIds: trackIds.join(",") });
   }
 
   /** The tracks whose blockers are all done. */

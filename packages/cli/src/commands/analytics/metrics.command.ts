@@ -16,7 +16,11 @@ import {
   ANALYTICS_QUERY_STRUCTURED__BODY_VIEW,
   ANALYTICS_QUERY_STRUCTURED_CONTRACT
 } from "../analytics.contract.generated";
-import { type MetricsOptions, parseMetricFilters } from "./_shared/metric-filters";
+import {
+  type MetricsOptions,
+  type MetricsView,
+  parseMetricFilters
+} from "./_shared/metric-filters";
 import { printQueryResult, reportQueryError } from "./_shared/print-query-result";
 import { ANALYTICS_METRICS_HELP } from "./metrics.help";
 
@@ -94,7 +98,7 @@ export function registerAnalyticsMetricsCommand(analytics: Command, program: Com
 
   metrics
     .addHelpText("after", ANALYTICS_METRICS_HELP)
-    .action(async (view: string, opts: MetricsOptions) => {
+    .action(async (view: MetricsView, opts: MetricsOptions) => {
       try {
         const filters = parseMetricFilters(opts.filter);
         const client = createClient(program.optsWithGlobals());
@@ -103,10 +107,10 @@ export function registerAnalyticsMetricsCommand(analytics: Command, program: Com
           metrics: opts.metric ?? ["count"],
           groupBy: opts.groupBy,
           filters,
-          granularity: opts.granularity as "hour" | "day" | "week" | "month" | undefined,
+          granularity: opts.granularity,
           period: opts.period,
           orderBy: opts.orderBy,
-          order: opts.order as "asc" | "desc" | undefined,
+          order: opts.order,
           limit: opts.limit
         });
 

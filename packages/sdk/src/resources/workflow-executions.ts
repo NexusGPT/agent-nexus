@@ -74,12 +74,9 @@ export class WorkflowExecutionsResource extends BaseResource {
    * @returns The node tree, with loop fan-out expanded up to five levels deep.
    */
   async diagnose(executionId: string, options?: { verbose?: boolean }): Promise<ExecutionDiagnose> {
-    const query: Record<string, string> = {};
-    if (options?.verbose) query.verbose = "true";
-    return this.http.request<ExecutionDiagnose>(
-      "GET",
-      `/workflows/executions/${executionId}/diagnose`,
-      { query }
+    return this.v1.workflowExecutionDiagnose(
+      executionId,
+      options?.verbose ? { verbose: true } : undefined
     );
   }
 

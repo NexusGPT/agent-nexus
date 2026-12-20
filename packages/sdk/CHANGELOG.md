@@ -1,5 +1,32 @@
 # @agent-nexus/sdk
 
+## 6.10.1
+### Patch Changes
+
+- 99ea8f6: `conversations.getMessages()` now delegates to the generated v1 client, and its result type matches the contract. `ConversationMessage` gains `toolCalls` (the only record of what a channel tool sent), exported as `MessageToolCall`, and `sender` is always present (`MessageSender | null`), as the server has always written it.
+- 9c4a346: `client.conversations.list`, `get`, `setAssignedUsers`, `updateTopic`, `updateMetadata` and `updateStatuses` now delegate to the generated `client.v1`. The v1 contract now states that every `contact` key is always present (a value or `null`), which is what the server already sends. `ConversationStatusInput` is new: `list`'s `status` filter and `updateStatuses`'s `status` take it, because both have always refused `DELETED` with a 400 — `close` is how a conversation gets there.
+- 2718205: Seventeen methods move onto the generated `client.v1`:
+  
+  - `tools.search`
+  - `promptVariants.list`
+  - `cloudImports.listProviders`
+  - `channels.getSetupStatus`, `channels.autoProvision`
+  - `emulator.deleteSession`, `emulator.deleteScenario`
+  - `workflows.deleteEdge`, `workflows.deleteBranch`
+  - `workspaces.list`, `workspaces.getFileUrl`, `workspaces.history`
+  - `skills.createTask`, `skills.updateTask`, `skills.executeTask`
+  - `skills.createExternalTool`, `skills.updateExternalToolAuth`
+  
+  Some types narrow to the closed sets the server already enforces:
+  
+  - `SearchMarketplaceToolsParams.type` becomes `MarketplaceToolType`.
+  - `AutoProvisionBody.type` and `getSetupStatus`'s argument become `DeploymentType`.
+  - `thinkingDisplay` becomes `ThinkingDisplay` (`"summarized" | "omitted"`).
+  - The oauth `tokenExchangeMethod` becomes `"basicAuthHeader" | "post"`.
+  - `generation.jsonInputSchema` and `jsonOutputSchema` become an object or `null`.
+  
+  Every value the server would have refused with a 400 is now a type error instead. Generated methods for routes that answer `204 No Content` resolve to `void`.
+
 ## 6.10.0
 ### Minor Changes
 

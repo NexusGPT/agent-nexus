@@ -65,7 +65,7 @@ export const PROMPT_VARIANT_LIST_CONTRACT = {
   route: "/public/v1/agents/:agentId/prompt-variants",
   fields: [
     { path: "PathVars.agentId", slot: "PathVars", type: "string", required: true, depth: 0 },
-    { path: "Params.includeArchived", slot: "Params", type: "unknown", required: false, depth: 0 }
+    { path: "Params.includeArchived", slot: "Params", type: "boolean", required: false, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;
 

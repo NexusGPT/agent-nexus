@@ -26,8 +26,6 @@ import { BaseResource } from "./base-resource";
  * `getSession()`.
  */
 export class EvaluationsResource extends BaseResource {
-  // `addDatasetRow` stays hand-written: its body type and the contract's disagree,
-  // so the parity census cannot prove a caller safe across the switch.
   private readonly v1 = new V1Evaluations(this.http);
 
   /**
@@ -106,11 +104,7 @@ export class EvaluationsResource extends BaseResource {
     sessionId: string,
     body: AddEvalDatasetRowBody
   ): Promise<EvalDatasetRow> {
-    return this.http.request<EvalDatasetRow>(
-      "POST",
-      `/skills/tasks/${taskId}/evaluations/${sessionId}/dataset/rows`,
-      { body }
-    );
+    return this.v1.evaluationDatasetAddRow(taskId, sessionId, body);
   }
 
   /**

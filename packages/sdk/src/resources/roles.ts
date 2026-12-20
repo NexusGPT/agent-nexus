@@ -243,11 +243,7 @@ export class RolesResource extends BaseResource {
     roleId: string,
     params: ListRoleAccessRequestsParams = {}
   ): Promise<RoleAccessRequestsResponse> {
-    return this.http.request<RoleAccessRequestsResponse>(
-      "GET",
-      `/roles/${roleId}/access-requests`,
-      { query: { status: params.status } }
-    );
+    return this.v1.rolesListAccessRequests(roleId, params);
   }
 
   /**
@@ -320,7 +316,7 @@ export class RolesResource extends BaseResource {
    * @returns The Role after the write. Ask `get()` if you also need readiness.
    */
   async update(roleId: string, body: UpdateRoleBody): Promise<RoleUpdatedResponse> {
-    return this.http.request<RoleUpdatedResponse>("PATCH", `/roles/${roleId}`, { body });
+    return this.v1.rolesUpdate(roleId, body);
   }
 
   /**
@@ -749,9 +745,7 @@ export class RolesResource extends BaseResource {
   async listCreationRequests(
     params: ListRoleManagementRequestsParams = {}
   ): Promise<RoleCreationRequestsResponse> {
-    return this.http.request<RoleCreationRequestsResponse>("GET", "/role-creation-requests", {
-      query: { status: params.status }
-    });
+    return this.v1.roleCreationRequestsList(params);
   }
 
   /**
@@ -795,9 +789,7 @@ export class RolesResource extends BaseResource {
   async listDeletionRequests(
     params: ListRoleDeletionRequestsParams = {}
   ): Promise<RoleDeletionRequestsResponse> {
-    return this.http.request<RoleDeletionRequestsResponse>("GET", "/role-deletion-requests", {
-      query: { status: params.status }
-    });
+    return this.v1.roleDeletionRequestsList(params);
   }
 
   /**

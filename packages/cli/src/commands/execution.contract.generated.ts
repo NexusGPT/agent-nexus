@@ -61,7 +61,7 @@ export const WORKFLOW_EXECUTION_DIAGNOSE_CONTRACT = {
   responseListKey: "nodes",
   fields: [
     { path: "PathVars.executionId", slot: "PathVars", type: "string", required: true, depth: 0 },
-    { path: "Params.verbose", slot: "Params", type: "unknown", required: false, depth: 0 }
+    { path: "Params.verbose", slot: "Params", type: "boolean", required: false, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;
 
@@ -115,8 +115,8 @@ export const WORKFLOW_EXECUTION_LIST_CONTRACT = {
     { path: "Params.endDate", slot: "Params", type: "string", required: false, depth: 0 },
     { path: "Params.sortBy", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["createdAt", "status"] },
     { path: "Params.order", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["asc", "desc"] },
-    { path: "Params.includeChildExecutions", slot: "Params", type: "unknown", required: false, depth: 0 },
-    { path: "Params.includeTestRuns", slot: "Params", type: "unknown", required: false, depth: 0 }
+    { path: "Params.includeChildExecutions", slot: "Params", type: "boolean", required: false, depth: 0 },
+    { path: "Params.includeTestRuns", slot: "Params", type: "boolean", required: false, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;
 

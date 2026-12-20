@@ -30,9 +30,7 @@ import { BaseResource } from "./base-resource";
  * methods at the bottom apply only to `type: "WHATSAPP"` deployments.
  */
 export class DeploymentsResource extends BaseResource {
-  // `create` and `update` stay hand-written: their body types and the contract's
-  // disagree, so the parity census cannot prove a caller safe across the switch.
-  // `duplicate` stays because its route does not exist and it always throws.
+  // `duplicate` stays hand-written because its route does not exist and it always throws.
   private readonly v1 = new V1Deployments(this.http);
 
   /**
@@ -52,7 +50,7 @@ export class DeploymentsResource extends BaseResource {
    * @returns The created deployment.
    */
   async create(body: CreateDeploymentBody): Promise<DeploymentDetail> {
-    return this.http.request<DeploymentDetail>("POST", "/deployments", { body });
+    return this.v1.deploymentCreate(body);
   }
 
   /**
@@ -73,7 +71,7 @@ export class DeploymentsResource extends BaseResource {
    * @returns The updated deployment.
    */
   async update(deploymentId: string, body: UpdateDeploymentBody): Promise<DeploymentDetail> {
-    return this.http.request<DeploymentDetail>("PATCH", `/deployments/${deploymentId}`, { body });
+    return this.v1.deploymentUpdate(deploymentId, body);
   }
 
   /**

@@ -1,5 +1,12 @@
 # @agent-nexus/cli
 
+## 3.10.1
+### Patch Changes
+
+- 8429ce0: Boolean query flags on `nexus v1` commands take `true` or `false` and refuse anything else: `prompt-variants list --include-archived`, `workflow-executions list` and `list-for-workflow` `--include-child-executions` and `--include-test-runs`, `workflow-executions diagnose --verbose`, and `conversations list-messages --visible-only`. They used to accept any JSON, so a value like `null` silently dropped the parameter.
+  
+  The generated route table marks the four `204 No Content` deletes (`emulator delete-session`, `emulator delete-scenario`, `workflow-edges delete`, `workflow-nodes delete-branch`) as returning no body. Their output does not change.
+
 ## 3.10.0
 ### Minor Changes
 

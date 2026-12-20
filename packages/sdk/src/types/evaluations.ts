@@ -204,12 +204,12 @@ export interface CreateEvalSessionBody {
 
 /** Request body for `client.evaluations.addDatasetRow()`. */
 export interface AddEvalDatasetRowBody {
-  /** Input to hand the task. */
-  input: unknown;
-  /** Expected output to judge against. */
-  expectedOutput?: unknown;
+  /** Input to hand the task: text, or an object of named inputs. */
+  input: string | Record<string, unknown>;
+  /** Expected output to judge against: text, or an object. */
+  expectedOutput?: string | Record<string, unknown>;
   /** Metadata to carry alongside the row. */
-  metadata?: unknown;
+  metadata?: Record<string, unknown>;
 }
 
 /** Request body for `client.evaluations.judge()`. */

@@ -1,5 +1,17 @@
+import type {
+  ANALYTICS_QUERY_STRUCTURED__BODY_FILTERS_ITEM_OP,
+  ANALYTICS_QUERY_STRUCTURED__BODY_GRANULARITY,
+  ANALYTICS_QUERY_STRUCTURED__BODY_ORDER,
+  ANALYTICS_QUERY_STRUCTURED__BODY_PERIOD,
+  ANALYTICS_QUERY_STRUCTURED__BODY_VIEW
+} from "../../analytics.contract.generated";
+
+/** One of a generated contract enum's values — commander's `.choices()` has already refused the rest. */
+type ContractValue<E extends { readonly contractValues: readonly string[] }> =
+  E["contractValues"][number];
+
 /** The comparison operators `-f field:op:value` accepts. */
-type FilterOp = "eq" | "neq" | "in" | "gt" | "gte" | "lt" | "lte";
+type FilterOp = ContractValue<typeof ANALYTICS_QUERY_STRUCTURED__BODY_FILTERS_ITEM_OP>;
 
 /** One parsed `-f` expression, in the shape the structured route takes. */
 export interface MetricFilter {
@@ -8,15 +20,18 @@ export interface MetricFilter {
   readonly value: string | string[];
 }
 
+/** The `<view>` positional — validated by `enumArgument` before the action runs. */
+export type MetricsView = ContractValue<typeof ANALYTICS_QUERY_STRUCTURED__BODY_VIEW>;
+
 /** Everything `analytics metrics` reads off its own flags. */
 export interface MetricsOptions {
   metric?: string[];
   groupBy?: string[];
   filter?: string[];
-  granularity?: string;
-  period?: string;
+  granularity?: ContractValue<typeof ANALYTICS_QUERY_STRUCTURED__BODY_GRANULARITY>;
+  period?: ContractValue<typeof ANALYTICS_QUERY_STRUCTURED__BODY_PERIOD>;
   orderBy?: string;
-  order?: string;
+  order?: ContractValue<typeof ANALYTICS_QUERY_STRUCTURED__BODY_ORDER>;
   limit?: number;
   showSql?: boolean;
 }

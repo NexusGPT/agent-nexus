@@ -137,6 +137,15 @@ export type TextModelProvider = "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" |
 /** Anthropic adaptive thinking display mode — whether thinking is summarized back or withheld. */
 export type ThinkingDisplay = "summarized" | "omitted";
 
+/** Any value JSON can carry. */
+export type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | JsonValue[]
+  | { [key: string]: JsonValue };
+
 /**
  * Model configuration as a READ returns it — `AgentDetail.modelConfig`. Its
  * `modelProvider` may name any stored provider, voice vendors included. A write

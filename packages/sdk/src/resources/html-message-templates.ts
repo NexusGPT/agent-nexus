@@ -17,11 +17,7 @@ import { BaseResource } from "./base-resource";
  * HTML message templates: org-owned HTML + Handlebars templates, filled by the
  * agent at runtime and rendered as rich messages in the embed deployment.
  *
- * Every read, `delete`, `render` and `fill` delegates to the generated
- * `client.v1.htmlMessageTemplates`. `create` and `update` stay hand-written: their bodies
- * take `inputSchema` as an opaque `Record<string, unknown>`, which the generated body's
- * `ParameterSetup` type refuses, so routing them through it would break every caller that
- * builds an input schema the type cannot see into.
+ * Every method delegates to the generated `client.v1.htmlMessageTemplates`.
  */
 export class HtmlMessageTemplatesResource extends BaseResource {
   private readonly v1 = new V1HtmlMessageTemplates(this.http);
@@ -38,7 +34,7 @@ export class HtmlMessageTemplatesResource extends BaseResource {
 
   /** Create an HTML message template. */
   async create(body: CreateHtmlMessageTemplateBody): Promise<HtmlMessageTemplate> {
-    return this.http.request<HtmlMessageTemplate>("POST", "/html-message-templates", { body });
+    return this.v1.htmlMessageTemplateCreate(body);
   }
 
   /** Update an existing HTML message template. */
@@ -46,11 +42,7 @@ export class HtmlMessageTemplatesResource extends BaseResource {
     templateId: string,
     body: UpdateHtmlMessageTemplateBody
   ): Promise<HtmlMessageTemplate> {
-    return this.http.request<HtmlMessageTemplate>(
-      "PATCH",
-      `/html-message-templates/${templateId}`,
-      { body }
-    );
+    return this.v1.htmlMessageTemplateUpdate(templateId, body);
   }
 
   /** Delete an HTML message template. */

@@ -75,10 +75,17 @@ export interface AnalyticsOverview {
   byModel: AnalyticsBreakdownEntry[];
 }
 
+/** The reporting windows the analytics routes accept. */
+export type AnalyticsTimePeriod =
+  | "last_7_days"
+  | "last_30_days"
+  | "last_90_days"
+  | "last_12_months";
+
 /** Query parameters accepted by `client.analytics.getOverview()` and `exportCsv()`. */
 export interface AnalyticsOverviewParams {
-  /** Reporting window, e.g. `"7d"`. */
-  timePeriod?: string;
+  /** Reporting window. */
+  timePeriod?: AnalyticsTimePeriod;
   /** Restrict to one deployment. */
   deploymentId?: string;
 }
@@ -111,8 +118,8 @@ export interface FeedbackEntry {
 
 /** Query parameters accepted by `client.analytics.listFeedback()`. */
 export interface ListFeedbackParams {
-  /** Reporting window, e.g. `"7d"`. */
-  timePeriod?: string;
+  /** Reporting window. */
+  timePeriod?: AnalyticsTimePeriod;
   /** Restrict to one deployment. */
   deploymentId?: string;
   /** Restrict to one rating. */

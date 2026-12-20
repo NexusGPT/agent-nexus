@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.10.0 ───────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.10.1 ───────────────────────────────────────────────────
  *
  * 1143 promised paths — 1075 STABLE, 68 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.10.0",
+  version: "3.10.1",
   leaves: [
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
     { path: "access-card create", shape: "18251f2155ff", tier: "STABLE" },
@@ -674,7 +674,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 conversations get-metadata", shape: "1b04ca5e3e5a", tier: "STABLE" },
     { path: "v1 conversations list", shape: "428f96df67a1", tier: "STABLE" },
     { path: "v1 conversations list-comments", shape: "f5b74849b306", tier: "STABLE" },
-    { path: "v1 conversations list-messages", shape: "7b789cab9d50", tier: "STABLE" },
+    { path: "v1 conversations list-messages", shape: "814a7cc697b2", tier: "STABLE" },
     { path: "v1 conversations mark-as-read", shape: "24b5bfd67a80", tier: "STABLE" },
     { path: "v1 conversations search", shape: "6ea1f817df70", tier: "STABLE" },
     { path: "v1 conversations send-agent-message", shape: "ee357067168f", tier: "STABLE" },
@@ -836,7 +836,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 prompt-variants archive", shape: "85515f2d824e", tier: "STABLE" },
     { path: "v1 prompt-variants create", shape: "80d17bbc4af0", tier: "STABLE" },
     { path: "v1 prompt-variants fork", shape: "b16cdc0ee182", tier: "STABLE" },
-    { path: "v1 prompt-variants list", shape: "7eb9e13210e2", tier: "STABLE" },
+    { path: "v1 prompt-variants list", shape: "6890a5a95a34", tier: "STABLE" },
     { path: "v1 prompt-variants promote", shape: "be01d87ec037", tier: "STABLE" },
     { path: "v1 prompt-variants prompt-compare", shape: "429ef5b11376", tier: "STABLE" },
     { path: "v1 prompt-variants prompt-graph", shape: "223a45610162", tier: "STABLE" },
@@ -1045,13 +1045,13 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 workflow-edges create", shape: "395f2cec930c", tier: "STABLE" },
     { path: "v1 workflow-edges delete", shape: "6ddaa7b9bd50", tier: "STABLE" },
     { path: "v1 workflow-executions cancel", shape: "f49c501dec71", tier: "STABLE" },
-    { path: "v1 workflow-executions diagnose", shape: "12e7c1559b4d", tier: "STABLE" },
+    { path: "v1 workflow-executions diagnose", shape: "cccdd82e8ad0", tier: "STABLE" },
     { path: "v1 workflow-executions export", shape: "611ad5e0999e", tier: "STABLE" },
     { path: "v1 workflow-executions get", shape: "1b87fef57097", tier: "STABLE" },
     { path: "v1 workflow-executions get-node-result", shape: "2174bb73a471", tier: "STABLE" },
     { path: "v1 workflow-executions get-output", shape: "3dba07697e2f", tier: "STABLE" },
-    { path: "v1 workflow-executions list", shape: "a2a4e289769e", tier: "STABLE" },
-    { path: "v1 workflow-executions list-for-workflow", shape: "77ee1c9eb3dd", tier: "STABLE" },
+    { path: "v1 workflow-executions list", shape: "02aff7ff8900", tier: "STABLE" },
+    { path: "v1 workflow-executions list-for-workflow", shape: "335bb59c4bb1", tier: "STABLE" },
     { path: "v1 workflow-executions poll", shape: "54d3bdabad25", tier: "STABLE" },
     { path: "v1 workflow-executions poll-by-token", shape: "78fd27f6e032", tier: "STABLE" },
     { path: "v1 workflow-executions retry-node", shape: "096dd8835645", tier: "STABLE" },

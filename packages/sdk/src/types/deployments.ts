@@ -1,3 +1,5 @@
+import type { JsonValue } from "./common";
+
 // ============================================================================
 // Deployment type
 // ============================================================================
@@ -343,7 +345,15 @@ export interface CreateDeploymentBody {
   /** Free-text description. */
   description?: string;
   /** Channel-specific settings. Shape depends on `type`. */
-  settings?: Record<string, unknown>;
+  settings?: Record<string, JsonValue>;
+  /** Phone number (UUID) a voice or SMS channel answers on. */
+  phoneNumberId?: string;
+  /** OAuth connection (UUID) the channel signs in with. */
+  oauthConnectionId?: string;
+  /** API-key connection (UUID) the channel signs in with. */
+  apiKeyConnectionId?: string;
+  /** WhatsApp sender the channel sends from. */
+  whatsappSenderId?: string;
 }
 
 /** Request body for `client.deployments.update()`. All fields are optional. */
@@ -355,9 +365,15 @@ export interface UpdateDeploymentBody {
   /** New agent UUID. Set to `null` to unassign. */
   agentId?: string | null;
   /** Channel-specific settings to merge. */
-  settings?: Record<string, unknown>;
+  settings?: Record<string, JsonValue>;
   /** Whether the deployment serves traffic. */
   isActive?: boolean;
+  /** Phone number (UUID). Set to `null` to detach it. */
+  phoneNumberId?: string | null;
+  /** OAuth connection (UUID). Set to `null` to detach it. */
+  oauthConnectionId?: string | null;
+  /** API-key connection (UUID). Set to `null` to detach it. */
+  apiKeyConnectionId?: string | null;
 }
 
 /**

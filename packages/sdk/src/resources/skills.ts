@@ -569,7 +569,7 @@ export class SkillsResource extends BaseResource {
     name?: string
   ): Promise<InitiateClientCredentialsResponse> {
     // The request on the wire (`?name=` only when a name is given) is pinned by the
-    // skills arm of `../v1/generated-matches-hand-written.test.ts`.
+    // skills arm of `../v1/wire-parity.workflows-documents-evaluations-skills.test.ts`.
     return this.v1ToolConnection.toolConnectionInitiateClientCredentials(
       externalToolId,
       name ? { name } : undefined
@@ -652,7 +652,7 @@ export class SkillsResource extends BaseResource {
     opts?: { force?: boolean }
   ): Promise<DeleteExternalToolResponse> {
     // `?force=true` only for `{ force: true }`; the skills arm of
-    // `../v1/generated-matches-hand-written.test.ts` pins both requests.
+    // `../v1/wire-parity.workflows-documents-evaluations-skills.test.ts` pins both requests.
     return this.v1ExternalTools.skillsDeleteExternalTool(externalToolId, forceParam(opts));
   }
 

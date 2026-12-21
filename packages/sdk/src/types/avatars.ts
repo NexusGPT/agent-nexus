@@ -116,7 +116,7 @@ export interface AvatarRoom {
 /**
  * Response from `client.deployments.createAvatarSession()`.
  *
- * The first four fields are exactly what the voice-session mint returns, with
+ * The first five fields are exactly what the voice-session mint returns, with
  * the same meanings: the conversation runs on that same WebSocket.
  */
 export interface AvatarSession {
@@ -128,6 +128,12 @@ export interface AvatarSession {
   expiresInSeconds: number;
   /** WebSocket path to open against the API host, e.g. `/voice-relay-web`. */
   websocketPath: string;
+  /**
+   * Absolute WebSocket URL to dial for this session, e.g.
+   * `wss://api.nexusgpt.io/voice-relay-web`. Prefer it to `websocketPath`: it names
+   * the host the call was routed to, which may differ from the API host.
+   */
+  websocketUrl: string;
   /** The room the face is rendered in. */
   avatar: AvatarRoom;
 }

@@ -1,3 +1,24 @@
+import { NEXUS_ERROR_CODES } from "./v1/error-codes.generated";
+
+// ============================================================================
+// Error codes
+// ============================================================================
+
+/** A code listed in {@link NEXUS_ERROR_CODES}. */
+export type NexusKnownErrorCode = keyof typeof NEXUS_ERROR_CODES;
+
+/**
+ * What `NexusApiError.code` holds: a listed code, `HTTP_<status>` when the failure named
+ * none, or a code this version of the SDK does not know — a resource's own, or one the
+ * server gained since. So it accepts any string while an editor still offers the listed ones.
+ */
+export type NexusErrorCode = NexusKnownErrorCode | `HTTP_${number}` | (string & {});
+
+/** Whether a code is listed in {@link NEXUS_ERROR_CODES}, narrowing it to those codes. */
+export function isNexusKnownErrorCode(code: string): code is NexusKnownErrorCode {
+  return Object.prototype.hasOwnProperty.call(NEXUS_ERROR_CODES, code);
+}
+
 // ============================================================================
 // Base error
 // ============================================================================
@@ -22,7 +43,7 @@ export class NexusError extends Error {
  */
 export class NexusApiError extends NexusError {
   /** Machine-readable error code (e.g. `"NOT_FOUND"`, `"VALIDATION_ERROR"`). */
-  public readonly code: string;
+  public readonly code: NexusErrorCode;
   /** HTTP status code (e.g. 400, 404, 500). */
   public readonly status: number;
   /** Additional error details (e.g. validation errors per field). */
@@ -47,7 +68,7 @@ export class NexusApiError extends NexusError {
    */
   retryAfterMs?: number;
 
-  constructor(code: string, message: string, status: number, details?: unknown) {
+  constructor(code: NexusErrorCode, message: string, status: number, details?: unknown) {
     super(message);
     this.name = "NexusApiError";
     this.code = code;
@@ -86,7 +107,7 @@ export class NexusApiError extends NexusError {
  *   single-argument form every existing caller uses is unchanged.
  */
 export class NexusAuthenticationError extends NexusApiError {
-  constructor(message = "Invalid or missing API key", code = "UNAUTHORIZED") {
+  constructor(message = "Invalid or missing API key", code: NexusErrorCode = "UNAUTHORIZED") {
     super(code, message, 401);
     this.name = "NexusAuthenticationError";
   }

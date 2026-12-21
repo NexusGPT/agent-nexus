@@ -24,7 +24,7 @@ Notes:
   prints two short-lived credentials. Your own app has to join the returned
   room: connect to avatar.serverUrl with avatar.token (LiveKit), wait for the
   participant avatar.avatarIdentity to publish its video, open the voice
-  WebSocket at websocketPath with token, forward the audio that socket sends
+  WebSocket at websocketUrl with token, forward the audio that socket sends
   to the avatar as PCM16 mono at avatar.audioSampleRate, and play the avatar's
   audio and video tracks. The steps are in the API reference under
   Deployments, "Live video avatar sessions".

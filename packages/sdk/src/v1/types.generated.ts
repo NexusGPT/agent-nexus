@@ -3431,6 +3431,7 @@ export type DeploymentVoiceSessionCreateResponse = {
   sessionId: string;
   expiresInSeconds: number;
   websocketPath: string;
+  websocketUrl: string;
 };
 
 /** `DeploymentAvatarSessionCreate` — path parameters. */
@@ -3442,6 +3443,7 @@ export type DeploymentAvatarSessionCreateResponse = {
   sessionId: string;
   expiresInSeconds: number;
   websocketPath: string;
+  websocketUrl: string;
   avatar: {
     provider: "runway";
     serverUrl: string;

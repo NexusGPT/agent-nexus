@@ -14,13 +14,16 @@ export {
 } from "./regions";
 
 // Errors
+export type { NexusErrorCode, NexusKnownErrorCode } from "./errors";
 export {
+  isNexusKnownErrorCode,
   NexusApiError,
   NexusAuthenticationError,
   NexusConnectionError,
   NexusError,
   NexusTimeoutError
 } from "./errors";
+export { NEXUS_ERROR_CODES } from "./v1/error-codes.generated";
 
 // Resources
 /**

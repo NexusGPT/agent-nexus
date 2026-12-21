@@ -155,7 +155,7 @@ export class DeploymentsResource extends BaseResource {
    * The result is a pair of realtime credentials for YOUR client, not something
    * this SDK consumes: join `avatar.serverUrl` with `avatar.token`, wait for the
    * participant `avatar.avatarIdentity` to publish its video, open the voice
-   * WebSocket at `websocketPath` with `token`, forward the audio that socket
+   * WebSocket at `websocketUrl` with `token`, forward the audio that socket
    * sends to the avatar as PCM16 mono at `avatar.audioSampleRate`, and play the
    * avatar participant's audio and video tracks.
    *

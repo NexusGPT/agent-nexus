@@ -126,6 +126,27 @@ A `NexusTimeoutError` means **this client** stopped waiting; the server may stil
 be completing the request, so never retry a write on one without first checking
 whether the first attempt landed.
 
+### Pinning an API version
+
+The Nexus API serves more than one version (`v0`, `v1`) at the same URLs, and a
+request picks one with the `x-nexus-api-version` header. The client has no option
+for it and sends no such header, so each call is served at the newest version its
+route exists in. To pin a version, send the header on every request:
+
+```typescript
+const client = new NexusClient({
+  apiKey: "nxs_...",
+  defaultHeaders: { "x-nexus-api-version": "v1" }
+});
+```
+
+A pinned version is strict: a route not served at it answers `400`
+`OPERATION_NOT_IN_API_VERSION`, and a name the API does not have answers `400`
+`UNKNOWN_API_VERSION` — both thrown as a `NexusApiError`. The server names the
+version it served in the `x-nexus-api-version-resolved` response header; the
+client does not surface response headers, so read it through a custom `fetch` if
+you need it.
+
 ### Environment Variables
 
 | Variable         | Description                                                   |
@@ -483,6 +504,27 @@ try {
   }
 }
 ```
+
+`err.code` is what to branch on; `err.message` is for people and may be reworded.
+`NEXUS_ERROR_CODES` lists the codes any route can answer with, each with its HTTP
+status and what it means, and an editor offers them on `err.code`:
+
+```typescript
+import { isNexusKnownErrorCode, NEXUS_ERROR_CODES, NexusApiError } from "@agent-nexus/sdk";
+
+if (err instanceof NexusApiError) {
+  if (err.code === "INSUFFICIENT_SCOPE") {
+    // The key works but may not call this route.
+  }
+  if (isNexusKnownErrorCode(err.code)) {
+    console.error(NEXUS_ERROR_CODES[err.code].meaning);
+  }
+}
+```
+
+Keep a default branch. A resource answers with codes of its own that are not listed, a
+failure that names no code arrives as `HTTP_<status>` (`HTTP_429` for a rate limit), and
+the server can gain a code after your version of this package was published.
 
 ## TypeScript
 

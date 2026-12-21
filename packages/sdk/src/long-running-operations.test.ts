@@ -204,6 +204,23 @@ describe("the deadline a request runs under", () => {
     expect(err?.timeoutMs).toBe(UPLOAD_TIMEOUT_MS);
   });
 
+  // Reds if the hand-written skill create sends its ZIP on the default deadline. It stays
+  // hand-written because the bundle is optional there, so the generator's rule never reaches it.
+  it("does NOT abort `agents.skills.create` at 30 s, and aborts it at the upload deadline", async () => {
+    const bundle = new Blob(["PK"], { type: "application/zip" });
+    const stillSending = await timeoutAfter(
+      clientThatNeverAnswers().agents.skills.create("agent-uuid", { name: "s" }, bundle),
+      DEFAULT_REQUEST_TIMEOUT_MS
+    );
+    expect(stillSending).toBeNull();
+
+    const err = await timeoutAfter(
+      clientThatNeverAnswers().agents.skills.create("agent-uuid", { name: "s" }, bundle),
+      UPLOAD_TIMEOUT_MS
+    );
+    expect(err?.timeoutMs).toBe(UPLOAD_TIMEOUT_MS);
+  });
+
   // Reds if `withLongDeadline` lays the route's deadline over the bound options.
   it("keeps a deadline the caller bound on the generated client", async () => {
     const bound = clientThatNeverAnswers().v1.withRequestOptions({ timeoutMs: 5_000 });
@@ -343,7 +360,37 @@ describe("multipart uploads", () => {
     expect(bindings.filter(([, bind]) => bind === "with")).toEqual([]);
     expect(bindings.map(([name]) => name)).toContain("workspaceUploadBatch");
   });
+
+  // Reds when a hand-written resource builds a form and sends it without the upload
+  // deadline — the generator's rule does not reach a method it did not render.
+  it("every hand-written form upload takes the upload deadline", () => {
+    const sites = handWrittenFormUploads();
+    // The scan is alive: `agent-skills.ts#create` is the one hand-written form upload.
+    expect(sites.map(([file]) => file)).toContain("agent-skills.ts");
+    expect(
+      sites.filter(([, request]) => !request.includes("timeoutMs: UPLOAD_TIMEOUT_MS"))
+    ).toEqual([]);
+  });
 });
+
+/**
+ * Each hand-written `new FormData()` in `resources/`, paired with the text from it to the end
+ * of the first `this.http.request(…)` call after it — the request that sends that form.
+ */
+function handWrittenFormUploads(): Array<[string, string]> {
+  const dir = join(__dirname, "resources");
+  const sites: Array<[string, string]> = [];
+  for (const file of readdirSync(dir).sort()) {
+    if (!file.endsWith(".ts") || file.endsWith(".test.ts")) continue;
+    const source = readFileSync(join(dir, file), "utf8");
+    for (const [request] of source.matchAll(
+      /new FormData\(\)[\s\S]*?this\.http\.request[\s\S]*?\}\);/g
+    )) {
+      sites.push([file, request]);
+    }
+  }
+  return sites;
+}
 
 describe("the set of long-running operations", () => {
   // Reds when a contract route gains or loses `longRunning` without this list moving.

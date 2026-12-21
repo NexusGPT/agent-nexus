@@ -38,10 +38,8 @@ import { BaseResource } from "./base-resource";
  * `nexus workspace mount <slug>`.
  */
 export class WorkspacesResource extends BaseResource {
-  // Stay hand-written: `uploadBatch` (it sends under its own upload deadline, which the
-  // generated method does not carry); `downloadFolderArchive` and `mintMountCredentials`
-  // (default-param arguments). `list`, `getFileUrl` and `history` adapt their arguments to
-  // the generated methods' params objects.
+  // `list`, `getFileUrl`, `history` and `uploadBatch` adapt their arguments to the
+  // generated methods'; every method delegates.
   private readonly v1 = new V1Workspaces(this.http);
 
   /**
@@ -104,9 +102,7 @@ export class WorkspacesResource extends BaseResource {
     slug: string,
     params: WorkspaceFolderArchiveParams = {}
   ): Promise<Response> {
-    return this.http.openStream("GET", `/workspaces/${encodeURIComponent(slug)}/folder-archive`, {
-      query: { path: params.path, workspaceId: params.workspaceId }
-    });
+    return this.v1.workspaceFolderArchive(slug, params);
   }
 
   /**

@@ -134,7 +134,9 @@ function renderMethod(m: MethodPlan): string {
       break;
     case "raw":
       result = "Response";
-      invocation = `this.http.openStream(${call})`;
+      // The route's own media types are what it is asked for: a CSV export, a ZIP or an
+      // audio clip requested as `text/event-stream` names a format the route never serves.
+      invocation = `this.http.openStream(${call}, ${JSON.stringify((d.rawResponse?.contentTypes ?? []).join(", "))})`;
       notes.push(
         `Returns the undecoded \`Response\` (${(d.rawResponse?.contentTypes ?? []).join(", ")}); the caller owns its body.`
       );

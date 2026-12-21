@@ -32,9 +32,9 @@ import { V1Channels } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
 export class ChannelsResource extends BaseResource {
-  // `createConnection` stays hand-written: it sends `{}` when called with no body; the
-  // generated method sends none. `getSetupStatus` adapts its positional `type` to the
-  // generated method's params object.
+  // `createConnection` sends `{}` when called with no body, where the generated method
+  // sends none. `getSetupStatus` adapts its positional `type` to the generated method's
+  // params object.
   private readonly v1 = new V1Channels(this.http);
 
   // ===========================================================================
@@ -58,7 +58,7 @@ export class ChannelsResource extends BaseResource {
   }
 
   async createConnection(body?: CreateConnectionBody): Promise<Connection> {
-    return this.http.request<Connection>("POST", "/channels/connections", { body: body ?? {} });
+    return this.v1.channelConnectionCreate(body ?? {});
   }
 
   async getConnection(connectionId: string): Promise<Connection> {

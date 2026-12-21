@@ -1,5 +1,12 @@
 # @agent-nexus/sdk
 
+## 6.12.1
+### Patch Changes
+
+- bf84b58: Every multipart upload now waits up to `UPLOAD_TIMEOUT_MS` (ten minutes) instead of the 30 s default for an ordinary request, so a large file on a slow link is no longer aborted mid-send while the server goes on to store it. That covers all fifteen generated `client.v1` upload methods and the hand-written methods that delegate to them: `assets.upload`, `documents.uploadFile`, the ticket and chat attachment uploads, the agent profile-picture upload, the workflow and external-tool icon uploads, the document-template file upload, the evaluation dataset upload and the agent-skill upload. A `timeout` you pass to the client, or a `timeoutMs` you bind with `client.v1.withRequestOptions`, still wins.
+  
+  `client.workspaces.uploadBatch` now sends its request through the generated `client.v1.workspaces.workspaceUploadBatch`. Its signature, result and deadline are unchanged; the form now carries the file parts before the `paths` field, which the server reads only after the whole body.
+
 ## 6.12.0
 ### Minor Changes
 

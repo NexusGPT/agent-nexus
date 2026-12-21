@@ -1,4 +1,5 @@
 import { appendFilePart } from "../multipart";
+import { UPLOAD_TIMEOUT_MS } from "../timeouts";
 import type {
   AgentSkill,
   AgentSkillDownloadUrl,
@@ -61,8 +62,11 @@ export class AgentSkillsResource extends BaseResource {
     formData.append("name", body.name);
     if (body.description !== undefined) formData.append("description", body.description);
     if (file) appendFilePart(formData, "file", file, fileName ?? DEFAULT_BUNDLE_FILE_NAME);
+    // The ZIP is the request body, so its transfer gets the upload deadline, as every
+    // generated multipart method does.
     return this.http.request<AgentSkill>("POST", `/agents/${encodeURIComponent(agentId)}/skills`, {
-      body: formData
+      body: formData,
+      timeoutMs: UPLOAD_TIMEOUT_MS
     });
   }
 

@@ -40,8 +40,8 @@ import { BaseResource } from "./base-resource";
  * a save aimed at Main leaves the production pointer untouched.
  */
 export class PromptVariantsResource extends BaseResource {
-  // `promote` stays hand-written: it sends `{}` when called with no body, which keeps
-  // publishing a deliberate act; the generated method sends none.
+  // `promote` sends `{}` when called with no body, which keeps publishing a deliberate
+  // act; the generated method sends none.
   private readonly v1 = new V1PromptVariants(this.http);
 
   /**
@@ -108,11 +108,7 @@ export class PromptVariantsResource extends BaseResource {
     variantRef: string,
     body?: PromotePromptVariantBody
   ): Promise<PromotePromptVariantResult> {
-    return this.http.request<PromotePromptVariantResult>(
-      "POST",
-      `/agents/${agentId}/prompt-variants/${encodeURIComponent(variantRef)}/promote`,
-      { body: body ?? {} }
-    );
+    return this.v1.promptVariantPromote(agentId, variantRef, body ?? {});
   }
 
   /**

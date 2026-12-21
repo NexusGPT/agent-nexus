@@ -448,7 +448,7 @@ export class V1Analytics extends V1Resource {
    * Returns the undecoded `Response` (text/csv); the caller owns its body.
    */
   async analyticsExport(params?: T.AnalyticsExportParams): Promise<Response> {
-    return this.http.openStream("GET", "/analytics/export", this.with({ query: toQuery(params) }));
+    return this.http.openStream("GET", "/analytics/export", this.with({ query: toQuery(params) }), "text/csv");
   }
 
   /**
@@ -722,7 +722,7 @@ export class V1Chat extends V1Resource {
    * Returns the undecoded `Response` (text/event-stream); the caller owns its body.
    */
   async chatSendMessageStream(deploymentId: string, body?: T.ChatSendMessageStreamBody): Promise<Response> {
-    return this.http.openStream("POST", `/deployments/${encodeURIComponent(deploymentId)}/chat`, this.with({ body }));
+    return this.http.openStream("POST", `/deployments/${encodeURIComponent(deploymentId)}/chat`, this.with({ body }), "text/event-stream");
   }
 
   /**
@@ -731,7 +731,7 @@ export class V1Chat extends V1Resource {
    * Returns the undecoded `Response` (text/event-stream); the caller owns its body.
    */
   async chatResumeStream(deploymentId: string): Promise<Response> {
-    return this.http.openStream("GET", `/deployments/${encodeURIComponent(deploymentId)}/chat/stream`, this.with());
+    return this.http.openStream("GET", `/deployments/${encodeURIComponent(deploymentId)}/chat/stream`, this.with(), "text/event-stream");
   }
 
   /**
@@ -780,7 +780,7 @@ export class V1ClaudeCodeSkills extends V1Resource {
    * Returns the undecoded `Response` (application/zip); the caller owns its body.
    */
   async claudeCodeSkillDownload(): Promise<Response> {
-    return this.http.openStream("GET", "/claude-code/skills", this.with());
+    return this.http.openStream("GET", "/claude-code/skills", this.with(), "application/zip");
   }
 }
 
@@ -997,7 +997,7 @@ export class V1CueTranscripts extends V1Resource {
    * Returns the undecoded `Response` (application/x-ndjson, application/json); the caller owns its body.
    */
   async cueTranscriptsExport(params?: T.CueTranscriptsExportParams): Promise<Response> {
-    return this.http.openStream("GET", "/cue/transcripts/export", this.with({ query: toQuery(params) }));
+    return this.http.openStream("GET", "/cue/transcripts/export", this.with({ query: toQuery(params) }), "application/x-ndjson, application/json");
   }
 }
 
@@ -1461,7 +1461,7 @@ export class V1Emulator extends V1Resource {
    * Returns the undecoded `Response` (text/event-stream); the caller owns its body.
    */
   async emulatorStreamMessage(deploymentId: string, sessionId: string, body: T.EmulatorStreamMessageBody): Promise<Response> {
-    return this.http.openStream("POST", `/emulator/${encodeURIComponent(deploymentId)}/sessions/${encodeURIComponent(sessionId)}/messages/stream`, this.with({ body }));
+    return this.http.openStream("POST", `/emulator/${encodeURIComponent(deploymentId)}/sessions/${encodeURIComponent(sessionId)}/messages/stream`, this.with({ body }), "text/event-stream");
   }
 
   /**
@@ -3100,7 +3100,7 @@ export class V1Tracing extends V1Resource {
    * Returns the undecoded `Response` (text/csv, application/json); the caller owns its body.
    */
   async tracingAnalyticsExport(params?: T.TracingAnalyticsExportParams): Promise<Response> {
-    return this.http.openStream("GET", "/tracing/analytics/export", this.with({ query: toQuery(params) }));
+    return this.http.openStream("GET", "/tracing/analytics/export", this.with({ query: toQuery(params) }), "text/csv, application/json");
   }
 
   /**
@@ -3511,7 +3511,7 @@ export class V1Voices extends V1Resource {
    * Returns the undecoded `Response` (audio/mpeg, audio/wav); the caller owns its body.
    */
   async voicePreview(body: T.VoicePreviewBody): Promise<Response> {
-    return this.http.openStream("POST", "/voices/preview", this.withLongDeadline({ body }));
+    return this.http.openStream("POST", "/voices/preview", this.withLongDeadline({ body }), "audio/mpeg, audio/wav");
   }
 }
 
@@ -4041,7 +4041,7 @@ export class V1Workspaces extends V1Resource {
    * Returns the undecoded `Response` (application/zip); the caller owns its body.
    */
   async workspaceFolderArchive(slug: string, params?: T.WorkspaceFolderArchiveParams): Promise<Response> {
-    return this.http.openStream("GET", `/workspaces/${encodeURIComponent(slug)}/folder-archive`, this.with({ query: toQuery(params) }));
+    return this.http.openStream("GET", `/workspaces/${encodeURIComponent(slug)}/folder-archive`, this.with({ query: toQuery(params) }), "application/zip");
   }
 
   /**

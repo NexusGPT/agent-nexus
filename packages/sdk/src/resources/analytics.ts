@@ -1,3 +1,4 @@
+import { readBody } from "../http-client";
 import type {
   AnalyticsOverview,
   AnalyticsOverviewParams,
@@ -60,8 +61,7 @@ export interface AnalyticsStructuredQueryResult extends AnalyticsQueryResult {
 }
 
 export class AnalyticsResource extends BaseResource {
-  // `exportCsv` stays hand-written: it returns the CSV text, where the generated method
-  // hands back the raw `Response`.
+  // `exportCsv` reads the generated method's raw `Response` as the CSV text it returns.
   private readonly v1 = new V1Analytics(this.http);
 
   /** Headline conversation, message, user and cost metrics for a time window. */
@@ -70,9 +70,7 @@ export class AnalyticsResource extends BaseResource {
   }
 
   async exportCsv(params?: AnalyticsOverviewParams): Promise<string> {
-    return this.http.requestRaw("GET", "/analytics/export", {
-      query: params as Record<string, string | undefined>
-    });
+    return readBody(await this.v1.analyticsExport(params));
   }
 
   /**

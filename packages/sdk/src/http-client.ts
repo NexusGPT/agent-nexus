@@ -454,7 +454,12 @@ function serializeBody(
  * not a malformed payload, and it says so — otherwise the raw `TypeError` would
  * escape past every SDK error type the caller catches.
  */
-async function readBody(res: Response): Promise<string> {
+/**
+ * A response body read as text, with a transport failure mid-read mapped to
+ * {@link NexusConnectionError} — the same mapping every other door applies, so a caller
+ * that reads a raw `Response` handles a dropped connection the way it handles any other.
+ */
+export async function readBody(res: Response): Promise<string> {
   try {
     return await res.text();
   } catch (err) {
@@ -1057,7 +1062,12 @@ export class HttpClient {
    * it. A caller that abandons the response without reading or cancelling it
    * pins the connection in the undici pool until the process exits.
    */
-  async openStream(method: string, path: string, opts: RequestOptions = {}): Promise<Response> {
+  async openStream(
+    method: string,
+    path: string,
+    opts: RequestOptions = {},
+    accept = "text/event-stream"
+  ): Promise<Response> {
     const url = new URL(`${this.baseUrl}/api/public/v1${path}`);
 
     if (opts.query) {
@@ -1068,7 +1078,7 @@ export class HttpClient {
       ...this.defaultHeaders,
       ...opts.headers,
       ...this.credentialHeaders(opts),
-      Accept: "text/event-stream"
+      Accept: accept
     };
 
     const fetchInit: RequestInit = { method, headers };

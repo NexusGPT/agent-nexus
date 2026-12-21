@@ -1,3 +1,7 @@
+// debt: one file holds both halves of the proof — the type-level parity rows and the wire
+//       arms — for every resource, so a reviewer reads the whole file to change one row.
+//       Upgrade trigger: the next change to it splits the wire arms and their recording
+//       harness into a sibling file, leaving the type rows here.
 import { describe, expect, it } from "vitest";
 
 import { HttpClient } from "../http-client";
@@ -304,13 +308,13 @@ import {
  * | `models`, `me`, `knownIssues` | reads; `knownIssues` adapts its one argument |
  * | `htmlMessageTemplates` | every method |
  * | `agentCollections`, `avatars`, `apiKeyConnections`, `docs` | small reads and writes |
- * | `cueTranscripts` | a paged list and a read — `export` stays hand-written (raw CSV) |
+ * | `cueTranscripts` | a paged list, a read, the export (read as text) |
  * | `versions` | a paged list, CRUD, restore and publish |
  * | `credentials` | a paged list, connect, status, CRUD — `waitForConnection` composes them |
  * | `tracing` | paged lists, reads, analytics with an array query, exports |
  * | `agentTools` | reads, delete, attachCollection — `create`/`update` stay hand-written |
  * | `agentSkills` | reads, update, delete, the ZIP upload — `create` stays hand-written |
- * | `analytics` | `query`, `getOverview`, `listFeedback`, `queryStructured` — `exportCsv` returns text |
+ * | `analytics` | `query`, `getOverview`, `listFeedback`, `queryStructured`, `exportCsv` (read as text) |
  * | `agents` | a list, CRUD, duplicate — the picture upload and generation stay hand-written |
  * | `mcpServers`, `permissions`, `vault`, `toolConnection` | small reads and writes |
  * | `promptAssistant` | chat and threads — `awaitThread` composes them |
@@ -322,11 +326,11 @@ import {
  * | `evaluations` | sessions, dataset rows and upload, execute, judge, results — `addDatasetRow` stays hand-written |
  * | `deployments` | reads, embed config, avatar sessions, WhatsApp templates — `create`, `update` and `duplicate` stay hand-written |
  * | `skills` | tasks, collections, document templates and external tools across `V1Skills` and `V1ExternalTools` — external-tool update/delete, client-credentials and `duplicateTask` adapt their arguments (`V1ToolConnection` for client-credentials) |
- * | `channels` | setup, connections, phone numbers, WhatsApp — `createConnection` stays hand-written |
- * | `promptVariants` | list, CRUD, versions, fork, compare — `promote` stays hand-written |
+ * | `channels` | setup, connections, phone numbers, WhatsApp |
+ * | `promptVariants` | list, CRUD, versions, fork, compare, promote |
  * | `toolDiscovery` | search, browse, actions, schemas |
  * | `emulator` | sessions, messages, scenarios — `streamMessage` stays hand-written |
- * | `workspaces` | reads, files, writes, the batch upload, the mount-credential mint — `downloadFolderArchive` stays hand-written |
+ * | `workspaces` | reads, files, writes, the batch upload, the mount-credential mint, the folder archive |
  * | `cloudImports` | providers, browse, search, import |
  * | `conversations` | reads, comments, assignment, messages, call recording across `V1Conversations` and `V1Calls` |
  * | `chat` | the visitor routes, authenticated per call by a chat-session token — `stop`, `status`, `uploadAttachments`, `streamRaw` and `history` delegate, and the session mint and refresh go through `V1Deployments`; SSE decoding and resume stay hand-written |
@@ -543,6 +547,18 @@ export type FoldersParity = [
 // ─── accessCards — CRUD under a credential ──────────────────────────────────
 
 /** `G`'s result reads as `H`'s — for a method whose ARGUMENTS the delegation adapts. */
+/**
+ * The hand method's arguments are accepted by the generated one. For a delegation that
+ * transforms the result (reads a raw `Response` as text), the arguments are all that is shared.
+ */
+type ArgsSafe<H, G> = H extends (...args: infer HA) => unknown
+  ? G extends (...args: infer GA) => unknown
+    ? [HA] extends [GA]
+      ? true
+      : false
+    : false
+  : false;
+
 type ResultSafe<H, G> = H extends (...args: never[]) => Promise<infer HR>
   ? G extends (...args: never[]) => Promise<infer GR>
     ? [GR] extends [HR]
@@ -802,7 +818,9 @@ export type CueTranscriptsParity = [
   >,
   Expect<
     Equals<CueTranscriptsResource["getTranscript"], V1CueTranscripts["cueTranscriptsGetTranscript"]>
-  >
+  >,
+  // `export` reads the generated `Response` as text, so only the arguments are shared.
+  Expect<ArgsSafe<CueTranscriptsResource["export"], V1CueTranscripts["cueTranscriptsExport"]>>
 ];
 
 export type VersionsParity = [
@@ -902,7 +920,9 @@ export type AnalyticsParity = [
   Expect<Equals<AnalyticsResource["query"], V1Analytics["analyticsQuery"]>>,
   Expect<Equals<AnalyticsResource["getOverview"], V1Analytics["analyticsOverview"]>>,
   Expect<Equals<AnalyticsResource["listFeedback"], V1Analytics["analyticsFeedback"]>>,
-  Expect<Equals<AnalyticsResource["queryStructured"], V1Analytics["analyticsQueryStructured"]>>
+  Expect<Equals<AnalyticsResource["queryStructured"], V1Analytics["analyticsQueryStructured"]>>,
+  // `exportCsv` reads the generated `Response` as text, so only the arguments are shared.
+  Expect<ArgsSafe<AnalyticsResource["exportCsv"], V1Analytics["analyticsExport"]>>
 ];
 
 // ─── agents, mcpServers, permissions, promptAssistant, toolConnection, vault,
@@ -1523,6 +1543,8 @@ export type ChannelsParity = [
   // `getSetupStatus` takes `type` positionally; the delegation wraps it in the params object.
   Expect<ResultSafe<ChannelsResource["getSetupStatus"], V1Channels["channelSetupGet"]>>,
   Expect<Equals<ChannelsResource["getConnection"], V1Channels["channelConnectionGet"]>>,
+  // `createConnection` sends `{}` for an absent body; the generated method takes it optional.
+  Expect<ResultSafe<ChannelsResource["createConnection"], V1Channels["channelConnectionCreate"]>>,
   Expect<
     Equals<
       ChannelsResource["searchAvailablePhoneNumbers"],
@@ -1586,6 +1608,8 @@ export type ChannelsParity = [
 ];
 
 export type PromptVariantsParity = [
+  // `promote` sends `{}` for an absent body; the generated method takes it optional.
+  Expect<ResultSafe<PromptVariantsResource["promote"], V1PromptVariants["promptVariantPromote"]>>,
   Expect<Equals<PromptVariantsResource["create"], V1PromptVariants["promptVariantCreate"]>>,
   // The generated `includeArchived` also takes its query spellings; the hand `boolean` is a subset.
   Expect<
@@ -1665,7 +1689,10 @@ export type WorkspacesParity = [
   >,
   // `uploadBatch` takes `{ path, file }` entries and builds the `paths` field the generated
   // method takes as a JSON string; the result is the generated one.
-  Expect<ResultSafe<WorkspacesResource["uploadBatch"], V1Workspaces["workspaceUploadBatch"]>>
+  Expect<ResultSafe<WorkspacesResource["uploadBatch"], V1Workspaces["workspaceUploadBatch"]>>,
+  Expect<
+    ResultSafe<WorkspacesResource["downloadFolderArchive"], V1Workspaces["workspaceFolderArchive"]>
+  >
 ];
 
 export type CloudImportsParity = [
@@ -3842,6 +3869,52 @@ describe("the generated v1 client sends what the hand-written resources send", (
     expect(plain?.has("noClobber")).toBe(false);
     expect(plain?.has("workspaceId")).toBe(false);
     expect(plain?.get("paths")).toBe('["a/one.txt","b/two.txt"]');
+  });
+
+  // The exports return the body's text, the folder archive the raw `Response`, and the two
+  // writes send `{}` when called with no body — each is pinned to the generated call it makes.
+  it("exports, the folder archive, createConnection and promote send the generated requests", async () => {
+    const hand = recordingHttp({});
+    const gen = recordingHttp({});
+
+    const csv = await new AnalyticsResourceImpl(hand.http).exportCsv({ timePeriod: "last_7_days" });
+    await new V1AnalyticsImpl(gen.http).analyticsExport({ timePeriod: "last_7_days" });
+    const ndjson = await new CueTranscriptsResourceImpl(hand.http).export({
+      format: "json",
+      limit: 2
+    });
+    await new V1CueTranscriptsImpl(gen.http).cueTranscriptsExport({ format: "json", limit: 2 });
+    await new WorkspacesResourceImpl(hand.http).downloadFolderArchive("slug-1", { path: "docs" });
+    await new V1WorkspacesImpl(gen.http).workspaceFolderArchive("slug-1", { path: "docs" });
+    await new WorkspacesResourceImpl(hand.http).downloadFolderArchive("slug-1");
+    await new V1WorkspacesImpl(gen.http).workspaceFolderArchive("slug-1");
+    const hc = new ChannelsResourceImpl(hand.http);
+    const gc = new V1ChannelsImpl(gen.http);
+    await hc.createConnection();
+    await gc.channelConnectionCreate({});
+    await hc.createConnection({ region: "ie1" });
+    await gc.channelConnectionCreate({ region: "ie1" });
+    const hp = new PromptVariantsResourceImpl(hand.http);
+    const gp = new V1PromptVariantsImpl(gen.http);
+    await hp.promote("agentId-1", "variantRef-1");
+    await gp.promptVariantPromote("agentId-1", "variantRef-1", {});
+    await hp.promote("agentId-1", "variantRef-1", { publish: true });
+    await gp.promptVariantPromote("agentId-1", "variantRef-1", { publish: true });
+
+    // The exports hand back the body as text, untouched.
+    expect(csv).toBe('{"success":true,"data":{}}');
+    expect(ndjson).toBe(csv);
+    expect(hand.sent).toEqual([
+      sentAs("GET", "/analytics/export?timePeriod=last_7_days", null),
+      sentAs("GET", "/cue/transcripts/export?format=json&limit=2", null),
+      sentAs("GET", "/workspaces/slug-1/folder-archive?path=docs", null),
+      sentAs("GET", "/workspaces/slug-1/folder-archive", null),
+      sentAs("POST", "/channels/connections", "{}"),
+      sentAs("POST", "/channels/connections", '{"region":"ie1"}'),
+      sentAs("POST", "/agents/agentId-1/prompt-variants/variantRef-1/promote", "{}"),
+      sentAs("POST", "/agents/agentId-1/prompt-variants/variantRef-1/promote", '{"publish":true}')
+    ]);
+    expect(gen.sent).toEqual(hand.sent);
   });
 
   it("cloudImports: every delegated method sends the same request", async () => {

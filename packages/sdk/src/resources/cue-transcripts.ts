@@ -1,3 +1,4 @@
+import { readBody } from "../http-client";
 import type { PageResponse } from "../types/common";
 import type {
   CueConversationSummary,
@@ -43,13 +44,12 @@ export class CueTranscriptsResource extends BaseResource {
   /**
    * The bulk corpus pull: every transcript in a date range, as one string.
    *
-   * ⚠️ **The ROUTE streams; this method does not.** `requestRaw` buffers the
-   * whole response before resolving, so a wide date range is held in memory here
-   * even though the server wrote it a document at a time. That is the existing
-   * SDK idiom (`analytics.export()` does the same) and it is fine for a scoped
-   * window; for a corpus large enough to matter, call
-   * `GET /api/public/v1/cue/transcripts/export` directly and consume the body as
-   * a stream — NDJSON is line-delimited precisely so a reader can.
+   * ⚠️ **The ROUTE streams; this method does not.** It reads the whole response
+   * as text before resolving, so a wide date range is held in memory here even
+   * though the server wrote it a document at a time. `analytics.exportCsv()` does
+   * the same, and it is fine for a scoped window; for a corpus large enough to
+   * matter, call `client.v1.cueTranscripts.cueTranscriptsExport()` and consume the
+   * `Response` body as a stream — NDJSON is line-delimited precisely so a reader can.
    *
    * Returns NDJSON by default: one `CueTranscriptDocument` per line. Pass
    * `format: "json"` for a single array instead.
@@ -57,8 +57,7 @@ export class CueTranscriptsResource extends BaseResource {
    * Rate limited to 5 requests per minute per organization.
    */
   async export(params?: ExportCueTranscriptsParams): Promise<string> {
-    return this.http.requestRaw("GET", "/cue/transcripts/export", {
-      query: params as Record<string, string | number | undefined>
-    });
+    // The generated method hands back the raw `Response`; this returns its text.
+    return readBody(await this.v1.cueTranscriptsExport(params));
   }
 }

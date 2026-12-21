@@ -265,6 +265,8 @@ export type AgentModel =
  * - `"DOCUMENT_TEMPLATE"` — A document generation template.
  * - `"MEMORY"` — An agent memory store. **Readable, never creatable through v1** —
  *   see {@link WritableAgentToolConfigType}.
+ * - `"INTEGRATION_ACTION"` — An action of a connected app. **Readable, never creatable through
+ *   v1**: it is set up on the dashboard, with the action's own form.
  *
  * 🔴 THIS IS THE WIDE, READ-SIDE SET AND IT MUST STAY WIDE. A stored row of any
  * type has to be readable, so narrowing this to match what a caller may WRITE
@@ -279,7 +281,8 @@ export type AgentToolConfigType =
   | "COLLECTION"
   | "DOCUMENT_TEMPLATE"
   | "MEMORY"
-  | "MCP";
+  | "MCP"
+  | "INTEGRATION_ACTION";
 
 /**
  * The subset of {@link AgentToolConfigType} a caller may SEND on a create or update
@@ -291,7 +294,7 @@ export type AgentToolConfigType =
  * added; deriving it means a new READ member flows here automatically, and only a change
  * to the EXCLUSION is a decision anyone has to make.
  *
- * Both exclusions are the same shape: the row's `config` has a part v1's strict tool-config
+ * Every exclusion is the same shape: the row's `config` has a part v1's strict tool-config
  * schema cannot spell, so a create through that surface could only ever store a broken row.
  *
  * `MEMORY`'s unspellable part is the pad grant `{ pads: [...] }`, so a create could only store
@@ -305,8 +308,14 @@ export type AgentToolConfigType =
  * every call. A real MCP tool id is refused outright by the attach validator. The pin table's
  * CHECK admits `MCP` alongside `PLUGIN`, so the pinned case IS representable in the database:
  * the exclusion rests on arity alone, and lifting it needs a key for the pin.
+ *
+ * `INTEGRATION_ACTION`'s is the whole `config`: the app, the action's Configuration and the
+ * Connection it runs on, built with the action's own form.
  */
-export type WritableAgentToolConfigType = Exclude<AgentToolConfigType, "MEMORY" | "MCP">;
+export type WritableAgentToolConfigType = Exclude<
+  AgentToolConfigType,
+  "MEMORY" | "MCP" | "INTEGRATION_ACTION"
+>;
 
 /** Prompt version type. `"AUTO"` versions are created automatically on prompt changes; `"CHECKPOINT"` versions are manually named snapshots. */
 export type VersionType = "AUTO" | "CHECKPOINT";

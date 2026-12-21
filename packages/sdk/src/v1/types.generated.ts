@@ -552,7 +552,7 @@ export type ToolListResponse = {
   description: string | null;
   iconUrl: string | null;
   iconType: string | null;
-  type: "WORKFLOW" | "PLUGIN" | "TASK" | "COLLECTION" | "DOCUMENT_TEMPLATE" | "MEMORY" | "MCP";
+  type: "WORKFLOW" | "PLUGIN" | "TASK" | "COLLECTION" | "DOCUMENT_TEMPLATE" | "MEMORY" | "MCP" | "INTEGRATION_ACTION";
   agentInputSchema: { [key: string]: unknown } | null;
   config: {
     toolId?: string | undefined;
@@ -585,7 +585,7 @@ export type ToolGetResponse = {
   description: string | null;
   iconUrl: string | null;
   iconType: string | null;
-  type: "WORKFLOW" | "PLUGIN" | "TASK" | "COLLECTION" | "DOCUMENT_TEMPLATE" | "MEMORY" | "MCP";
+  type: "WORKFLOW" | "PLUGIN" | "TASK" | "COLLECTION" | "DOCUMENT_TEMPLATE" | "MEMORY" | "MCP" | "INTEGRATION_ACTION";
   agentInputSchema: { [key: string]: unknown } | null;
   config: {
     toolId?: string | undefined;

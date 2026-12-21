@@ -1,5 +1,13 @@
 # @agent-nexus/sdk
 
+## 6.12.2
+### Patch Changes
+
+- 2408b57: `client.agents.skills.create` now waits up to the upload deadline (ten minutes) while it sends a skill ZIP, instead of aborting at the 30-second default. A large bundle on a slow connection no longer times out mid-upload while the server goes on to create the skill.
+- 6b3a8b1: Raw downloads now ask for the media type they serve. Every generated method that returns an undecoded `Response` sent `Accept: text/event-stream`, including the CSV exports, the ZIP archives, the NDJSON transcript export and the voice preview; each now sends its route's own content types, and streaming routes still ask for `text/event-stream`. `HttpClient.openStream` takes the `Accept` value as an optional fourth argument, defaulting to `text/event-stream`.
+  
+  `analytics.exportCsv`, `cueTranscripts.export`, `workspaces.downloadFolderArchive`, `channels.createConnection` and `promptVariants.promote` now go through the generated `client.v1` methods, and send the same requests as before.
+
 ## 6.12.1
 ### Patch Changes
 

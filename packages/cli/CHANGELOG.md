@@ -1,5 +1,20 @@
 # @agent-nexus/cli
 
+## 3.12.1
+### Patch Changes
+
+- 37f7229: A coverage model's working weeks come from the Role's working year, never from the model. The `weeksPerYear` input of an hours model is now the working-weeks binding — the value `1`, counted `perPeriod: "week"` — which the evaluator annualises by the working year `resolveRoleWorkingYear` chose, so changing a Role's leave, holidays or calendar weeks moves every figure that depends on it. `WORKING_WEEKS_INPUT_KEY`, `WORKING_WEEKS_INPUT_BINDING`, `carriesLiteralWorkingWeeks` and `bindWorkingWeeksToWorkingYear` are exported.
+  
+  Breaking:
+  
+  - `personHoursPerYearFormula` no longer takes `weeksPerYear` (its `labels.weeksPerYear` stays). It returns an ANNUAL-basis model, `ValidatedCoverageFormula<typeof COVERAGE_PERIOD_BASIS_ANNUAL>`, where it returned an ABSOLUTE one.
+  - `parseCoverageFormula` binds a dimensionless `weeksPerYear` input that states its own count of weeks: a stored model carrying `weeksPerYear: 46` parses with the binding in its place and an ANNUAL basis.
+  - `buildCoverageFormula` throws `CoverageFormulaBuilderError` for a dimensionless `weeksPerYear` input other than the binding; spread `WORKING_WEEKS_INPUT_BINDING` instead.
+  
+  The workload and impact write routes still accept a literal `weeksPerYear` and store the binding in its place, so a client built against the previous release keeps saving.
+  
+  `nexus role coverage` and `nexus role set-working-year` say that an hours model's `weeksPerYear` row follows the Role's working year.
+
 ## 3.12.0
 ### Minor Changes
 

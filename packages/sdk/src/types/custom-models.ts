@@ -1,3 +1,5 @@
+import type { ModelConfigInput } from "./common";
+
 // ============================================================================
 // Custom Model types
 // ============================================================================
@@ -49,4 +51,19 @@ export interface UpdateCustomModelBody {
   protocol?: "openai";
   apiKey?: string;
   enabled?: boolean;
+}
+
+/** Response from `client.customModels.references()`. */
+export interface CustomModelReferences {
+  agentCount: number;
+  aiTaskCount: number;
+  agentTaskCount: number;
+  /** All references; a delete is refused while this is above zero. */
+  total: number;
+}
+
+/** Body for `client.customModels.replaceAndDelete()`. */
+export interface ReplaceAndDeleteCustomModelBody {
+  /** The model every reference moves to, in an agent's `modelConfig` shape. */
+  replacementModelConfig: ModelConfigInput;
 }

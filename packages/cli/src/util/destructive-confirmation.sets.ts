@@ -28,6 +28,7 @@ export const CONFIRMS_BEFORE_ACTING: readonly string[] = [
   "conversation call",
   "credential delete",
   "custom-model delete",
+  "custom-model replace-and-delete",
   "customer delete",
   "deployment delete",
   "deployment folder delete",

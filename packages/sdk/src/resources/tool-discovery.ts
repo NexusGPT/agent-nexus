@@ -10,6 +10,7 @@ import type {
   ResolveRemoteOptionsResponse,
   SearchMarketplaceToolsParams,
   SearchMarketplaceToolsResponse,
+  SkillFavoriteResponse,
   TestAgentToolBody,
   TestAgentToolResponse
 } from "../types/tool-discovery";
@@ -166,6 +167,26 @@ export class ToolDiscoveryResource extends BaseResource {
    */
   async skills(params?: ListSkillsParams): Promise<ListSkillsResponse> {
     return this.v1.toolDiscoverySkills(params);
+  }
+
+  /**
+   * Mark a skill a favourite of the organization. Idempotent.
+   *
+   * @param skillId - Skill UUID (an AI task, workflow or external tool from `skills()`).
+   * @returns The skill's favourite state, `isFavorite: true`.
+   */
+  async favoriteSkill(skillId: string): Promise<SkillFavoriteResponse> {
+    return this.v1.toolDiscoverySkillFavorite(skillId);
+  }
+
+  /**
+   * Remove a skill from the organization's favourites. Idempotent.
+   *
+   * @param skillId - Skill UUID.
+   * @returns The skill's favourite state, `isFavorite: false`.
+   */
+  async unfavoriteSkill(skillId: string): Promise<SkillFavoriteResponse> {
+    return this.v1.toolDiscoverySkillUnfavorite(skillId);
   }
 
   /**

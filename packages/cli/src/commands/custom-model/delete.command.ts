@@ -37,9 +37,9 @@ Notes:
   IT PROMPTS, AND OFF A TERMINAL THAT PROMPT IS A REFUSAL. --yes is required in
   CI or in a pipe; without it and without a TTY the command declines rather than
   proceeding on a default.
-  NOTHING HERE TELLS YOU WHAT IS USING THE ENDPOINT. An agent or an AI task
-  selecting this model by --custom-model-id is not listed, and this command does
-  not look. Check before deleting, not after.
+  A MODEL STILL IN USE IS REFUSED WITH 409. "custom-model references <id>" counts
+  the agents, AI tasks and agent tasks on it, and "custom-model
+  replace-and-delete" moves them to another model and deletes it in one step.
   The argument is the row's own UUID from "custom-model list" — not the modelId
   and not the display name, neither of which selects a row.`
     )

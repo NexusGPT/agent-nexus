@@ -6,11 +6,13 @@ import { registerToolCreateCredentialCommand } from "./tool/create-credential.co
 import { registerToolCredentialsCommand } from "./tool/credentials.command";
 import { registerToolDeleteCredentialCommand } from "./tool/delete-credential.command";
 import { registerToolExecuteCommand } from "./tool/execute.command";
+import { registerToolFavoriteCommand } from "./tool/favorite.command";
 import { registerToolGetCommand } from "./tool/get.command";
 import { registerToolResolveOptionsCommand } from "./tool/resolve-options.command";
 import { registerToolSearchCommand } from "./tool/search.command";
 import { registerToolSkillsCommand } from "./tool/skills.command";
 import { registerToolTestCommand } from "./tool/test.command";
+import { registerToolUnfavoriteCommand } from "./tool/unfavorite.command";
 
 export function registerToolCommands(program: Command): void {
   const tool = program.command("tool").description("Discover and manage marketplace tools");
@@ -21,6 +23,8 @@ export function registerToolCommands(program: Command): void {
   registerToolConnectCommand(tool, program);
   registerToolResolveOptionsCommand(tool, program);
   registerToolSkillsCommand(tool, program);
+  registerToolFavoriteCommand(tool, program);
+  registerToolUnfavoriteCommand(tool, program);
   registerToolTestCommand(tool, program);
   registerToolExecuteCommand(tool, program);
   registerToolConnectionStatusCommand(tool, program);

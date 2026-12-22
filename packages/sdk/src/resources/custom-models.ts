@@ -1,6 +1,8 @@
 import type {
   CreateCustomModelBody,
+  CustomModelReferences,
   CustomModelSummary,
+  ReplaceAndDeleteCustomModelBody,
   UpdateCustomModelBody
 } from "../types/custom-models";
 import { V1CustomModels } from "../v1/resources.generated";
@@ -48,5 +50,23 @@ export class CustomModelsResource extends BaseResource {
    */
   async delete(customModelId: string): Promise<{ id: string }> {
     return this.v1.customModelDelete(customModelId);
+  }
+
+  /**
+   * Count the agents, AI tasks and agent tasks that still run on a custom model. A delete is
+   * refused with 409 while `total` is above zero; `replaceAndDelete` moves them first.
+   */
+  async references(customModelId: string): Promise<CustomModelReferences> {
+    return this.v1.customModelReferences(customModelId);
+  }
+
+  /**
+   * Move every reference to `body.replacementModelConfig`, then delete the custom model.
+   */
+  async replaceAndDelete(
+    customModelId: string,
+    body: ReplaceAndDeleteCustomModelBody
+  ): Promise<{ id: string }> {
+    return this.v1.customModelReplaceAndDelete(customModelId, body);
   }
 }

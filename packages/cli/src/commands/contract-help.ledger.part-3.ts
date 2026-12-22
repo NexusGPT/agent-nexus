@@ -1,5 +1,5 @@
 /**
- * Part 3 of 5 of the contract-help rollout list, `ticket` through `agent-skill` — DATA ONLY.
+ * Part 3 of 5 of the contract-help rollout list, `tool` through `agent-skill` — DATA ONLY.
  *
  * `contract-help.ledger.ts` concatenates the parts in order into
  * `GENERATED_NAMESPACE_LEDGER`; its header owns the rules. This file imports
@@ -8,12 +8,13 @@
  */
 export const CONTRACT_HELP_LEDGER_PART_3 = [
   {
-    namespace: "ticket",
-    descriptors: ["TicketCreate", "TicketList", "TicketUpdate"]
-  },
-  {
     namespace: "tool",
-    descriptors: ["ToolDiscoverySearch", "ToolDiscoverySkills"]
+    descriptors: [
+      "ToolDiscoverySearch",
+      "ToolDiscoverySkillFavorite",
+      "ToolDiscoverySkillUnfavorite",
+      "ToolDiscoverySkills"
+    ]
   },
   {
     namespace: "tracing",

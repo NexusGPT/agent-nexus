@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1248 aliases; 23 hold a part whose inferred type is not derivable from
+// 1265 aliases; 23 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -871,7 +871,7 @@ export type AgentWorkspaceDetachResponse = AgentWorkspaceListResponse;
 export type AgentListParams = {
   page?: number | undefined;
   limit?: number | undefined;
-  status?: "ACTIVE" | "DRAFT" | undefined;
+  status?: "ACTIVE" | "DRAFT" | "PAUSED" | undefined;
   search?: string | undefined;
 };
 
@@ -883,7 +883,8 @@ export type AgentListResponse = {
   role: string;
   shortBio: string;
   profilePicture: string;
-  status: "ACTIVE" | "DRAFT";
+  status: "ACTIVE" | "DRAFT" | "PAUSED";
+  isFavorite: boolean;
   model: "DEFAULT" | "GPT_4_TURBO" | "GPT_4" | "GPT_4_5" | "GPT_4_1" | "GPT_4_1_MINI" | "GPT_4_1_NANO" | "GPT_3_5_TURBO" | "GPT_3_5_TURBO_16K" | "MISTRAL_LARGE" | "OPENAI_O1" | "OPENAI_O1_MINI" | "OPENAI_O3_MINI" | "OPENAI_O3" | "OPENAI_O3_PRO" | "OPENAI_O4_MINI" | null;
   createdAt: string;
   updatedAt: string | null;
@@ -897,7 +898,8 @@ export type AgentListItem = {
   role: string;
   shortBio: string;
   profilePicture: string;
-  status: "ACTIVE" | "DRAFT";
+  status: "ACTIVE" | "DRAFT" | "PAUSED";
+  isFavorite: boolean;
   model: "DEFAULT" | "GPT_4_TURBO" | "GPT_4" | "GPT_4_5" | "GPT_4_1" | "GPT_4_1_MINI" | "GPT_4_1_NANO" | "GPT_3_5_TURBO" | "GPT_3_5_TURBO_16K" | "MISTRAL_LARGE" | "OPENAI_O1" | "OPENAI_O1_MINI" | "OPENAI_O3_MINI" | "OPENAI_O3" | "OPENAI_O3_PRO" | "OPENAI_O4_MINI" | null;
   createdAt: string;
   updatedAt: string | null;
@@ -914,7 +916,8 @@ export type AgentGetResponse = {
   role: string;
   shortBio: string;
   profilePicture: string;
-  status: "ACTIVE" | "DRAFT";
+  status: "ACTIVE" | "DRAFT" | "PAUSED";
+  isFavorite: boolean;
   model: "DEFAULT" | "GPT_4_TURBO" | "GPT_4" | "GPT_4_5" | "GPT_4_1" | "GPT_4_1_MINI" | "GPT_4_1_NANO" | "GPT_3_5_TURBO" | "GPT_3_5_TURBO_16K" | "MISTRAL_LARGE" | "OPENAI_O1" | "OPENAI_O1_MINI" | "OPENAI_O3_MINI" | "OPENAI_O3" | "OPENAI_O3_PRO" | "OPENAI_O4_MINI" | null;
   createdAt: string;
   updatedAt: string | null;
@@ -1021,6 +1024,30 @@ export type AgentDuplicatePathVars = AgentCollectionListPathVars;
 
 /** `AgentDuplicate` — response `data`. */
 export type AgentDuplicateResponse = AgentGetResponse;
+
+/** `AgentPause` — path parameters. */
+export type AgentPausePathVars = AgentCollectionListPathVars;
+
+/** `AgentPause` — response `data`. */
+export type AgentPauseResponse = AgentGetResponse;
+
+/** `AgentResume` — path parameters. */
+export type AgentResumePathVars = AgentCollectionListPathVars;
+
+/** `AgentResume` — response `data`. */
+export type AgentResumeResponse = AgentGetResponse;
+
+/** `AgentFavorite` — path parameters. */
+export type AgentFavoritePathVars = AgentCollectionListPathVars;
+
+/** `AgentFavorite` — response `data`. */
+export type AgentFavoriteResponse = AgentGetResponse;
+
+/** `AgentUnfavorite` — path parameters. */
+export type AgentUnfavoritePathVars = AgentCollectionListPathVars;
+
+/** `AgentUnfavorite` — response `data`. */
+export type AgentUnfavoriteResponse = AgentGetResponse;
 
 /** `AgentUploadProfilePicture` — path parameters. */
 export type AgentUploadProfilePicturePathVars = AgentCollectionListPathVars;
@@ -2997,13 +3024,46 @@ export type CustomModelUpdateBody = {
 /** `CustomModelUpdate` — response `data`. */
 export type CustomModelUpdateResponse = CustomModelCreateResponse;
 
+/** `CustomModelReferences` — path parameters. */
+export type CustomModelReferencesPathVars = CustomModelGetPathVars;
+
+/** `CustomModelReferences` — response `data`. */
+export type CustomModelReferencesResponse = {
+  agentCount: number;
+  aiTaskCount: number;
+  agentTaskCount: number;
+  total: number;
+};
+
+/** `CustomModelReplaceAndDelete` — path parameters. */
+export type CustomModelReplaceAndDeletePathVars = CustomModelGetPathVars;
+
+/** `CustomModelReplaceAndDelete` — request body. */
+export type CustomModelReplaceAndDeleteBody = {
+  replacementModelConfig: {
+    modelName: string;
+    modelProvider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
+    reasoningLevel?: "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | "fast" | "detailed" | "extended" | "dynamic" | "none" | undefined;
+    thinkingDisplay?: "summarized" | "omitted" | undefined;
+    temperature?: number | undefined;
+    customModelId?: string | undefined;
+    thinkingLevel?: undefined;
+    reasoningEffort?: undefined;
+    geminiThinkingLevel?: undefined;
+    kimiReasoningEffort?: undefined;
+  };
+};
+
+/** `CustomModelReplaceAndDelete` — response `data`. */
+export type CustomModelReplaceAndDeleteResponse = {
+  id: string;
+};
+
 /** `CustomModelDelete` — path parameters. */
 export type CustomModelDeletePathVars = CustomModelGetPathVars;
 
 /** `CustomModelDelete` — response `data`. */
-export type CustomModelDeleteResponse = {
-  id: string;
-};
+export type CustomModelDeleteResponse = CustomModelReplaceAndDeleteResponse;
 
 /** `CustomerList` — query parameters.
  *
@@ -3388,7 +3448,7 @@ export type DeploymentUpdateResponse = DeploymentCreateResponse;
 export type DeploymentDeletePathVars = AnalyticsReportListSlackChannelsPathVars;
 
 /** `DeploymentDelete` — response `data`. */
-export type DeploymentDeleteResponse = CustomModelDeleteResponse;
+export type DeploymentDeleteResponse = CustomModelReplaceAndDeleteResponse;
 
 /** `DeploymentVoiceSessionCreate` — path parameters. */
 export type DeploymentVoiceSessionCreatePathVars = AnalyticsReportListSlackChannelsPathVars;
@@ -9599,11 +9659,29 @@ export type ToolDiscoverySkillsResponse = {
     name: string | null;
     description: string | null;
     type: string;
+    isFavorite: boolean;
     createdAt: string;
     updatedAt: string;
   }[];
   total: number;
 };
+
+/** `ToolDiscoverySkillFavorite` — path parameters. */
+export type ToolDiscoverySkillFavoritePathVars = {
+  skillId: string;
+};
+
+/** `ToolDiscoverySkillFavorite` — response `data`. */
+export type ToolDiscoverySkillFavoriteResponse = {
+  skillId: string;
+  isFavorite: boolean;
+};
+
+/** `ToolDiscoverySkillUnfavorite` — path parameters. */
+export type ToolDiscoverySkillUnfavoritePathVars = ToolDiscoverySkillFavoritePathVars;
+
+/** `ToolDiscoverySkillUnfavorite` — response `data`. */
+export type ToolDiscoverySkillUnfavoriteResponse = ToolDiscoverySkillFavoriteResponse;
 
 /** `ToolDiscoveryTest` — path parameters. */
 export type ToolDiscoveryTestPathVars = {
@@ -9788,7 +9866,7 @@ export type TracingGetTraceResponse = {
 export type TracingDeleteTracePathVars = TracingGetTracePathVars;
 
 /** `TracingDeleteTrace` — response `data`. */
-export type TracingDeleteTraceResponse = CustomModelDeleteResponse;
+export type TracingDeleteTraceResponse = CustomModelReplaceAndDeleteResponse;
 
 /** `TracingListGenerations` — query parameters.
  *

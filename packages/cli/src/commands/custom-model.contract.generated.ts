@@ -25,6 +25,42 @@ export const CUSTOM_MODEL_CREATE__BODY_PROTOCOL = {
   ]
 } as const satisfies ContractEnum;
 
+export const CUSTOM_MODEL_REPLACE_AND_DELETE__BODY_REPLACEMENT_MODEL_CONFIG_MODEL_PROVIDER = {
+  path: "CustomModelReplaceAndDelete.Body.replacementModelConfig.modelProvider",
+  contractValues: [
+    "OPEN_AI",
+    "ANTHROPIC",
+    "GOOGLE_AI",
+    "KIMI",
+    "JEV"
+  ]
+} as const satisfies ContractEnum;
+
+export const CUSTOM_MODEL_REPLACE_AND_DELETE__BODY_REPLACEMENT_MODEL_CONFIG_REASONING_LEVEL = {
+  path: "CustomModelReplaceAndDelete.Body.replacementModelConfig.reasoningLevel",
+  contractValues: [
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max",
+    "fast",
+    "detailed",
+    "extended",
+    "dynamic",
+    "none"
+  ]
+} as const satisfies ContractEnum;
+
+export const CUSTOM_MODEL_REPLACE_AND_DELETE__BODY_REPLACEMENT_MODEL_CONFIG_THINKING_DISPLAY = {
+  path: "CustomModelReplaceAndDelete.Body.replacementModelConfig.thinkingDisplay",
+  contractValues: [
+    "summarized",
+    "omitted"
+  ]
+} as const satisfies ContractEnum;
+
 export const CUSTOM_MODEL_UPDATE__BODY_PROTOCOL = {
   path: "CustomModelUpdate.Body.protocol",
   contractValues: [
@@ -70,6 +106,31 @@ export const CUSTOM_MODEL_LIST_CONTRACT = {
   route: "/public/v1/custom-models",
   fields: [
 
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const CUSTOM_MODEL_REFERENCES_CONTRACT = {
+  name: "CustomModelReferences",
+  method: "GET",
+  route: "/public/v1/custom-models/:customModelId/references",
+  fields: [
+    { path: "PathVars.customModelId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const CUSTOM_MODEL_REPLACE_AND_DELETE_CONTRACT = {
+  name: "CustomModelReplaceAndDelete",
+  method: "POST",
+  route: "/public/v1/custom-models/:customModelId/replace-and-delete",
+  fields: [
+    { path: "PathVars.customModelId", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "Body.replacementModelConfig", slot: "Body", type: "object", required: true, depth: 0 },
+    { path: "Body.replacementModelConfig.modelName", slot: "Body", type: "string", required: true, depth: 1 },
+    { path: "Body.replacementModelConfig.modelProvider", slot: "Body", type: "string", required: true, depth: 1, enumValues: ["OPEN_AI", "ANTHROPIC", "GOOGLE_AI", "KIMI", "JEV"] },
+    { path: "Body.replacementModelConfig.reasoningLevel", slot: "Body", type: "string", required: false, depth: 1, enumValues: ["minimal", "low", "medium", "high", "xhigh", "max", "fast", "detailed", "extended", "dynamic", "none"] },
+    { path: "Body.replacementModelConfig.thinkingDisplay", slot: "Body", type: "string", required: false, depth: 1, enumValues: ["summarized", "omitted"] },
+    { path: "Body.replacementModelConfig.temperature", slot: "Body", type: "number", required: false, depth: 1 },
+    { path: "Body.replacementModelConfig.customModelId", slot: "Body", type: "string", required: false, depth: 1 }
   ]
 } as const satisfies ProjectedDescriptor;
 

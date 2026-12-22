@@ -20,6 +20,10 @@ export const NEXUS_ERROR_CODES = {
   AGENT_NOT_FOUND: { status: 404, meaning: "No such agent in this organization." },
   /** 404 — No such agent in this organization. */
   AGENT_NOT_IN_ORG: { status: 404, meaning: "No such agent in this organization." },
+  /** 409 — Only a paused agent can be resumed. The message names the agent's status. */
+  AGENT_NOT_PAUSED: { status: 409, meaning: "Only a paused agent can be resumed. The message names the agent's status." },
+  /** 409 — Only a published agent can be paused. The message names the agent's status. */
+  AGENT_NOT_PUBLISHED: { status: 409, meaning: "Only a published agent can be paused. The message names the agent's status." },
   /** 403 — The route returns an organization-wide credential, which an agent's own skill key may not read. Use a key you hold yourself. */
   AGENT_SKILL_KEY_DENIED: { status: 403, meaning: "The route returns an organization-wide credential, which an agent's own skill key may not read. Use a key you hold yourself." },
   /** 409 — The phone number was already released. */
@@ -452,6 +456,8 @@ export const NEXUS_ERROR_CODES = {
   SHARED_WORKSPACE_READ_ONLY: { status: 403, meaning: "A shared workspace is read-only for every organization." },
   /** 400 — An import from SharePoint names no site. */
   SITE_ID_REQUIRED: { status: 400, meaning: "An import from SharePoint names no site." },
+  /** 404 — No such skill within the caller's reach in this organization. */
+  SKILL_NOT_FOUND: { status: 404, meaning: "No such skill within the caller's reach in this organization." },
   /** 404 — The skill to attach does not exist in this organization. */
   SKILL_REFERENCE_NOT_FOUND: { status: 404, meaning: "The skill to attach does not exist in this organization." },
   /** 400 — An SMS deployment's number is its `phoneNumberId`. Omit `deploymentSettings.phoneNumber`. */

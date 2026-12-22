@@ -113,7 +113,7 @@ export interface DeleteResponse {
 // ============================================================================
 
 /** Agent lifecycle status. `"ACTIVE"` agents are deployed; `"DRAFT"` agents are in development. */
-export type AgentStatus = "ACTIVE" | "DRAFT";
+export type AgentStatus = "ACTIVE" | "DRAFT" | "PAUSED";
 
 /**
  * Model provider, as a response or a filter names it — every provider a stored row may carry,

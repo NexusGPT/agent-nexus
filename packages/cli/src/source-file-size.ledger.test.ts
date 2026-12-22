@@ -195,13 +195,14 @@ const LEDGER: Readonly<Record<string, number>> = {
   // RAISED +9: the nine `nexus v1 webhook-endpoints` route leaves. RAISED +5: its five
   // delivery, replay and test route leaves. RAISED +1: the
   // `nexus v1 analytics-reports list-slack-channels` route leaf.
-  "cli-surface.generated.ts": 1233,
+  "cli-surface.generated.ts": 1249,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
   // BUDGET, not a violation count. RAISED +30 for the two `agent workspace` routes it
   // now binds. RAISED +4: `inboundCallPrompt` and `outboundCallPrompt` on create and update.
-  "commands/agent.contract.generated.ts": 267,
+  // RAISED +36: `agent pause`, `resume`, `favorite` and `unfavorite`, now bound.
+  "commands/agent.contract.generated.ts": 304,
   // GENERATED, RAISED +238: the five `analytics report` routes it now binds, each
   // carrying the structured query's own enums. Same reason as the agent contract.
   "commands/analytics.contract.generated.ts": 417,
@@ -250,12 +251,13 @@ const LEDGER: Readonly<Record<string, number>> = {
   // threadable (a write, or a leaf with no provable method), each naming its reason.
   // RAISED +6: the six folder `upload-icon` / `remove-icon` leaves, each a bound
   // write (`bound-but-mutates`). RAISED +1: `analytics report slack-channels`,
-  // `declared-unsweepable`.
-  "id-graph.uncovered.generated.ts": 377,
+  // `declared-unsweepable`. RAISED +7: seven newly bound writes (`agent pause`/`resume`/
+  // `favorite`/`unfavorite`, `tool favorite`/`unfavorite`, `custom-model replace-and-delete`).
+  "id-graph.uncovered.generated.ts": 384,
   // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf. RAISED +6:
   // the six hand-written folder `upload-icon` / `remove-icon` leaves. RAISED +1:
   // `conversation live-calls`. RAISED +1: `conversation hang-up`.
-  "json-shape.generated.ts": 512,
+  "json-shape.generated.ts": 520,
   "probe-barrier.ts": 666
 };
 

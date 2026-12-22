@@ -30,7 +30,9 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
       "CustomModelCreate",
       "CustomModelGet",
       "CustomModelUpdate",
-      "CustomModelDelete"
+      "CustomModelDelete",
+      "CustomModelReferences",
+      "CustomModelReplaceAndDelete"
     ]
   },
   {
@@ -91,7 +93,11 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
     namespace: "agent",
     descriptors: [
       "AgentCreate",
+      "AgentFavorite",
       "AgentList",
+      "AgentPause",
+      "AgentResume",
+      "AgentUnfavorite",
       "AgentUpdate",
       "AgentWorkspaceAttach",
       "AgentWorkspaceList"

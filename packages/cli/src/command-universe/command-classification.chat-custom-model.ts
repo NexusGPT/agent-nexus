@@ -125,5 +125,7 @@ export const CHAT_TO_CUSTOM_MODEL: Readonly<Record<string, CommandDisposition>> 
   "custom-model delete": "registration-only",
   "custom-model get": "registration-only",
   "custom-model list": "safe",
+  "custom-model references": "registration-only",
+  "custom-model replace-and-delete": "registration-only",
   "custom-model update": "registration-only"
 };

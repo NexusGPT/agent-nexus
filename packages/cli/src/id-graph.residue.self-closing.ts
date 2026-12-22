@@ -49,6 +49,12 @@ export const SELF_CLOSING_RESIDUE: readonly ResidueEntry[] = [
     because: "`custom-model list` is `safe` and already swept, but carries no `bindCommand`."
   },
   {
+    leaf: "custom-model references",
+    param: "customModelId",
+    reason: "producer-unbound",
+    because: "Same `custom-model list` binding gap as `custom-model get`."
+  },
+  {
     leaf: "tracks task get",
     param: "taskId",
     reason: "producer-unbound",

@@ -91,7 +91,8 @@ export const AGENT_LIST__PARAMS_STATUS = {
   path: "AgentList.Params.status",
   contractValues: [
     "ACTIVE",
-    "DRAFT"
+    "DRAFT",
+    "PAUSED"
   ]
 } as const satisfies ContractEnum;
 
@@ -201,6 +202,15 @@ export const AGENT_CREATE_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const AGENT_FAVORITE_CONTRACT = {
+  name: "AgentFavorite",
+  method: "POST",
+  route: "/public/v1/agents/:agentId/favorite",
+  fields: [
+    { path: "PathVars.agentId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const AGENT_LIST_CONTRACT = {
   name: "AgentList",
   method: "GET",
@@ -208,8 +218,35 @@ export const AGENT_LIST_CONTRACT = {
   fields: [
     { path: "Params.page", slot: "Params", type: "integer", required: false, depth: 0 },
     { path: "Params.limit", slot: "Params", type: "integer", required: false, depth: 0 },
-    { path: "Params.status", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["ACTIVE", "DRAFT"] },
+    { path: "Params.status", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["ACTIVE", "DRAFT", "PAUSED"] },
     { path: "Params.search", slot: "Params", type: "string", required: false, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const AGENT_PAUSE_CONTRACT = {
+  name: "AgentPause",
+  method: "POST",
+  route: "/public/v1/agents/:agentId/pause",
+  fields: [
+    { path: "PathVars.agentId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const AGENT_RESUME_CONTRACT = {
+  name: "AgentResume",
+  method: "POST",
+  route: "/public/v1/agents/:agentId/resume",
+  fields: [
+    { path: "PathVars.agentId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const AGENT_UNFAVORITE_CONTRACT = {
+  name: "AgentUnfavorite",
+  method: "DELETE",
+  route: "/public/v1/agents/:agentId/favorite",
+  fields: [
+    { path: "PathVars.agentId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;
 

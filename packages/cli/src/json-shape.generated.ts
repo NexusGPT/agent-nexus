@@ -7,10 +7,10 @@ import type { JsonShapeId } from "./json-shape-help";
  * reaches. `commands/json-shape.scan.ts` holds the derivation and what it refuses to answer;
  * `json-shape-help.ts` holds the sentence each shape renders into `--help`.
  *
- * 488 of 1153 leaves are answered here. The
+ * 496 of 1169 leaves are answered here. The
  * rest carry NO shape line, which is the honest output rather than a gap:
  *
- *    547  no-registration
+ *    555  no-registration
  *      0  ambiguous
  *     93  writes-its-own-json
  *      6  no-printer
@@ -52,9 +52,13 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "admin vibe-tenant-cluster request-server-roll": "record",
   "agent create": "success",
   "agent duplicate": "success",
+  "agent favorite": "success",
   "agent generate-profile-picture": "success",
   "agent get": "record",
   "agent list": "list",
+  "agent pause": "success",
+  "agent resume": "success",
+  "agent unfavorite": "success",
   "agent update": "success",
   "agent upload-profile-picture": "success",
   "agent workspace attach": "envelope",
@@ -164,6 +168,8 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "custom-model delete": "success",
   "custom-model get": "record",
   "custom-model list": "list",
+  "custom-model references": "record",
+  "custom-model replace-and-delete": "success",
   "custom-model update": "success",
   "customer create": "success",
   "customer delete": "success",
@@ -408,11 +414,13 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "tool credentials": "array",
   "tool delete-credential": "success",
   "tool execute": "record",
+  "tool favorite": "success",
   "tool get": "record",
   "tool resolve-options": "record",
   "tool search": "envelope",
   "tool skills": "envelope",
   "tool test": "record",
+  "tool unfavorite": "success",
   "tracing cost-breakdown": "envelope",
   "tracing delete": "success",
   "tracing generation": "record",

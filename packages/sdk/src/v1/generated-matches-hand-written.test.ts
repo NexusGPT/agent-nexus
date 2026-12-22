@@ -333,6 +333,25 @@ export type CustomModelsParity = [
   Expect<Equals<CustomModelsResource["get"], V1CustomModels["customModelGet"]>>,
   Expect<Equals<CustomModelsResource["create"], V1CustomModels["customModelCreate"]>>,
   Expect<Equals<CustomModelsResource["delete"], V1CustomModels["customModelDelete"]>>,
+  Expect<Equals<CustomModelsResource["references"], V1CustomModels["customModelReferences"]>>,
+  // DIVERGENCE — `replaceAndDelete(id, body)`: the generated body also names the four retired
+  // level keys as `?: undefined` (the write refuses them); the hand-written `ModelConfigInput`
+  // omits them. Every body the hand type admits, the generated one admits too.
+  Expect<
+    Equals<
+      Equals<
+        CustomModelsResource["replaceAndDelete"],
+        V1CustomModels["customModelReplaceAndDelete"]
+      >,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<
+      CustomModelsResource["replaceAndDelete"],
+      V1CustomModels["customModelReplaceAndDelete"]
+    >
+  >,
   // DIVERGENCE — `update(id, body)`: the hand-written method REQUIRES `body`, the
   // generated one makes it optional because every field of the contract's update
   // body is optional. Same reason, and same caller-safe direction, as
@@ -772,7 +791,11 @@ export type AgentsParity = [
   Expect<Equals<Equals<AgentsResource["update"], V1Agents["agentUpdate"]>, false>>,
   Expect<CallerSafe<AgentsResource["update"], V1Agents["agentUpdate"]>>,
   Expect<Equals<AgentsResource["delete"], V1Agents["agentDelete"]>>,
-  Expect<Equals<AgentsResource["duplicate"], V1Agents["agentDuplicate"]>>
+  Expect<Equals<AgentsResource["duplicate"], V1Agents["agentDuplicate"]>>,
+  Expect<Equals<AgentsResource["pause"], V1Agents["agentPause"]>>,
+  Expect<Equals<AgentsResource["resume"], V1Agents["agentResume"]>>,
+  Expect<Equals<AgentsResource["favorite"], V1Agents["agentFavorite"]>>,
+  Expect<Equals<AgentsResource["unfavorite"], V1Agents["agentUnfavorite"]>>
 ];
 
 export type McpServersParity = [
@@ -1477,6 +1500,15 @@ export type ToolDiscoveryParity = [
     Equals<ToolDiscoveryResource["resolveOptions"], V1ToolDiscovery["toolDiscoveryResolveOptions"]>
   >,
   Expect<Equals<ToolDiscoveryResource["skills"], V1ToolDiscovery["toolDiscoverySkills"]>>,
+  Expect<
+    Equals<ToolDiscoveryResource["favoriteSkill"], V1ToolDiscovery["toolDiscoverySkillFavorite"]>
+  >,
+  Expect<
+    Equals<
+      ToolDiscoveryResource["unfavoriteSkill"],
+      V1ToolDiscovery["toolDiscoverySkillUnfavorite"]
+    >
+  >,
   Expect<Equals<ToolDiscoveryResource["test"], V1ToolDiscovery["toolDiscoveryTest"]>>,
   Expect<
     Equals<Equals<ToolDiscoveryResource["execute"], V1ToolDiscovery["toolDiscoveryExecute"]>, false>

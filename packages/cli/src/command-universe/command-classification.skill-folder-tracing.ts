@@ -93,11 +93,13 @@ export const SKILL_FOLDER_TO_TRACING: Readonly<Record<string, CommandDisposition
   "tool credentials": "registration-only",
   "tool delete-credential": "registration-only",
   "tool execute": "registration-only",
+  "tool favorite": "registration-only",
   "tool get": "registration-only",
   "tool resolve-options": "registration-only",
   "tool search": "safe",
   "tool skills": "safe",
   "tool test": "registration-only",
+  "tool unfavorite": "registration-only",
 
   // ── tracing ────────────────────────────────────────────────────────────────
   "tracing cost-breakdown": "safe",

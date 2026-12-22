@@ -269,7 +269,14 @@ const gate = shrinkOnlyLedger({
   // no v1 descriptor to bind, and binding it to the v1 twin would claim a route it never
   // sends. Its one positional is a MONEY AMOUNT, not an id, so no producer could ever fill
   // it; and the call is a PUT that would cap a tenant's whole Vibe month and stop its apps.
-  ceiling: 349,
+  //
+  // 349 -> 356: seven bound writes, each `bound-but-mutates`. `custom-model replace-and-delete`
+  // (POST) moves a tenant's agents and tasks and then deletes the model; `agent pause` and
+  // `agent resume` (POST) stop and restart every deployment an agent serves; `agent favorite`,
+  // `agent unfavorite`, `tool favorite` and `tool unfavorite` (PUT/DELETE) rewrite the
+  // organization's shared favourites. All are bound; threading a real id through any of them
+  // would change tenant data.
+  ceiling: 356,
   remedy:
     "Add a `bindCommand(...)` call to the leaf so its HTTP method is provable, or declare it " +
     "in `id-graph.leaf-residue.ts` with the refusal verbatim. Regenerating the ledger " +

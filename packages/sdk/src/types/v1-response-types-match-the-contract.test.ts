@@ -405,6 +405,20 @@ export type V1ResponseAssertions = [
   >,
   // ToolDiscoverySkills  GET /public/v1/tools/skills  ->  client.tools.skills()
   Expect<Equals<ResponseOf<"ToolDiscoverySkills">, MethodResult<NexusClient["tools"]["skills"]>>>,
+  // ToolDiscoverySkillFavorite  POST /public/v1/tools/skills/:skillId/favorite  ->  client.tools.favoriteSkill()
+  Expect<
+    Equals<
+      ResponseOf<"ToolDiscoverySkillFavorite">,
+      MethodResult<NexusClient["tools"]["favoriteSkill"]>
+    >
+  >,
+  // ToolDiscoverySkillUnfavorite  DELETE /public/v1/tools/skills/:skillId/favorite  ->  client.tools.unfavoriteSkill()
+  Expect<
+    Equals<
+      ResponseOf<"ToolDiscoverySkillUnfavorite">,
+      MethodResult<NexusClient["tools"]["unfavoriteSkill"]>
+    >
+  >,
   // ToolDiscoveryTest  POST /public/v1/agents/:agentId/tools/:toolConfigId/test  ->  client.tools.test()
   Expect<Equals<ResponseOf<"ToolDiscoveryTest">, MethodResult<NexusClient["tools"]["test"]>>>,
   // SkillsListWorkflows  GET /public/v1/skills/workflows  ->  client.skills.listWorkflows()
@@ -2172,6 +2186,14 @@ export type V1ResponseAssertions = [
   Expect<Equals<ResponseOf<"AgentUpdate">, MethodResult<NexusClient["agents"]["update"]>>>,
   // AgentDuplicate  POST /public/v1/agents/:agentId/duplicate  ->  client.agents.duplicate()
   Expect<Equals<ResponseOf<"AgentDuplicate">, MethodResult<NexusClient["agents"]["duplicate"]>>>,
+  // AgentPause  POST /public/v1/agents/:agentId/pause  ->  client.agents.pause()
+  Expect<Equals<ResponseOf<"AgentPause">, MethodResult<NexusClient["agents"]["pause"]>>>,
+  // AgentResume  POST /public/v1/agents/:agentId/resume  ->  client.agents.resume()
+  Expect<Equals<ResponseOf<"AgentResume">, MethodResult<NexusClient["agents"]["resume"]>>>,
+  // AgentFavorite  POST /public/v1/agents/:agentId/favorite  ->  client.agents.favorite()
+  Expect<Equals<ResponseOf<"AgentFavorite">, MethodResult<NexusClient["agents"]["favorite"]>>>,
+  // AgentUnfavorite  DELETE /public/v1/agents/:agentId/favorite  ->  client.agents.unfavorite()
+  Expect<Equals<ResponseOf<"AgentUnfavorite">, MethodResult<NexusClient["agents"]["unfavorite"]>>>,
   // WorkflowList  GET /public/v1/workflows  ->  client.workflows.list()  [paged]
   Expect<
     Equals<ResponseOf<"WorkflowList">, PageItems<MethodResult<NexusClient["workflows"]["list"]>>>
@@ -2316,6 +2338,20 @@ export type V1ResponseAssertions = [
   // CustomModelDelete  DELETE /public/v1/custom-models/:customModelId  ->  client.customModels.delete()
   Expect<
     Equals<ResponseOf<"CustomModelDelete">, MethodResult<NexusClient["customModels"]["delete"]>>
+  >,
+  // CustomModelReferences  GET /public/v1/custom-models/:customModelId/references  ->  client.customModels.references()
+  Expect<
+    Equals<
+      ResponseOf<"CustomModelReferences">,
+      MethodResult<NexusClient["customModels"]["references"]>
+    >
+  >,
+  // CustomModelReplaceAndDelete  POST /public/v1/custom-models/:customModelId/replace-and-delete  ->  client.customModels.replaceAndDelete()
+  Expect<
+    Equals<
+      ResponseOf<"CustomModelReplaceAndDelete">,
+      MethodResult<NexusClient["customModels"]["replaceAndDelete"]>
+    >
   >,
   // CustomerDelete  DELETE /public/v1/customers/:id  ->  client.customers.delete()
   Expect<Equals<ResponseOf<"CustomerDelete">, MethodResult<NexusClient["customers"]["delete"]>>>,
@@ -2891,6 +2927,8 @@ const GATED_ROUTES = [
   "ToolDiscoveryCredentials",
   "ToolDiscoveryResolveOptions",
   "ToolDiscoverySkills",
+  "ToolDiscoverySkillFavorite",
+  "ToolDiscoverySkillUnfavorite",
   "ToolDiscoveryTest",
   "SkillsListWorkflows",
   "SkillsGetWorkflow",
@@ -3217,6 +3255,10 @@ const GATED_ROUTES = [
   "AgentCreate",
   "AgentUpdate",
   "AgentDuplicate",
+  "AgentPause",
+  "AgentResume",
+  "AgentFavorite",
+  "AgentUnfavorite",
   "EvaluationResults",
   "WorkflowList",
   "WorkflowCreate",
@@ -3243,6 +3285,8 @@ const GATED_ROUTES = [
   "ClaudeCodeSkillExists",
   "ConversationSendWhatsappTemplate",
   "CustomModelDelete",
+  "CustomModelReferences",
+  "CustomModelReplaceAndDelete",
   "CustomerDelete",
   "CustomerGet",
   "CustomerGetByExternalId",
@@ -4010,7 +4054,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 512;
+const GATED_ROUTE_COUNT = 520;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

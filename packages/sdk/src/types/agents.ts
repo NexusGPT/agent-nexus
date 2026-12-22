@@ -27,6 +27,8 @@ export interface AgentSummary {
   profilePicture: string;
   /** Agent lifecycle status. */
   status: AgentStatus;
+  /** Whether the CALLER has marked this agent a favourite — per user, never shared across the org. */
+  isFavorite: boolean;
   /** Model identifier. Must be a valid `AgentModel` enum value (e.g. "GPT_4_1", "DEFAULT"). Use `client.models.list()` to get all available models. */
   model: AgentModel | null;
   /** ISO 8601 creation timestamp. */

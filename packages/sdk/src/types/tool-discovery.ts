@@ -260,10 +260,20 @@ export interface SkillItem {
   description: string | null;
   /** Skill type: "TASK", "WORKFLOW", or "COLLECTION". */
   type: string;
+  /** Whether the organization marked this skill a favourite (`client.tools.favoriteSkill()`). */
+  isFavorite: boolean;
   /** ISO 8601 creation timestamp. */
   createdAt: string;
   /** ISO 8601 last-updated timestamp. */
   updatedAt: string;
+}
+
+/** Response from `client.tools.favoriteSkill()` and `client.tools.unfavoriteSkill()`. */
+export interface SkillFavoriteResponse {
+  /** The skill's ID. */
+  skillId: string;
+  /** Its favourite state after the call. */
+  isFavorite: boolean;
 }
 
 /** Query parameters for `client.tools.skills()`. */

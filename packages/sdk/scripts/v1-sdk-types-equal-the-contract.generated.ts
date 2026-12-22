@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1225 aliases asserted — 1147 EQUAL to the inference, 78 ASSIGNABLE to it
+// 1242 aliases asserted — 1164 EQUAL to the inference, 78 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 23 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -183,6 +183,14 @@ export type AssertsAgentDeletePathVars = Expect<Equals<Shape<V1.AgentDeletePathV
 export type AssertsAgentDeleteResponse = Expect<Equals<Out<V1.AgentDeleteResponse>, Out<C["AgentDelete"]["Response"]["_output"]>>>;
 export type AssertsAgentDuplicatePathVars = Expect<Equals<Shape<V1.AgentDuplicatePathVars>, Shape<C["AgentDuplicate"]["PathVars"]["_input"]>>>;
 export type AssertsAgentDuplicateResponse = Expect<Equals<Out<V1.AgentDuplicateResponse>, Out<C["AgentDuplicate"]["Response"]["_output"]>>>;
+export type AssertsAgentPausePathVars = Expect<Equals<Shape<V1.AgentPausePathVars>, Shape<C["AgentPause"]["PathVars"]["_input"]>>>;
+export type AssertsAgentPauseResponse = Expect<Equals<Out<V1.AgentPauseResponse>, Out<C["AgentPause"]["Response"]["_output"]>>>;
+export type AssertsAgentResumePathVars = Expect<Equals<Shape<V1.AgentResumePathVars>, Shape<C["AgentResume"]["PathVars"]["_input"]>>>;
+export type AssertsAgentResumeResponse = Expect<Equals<Out<V1.AgentResumeResponse>, Out<C["AgentResume"]["Response"]["_output"]>>>;
+export type AssertsAgentFavoritePathVars = Expect<Equals<Shape<V1.AgentFavoritePathVars>, Shape<C["AgentFavorite"]["PathVars"]["_input"]>>>;
+export type AssertsAgentFavoriteResponse = Expect<Equals<Out<V1.AgentFavoriteResponse>, Out<C["AgentFavorite"]["Response"]["_output"]>>>;
+export type AssertsAgentUnfavoritePathVars = Expect<Equals<Shape<V1.AgentUnfavoritePathVars>, Shape<C["AgentUnfavorite"]["PathVars"]["_input"]>>>;
+export type AssertsAgentUnfavoriteResponse = Expect<Equals<Out<V1.AgentUnfavoriteResponse>, Out<C["AgentUnfavorite"]["Response"]["_output"]>>>;
 export type AssertsAgentUploadProfilePicturePathVars = Expect<Equals<Shape<V1.AgentUploadProfilePicturePathVars>, Shape<C["AgentUploadProfilePicture"]["PathVars"]["_input"]>>>;
 export type AssertsAgentUploadProfilePictureResponse = Expect<Equals<Out<V1.AgentUploadProfilePictureResponse>, Out<C["AgentUploadProfilePicture"]["Response"]["_output"]>>>;
 export type AssertsAgentGenerateProfilePicturePathVars = Expect<Equals<Shape<V1.AgentGenerateProfilePicturePathVars>, Shape<C["AgentGenerateProfilePicture"]["PathVars"]["_input"]>>>;
@@ -371,6 +379,11 @@ export type AssertsCustomModelGetResponse = Expect<Equals<Out<V1.CustomModelGetR
 export type AssertsCustomModelUpdatePathVars = Expect<Equals<Shape<V1.CustomModelUpdatePathVars>, Shape<C["CustomModelUpdate"]["PathVars"]["_input"]>>>;
 export type AssertsCustomModelUpdateBody = Expect<Equals<Shape<V1.CustomModelUpdateBody>, Shape<C["CustomModelUpdate"]["Body"]["_input"]>>>;
 export type AssertsCustomModelUpdateResponse = Expect<Equals<Out<V1.CustomModelUpdateResponse>, Out<C["CustomModelUpdate"]["Response"]["_output"]>>>;
+export type AssertsCustomModelReferencesPathVars = Expect<Equals<Shape<V1.CustomModelReferencesPathVars>, Shape<C["CustomModelReferences"]["PathVars"]["_input"]>>>;
+export type AssertsCustomModelReferencesResponse = Expect<Equals<Out<V1.CustomModelReferencesResponse>, Out<C["CustomModelReferences"]["Response"]["_output"]>>>;
+export type AssertsCustomModelReplaceAndDeletePathVars = Expect<Equals<Shape<V1.CustomModelReplaceAndDeletePathVars>, Shape<C["CustomModelReplaceAndDelete"]["PathVars"]["_input"]>>>;
+export type AssertsCustomModelReplaceAndDeleteBody = Expect<Equals<Shape<V1.CustomModelReplaceAndDeleteBody>, Shape<C["CustomModelReplaceAndDelete"]["Body"]["_input"]>>>;
+export type AssertsCustomModelReplaceAndDeleteResponse = Expect<Equals<Out<V1.CustomModelReplaceAndDeleteResponse>, Out<C["CustomModelReplaceAndDelete"]["Response"]["_output"]>>>;
 export type AssertsCustomModelDeletePathVars = Expect<Equals<Shape<V1.CustomModelDeletePathVars>, Shape<C["CustomModelDelete"]["PathVars"]["_input"]>>>;
 export type AssertsCustomModelDeleteResponse = Expect<Equals<Out<V1.CustomModelDeleteResponse>, Out<C["CustomModelDelete"]["Response"]["_output"]>>>;
 export type AssertsCustomerListParams = Expect<Assignable<Shape<V1.CustomerListParams>, Shape<C["CustomerList"]["Params"]["_input"]>>>;
@@ -974,6 +987,10 @@ export type AssertsToolDiscoveryResolveOptionsBody = Expect<Equals<Shape<V1.Tool
 export type AssertsToolDiscoveryResolveOptionsResponse = Expect<Equals<Out<V1.ToolDiscoveryResolveOptionsResponse>, Out<C["ToolDiscoveryResolveOptions"]["Response"]["_output"]>>>;
 export type AssertsToolDiscoverySkillsParams = Expect<Assignable<Shape<V1.ToolDiscoverySkillsParams>, Shape<C["ToolDiscoverySkills"]["Params"]["_input"]>>>;
 export type AssertsToolDiscoverySkillsResponse = Expect<Equals<Out<V1.ToolDiscoverySkillsResponse>, Out<C["ToolDiscoverySkills"]["Response"]["_output"]>>>;
+export type AssertsToolDiscoverySkillFavoritePathVars = Expect<Equals<Shape<V1.ToolDiscoverySkillFavoritePathVars>, Shape<C["ToolDiscoverySkillFavorite"]["PathVars"]["_input"]>>>;
+export type AssertsToolDiscoverySkillFavoriteResponse = Expect<Equals<Out<V1.ToolDiscoverySkillFavoriteResponse>, Out<C["ToolDiscoverySkillFavorite"]["Response"]["_output"]>>>;
+export type AssertsToolDiscoverySkillUnfavoritePathVars = Expect<Equals<Shape<V1.ToolDiscoverySkillUnfavoritePathVars>, Shape<C["ToolDiscoverySkillUnfavorite"]["PathVars"]["_input"]>>>;
+export type AssertsToolDiscoverySkillUnfavoriteResponse = Expect<Equals<Out<V1.ToolDiscoverySkillUnfavoriteResponse>, Out<C["ToolDiscoverySkillUnfavorite"]["Response"]["_output"]>>>;
 export type AssertsToolDiscoveryTestPathVars = Expect<Equals<Shape<V1.ToolDiscoveryTestPathVars>, Shape<C["ToolDiscoveryTest"]["PathVars"]["_input"]>>>;
 export type AssertsToolDiscoveryTestBody = Expect<Equals<Shape<V1.ToolDiscoveryTestBody>, Shape<C["ToolDiscoveryTest"]["Body"]["_input"]>>>;
 export type AssertsToolDiscoveryTestResponse = Expect<Equals<Out<V1.ToolDiscoveryTestResponse>, Out<C["ToolDiscoveryTest"]["Response"]["_output"]>>>;

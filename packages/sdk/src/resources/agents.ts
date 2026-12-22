@@ -103,6 +103,48 @@ export class AgentsResource extends BaseResource {
   }
 
   /**
+   * Stop a published agent answering on every deployment. Its configuration is kept.
+   *
+   * @param agentId - Agent UUID to pause.
+   * @returns The agent, now `PAUSED`.
+   * @throws NexusApiError `AGENT_NOT_PUBLISHED` (409) when the agent is not published.
+   */
+  async pause(agentId: string): Promise<AgentDetail> {
+    return this.v1.agentPause(agentId);
+  }
+
+  /**
+   * Put a paused agent back to answering on its deployments.
+   *
+   * @param agentId - Agent UUID to resume.
+   * @returns The agent, `PUBLISHED` again.
+   * @throws NexusApiError `AGENT_NOT_PAUSED` (409) when the agent is not paused.
+   */
+  async resume(agentId: string): Promise<AgentDetail> {
+    return this.v1.agentResume(agentId);
+  }
+
+  /**
+   * Mark an agent a favourite of the organization. Idempotent.
+   *
+   * @param agentId - Agent UUID.
+   * @returns The agent, `isFavorite: true`.
+   */
+  async favorite(agentId: string): Promise<AgentDetail> {
+    return this.v1.agentFavorite(agentId);
+  }
+
+  /**
+   * Remove an agent from the organization's favourites. Idempotent.
+   *
+   * @param agentId - Agent UUID.
+   * @returns The agent, `isFavorite: false`.
+   */
+  async unfavorite(agentId: string): Promise<AgentDetail> {
+    return this.v1.agentUnfavorite(agentId);
+  }
+
+  /**
    * Upload a profile picture for an agent.
    *
    * @param agentId - Agent UUID.

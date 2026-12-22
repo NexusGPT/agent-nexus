@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 544 routes across 66 contract files,
+// One method per Public API v1 route, 552 routes across 66 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -353,6 +353,34 @@ export class V1Agents extends V1Resource {
    */
   async agentDuplicate(agentId: string): Promise<T.AgentDuplicateResponse> {
     return this.http.request<T.AgentDuplicateResponse>("POST", `/agents/${encodeURIComponent(agentId)}/duplicate`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/agents/:agentId/pause` — contract route `AgentPause`.
+   */
+  async agentPause(agentId: string): Promise<T.AgentPauseResponse> {
+    return this.http.request<T.AgentPauseResponse>("POST", `/agents/${encodeURIComponent(agentId)}/pause`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/agents/:agentId/resume` — contract route `AgentResume`.
+   */
+  async agentResume(agentId: string): Promise<T.AgentResumeResponse> {
+    return this.http.request<T.AgentResumeResponse>("POST", `/agents/${encodeURIComponent(agentId)}/resume`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/agents/:agentId/favorite` — contract route `AgentFavorite`.
+   */
+  async agentFavorite(agentId: string): Promise<T.AgentFavoriteResponse> {
+    return this.http.request<T.AgentFavoriteResponse>("POST", `/agents/${encodeURIComponent(agentId)}/favorite`, this.with());
+  }
+
+  /**
+   * `DELETE /public/v1/agents/:agentId/favorite` — contract route `AgentUnfavorite`.
+   */
+  async agentUnfavorite(agentId: string): Promise<T.AgentUnfavoriteResponse> {
+    return this.http.request<T.AgentUnfavoriteResponse>("DELETE", `/agents/${encodeURIComponent(agentId)}/favorite`, this.with());
   }
 
   /**
@@ -1029,6 +1057,20 @@ export class V1CustomModels extends V1Resource {
    */
   async customModelUpdate(customModelId: string, body?: T.CustomModelUpdateBody): Promise<T.CustomModelUpdateResponse> {
     return this.http.request<T.CustomModelUpdateResponse>("PATCH", `/custom-models/${encodeURIComponent(customModelId)}`, this.with({ body }));
+  }
+
+  /**
+   * `GET /public/v1/custom-models/:customModelId/references` — contract route `CustomModelReferences`.
+   */
+  async customModelReferences(customModelId: string): Promise<T.CustomModelReferencesResponse> {
+    return this.http.request<T.CustomModelReferencesResponse>("GET", `/custom-models/${encodeURIComponent(customModelId)}/references`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/custom-models/:customModelId/replace-and-delete` — contract route `CustomModelReplaceAndDelete`.
+   */
+  async customModelReplaceAndDelete(customModelId: string, body: T.CustomModelReplaceAndDeleteBody): Promise<T.CustomModelReplaceAndDeleteResponse> {
+    return this.http.request<T.CustomModelReplaceAndDeleteResponse>("POST", `/custom-models/${encodeURIComponent(customModelId)}/replace-and-delete`, this.with({ body }));
   }
 
   /**
@@ -3013,6 +3055,20 @@ export class V1ToolDiscovery extends V1Resource {
   }
 
   /**
+   * `POST /public/v1/tools/skills/:skillId/favorite` — contract route `ToolDiscoverySkillFavorite`.
+   */
+  async toolDiscoverySkillFavorite(skillId: string): Promise<T.ToolDiscoverySkillFavoriteResponse> {
+    return this.http.request<T.ToolDiscoverySkillFavoriteResponse>("POST", `/tools/skills/${encodeURIComponent(skillId)}/favorite`, this.with());
+  }
+
+  /**
+   * `DELETE /public/v1/tools/skills/:skillId/favorite` — contract route `ToolDiscoverySkillUnfavorite`.
+   */
+  async toolDiscoverySkillUnfavorite(skillId: string): Promise<T.ToolDiscoverySkillUnfavoriteResponse> {
+    return this.http.request<T.ToolDiscoverySkillUnfavoriteResponse>("DELETE", `/tools/skills/${encodeURIComponent(skillId)}/favorite`, this.with());
+  }
+
+  /**
    * `POST /public/v1/agents/:agentId/tools/:toolConfigId/test` — contract route `ToolDiscoveryTest`.
    */
   async toolDiscoveryTest(agentId: string, toolConfigId: string, body: T.ToolDiscoveryTestBody): Promise<T.ToolDiscoveryTestResponse> {
@@ -4111,7 +4167,7 @@ export class V1Api {
   readonly agentVersions: V1AgentVersions;
   /** 3 route(s) from `contract/agent-workspaces.ts`. */
   readonly agentWorkspaces: V1AgentWorkspaces;
-  /** 8 route(s) from `contract/agents.ts`. */
+  /** 12 route(s) from `contract/agents.ts`. */
   readonly agents: V1Agents;
   /** 8 route(s) from `contract/analytics-reports.ts`. */
   readonly analyticsReports: V1AnalyticsReports;
@@ -4139,7 +4195,7 @@ export class V1Api {
   readonly credentials: V1Credentials;
   /** 3 route(s) from `contract/cue-transcripts.ts`. */
   readonly cueTranscripts: V1CueTranscripts;
-  /** 5 route(s) from `contract/custom-models.ts`. */
+  /** 7 route(s) from `contract/custom-models.ts`. */
   readonly customModels: V1CustomModels;
   /** 7 route(s) from `contract/customers.ts`. */
   readonly customers: V1Customers;
@@ -4195,7 +4251,7 @@ export class V1Api {
   readonly tickets: V1Tickets;
   /** 5 route(s) from `contract/tool-connection.ts`. */
   readonly toolConnection: V1ToolConnection;
-  /** 7 route(s) from `contract/tool-discovery.ts`. */
+  /** 9 route(s) from `contract/tool-discovery.ts`. */
   readonly toolDiscovery: V1ToolDiscovery;
   /** 12 route(s) from `contract/tracing.ts`. */
   readonly tracing: V1Tracing;

@@ -53,6 +53,24 @@ export const TOOL_DISCOVERY_SEARCH_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const TOOL_DISCOVERY_SKILL_FAVORITE_CONTRACT = {
+  name: "ToolDiscoverySkillFavorite",
+  method: "POST",
+  route: "/public/v1/tools/skills/:skillId/favorite",
+  fields: [
+    { path: "PathVars.skillId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const TOOL_DISCOVERY_SKILL_UNFAVORITE_CONTRACT = {
+  name: "ToolDiscoverySkillUnfavorite",
+  method: "DELETE",
+  route: "/public/v1/tools/skills/:skillId/favorite",
+  fields: [
+    { path: "PathVars.skillId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const TOOL_DISCOVERY_SKILLS_CONTRACT = {
   name: "ToolDiscoverySkills",
   method: "GET",

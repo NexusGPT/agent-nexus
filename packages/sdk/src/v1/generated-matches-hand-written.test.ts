@@ -424,6 +424,7 @@ export type AccessCardsParity = [
   Expect<
     Equals<AccessCardsResource["listByCredential"], V1AccessCards["accessCardListByCredential"]>
   >,
+  Expect<Equals<AccessCardsResource["list"], V1AccessCards["accessCardList"]>>,
   Expect<Equals<AccessCardsResource["get"], V1AccessCards["accessCardGet"]>>,
   Expect<Equals<AccessCardsResource["delete"], V1AccessCards["accessCardDelete"]>>,
   // DIVERGENCE — `create(credentialId, body)`: the types differ and every

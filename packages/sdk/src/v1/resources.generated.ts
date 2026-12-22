@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 556 routes across 66 contract files,
+// One method per Public API v1 route, 557 routes across 66 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -25,6 +25,13 @@ export class V1AccessCards extends V1Resource {
    */
   async accessCardCreate(credentialId: string, body: T.AccessCardCreateBody): Promise<T.AccessCardCreateResponse> {
     return this.http.request<T.AccessCardCreateResponse>("POST", `/credentials/${encodeURIComponent(credentialId)}/cards`, this.with({ body }));
+  }
+
+  /**
+   * `GET /public/v1/access-cards` — contract route `AccessCardList`.
+   */
+  async accessCardList(params?: T.AccessCardListParams): Promise<T.AccessCardListResponse> {
+    return this.http.request<T.AccessCardListResponse>("GET", "/access-cards", this.with({ query: toQuery(params) }));
   }
 
   /**
@@ -4181,7 +4188,7 @@ export class V1Workspaces extends V1Resource {
  * regeneration, with its request and response types, and no hand-written step.
  */
 export class V1Api {
-  /** 6 route(s) from `contract/access-cards.ts`. */
+  /** 7 route(s) from `contract/access-cards.ts`. */
   readonly accessCards: V1AccessCards;
   /** 3 route(s) from `contract/agent-collections.ts`. */
   readonly agentCollections: V1AgentCollections;

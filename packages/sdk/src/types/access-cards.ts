@@ -22,6 +22,28 @@ export interface AccessCard {
   updatedAt: string;
 }
 
+/** The service of the credential an access card belongs to, as the organization-wide list names it. */
+export interface AccessCardCredentialSummary {
+  service: string;
+  serviceName: string;
+  serviceImageUrl: string | null;
+  source: string;
+  /** The third-party account (email, username, …) that tells two cards of one service apart. */
+  accountIdentifier: string | null;
+}
+
+/** An access card as the organization-wide list returns it: the card plus its credential's service. */
+export interface AccessCardWithCredential extends AccessCard {
+  /** The ToolCredentials id a workflow node stores as its `toolCredentialId`. */
+  toolCredentialsId: string | null;
+  credential: AccessCardCredentialSummary;
+}
+
+export interface ListAccessCardsParams {
+  /** Narrow to the cards usable by this external tool; its master cards are then listed too. */
+  toolId?: string;
+}
+
 export interface ActionPolicy {
   parameters?: Record<string, ParameterPolicy>;
 }

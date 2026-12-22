@@ -710,6 +710,10 @@ export type V1ResponseAssertions = [
       MethodResult<NexusClient["apiKeyConnections"]["create"]>
     >
   >,
+  // AccessCardList  GET /public/v1/access-cards  ->  client.credentials.cards.list()
+  Expect<
+    Equals<ResponseOf<"AccessCardList">, MethodResult<NexusClient["credentials"]["cards"]["list"]>>
+  >,
   // AccessCardListByCredential  GET /public/v1/credentials/:credentialId/cards  ->  client.credentials.cards.listByCredential()
   Expect<
     Equals<
@@ -3014,6 +3018,7 @@ const GATED_ROUTES = [
   "CredentialUpdate",
   "CredentialDelete",
   "ApiKeyConnectionCreate",
+  "AccessCardList",
   "AccessCardListByCredential",
   "AccessCardCreate",
   "AccessCardGet",
@@ -4086,7 +4091,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 524;
+const GATED_ROUTE_COUNT = 525;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

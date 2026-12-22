@@ -197,8 +197,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   // `nexus v1 analytics-reports list-slack-channels` route leaf. RAISED +4: `auth
   // notifications`, `auth notifications-update` and their two `nexus v1 me` route leaves.
   // RAISED +2: `task set-model` and its `nexus v1 skills` route leaf. RAISED +2: `tracks
-  // dependency list` and its `nexus v1 tracks` route leaf.
-  "cli-surface.generated.ts": 1257,
+  // dependency list` and its `nexus v1 tracks` route leaf. RAISED +2: `access-card list-all`
+  // and its `nexus v1 access-cards` route leaf.
+  "cli-surface.generated.ts": 1259,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -263,8 +264,8 @@ const LEDGER: Readonly<Record<string, number>> = {
   // the six hand-written folder `upload-icon` / `remove-icon` leaves. RAISED +1:
   // `conversation live-calls`. RAISED +1: `conversation hang-up`. RAISED +2: `auth
   // notifications` and `auth notifications-update`. RAISED +1: `task set-model`. RAISED +1:
-  // `tracks dependency list`.
-  "json-shape.generated.ts": 524,
+  // `tracks dependency list`. RAISED +1: `access-card list-all`.
+  "json-shape.generated.ts": 525,
   "probe-barrier.ts": 666
 };
 

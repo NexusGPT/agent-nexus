@@ -10,7 +10,7 @@
 // o object, a array, 0 null. An EMPTY string is the projection declining to
 // make a claim, and matches every value.
 //
-// 556 routes: 529 with a checkable shape, 13 publishing no
+// 557 routes: 530 with a checkable shape, 13 publishing no
 // response schema, 14 whose payload has no key set to check.
 
 import type { RouteShapeManifest } from "./response-contract";
@@ -77,6 +77,7 @@ export const V1_RESPONSE_CONTRACT: RouteShapeManifest = {
   "DELETE /workflows/:workflowId/nodes/:nodeId": {name:"WorkflowNodeDelete",method:"DELETE",path:"/workflows/:workflowId/nodes/:nodeId",payload:{kind:"object",fields:{"deletedEdgeIds":"a","deletedNodeIds":"a","severedNodeIds":"a"},required:["deletedEdgeIds","deletedNodeIds","severedNodeIds"]}},
   "DELETE /workflows/:workflowId/nodes/:nodeId/branches/:branchId": {name:"WorkflowNodeDeleteBranch",method:"DELETE",path:"/workflows/:workflowId/nodes/:nodeId/branches/:branchId",payload:{kind:"undeclared",why:"noResponse"}},
   "DELETE /workspaces/:slug": {name:"WorkspaceDelete",method:"DELETE",path:"/workspaces/:slug",payload:{kind:"object",fields:{"deleted":"b"},required:["deleted"]}},
+  "GET /access-cards": {name:"AccessCardList",method:"GET",path:"/access-cards",payload:{kind:"object",fields:{"accessCards":"a"},required:["accessCards"]}},
   "GET /access-cards/:accessCardId": {name:"AccessCardGet",method:"GET",path:"/access-cards/:accessCardId",payload:{kind:"object",fields:{"color":"s","createdAt":"","createdBy":"0o","credentialId":"s","description":"0s","id":"s","isMaster":"b","name":"s","policies":"o","updatedAt":"","variables":"a"},required:["color","createdAt","createdBy","credentialId","description","id","isMaster","name","policies","updatedAt","variables"]}},
   "GET /access-cards/available-actions": {name:"AccessCardAvailableActions",method:"GET",path:"/access-cards/available-actions",payload:{kind:"object",fields:{"actions":"a"},required:["actions"]}},
   "GET /agents": {name:"AgentList",method:"GET",path:"/agents",payload:{kind:"array",items:{kind:"object",fields:{"createdAt":"","firstName":"s","id":"s","isFavorite":"b","lastName":"s","model":"0s","profilePicture":"s","role":"s","shortBio":"s","status":"s","updatedAt":""},required:["createdAt","firstName","id","isFavorite","lastName","model","profilePicture","role","shortBio","status","updatedAt"]}}},

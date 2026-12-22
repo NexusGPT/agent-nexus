@@ -8,8 +8,8 @@ import { printList } from "../../output";
  * `nexus access-card list`
  *
  * NOT bound to a contract: no v1 contract descriptor is declared for this read,
- * so there is nothing for `bindCommand` to render. `create` and `update` are the
- * only two bound verbs in this namespace.
+ * so there is nothing for `bindCommand` to render. `list-all`, `create` and
+ * `update` are the bound verbs in this namespace.
  */
 export function registerAccessCardListCommand(accessCard: Command, program: Command): void {
   accessCard
@@ -24,8 +24,8 @@ Examples:
   $ nexus access-card list --credential-id 22222222-2222-4222-8222-222222222222 --json
 
 Notes:
-  --credential-id IS REQUIRED. Cards are scoped to one credential; there is no
-  org-wide listing on this command.
+  --credential-id IS REQUIRED. Cards are scoped to one credential; the
+  org-wide listing is "nexus access-card list-all".
   IT TAKES THE UNIFIED ID, FROM "nexus credential list". The ID column of
   "nexus tool credentials <tool-id>" is a DIFFERENT id space — tool-scoped, and
   only "tool delete-credential" accepts it. Both are UUIDs, so the wrong one is

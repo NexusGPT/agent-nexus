@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 72 leaves, `access-card available-actions` … `api`. */
+/** 73 leaves, `access-card available-actions` … `api`. */
 export const ACCESS_CARD_TO_API: Readonly<Record<string, CommandDisposition>> = {
   // ── access-card ────────────────────────────────────────────────────────────
   "access-card available-actions": "registration-only",
@@ -30,6 +30,7 @@ export const ACCESS_CARD_TO_API: Readonly<Record<string, CommandDisposition>> = 
   "access-card delete": "registration-only",
   "access-card get": "registration-only",
   "access-card list": "registration-only",
+  "access-card list-all": "safe",
   "access-card update": "registration-only",
 
   // ── admin ──────────────────────────────────────────────────────────────────

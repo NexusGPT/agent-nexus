@@ -5,6 +5,7 @@ import { registerAccessCardCreateCommand } from "./access-card/create.command";
 import { registerAccessCardDeleteCommand } from "./access-card/delete.command";
 import { registerAccessCardGetCommand } from "./access-card/get.command";
 import { registerAccessCardListCommand } from "./access-card/list.command";
+import { registerAccessCardListAllCommand } from "./access-card/list-all.command";
 import { registerAccessCardUpdateCommand } from "./access-card/update.command";
 
 export function registerAccessCardCommands(program: Command): void {
@@ -29,11 +30,12 @@ narrowing of something that already works.`
   // REGISTRATION ORDER IS THE ORDER `--help` LISTS THEM, so it is part of the
   // published surface rather than a detail of this file.
   //
-  // ONLY create AND update ARE CONTRACT-BOUND. The four reads and the delete
-  // have no v1 contract descriptor, so those files call no `bindCommand` and
-  // each says so in its own header — the claim lives here because it is a
+  // list-all, create AND update ARE CONTRACT-BOUND. The other four reads and the
+  // delete have no v1 contract descriptor, so those files call no `bindCommand`
+  // and each says so in its own header — the claim lives here because it is a
   // statement about the SET, not about one verb.
   registerAccessCardListCommand(accessCard, program);
+  registerAccessCardListAllCommand(accessCard, program);
   registerAccessCardGetCommand(accessCard, program);
   registerAccessCardCreateCommand(accessCard, program);
   registerAccessCardUpdateCommand(accessCard, program);

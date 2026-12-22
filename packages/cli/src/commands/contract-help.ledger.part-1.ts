@@ -88,7 +88,7 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
   },
   {
     namespace: "access-card",
-    descriptors: ["AccessCardCreate", "AccessCardUpdate"]
+    descriptors: ["AccessCardList", "AccessCardCreate", "AccessCardUpdate"]
   },
   {
     namespace: "agent",

@@ -108,6 +108,7 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "AccessCardCreate",
   "AccessCardDelete",
   "AccessCardGet",
+  "AccessCardList",
   "AccessCardListByCredential",
   "AccessCardUpdate",
   "AgentCollectionAttach",

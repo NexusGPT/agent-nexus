@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1271 aliases; 23 hold a part whose inferred type is not derivable from
+// 1273 aliases; 23 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -247,6 +247,66 @@ export type AccessCardCreateResponse = {
   } | null;
   createdAt: string;
   updatedAt: string;
+};
+
+/** `AccessCardList` — query parameters.
+ *
+ * Narrower than the contract's inference at `$.toolId` (z.preprocess() — zod infers its input as unknown): the type it parses to.
+ */
+export type AccessCardListParams = {
+  toolId?: string | undefined;
+};
+
+/** `AccessCardList` — response `data`. */
+export type AccessCardListResponse = {
+  accessCards: {
+    id: string;
+    credentialId: string;
+    name: string;
+    description: string | null;
+    isMaster: boolean;
+    policies: { [key: string]: {
+      parameters?: { [key: string]: {
+        enabled: boolean;
+        value?: string | undefined;
+        constraint?: {
+          pattern?: string | undefined;
+          enum?: string[] | undefined;
+          maxLength?: number | undefined;
+          format?: "email" | "uri" | "uuid" | "date-time" | "e164" | undefined;
+        } | undefined;
+      } } | undefined;
+    } };
+    variables: {
+      name: string;
+      title: string;
+      type: "string" | "number" | "boolean" | "object" | "array";
+      description?: string | undefined;
+      required?: boolean | undefined;
+      constraint?: {
+        pattern?: string | undefined;
+        enum?: string[] | undefined;
+        maxLength?: number | undefined;
+        format?: "email" | "uri" | "uuid" | "date-time" | "e164" | undefined;
+      } | undefined;
+    }[];
+    color: string;
+    createdBy: {
+      id: string;
+      firstName: string | null;
+      lastName: string | null;
+    } | null;
+    createdAt: string;
+    updatedAt: string;
+    toolCredentialsId: string | null;
+    credential: {
+      service: string;
+      serviceName: string;
+      serviceImageUrl: string | null;
+      source: string;
+      accountIdentifier: string | null;
+    };
+  }[];
 };
 
 /** `AccessCardGet` — path parameters. */

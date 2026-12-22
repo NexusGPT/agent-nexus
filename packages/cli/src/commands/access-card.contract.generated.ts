@@ -86,6 +86,16 @@ export const ACCESS_CARD_CREATE_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const ACCESS_CARD_LIST_CONTRACT = {
+  name: "AccessCardList",
+  method: "GET",
+  route: "/public/v1/access-cards",
+  responseListKey: "accessCards",
+  fields: [
+    { path: "Params.toolId", slot: "Params", type: "string", required: false, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const ACCESS_CARD_UPDATE_CONTRACT = {
   name: "AccessCardUpdate",
   method: "PATCH",

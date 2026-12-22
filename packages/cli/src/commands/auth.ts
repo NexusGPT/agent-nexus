@@ -3,6 +3,8 @@ import { Command } from "commander";
 import { registerAuthListCommand } from "./auth/list.command";
 import { registerAuthLoginCommand } from "./auth/login.command";
 import { registerAuthLogoutCommand } from "./auth/logout.command";
+import { registerAuthNotificationsCommand } from "./auth/notifications.command";
+import { registerAuthNotificationsUpdateCommand } from "./auth/notifications-update.command";
 import { registerAuthOrgsCommand } from "./auth/orgs.command";
 import { registerAuthPinCommand } from "./auth/pin.command";
 import { registerAuthStatusCommand } from "./auth/status.command";
@@ -43,4 +45,8 @@ export function registerAuthCommands(program: Command): void {
 
   // ── whoami ────────────────────────────────────────────────────────────
   registerAuthWhoamiCommand(auth, program);
+
+  // ── notifications ─────────────────────────────────────────────────────
+  registerAuthNotificationsCommand(auth, program);
+  registerAuthNotificationsUpdateCommand(auth, program);
 }

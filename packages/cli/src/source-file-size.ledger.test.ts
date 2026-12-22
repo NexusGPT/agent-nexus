@@ -194,8 +194,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   // `nexus v1 calls hang-up` route leaf and the hand-written `conversation hang-up`.
   // RAISED +9: the nine `nexus v1 webhook-endpoints` route leaves. RAISED +5: its five
   // delivery, replay and test route leaves. RAISED +1: the
-  // `nexus v1 analytics-reports list-slack-channels` route leaf.
-  "cli-surface.generated.ts": 1249,
+  // `nexus v1 analytics-reports list-slack-channels` route leaf. RAISED +4: `auth
+  // notifications`, `auth notifications-update` and their two `nexus v1 me` route leaves.
+  "cli-surface.generated.ts": 1253,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -256,8 +257,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   "id-graph.uncovered.generated.ts": 384,
   // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf. RAISED +6:
   // the six hand-written folder `upload-icon` / `remove-icon` leaves. RAISED +1:
-  // `conversation live-calls`. RAISED +1: `conversation hang-up`.
-  "json-shape.generated.ts": 520,
+  // `conversation live-calls`. RAISED +1: `conversation hang-up`. RAISED +2: `auth
+  // notifications` and `auth notifications-update`.
+  "json-shape.generated.ts": 522,
   "probe-barrier.ts": 666
 };
 

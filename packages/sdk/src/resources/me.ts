@@ -1,5 +1,10 @@
 import type { HttpClient } from "../http-client";
-import type { MeResponse, UserOrganization } from "../types/me";
+import type {
+  MeResponse,
+  NotificationPreferences,
+  UpdateNotificationPreferencesBody,
+  UserOrganization
+} from "../types/me";
 import { V1Me } from "../v1/resources.generated";
 import { BaseResource } from "./base-resource";
 
@@ -37,5 +42,28 @@ export class MeResource extends BaseResource {
    */
   async organizations(): Promise<UserOrganization[]> {
     return this.v1.meListOrganizations();
+  }
+
+  /**
+   * The calling user's notification preferences in the selected organization. Needs a key
+   * that carries a user (`ACTOR_REQUIRED` otherwise) and the `notification_preferences:read`
+   * scope.
+   *
+   * @returns Every toggle, the email target, and `id: null` when nothing was saved yet.
+   */
+  async notificationPreferences(): Promise<NotificationPreferences> {
+    return this.v1.meNotificationPreferencesGet();
+  }
+
+  /**
+   * Replace the calling user's notification preferences in the selected organization.
+   * Needs the `notification_preferences:write` scope.
+   *
+   * @returns The preferences after the update.
+   */
+  async updateNotificationPreferences(
+    body: UpdateNotificationPreferencesBody
+  ): Promise<NotificationPreferences> {
+    return this.v1.meNotificationPreferencesUpdate(body);
   }
 }

@@ -74,8 +74,8 @@ runtime dependency.
 ### Command names and required arguments
 
 The CLI registers **57 top-level commands**, of which **57 are visible** and 0 are
-hidden — there are none at all (see INTERNAL). Under them sit **1336 command nodes**
-and **1169 invocable leaves**. Derive these yourself with `deriveCommandNodes()` and
+hidden — there are none at all (see INTERNAL). Under them sit **1340 command nodes**
+and **1173 invocable leaves**. Derive these yourself with `deriveCommandNodes()` and
 `deriveCommandLeaves()` in `src/command-universe.ts`; they walk the real commander
 tree rather than a list somebody maintains.
 
@@ -227,7 +227,7 @@ than going through a printer — the `writes-its-own-json` count in the generate
 `src/json-shape.generated.ts`, which is the only derived reading of that number.
 A module-level flag cannot see a write it was not asked to make, so that half is
 covered by gates rather than by construction: the `json-one-document.test.ts`
-gate, which drives **1162 of the 1169 leaves** and parses each one's stdout, and
+gate, which drives **1166 of the 1173 leaves** and parses each one's stdout, and
 `json-contract-is-total.test.ts`, which drives every node's `--help`, the root's
 `--version`, an unknown command on every namespace, `--print-contract` on every
 command that declares it, and the one command that is invocable AND a namespace
@@ -265,7 +265,7 @@ this table, not the per-command help, is the authority on which leaves are
 exempt.
 
 **You may rely on:** `nexus --json <cmd> | jq .` never choking on a banner — on
-the 1162 leaves the gate drives. And on every terminal path — `--help`,
+the 1166 leaves the gate drives. And on every terminal path — `--help`,
 `--version`, `--print-contract`, an unknown command, a refusal — one parseable
 document on stdout whether the command succeeded or not.
 
@@ -433,16 +433,16 @@ flat. Six envelope shapes exist, named in `src/json-shape-help.ts`:
 
 `record` · `list` · `array` · `success` · `dryRun` · `envelope`
 
-**496 of the 1169 leaves** carry a derived shape line on their `--help`, generated
+**498 of the 1173 leaves** carry a derived shape line on their `--help`, generated
 into `src/json-shape.generated.ts` from the printer each action actually reaches.
 `json-shape.codegen.test.ts` recomputes the file and fails on any difference, so a
 command whose printer changes turns the build red rather than shipping a `--help`
 line describing the old shape.
 
-The remaining 673 carry **no** shape line, and that is the honest output rather
-than a gap: 93 write their own document, 19 branch to two shapes, 555 have no
+The remaining 675 carry **no** shape line, and that is the honest output rather
+than a gap: 93 write their own document, 19 branch to two shapes, 557 have no
 registration the scan can read, 6 reach no printer, and 0 is ambiguous. Of the
-555, 552 are the `nexus v1` leaves, registered from generated data rather than a
+557, 554 are the `nexus v1` leaves, registered from generated data rather than a
 `.command()` literal; every one of them emits `{ data, meta? }`. A default
 would be a claim nobody measured.
 
@@ -574,7 +574,7 @@ Every leaf is classified in `COMMAND_CLASSIFICATION` as `safe`,
 `safe-with-fixture`, `registration-only` or `never-execute`.
 `classifyCommandUniverse()` diffs the declaration against the derived tree; an
 unclassified leaf fails the build, so a command cannot be added silently. Today:
-1169 leaves, **0 unclassified, 0 stale**, 62 classified `safe`.
+1173 leaves, **0 unclassified, 0 stale**, 62 classified `safe`.
 
 `safe-with-fixture` is executed exactly like `safe`, and additionally its
 response must not be empty. The sweep runs both, so the count above is the
@@ -802,7 +802,7 @@ A source search answers where a variable is USED, which is a different question
 from where it is DOCUMENTED, and neither location predicts the other:
 `NEXUS_BASE_URL` is read inside the bundled SDK's HTTP client and is named on
 `nexus docs --help`. `captureHelp()` over `deriveCommandNodes()` in
-`src/command-universe.ts` renders all 1336 nodes, and the root program is a 1337th
+`src/command-universe.ts` renders all 1340 nodes, and the root program is a 1341st
 screen that walk does not include.
 
 **`NEXUS_NO_PROMPTS` is read by the CLI and named on no help screen.** Treat it as

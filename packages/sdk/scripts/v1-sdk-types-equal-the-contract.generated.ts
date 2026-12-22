@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1242 aliases asserted — 1164 EQUAL to the inference, 78 ASSIGNABLE to it
+// 1245 aliases asserted — 1167 EQUAL to the inference, 78 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 23 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -619,6 +619,9 @@ export type AssertsMcpRpcBody = Expect<Equals<Shape<V1.McpRpcBody>, Shape<C["Mcp
 export type AssertsMcpRpcResponse = Expect<Equals<Out<V1.McpRpcResponse>, Out<C["McpRpc"]["Response"]["_output"]>>>;
 export type AssertsMeGetResponse = Expect<Equals<Out<V1.MeGetResponse>, Out<C["MeGet"]["Response"]["_output"]>>>;
 export type AssertsMeListOrganizationsResponse = Expect<Equals<Out<V1.MeListOrganizationsResponse>, Out<C["MeListOrganizations"]["Response"]["_output"]>>>;
+export type AssertsMeNotificationPreferencesGetResponse = Expect<Equals<Out<V1.MeNotificationPreferencesGetResponse>, Out<C["MeNotificationPreferencesGet"]["Response"]["_output"]>>>;
+export type AssertsMeNotificationPreferencesUpdateBody = Expect<Equals<Shape<V1.MeNotificationPreferencesUpdateBody>, Shape<C["MeNotificationPreferencesUpdate"]["Body"]["_input"]>>>;
+export type AssertsMeNotificationPreferencesUpdateResponse = Expect<Equals<Out<V1.MeNotificationPreferencesUpdateResponse>, Out<C["MeNotificationPreferencesUpdate"]["Response"]["_output"]>>>;
 export type AssertsModelListResponse = Expect<Equals<Out<V1.ModelListResponse>, Out<C["ModelList"]["Response"]["_output"]>>>;
 export type AssertsCatalogModelListParams = Expect<Equals<Shape<V1.CatalogModelListParams>, Shape<C["CatalogModelList"]["Params"]["_input"]>>>;
 export type AssertsCatalogModelListResponse = Expect<Equals<Out<V1.CatalogModelListResponse>, Out<C["CatalogModelList"]["Response"]["_output"]>>>;

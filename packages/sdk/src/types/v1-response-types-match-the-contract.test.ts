@@ -2461,6 +2461,20 @@ export type V1ResponseAssertions = [
   >,
   // MeGet  GET /public/v1/me  ->  client.me.get()
   Expect<Equals<ResponseOf<"MeGet">, MethodResult<NexusClient["me"]["get"]>>>,
+  // MeNotificationPreferencesGet  GET /public/v1/me/notification-preferences  ->  client.me.notificationPreferences()
+  Expect<
+    Equals<
+      ResponseOf<"MeNotificationPreferencesGet">,
+      MethodResult<NexusClient["me"]["notificationPreferences"]>
+    >
+  >,
+  // MeNotificationPreferencesUpdate  PUT /public/v1/me/notification-preferences  ->  client.me.updateNotificationPreferences()
+  Expect<
+    Equals<
+      ResponseOf<"MeNotificationPreferencesUpdate">,
+      MethodResult<NexusClient["me"]["updateNotificationPreferences"]>
+    >
+  >,
   // PhoneNumberRelease  DELETE /public/v1/phone-numbers/:phoneNumberId  ->  client.phoneNumbers.release()
   Expect<
     Equals<ResponseOf<"PhoneNumberRelease">, MethodResult<NexusClient["phoneNumbers"]["release"]>>
@@ -3307,6 +3321,8 @@ const GATED_ROUTES = [
   "EmulatorSendMessage",
   "EvaluationDelete",
   "MeGet",
+  "MeNotificationPreferencesGet",
+  "MeNotificationPreferencesUpdate",
   "PhoneNumberRelease",
   "PromptAssistantDeleteThread",
   "SkillsDeleteCollection",
@@ -4054,7 +4070,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 520;
+const GATED_ROUTE_COUNT = 522;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

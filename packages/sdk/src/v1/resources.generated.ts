@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 552 routes across 66 contract files,
+// One method per Public API v1 route, 554 routes across 66 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -1881,6 +1881,20 @@ export class V1Me extends V1Resource {
    */
   async meListOrganizations(): Promise<T.MeListOrganizationsResponse> {
     return this.http.request<T.MeListOrganizationsResponse>("GET", "/me/organizations", this.with());
+  }
+
+  /**
+   * `GET /public/v1/me/notification-preferences` — contract route `MeNotificationPreferencesGet`.
+   */
+  async meNotificationPreferencesGet(): Promise<T.MeNotificationPreferencesGetResponse> {
+    return this.http.request<T.MeNotificationPreferencesGetResponse>("GET", "/me/notification-preferences", this.with());
+  }
+
+  /**
+   * `PUT /public/v1/me/notification-preferences` — contract route `MeNotificationPreferencesUpdate`.
+   */
+  async meNotificationPreferencesUpdate(body: T.MeNotificationPreferencesUpdateBody): Promise<T.MeNotificationPreferencesUpdateResponse> {
+    return this.http.request<T.MeNotificationPreferencesUpdateResponse>("PUT", "/me/notification-preferences", this.with({ body }));
   }
 }
 
@@ -4225,7 +4239,7 @@ export class V1Api {
   readonly mcpServers: V1McpServers;
   /** 1 route(s) from `contract/mcp.ts`. */
   readonly mcp: V1Mcp;
-  /** 2 route(s) from `contract/me.ts`. */
+  /** 4 route(s) from `contract/me.ts`. */
   readonly me: V1Me;
   /** 3 route(s) from `contract/models.ts`. */
   readonly models: V1Models;

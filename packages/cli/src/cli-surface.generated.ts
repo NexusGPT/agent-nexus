@@ -12,13 +12,13 @@ import type { SurfaceLeaf } from "./cli-surface.model";
  *
  * ── THE TREE TODAY ──────────────────────────────────────────────────────────
  *
- * 1336 command nodes; 1169 invocable leaves; 57 top-level commands — 57 visible, 0 hidden.
+ * 1340 command nodes; 1173 invocable leaves; 57 top-level commands — 57 visible, 0 hidden.
  * Leaves with no root-program binding: none.
  *
- *   tier         1098 STABLE, 71 UNSTABLE
- *   disposition  28 never-execute, 1074 registration-only, 62 safe, 5 safe-with-fixture
+ *   tier         1102 STABLE, 71 UNSTABLE
+ *   disposition  28 never-execute, 1078 registration-only, 62 safe, 5 safe-with-fixture
  *   --yes        130 destructive — 130 confirmable
- *   --json       496 answered, 673 abstain
+ *   --json       498 answered, 675 abstain
  *
  * ── THE TIER IS ABOUT THE PATH AND THE REQUIRED POSITIONALS ─────────────────
  *
@@ -193,6 +193,8 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "auth list", tier: "STABLE", module: "auth.ts", disposition: "safe", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "array", shape: "84e48d65a1fa" },
   { path: "auth login", tier: "STABLE", module: "auth.ts", disposition: "never-execute", args: [], flags: ["--api-key <key>", "--profile <name>", "--env <env>", "--overwrite"], aliases: [], hidden: false, confirm: null, json: "success", shape: "1bbbfdc48350" },
   { path: "auth logout", tier: "STABLE", module: "auth.ts", disposition: "never-execute", args: ["[name]"], flags: ["--all"], aliases: [], hidden: false, confirm: null, json: "success", shape: "1cb920df48ef" },
+  { path: "auth notifications", tier: "STABLE", module: "auth.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "record", shape: "f6f659a965ec" },
+  { path: "auth notifications-update", tier: "STABLE", module: "auth.ts", disposition: "registration-only", args: [], flags: ["!--body <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "record", shape: "c70eead6e08e" },
   { path: "auth orgs", tier: "STABLE", module: "auth.ts", disposition: "safe", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "array", shape: "e54a636d1281" },
   { path: "auth pin", tier: "STABLE", module: "auth.ts", disposition: "never-execute", args: ["<profile>"], flags: [], aliases: [], hidden: false, confirm: null, json: "success", shape: "b53ac0ef0d37" },
   { path: "auth status", tier: "STABLE", module: "auth.ts", disposition: "never-execute", args: [], flags: ["--no-verify"], aliases: [], hidden: false, confirm: null, json: "record", shape: "71731ea1afdb" },
@@ -863,6 +865,8 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "v1 mcp-servers tool-call", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<server-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "d37f6e84507e" },
   { path: "v1 me get", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "a706386b3ad9" },
   { path: "v1 me list-organizations", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "ef120fee8eb9" },
+  { path: "v1 me notification-preferences-get", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "367ba6d45d1b" },
+  { path: "v1 me notification-preferences-update", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "012b04a5b8d2" },
   { path: "v1 models catalog-model-get", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<model-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "7df3fe4b0c82" },
   { path: "v1 models catalog-model-list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["--modality <value> {TEXT|REALTIME_AUDIO|TRANSCRIPTION|SPEECH}"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "125add7e59ba" },
   { path: "v1 models list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "59ba18cd77cf" },

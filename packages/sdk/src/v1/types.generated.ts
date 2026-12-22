@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1265 aliases; 23 hold a part whose inferred type is not derivable from
+// 1268 aliases; 23 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -5550,6 +5550,64 @@ export type MeListOrganizationsResponse = {
   name: string;
   role: string;
 }[];
+
+/** `MeNotificationPreferencesGet` — response `data`. */
+export type MeNotificationPreferencesGetResponse = {
+  billingAlerts: boolean;
+  inboxNewConversation: boolean;
+  inboxConversationStatus: boolean;
+  inboxAssignedToMe: boolean;
+  orgMemberJoined: boolean;
+  orgMemberLeft: boolean;
+  agentCreationComplete: boolean;
+  agentCreationFailed: boolean;
+  deploymentConnectionError: boolean;
+  documentProcessingComplete: boolean;
+  workflowExecutionFailed: boolean;
+  orgMemberRoleChanged: boolean;
+  vibeSoftLimitWarning: boolean;
+  monthlyReport: boolean;
+  weeklyReport: boolean;
+  weeklyAgentPerformanceReport: boolean;
+  vibeAppFailing: boolean;
+  apiKeyOwnerDeparted: boolean;
+  vibeSpendCeilingAlert: boolean;
+  id: string | null;
+  userId: string;
+  organizationId: string;
+  emailTarget: "USER_EMAIL" | "ORGANIZATION_EMAIL" | "CUSTOM_EMAIL";
+  customEmail: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** `MeNotificationPreferencesUpdate` — request body. */
+export type MeNotificationPreferencesUpdateBody = {
+  billingAlerts: boolean;
+  inboxNewConversation: boolean;
+  inboxConversationStatus: boolean;
+  inboxAssignedToMe: boolean;
+  orgMemberJoined: boolean;
+  orgMemberLeft: boolean;
+  agentCreationComplete: boolean;
+  agentCreationFailed: boolean;
+  deploymentConnectionError: boolean;
+  documentProcessingComplete: boolean;
+  workflowExecutionFailed: boolean;
+  orgMemberRoleChanged: boolean;
+  vibeSoftLimitWarning: boolean;
+  monthlyReport: boolean;
+  weeklyReport: boolean;
+  weeklyAgentPerformanceReport: boolean;
+  vibeAppFailing?: boolean | undefined;
+  apiKeyOwnerDeparted?: boolean | undefined;
+  vibeSpendCeilingAlert?: boolean | undefined;
+  emailTarget: "USER_EMAIL" | "ORGANIZATION_EMAIL" | "CUSTOM_EMAIL";
+  customEmail?: string | null | undefined;
+};
+
+/** `MeNotificationPreferencesUpdate` — response `data`. */
+export type MeNotificationPreferencesUpdateResponse = MeNotificationPreferencesGetResponse;
 
 /** `ModelList` — response `data`. */
 export type ModelListResponse = {

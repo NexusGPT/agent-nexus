@@ -87,6 +87,8 @@ export const APPS_TO_CHANNEL: Readonly<Record<string, CommandDisposition>> = {
   // ── auth ───────────────────────────────────────────────────────────────────
   "auth list": "safe",
   "auth login": "never-execute", // writes credentials
+  "auth notifications": "registration-only", // reads a v1 route the sweep target may not serve yet
+  "auth notifications-update": "registration-only", // writes the caller's own notification preferences
   "auth logout": "never-execute", // destroys the credentials the sweep is authenticated with
   "auth orgs": "safe",
   "auth pin": "never-execute", // writes .nexusrc

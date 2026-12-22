@@ -8,6 +8,7 @@ import { registerAgentToolCommands } from "../agent-tool";
 import { registerAnalyticsCommands } from "../analytics";
 import { registerAppsCommands } from "../apps";
 import { registerAssetCommands } from "../asset";
+import { registerAuthCommands } from "../auth";
 import { registerChannelCommands } from "../channel";
 import { registerChatCommands } from "../chat";
 import { registerCloudImportCommands } from "../cloud-import";
@@ -83,6 +84,7 @@ export const NAMESPACE_REGISTRARS: Record<GeneratedNamespaceName, (program: Comm
   workflow: registerWorkflowCommands,
   "access-card": registerAccessCardCommands,
   agent: registerAgentCommands,
+  auth: registerAuthCommands,
   channel: registerChannelCommands,
   conversation: registerConversationCommands,
   document: registerDocumentCommands,

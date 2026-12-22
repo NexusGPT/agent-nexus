@@ -554,6 +554,10 @@ export type ReadsParity = [
   // still reads as the hand-written one.
   Expect<Equals<Equals<MeResource["organizations"], V1Me["meListOrganizations"]>, false>>,
   Expect<CallerSafe<MeResource["organizations"], V1Me["meListOrganizations"]>>,
+  Expect<Equals<MeResource["notificationPreferences"], V1Me["meNotificationPreferencesGet"]>>,
+  Expect<
+    Equals<MeResource["updateNotificationPreferences"], V1Me["meNotificationPreferencesUpdate"]>
+  >,
   // ADAPTED — `forRoute(route)` takes the bare route where the generated method
   // takes `{ route }`; only the RESULT has to agree, and the wire arm pins the query.
   Expect<ResultSafe<KnownIssuesResource["forRoute"], V1KnownIssues["knownIssuesForRoute"]>>

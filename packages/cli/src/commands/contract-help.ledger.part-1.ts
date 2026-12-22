@@ -104,6 +104,10 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
     ]
   },
   {
+    namespace: "auth",
+    descriptors: ["MeNotificationPreferencesUpdate"]
+  },
+  {
     namespace: "channel",
     descriptors: [
       "ApiKeyConnectionCreate",

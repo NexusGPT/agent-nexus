@@ -10,8 +10,10 @@ import type { V1Api } from "@agent-nexus/sdk";
 
 import type { V1RouteCommand } from "../route-command";
 
-/** `client.v1.me` — `contract/me.ts`, 2 route(s). */
+/** `client.v1.me` — `contract/me.ts`, 4 route(s). */
 export const ME_ROUTES: readonly V1RouteCommand[] = [
   { route: "MeGet", domain: "me", operation: "get", sdkResource: "me" satisfies keyof V1Api, sdkMethod: "meGet" satisfies keyof V1Api["me"], method: "GET", path: "/me", pathParams: [], query: null, body: null, upload: null, result: "json", example: "nexus v1 me get" },
-  { route: "MeListOrganizations", domain: "me", operation: "list-organizations", sdkResource: "me" satisfies keyof V1Api, sdkMethod: "meListOrganizations" satisfies keyof V1Api["me"], method: "GET", path: "/me/organizations", pathParams: [], query: null, body: null, upload: null, result: "json", example: "nexus v1 me list-organizations" }
+  { route: "MeListOrganizations", domain: "me", operation: "list-organizations", sdkResource: "me" satisfies keyof V1Api, sdkMethod: "meListOrganizations" satisfies keyof V1Api["me"], method: "GET", path: "/me/organizations", pathParams: [], query: null, body: null, upload: null, result: "json", example: "nexus v1 me list-organizations" },
+  { route: "MeNotificationPreferencesGet", domain: "me", operation: "notification-preferences-get", sdkResource: "me" satisfies keyof V1Api, sdkMethod: "meNotificationPreferencesGet" satisfies keyof V1Api["me"], method: "GET", path: "/me/notification-preferences", pathParams: [], query: null, body: null, upload: null, result: "json", example: "nexus v1 me notification-preferences-get" },
+  { route: "MeNotificationPreferencesUpdate", domain: "me", operation: "notification-preferences-update", sdkResource: "me" satisfies keyof V1Api, sdkMethod: "meNotificationPreferencesUpdate" satisfies keyof V1Api["me"], method: "PUT", path: "/me/notification-preferences", pathParams: [], query: null, body: { required: true }, upload: null, result: "json", example: "nexus v1 me notification-preferences-update --body ./body.json" }
 ];

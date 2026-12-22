@@ -578,6 +578,8 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "EmulatorSendMessage",
   "EvaluationDelete",
   "MeGet",
+  "MeNotificationPreferencesGet",
+  "MeNotificationPreferencesUpdate",
   "PhoneNumberRelease",
   "PromptAssistantDeleteThread",
   "SkillsDeleteCollection",

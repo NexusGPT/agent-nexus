@@ -112,6 +112,7 @@ export const TRACKS_CORE: Readonly<Record<string, CommandDisposition>> = {
   "tracks get": "registration-only",
   "tracks rollup": "registration-only",
   "tracks dependency add": "registration-only",
+  "tracks dependency list": "safe",
   "tracks section create": "registration-only",
   "tracks section rename": "registration-only",
   "tracks section list": "registration-only",

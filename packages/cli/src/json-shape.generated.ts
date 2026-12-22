@@ -7,10 +7,10 @@ import type { JsonShapeId } from "./json-shape-help";
  * reaches. `commands/json-shape.scan.ts` holds the derivation and what it refuses to answer;
  * `json-shape-help.ts` holds the sentence each shape renders into `--help`.
  *
- * 498 of 1173 leaves are answered here. The
+ * 500 of 1177 leaves are answered here. The
  * rest carry NO shape line, which is the honest output rather than a gap:
  *
- *    557  no-registration
+ *    559  no-registration
  *      0  ambiguous
  *     93  writes-its-own-json
  *      6  no-printer
@@ -377,6 +377,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "task duplicate": "success",
   "task get": "record",
   "task list": "envelope",
+  "task set-model": "success",
   "task update": "success",
   "task-eval dataset add": "record",
   "task-eval dataset list": "list",
@@ -437,6 +438,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "tracks create": "success",
   "tracks current-step": "success",
   "tracks dependency add": "success",
+  "tracks dependency list": "envelope",
   "tracks diary append": "success",
   "tracks diary list": "envelope",
   "tracks event append": "success",

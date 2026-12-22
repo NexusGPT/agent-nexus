@@ -12,13 +12,13 @@ import type { SurfaceLeaf } from "./cli-surface.model";
  *
  * ── THE TREE TODAY ──────────────────────────────────────────────────────────
  *
- * 1340 command nodes; 1173 invocable leaves; 57 top-level commands — 57 visible, 0 hidden.
+ * 1344 command nodes; 1177 invocable leaves; 57 top-level commands — 57 visible, 0 hidden.
  * Leaves with no root-program binding: none.
  *
- *   tier         1102 STABLE, 71 UNSTABLE
- *   disposition  28 never-execute, 1078 registration-only, 62 safe, 5 safe-with-fixture
+ *   tier         1106 STABLE, 71 UNSTABLE
+ *   disposition  28 never-execute, 1081 registration-only, 63 safe, 5 safe-with-fixture
  *   --yes        130 destructive — 130 confirmable
- *   --json       498 answered, 675 abstain
+ *   --json       500 answered, 677 abstain
  *
  * ── THE TIER IS ABOUT THE PATH AND THE REQUIRED POSITIONALS ─────────────────
  *
@@ -520,6 +520,7 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "task execute", tier: "STABLE", module: "task.ts", disposition: "registration-only", args: ["<id>"], flags: ["--input <text-or-->", "--model-name <model>", "--model-provider <provider> {OPEN_AI|ANTHROPIC|GOOGLE_AI|KIMI|JEV}", "--custom-model-id <id>", "--body <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "0290fe2738a9" },
   { path: "task get", tier: "STABLE", module: "task.ts", disposition: "registration-only", args: ["<id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "record", shape: "91cacc89c5d7" },
   { path: "task list", tier: "STABLE", module: "task.ts", disposition: "safe", args: [], flags: ["--search <query>", "--limit <number>", "--folder <name|id>"], aliases: [], hidden: false, confirm: null, json: "envelope", shape: "f42edf1aef19" },
+  { path: "task set-model", tier: "STABLE", module: "task.ts", disposition: "registration-only", args: [], flags: ["--task-ids <ids>", "--model-name <model>", "--model-provider <provider> {OPEN_AI|ANTHROPIC|GOOGLE_AI|KIMI|JEV}", "--custom-model-id <id>", "--body <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "962b8d349bbc" },
   { path: "task update", tier: "STABLE", module: "task.ts", disposition: "registration-only", args: ["<id>"], flags: ["--name <name>", "--description <text>", "--prompt <file-or-->", "--model-name <model>", "--model-provider <provider> {OPEN_AI|ANTHROPIC|GOOGLE_AI|KIMI|JEV}", "--custom-model-id <id>", "--expected-input <text>", "--expected-output <text>", "--body <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "f68084be1185" },
   { path: "task-eval dataset add", tier: "STABLE", module: "evaluation.ts", disposition: "registration-only", args: ["<task-id>", "<session-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "record", shape: "40ca57b34ab0" },
   { path: "task-eval dataset list", tier: "STABLE", module: "evaluation.ts", disposition: "registration-only", args: ["<task-id>", "<session-id>"], flags: ["--page <number>", "--limit <number>"], aliases: [], hidden: false, confirm: null, json: "list", shape: "360228440f2e" },
@@ -586,6 +587,7 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "tracks create", tier: "STABLE", module: "tracks.ts", disposition: "registration-only", args: [], flags: ["!--slug <slug>", "!--title <title>", "--short-title <text>", "--current-step <text>", "--next-owner <owner> {CUE|USER|EVENT}", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "8cf05f3d09e9" },
   { path: "tracks current-step", tier: "STABLE", module: "tracks.ts", disposition: "registration-only", args: ["<trackId>"], flags: ["--text <text>", "--clear", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "afe5a47e849c" },
   { path: "tracks dependency add", tier: "STABLE", module: "tracks.ts", disposition: "registration-only", args: [], flags: ["!--blocker <trackId>", "!--blocked <trackId>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "6dc93155fe68" },
+  { path: "tracks dependency list", tier: "STABLE", module: "tracks.ts", disposition: "safe", args: [], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "envelope", shape: "13d3dd7e1fe5" },
   { path: "tracks diary append", tier: "STABLE", module: "tracks.ts", disposition: "registration-only", args: ["<trackId>"], flags: ["!--kind <kind> {PROGRESS|FINDING|DECISION|PROOF|BLOCKER|QUESTION|KILLED|NOTE}", "!--body-text <text>", "--task <taskId>", "--agent <agentId>", "--workspace <workspaceId>", "--artifact <path>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "591212c1659a" },
   { path: "tracks diary list", tier: "STABLE", module: "tracks.ts", disposition: "registration-only", args: ["<trackId>"], flags: ["--kind <kind> {PROGRESS|FINDING|DECISION|PROOF|BLOCKER|QUESTION|KILLED|NOTE}", "--limit <n>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "envelope", shape: "555405168da1" },
   { path: "tracks event append", tier: "STABLE", module: "tracks.ts", disposition: "registration-only", args: ["<trackId>"], flags: ["!--type <type>", "!--agent <agentId>", "--payload <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "56e6dfb37b50" },
@@ -981,6 +983,7 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "v1 skill-folders update", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<folder-id>"], flags: ["--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "4700d3c12c15" },
   { path: "v1 skill-folders update-icon", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<folder-id>"], flags: ["!--file <path>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "102d946731bb" },
   { path: "v1 skills attach-collection-documents", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<collection-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "b15253371439" },
+  { path: "v1 skills bulk-update-task-model-config", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "fdb6e77ed0cc" },
   { path: "v1 skills create-collection", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "3cd8af53b56e" },
   { path: "v1 skills create-document-template", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "482ecbe4f463" },
   { path: "v1 skills create-task", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "7f909b00dc04" },
@@ -1057,6 +1060,7 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "v1 tracks import-plan", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<track-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "f154cf2916ae" },
   { path: "v1 tracks list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["--limit <number>", "--cursor <value>", "--status <value> {PLANNED|IN_PROGRESS|BLOCKED|IN_REVIEW|DONE}", "--archived <value> {exclude|only|include}", "--next-owner <value> {CUE|USER|EVENT}"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "76fb599bc68f" },
   { path: "v1 tracks list-agents", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<track-id>"], flags: ["--state <value> {OPEN|CLOSED|DEAD|RETIRED}"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "104b5a3ed40e" },
+  { path: "v1 tracks list-dependency-edges", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "2062ff53d87d" },
   { path: "v1 tracks list-diary-entries", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<track-id>"], flags: ["--kind <value> {PROGRESS|FINDING|DECISION|PROOF|BLOCKER|QUESTION|KILLED|NOTE}", "--limit <number>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "3c6e5dea615e" },
   { path: "v1 tracks list-events", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<track-id>"], flags: ["--limit <number>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "fff0cecdac9c" },
   { path: "v1 tracks list-memory-entries", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<track-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "c69d3d6245d3" },

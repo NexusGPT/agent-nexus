@@ -70,6 +70,7 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
     descriptors: [
       "SkillsCreateTask",
       "SkillsUpdateTask",
+      "SkillsBulkUpdateTaskModelConfig",
       "SkillsDuplicateTask",
       "SkillsExecuteTask"
     ]

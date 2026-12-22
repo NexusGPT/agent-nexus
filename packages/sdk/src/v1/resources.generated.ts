@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 554 routes across 66 contract files,
+// One method per Public API v1 route, 556 routes across 66 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -2860,6 +2860,13 @@ export class V1Skills extends V1Resource {
   }
 
   /**
+   * `POST /public/v1/skills/tasks/bulk/model-config` — contract route `SkillsBulkUpdateTaskModelConfig`.
+   */
+  async skillsBulkUpdateTaskModelConfig(body: T.SkillsBulkUpdateTaskModelConfigBody): Promise<T.SkillsBulkUpdateTaskModelConfigResponse> {
+    return this.http.request<T.SkillsBulkUpdateTaskModelConfigResponse>("POST", "/skills/tasks/bulk/model-config", this.with({ body }));
+  }
+
+  /**
    * `POST /public/v1/skills/external-tools/:externalToolId/upload-icon` — contract route `SkillsUploadExternalToolIcon`.
    *
    * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
@@ -3272,6 +3279,13 @@ export class V1Tracks extends V1Resource {
    */
   async trackCreateDependencyEdge(body: T.TrackCreateDependencyEdgeBody): Promise<T.TrackCreateDependencyEdgeResponse> {
     return this.http.request<T.TrackCreateDependencyEdgeResponse>("POST", "/tracks/dependencies", this.with({ body }));
+  }
+
+  /**
+   * `GET /public/v1/tracks/dependencies` — contract route `TrackListDependencyEdges`.
+   */
+  async trackListDependencyEdges(): Promise<T.TrackListDependencyEdgesResponse> {
+    return this.http.request<T.TrackListDependencyEdgesResponse>("GET", "/tracks/dependencies", this.with());
   }
 
   /**
@@ -4259,7 +4273,7 @@ export class V1Api {
   readonly scores: V1Scores;
   /** 7 route(s) from `contract/skill-folders.ts`. */
   readonly skillFolders: V1SkillFolders;
-  /** 28 route(s) from `contract/skills.ts`. */
+  /** 29 route(s) from `contract/skills.ts`. */
   readonly skills: V1Skills;
   /** 9 route(s) from `contract/tickets.ts`. */
   readonly tickets: V1Tickets;
@@ -4269,7 +4283,7 @@ export class V1Api {
   readonly toolDiscovery: V1ToolDiscovery;
   /** 12 route(s) from `contract/tracing.ts`. */
   readonly tracing: V1Tracing;
-  /** 34 route(s) from `contract/tracks.ts`. */
+  /** 35 route(s) from `contract/tracks.ts`. */
   readonly tracks: V1Tracks;
   /** 6 route(s) from `contract/user-groups.ts`. */
   readonly userGroups: V1UserGroups;

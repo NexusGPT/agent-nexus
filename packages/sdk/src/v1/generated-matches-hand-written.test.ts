@@ -1039,6 +1039,7 @@ export type TracksParity = [
   Expect<Equals<TracksResource["listReadyTasks"], V1Tracks["trackListReadyTasks"]>>,
   Expect<Equals<TracksResource["listTasks"], V1Tracks["trackListTasks"]>>,
   Expect<Equals<TracksResource["createDependencyEdge"], V1Tracks["trackCreateDependencyEdge"]>>,
+  Expect<Equals<TracksResource["listDependencyEdges"], V1Tracks["trackListDependencyEdges"]>>,
   Expect<Equals<TracksResource["createSection"], V1Tracks["trackCreateSection"]>>,
   Expect<Equals<TracksResource["listSections"], V1Tracks["trackListSections"]>>,
   Expect<Equals<TracksResource["renameSection"], V1Tracks["trackRenameSection"]>>,
@@ -1326,6 +1327,21 @@ export type SkillsParity = [
   Expect<CallerSafe<SkillsResource["createTask"], V1Skills["skillsCreateTask"]>>,
   Expect<Equals<Equals<SkillsResource["updateTask"], V1Skills["skillsUpdateTask"]>, false>>,
   Expect<CallerSafe<SkillsResource["updateTask"], V1Skills["skillsUpdateTask"]>>,
+  Expect<
+    Equals<
+      Equals<
+        SkillsResource["bulkUpdateTaskModelConfig"],
+        V1Skills["skillsBulkUpdateTaskModelConfig"]
+      >,
+      false
+    >
+  >,
+  Expect<
+    CallerSafe<
+      SkillsResource["bulkUpdateTaskModelConfig"],
+      V1Skills["skillsBulkUpdateTaskModelConfig"]
+    >
+  >,
   Expect<Equals<Equals<SkillsResource["executeTask"], V1Skills["skillsExecuteTask"]>, false>>,
   Expect<CallerSafe<SkillsResource["executeTask"], V1Skills["skillsExecuteTask"]>>,
   Expect<

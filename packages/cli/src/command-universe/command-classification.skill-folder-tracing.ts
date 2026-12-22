@@ -46,6 +46,7 @@ export const SKILL_FOLDER_TO_TRACING: Readonly<Record<string, CommandDisposition
   "task execute": "registration-only",
   "task get": "registration-only",
   "task list": "safe",
+  "task set-model": "registration-only",
   "task update": "registration-only",
 
   // ── task-eval ──────────────────────────────────────────────────────────────

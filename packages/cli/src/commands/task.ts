@@ -6,6 +6,7 @@ import { registerTaskDuplicateCommand } from "./task/duplicate.command";
 import { registerTaskExecuteCommand } from "./task/execute.command";
 import { registerTaskGetCommand } from "./task/get.command";
 import { registerTaskListCommand } from "./task/list.command";
+import { registerTaskSetModelCommand } from "./task/set-model.command";
 import { registerTaskUpdateCommand } from "./task/update.command";
 
 export function registerTaskCommands(program: Command): void {
@@ -42,6 +43,7 @@ multimodal and fewShots have no flag and are --body only.`
   registerTaskGetCommand(task, program);
   registerTaskCreateCommand(task, program);
   registerTaskUpdateCommand(task, program);
+  registerTaskSetModelCommand(task, program);
   registerTaskDuplicateCommand(task, program);
   registerTaskDeleteCommand(task, program);
   registerTaskExecuteCommand(task, program);

@@ -388,6 +388,16 @@ export const TRACK_LIST_AGENTS_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const TRACK_LIST_DEPENDENCY_EDGES_CONTRACT = {
+  name: "TrackListDependencyEdges",
+  method: "GET",
+  route: "/public/v1/tracks/dependencies",
+  responseListKey: "edges",
+  fields: [
+
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const TRACK_LIST_DIARY_ENTRIES_CONTRACT = {
   name: "TrackListDiaryEntries",
   method: "GET",

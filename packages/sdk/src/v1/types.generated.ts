@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1268 aliases; 23 hold a part whose inferred type is not derivable from
+// 1271 aliases; 23 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -9148,6 +9148,30 @@ export type SkillsUpdateTaskResponse = {
   versionCreatedAt: string | null;
 };
 
+/** `SkillsBulkUpdateTaskModelConfig` — request body. */
+export type SkillsBulkUpdateTaskModelConfigBody = {
+  taskIds: string[];
+  modelName: string;
+  modelProvider: "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV";
+  customModelId?: string | undefined;
+  temperature?: number | undefined;
+  reasoningLevel?: "minimal" | "low" | "medium" | "high" | "xhigh" | "max" | "fast" | "detailed" | "extended" | "dynamic" | "none" | undefined;
+  thinkingLevel?: undefined;
+  reasoningEffort?: undefined;
+  geminiThinkingLevel?: undefined;
+  kimiReasoningEffort?: undefined;
+};
+
+/** `SkillsBulkUpdateTaskModelConfig` — response `data`. */
+export type SkillsBulkUpdateTaskModelConfigResponse = {
+  updated: string[];
+  failed: {
+    taskId: string;
+    code: string;
+    message: string;
+  }[];
+};
+
 /** `SkillsUploadExternalToolIcon` — path parameters. */
 export type SkillsUploadExternalToolIconPathVars = SkillsGetExternalToolPathVars;
 
@@ -10427,6 +10451,15 @@ export type TrackCreateDependencyEdgeBody = {
 /** `TrackCreateDependencyEdge` — response `data`. */
 export type TrackCreateDependencyEdgeResponse = {
   id: string;
+};
+
+/** `TrackListDependencyEdges` — response `data`. */
+export type TrackListDependencyEdgesResponse = {
+  edges: {
+    id: string;
+    blockerTrackId: string;
+    blockedTrackId: string;
+  }[];
 };
 
 /** `TrackCreateSection` — path parameters. */

@@ -196,7 +196,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   // delivery, replay and test route leaves. RAISED +1: the
   // `nexus v1 analytics-reports list-slack-channels` route leaf. RAISED +4: `auth
   // notifications`, `auth notifications-update` and their two `nexus v1 me` route leaves.
-  "cli-surface.generated.ts": 1253,
+  // RAISED +2: `task set-model` and its `nexus v1 skills` route leaf. RAISED +2: `tracks
+  // dependency list` and its `nexus v1 tracks` route leaf.
+  "cli-surface.generated.ts": 1257,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -234,12 +236,14 @@ const LEDGER: Readonly<Record<string, number>> = {
   // the agent contract.
   "commands/permissions.contract.generated.ts": 335,
   "commands/role.contract.generated.ts": 556,
-  // GENERATED, same reason as the agent contract above.
-  "commands/task.contract.generated.ts": 284,
+  // GENERATED, same reason as the agent contract above. RAISED +42: `task set-model`
+  // binds the bulk model-config route, whose body enums project here.
+  "commands/task.contract.generated.ts": 326,
   // GENERATED, RAISED +2: the v1 contract's generation `provider` enum gained
   // ELEVENLABS and GROQ, one projected line each.
   "commands/tracing.contract.generated.ts": 258,
-  "commands/tracks.contract.generated.ts": 591,
+  // GENERATED. RAISED +10: `tracks dependency list` binds the dependency-edge read.
+  "commands/tracks.contract.generated.ts": 601,
   // GENERATED, ADDED at 151: the node `validate-variables` route took the namespace
   // past the cap. Same reason as the agent contract — the size follows the routes
   // the namespace binds, and a split would be undone by the next generation.
@@ -258,8 +262,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf. RAISED +6:
   // the six hand-written folder `upload-icon` / `remove-icon` leaves. RAISED +1:
   // `conversation live-calls`. RAISED +1: `conversation hang-up`. RAISED +2: `auth
-  // notifications` and `auth notifications-update`.
-  "json-shape.generated.ts": 522,
+  // notifications` and `auth notifications-update`. RAISED +1: `task set-model`. RAISED +1:
+  // `tracks dependency list`.
+  "json-shape.generated.ts": 524,
   "probe-barrier.ts": 666
 };
 

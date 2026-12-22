@@ -10,7 +10,7 @@
 // o object, a array, 0 null. An EMPTY string is the projection declining to
 // make a claim, and matches every value.
 //
-// 554 routes: 527 with a checkable shape, 13 publishing no
+// 556 routes: 529 with a checkable shape, 13 publishing no
 // response schema, 14 whose payload has no key set to check.
 
 import type { RouteShapeManifest } from "./response-contract";
@@ -265,6 +265,7 @@ export const V1_RESPONSE_CONTRACT: RouteShapeManifest = {
   "GET /tracks/:trackId/task-edges": {name:"TrackListTaskEdges",method:"GET",path:"/tracks/:trackId/task-edges",payload:{kind:"object",fields:{"edges":"a"},required:["edges"]}},
   "GET /tracks/:trackId/tasks": {name:"TrackListTasks",method:"GET",path:"/tracks/:trackId/tasks",payload:{kind:"object",fields:{"tasks":"a"},required:["tasks"]}},
   "GET /tracks/:trackId/tasks/ready": {name:"TrackListReadyTasks",method:"GET",path:"/tracks/:trackId/tasks/ready",payload:{kind:"object",fields:{"hasMore":"b","tasks":"a","waiting":"a","workable":"a"},required:["hasMore","tasks","waiting","workable"]}},
+  "GET /tracks/dependencies": {name:"TrackListDependencyEdges",method:"GET",path:"/tracks/dependencies",payload:{kind:"object",fields:{"edges":"a"},required:["edges"]}},
   "GET /tracks/ready": {name:"TrackListReady",method:"GET",path:"/tracks/ready",payload:{kind:"object",fields:{"hasMore":"b","tracks":"a"},required:["hasMore","tracks"]}},
   "GET /tracks/rollup": {name:"TrackListRollups",method:"GET",path:"/tracks/rollup",payload:{kind:"object",fields:{"rollups":"a"},required:["rollups"]}},
   "GET /tracks/tasks/:taskId": {name:"TrackReadTask",method:"GET",path:"/tracks/tasks/:taskId",payload:{kind:"object",fields:{"acceptance":"0s","banner":"s","claimedByAgentId":"0s","createdAt":"s","doneAt":"0s","doneByUserId":"0s","evidence":"0s","gate":"b","id":"s","kind":"s","nextOwner":"s","parentTaskId":"0s","position":"n","shortTitle":"0s","title":"s","trackId":"s"},required:["acceptance","banner","claimedByAgentId","createdAt","doneAt","doneByUserId","evidence","gate","id","kind","nextOwner","parentTaskId","position","shortTitle","title","trackId"]}},
@@ -488,6 +489,7 @@ export const V1_RESPONSE_CONTRACT: RouteShapeManifest = {
   "POST /skills/tasks/:taskId/evaluations/:sessionId/execute": {name:"EvaluationExecute",method:"POST",path:"/skills/tasks/:taskId/evaluations/:sessionId/execute",payload:{kind:"object",fields:{"sessionId":"s","status":"s"},required:["sessionId","status"]}},
   "POST /skills/tasks/:taskId/evaluations/:sessionId/judge": {name:"EvaluationJudge",method:"POST",path:"/skills/tasks/:taskId/evaluations/:sessionId/judge",payload:{kind:"object",fields:{"sessionId":"s","status":"s"},required:["sessionId","status"]}},
   "POST /skills/tasks/:taskId/execute": {name:"SkillsExecuteTask",method:"POST",path:"/skills/tasks/:taskId/execute",payload:{kind:"object",fields:{"modelNotice":"o","output":"","outputType":"s"},required:["output","outputType"]}},
+  "POST /skills/tasks/bulk/model-config": {name:"SkillsBulkUpdateTaskModelConfig",method:"POST",path:"/skills/tasks/bulk/model-config",payload:{kind:"object",fields:{"failed":"a","updated":"a"},required:["failed","updated"]}},
   "POST /tickets": {name:"TicketCreate",method:"POST",path:"/tickets",payload:{kind:"object",fields:{"archivedAt":"","context":"0o","createdAt":"","description":"0s","id":"s","identifier":"s","labels":"a","priority":"s","status":"s","title":"s","type":"0s","updatedAt":"","url":"s"},required:["archivedAt","context","createdAt","description","id","identifier","labels","priority","status","title","type","updatedAt","url"]}},
   "POST /tickets/:ticketId/attachments": {name:"TicketUploadAttachment",method:"POST",path:"/tickets/:ticketId/attachments",payload:{kind:"object",fields:{"contentType":"0s","createdAt":"","filename":"s","id":"s","size":"0n","url":"s"},required:["contentType","createdAt","filename","id","size","url"]}},
   "POST /tickets/:ticketId/comments": {name:"TicketAddComment",method:"POST",path:"/tickets/:ticketId/comments",payload:{kind:"object",fields:{"authorName":"0s","body":"s","createdAt":"","id":"s"},required:["authorName","body","createdAt","id"]}},

@@ -3,6 +3,10 @@ import type {
   AttachCollectionDocumentsResponse
 } from "../types/documents";
 import type {
+  BulkUpdateTaskModelConfigBody,
+  BulkUpdateTaskModelConfigResult
+} from "../types/skill-task-bulk";
+import type {
   CollectionDetail,
   CollectionQueryResponse,
   CollectionSearchResponse,
@@ -395,6 +399,27 @@ export class SkillsResource extends BaseResource {
    */
   async updateTask(taskId: string, body: UpdateTaskBody): Promise<UpdateTaskResult> {
     return this.v1.skillsUpdateTask(taskId, body);
+  }
+
+  /**
+   * Point up to 100 AI tasks at one model in one call. Each task is updated as
+   * `updateTask` would update it alone, so one refusal leaves the others untouched.
+   *
+   * @returns The tasks now on the new model, and the ones refused with their codes.
+   *
+   * @example
+   * ```ts
+   * const { updated, failed } = await client.skills.bulkUpdateTaskModelConfig({
+   *   taskIds: ["task-uuid-1", "task-uuid-2"],
+   *   modelName: "claude-sonnet-4-6",
+   *   modelProvider: "ANTHROPIC"
+   * });
+   * ```
+   */
+  async bulkUpdateTaskModelConfig(
+    body: BulkUpdateTaskModelConfigBody
+  ): Promise<BulkUpdateTaskModelConfigResult> {
+    return this.v1.skillsBulkUpdateTaskModelConfig(body);
   }
 
   /**

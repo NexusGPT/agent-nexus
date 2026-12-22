@@ -443,6 +443,13 @@ export type V1ResponseAssertions = [
   >,
   // SkillsUpdateTask  PATCH /public/v1/skills/tasks/:taskId  ->  client.skills.updateTask()
   Expect<Equals<ResponseOf<"SkillsUpdateTask">, MethodResult<NexusClient["skills"]["updateTask"]>>>,
+  // SkillsBulkUpdateTaskModelConfig  POST /public/v1/skills/tasks/bulk/model-config  ->  client.skills.bulkUpdateTaskModelConfig()
+  Expect<
+    Equals<
+      ResponseOf<"SkillsBulkUpdateTaskModelConfig">,
+      MethodResult<NexusClient["skills"]["bulkUpdateTaskModelConfig"]>
+    >
+  >,
   // SkillsListCollections  GET /public/v1/skills/collections  ->  client.skills.listCollections()
   Expect<
     Equals<
@@ -1832,6 +1839,13 @@ export type V1ResponseAssertions = [
       MethodResult<NexusClient["tracks"]["createDependencyEdge"]>
     >
   >,
+  // TrackListDependencyEdges  GET /public/v1/tracks/dependencies  ->  client.tracks.listDependencyEdges()
+  Expect<
+    Equals<
+      ResponseOf<"TrackListDependencyEdges">,
+      MethodResult<NexusClient["tracks"]["listDependencyEdges"]>
+    >
+  >,
   // TrackCreateSection  POST /public/v1/tracks/:trackId/sections  ->  client.tracks.createSection()
   Expect<
     Equals<ResponseOf<"TrackCreateSection">, MethodResult<NexusClient["tracks"]["createSection"]>>
@@ -2952,6 +2966,7 @@ const GATED_ROUTES = [
   "SkillsCreateTask",
   "SkillsDuplicateTask",
   "SkillsUpdateTask",
+  "SkillsBulkUpdateTaskModelConfig",
   "SkillsListCollections",
   "SkillsGetCollection",
   "SkillsListDocumentTemplates",
@@ -3218,6 +3233,7 @@ const GATED_ROUTES = [
   "TrackListReady",
   "TrackListReadyTasks",
   "TrackCreateDependencyEdge",
+  "TrackListDependencyEdges",
   "TrackCreateSection",
   "TrackRenameSection",
   "TrackListSections",
@@ -4070,7 +4086,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 522;
+const GATED_ROUTE_COUNT = 524;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

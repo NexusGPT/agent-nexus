@@ -1,3 +1,4 @@
+import type { ListTrackDependencyEdgesResponse } from "../types/track-dependency-edges";
 import type {
   AppendTrackDiaryEntryBody,
   AppendTrackEventBody,
@@ -267,6 +268,15 @@ export class TracksResource extends BaseResource {
   /** Declare that one track blocks another. An edge closing a circle is refused. */
   async createDependencyEdge(body: CreateTrackDependencyEdgeBody): Promise<TrackEdgeCreated> {
     return this.v1.trackCreateDependencyEdge(body);
+  }
+
+  /**
+   * Every track-to-track dependency you can see, unordered — the read of what
+   * `createDependencyEdge()` writes. An edge is listed only when you may open BOTH
+   * tracks, so a track can be held out of `listReady()` by a blocker left out here.
+   */
+  async listDependencyEdges(): Promise<ListTrackDependencyEdgesResponse> {
+    return this.v1.trackListDependencyEdges();
   }
 
   /** Create one section, at a chosen index among its siblings. */

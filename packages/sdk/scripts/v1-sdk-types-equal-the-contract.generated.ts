@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1245 aliases asserted — 1167 EQUAL to the inference, 78 ASSIGNABLE to it
+// 1248 aliases asserted — 1170 EQUAL to the inference, 78 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 23 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -922,6 +922,8 @@ export type AssertsSkillsAttachCollectionDocumentsResponse = Expect<Equals<Out<V
 export type AssertsSkillsUpdateTaskPathVars = Expect<Equals<Shape<V1.SkillsUpdateTaskPathVars>, Shape<C["SkillsUpdateTask"]["PathVars"]["_input"]>>>;
 export type AssertsSkillsUpdateTaskBody = Expect<Equals<Shape<V1.SkillsUpdateTaskBody>, Shape<C["SkillsUpdateTask"]["Body"]["_input"]>>>;
 export type AssertsSkillsUpdateTaskResponse = Expect<Equals<Out<V1.SkillsUpdateTaskResponse>, Out<C["SkillsUpdateTask"]["Response"]["_output"]>>>;
+export type AssertsSkillsBulkUpdateTaskModelConfigBody = Expect<Equals<Shape<V1.SkillsBulkUpdateTaskModelConfigBody>, Shape<C["SkillsBulkUpdateTaskModelConfig"]["Body"]["_input"]>>>;
+export type AssertsSkillsBulkUpdateTaskModelConfigResponse = Expect<Equals<Out<V1.SkillsBulkUpdateTaskModelConfigResponse>, Out<C["SkillsBulkUpdateTaskModelConfig"]["Response"]["_output"]>>>;
 export type AssertsSkillsUploadExternalToolIconPathVars = Expect<Equals<Shape<V1.SkillsUploadExternalToolIconPathVars>, Shape<C["SkillsUploadExternalToolIcon"]["PathVars"]["_input"]>>>;
 export type AssertsSkillsUploadExternalToolIconResponse = Expect<Equals<Out<V1.SkillsUploadExternalToolIconResponse>, Out<C["SkillsUploadExternalToolIcon"]["Response"]["_output"]>>>;
 export type AssertsSkillsListCollectionDocumentsPathVars = Expect<Equals<Shape<V1.SkillsListCollectionDocumentsPathVars>, Shape<C["SkillsListCollectionDocuments"]["PathVars"]["_input"]>>>;
@@ -1053,6 +1055,7 @@ export type AssertsTrackListReadyTasksParams = Expect<Assignable<Shape<V1.TrackL
 export type AssertsTrackListReadyTasksResponse = Expect<Equals<Out<V1.TrackListReadyTasksResponse>, Out<C["TrackListReadyTasks"]["Response"]["_output"]>>>;
 export type AssertsTrackCreateDependencyEdgeBody = Expect<Equals<Shape<V1.TrackCreateDependencyEdgeBody>, Shape<C["TrackCreateDependencyEdge"]["Body"]["_input"]>>>;
 export type AssertsTrackCreateDependencyEdgeResponse = Expect<Equals<Out<V1.TrackCreateDependencyEdgeResponse>, Out<C["TrackCreateDependencyEdge"]["Response"]["_output"]>>>;
+export type AssertsTrackListDependencyEdgesResponse = Expect<Equals<Out<V1.TrackListDependencyEdgesResponse>, Out<C["TrackListDependencyEdges"]["Response"]["_output"]>>>;
 export type AssertsTrackCreateSectionPathVars = Expect<Equals<Shape<V1.TrackCreateSectionPathVars>, Shape<C["TrackCreateSection"]["PathVars"]["_input"]>>>;
 export type AssertsTrackCreateSectionBody = Expect<Equals<Shape<V1.TrackCreateSectionBody>, Shape<C["TrackCreateSection"]["Body"]["_input"]>>>;
 export type AssertsTrackCreateSectionResponse = Expect<Equals<Out<V1.TrackCreateSectionResponse>, Out<C["TrackCreateSection"]["Response"]["_output"]>>>;

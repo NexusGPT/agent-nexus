@@ -43,6 +43,7 @@ export const CONTRACT_HELP_LEDGER_PART_5 = [
       "TrackListReadyTasks",
       "TrackListTasks",
       "TrackCreateDependencyEdge",
+      "TrackListDependencyEdges",
       "TrackCreateSection",
       "TrackRenameSection",
       "TrackListSections",

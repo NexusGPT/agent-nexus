@@ -18,6 +18,34 @@
 import type { ContractEnum } from "../contract-binding";
 import type { ProjectedDescriptor } from "../contract-help.render";
 
+export const SKILLS_BULK_UPDATE_TASK_MODEL_CONFIG__BODY_MODEL_PROVIDER = {
+  path: "SkillsBulkUpdateTaskModelConfig.Body.modelProvider",
+  contractValues: [
+    "OPEN_AI",
+    "ANTHROPIC",
+    "GOOGLE_AI",
+    "KIMI",
+    "JEV"
+  ]
+} as const satisfies ContractEnum;
+
+export const SKILLS_BULK_UPDATE_TASK_MODEL_CONFIG__BODY_REASONING_LEVEL = {
+  path: "SkillsBulkUpdateTaskModelConfig.Body.reasoningLevel",
+  contractValues: [
+    "minimal",
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max",
+    "fast",
+    "detailed",
+    "extended",
+    "dynamic",
+    "none"
+  ]
+} as const satisfies ContractEnum;
+
 export const SKILLS_CREATE_TASK__BODY_KIND = {
   path: "SkillsCreateTask.Body.kind",
   contractValues: [
@@ -162,6 +190,20 @@ export const SKILLS_UPDATE_TASK__BODY_OUTPUT_FORMAT = {
     "template"
   ]
 } as const satisfies ContractEnum;
+
+export const SKILLS_BULK_UPDATE_TASK_MODEL_CONFIG_CONTRACT = {
+  name: "SkillsBulkUpdateTaskModelConfig",
+  method: "POST",
+  route: "/public/v1/skills/tasks/bulk/model-config",
+  fields: [
+    { path: "Body.taskIds", slot: "Body", type: "array", required: true, depth: 0 },
+    { path: "Body.modelName", slot: "Body", type: "string", required: true, depth: 0 },
+    { path: "Body.modelProvider", slot: "Body", type: "string", required: true, depth: 0, enumValues: ["OPEN_AI", "ANTHROPIC", "GOOGLE_AI", "KIMI", "JEV"] },
+    { path: "Body.customModelId", slot: "Body", type: "string", required: false, depth: 0 },
+    { path: "Body.temperature", slot: "Body", type: "number", required: false, depth: 0 },
+    { path: "Body.reasoningLevel", slot: "Body", type: "string", required: false, depth: 0, enumValues: ["minimal", "low", "medium", "high", "xhigh", "max", "fast", "detailed", "extended", "dynamic", "none"] }
+  ]
+} as const satisfies ProjectedDescriptor;
 
 export const SKILLS_CREATE_TASK_CONTRACT = {
   name: "SkillsCreateTask",

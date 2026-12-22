@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1273 aliases; 23 hold a part whose inferred type is not derivable from
+// 1276 aliases; 23 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -3393,6 +3393,21 @@ export type DeploymentFolderRemoveIconPathVars = DeploymentFolderUpdatePathVars;
 /** `DeploymentFolderRemoveIcon` — response `data`. */
 export type DeploymentFolderRemoveIconResponse = FolderRemoveIconResponse;
 
+/** `DeploymentProfileRead` — response `data`. */
+export type DeploymentProfileReadResponse = {
+  profile: "eu" | "us";
+  slots: {
+    slot: string;
+    vendor: string;
+  }[];
+  features: {
+    name: string;
+    slot: string;
+    offered: boolean;
+    readiness: "ready" | "degraded" | "unavailable" | null;
+  }[];
+};
+
 /** `DeploymentList` — query parameters.
  *
  * Narrower than the contract's inference at `$.page` (z.coerce.number() — zod infers its input as unknown): the type it parses to.
@@ -5442,6 +5457,31 @@ export type HtmlMessageTemplateFillBody = {
 export type HtmlMessageTemplateFillResponse = {
   html: string;
   data: { [key: string]: unknown };
+};
+
+/** `IssueList` — query parameters.
+ *
+ * Narrower than the contract's inference at `$.entityType` (z.preprocess() — zod infers its input as unknown): the type it parses to.
+ *
+ * Narrower than the contract's inference at `$.entityId` (z.preprocess() — zod infers its input as unknown): the type it parses to.
+ */
+export type IssueListParams = {
+  entityType?: string | undefined;
+  entityId?: string | undefined;
+};
+
+/** `IssueList` — response `data`. */
+export type IssueListResponse = {
+  issues: {
+    id: string;
+    code: string;
+    category: string;
+    entityType: string;
+    entityId: string;
+    count: number;
+    firstSeenAt: string;
+    lastSeenAt: string;
+  }[];
 };
 
 /** `KnownIssuesForRoute` — query parameters. */

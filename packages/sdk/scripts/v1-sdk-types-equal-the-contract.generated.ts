@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1250 aliases asserted — 1171 EQUAL to the inference, 79 ASSIGNABLE to it
+// 1253 aliases asserted — 1173 EQUAL to the inference, 80 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 23 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -419,6 +419,7 @@ export type AssertsDeploymentFolderUpdateIconPathVars = Expect<Equals<Shape<V1.D
 export type AssertsDeploymentFolderUpdateIconResponse = Expect<Equals<Out<V1.DeploymentFolderUpdateIconResponse>, Out<C["DeploymentFolderUpdateIcon"]["Response"]["_output"]>>>;
 export type AssertsDeploymentFolderRemoveIconPathVars = Expect<Equals<Shape<V1.DeploymentFolderRemoveIconPathVars>, Shape<C["DeploymentFolderRemoveIcon"]["PathVars"]["_input"]>>>;
 export type AssertsDeploymentFolderRemoveIconResponse = Expect<Equals<Out<V1.DeploymentFolderRemoveIconResponse>, Out<C["DeploymentFolderRemoveIcon"]["Response"]["_output"]>>>;
+export type AssertsDeploymentProfileReadResponse = Expect<Equals<Out<V1.DeploymentProfileReadResponse>, Out<C["DeploymentProfileRead"]["Response"]["_output"]>>>;
 export type AssertsDeploymentListParams = Expect<Assignable<Shape<V1.DeploymentListParams>, Shape<C["DeploymentList"]["Params"]["_input"]>>>;
 export type AssertsDeploymentListResponse = Expect<Equals<Out<V1.DeploymentListResponse>, Out<C["DeploymentList"]["Response"]["_output"]>>>;
 export type AssertsDeploymentListItem = Expect<Equals<Out<V1.DeploymentListItem>, Out<C["DeploymentList"]["Response"]["element"]["_output"]>>>;
@@ -607,6 +608,8 @@ export type AssertsHtmlMessageTemplateRenderResponse = Expect<Equals<Out<V1.Html
 export type AssertsHtmlMessageTemplateFillPathVars = Expect<Equals<Shape<V1.HtmlMessageTemplateFillPathVars>, Shape<C["HtmlMessageTemplateFill"]["PathVars"]["_input"]>>>;
 export type AssertsHtmlMessageTemplateFillBody = Expect<Equals<Shape<V1.HtmlMessageTemplateFillBody>, Shape<C["HtmlMessageTemplateFill"]["Body"]["_input"]>>>;
 export type AssertsHtmlMessageTemplateFillResponse = Expect<Equals<Out<V1.HtmlMessageTemplateFillResponse>, Out<C["HtmlMessageTemplateFill"]["Response"]["_output"]>>>;
+export type AssertsIssueListParams = Expect<Assignable<Shape<V1.IssueListParams>, Shape<C["IssueList"]["Params"]["_input"]>>>;
+export type AssertsIssueListResponse = Expect<Equals<Out<V1.IssueListResponse>, Out<C["IssueList"]["Response"]["_output"]>>>;
 export type AssertsKnownIssuesForRouteParams = Expect<Equals<Shape<V1.KnownIssuesForRouteParams>, Shape<C["KnownIssuesForRoute"]["Params"]["_input"]>>>;
 export type AssertsKnownIssuesForRouteResponse = Expect<Equals<Out<V1.KnownIssuesForRouteResponse>, Out<C["KnownIssuesForRoute"]["Response"]["_output"]>>>;
 export type AssertsMcpServerListResponse = Expect<Equals<Out<V1.McpServerListResponse>, Out<C["McpServerList"]["Response"]["_output"]>>>;

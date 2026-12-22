@@ -10,7 +10,7 @@
 // o object, a array, 0 null. An EMPTY string is the projection declining to
 // make a claim, and matches every value.
 //
-// 557 routes: 530 with a checkable shape, 13 publishing no
+// 559 routes: 532 with a checkable shape, 13 publishing no
 // response schema, 14 whose payload has no key set to check.
 
 import type { RouteShapeManifest } from "./response-contract";
@@ -143,6 +143,7 @@ export const V1_RESPONSE_CONTRACT: RouteShapeManifest = {
   "GET /customers/:id": {name:"CustomerGet",method:"GET",path:"/customers/:id",payload:{kind:"object",fields:{"avatarUrl":"0s","createdAt":"s","customFields":"o","displayName":"0s","externalUserId":"0s","firstSeenAt":"s","id":"s","identities":"a","lastSeenAt":"s","organizationId":"s","primaryEmail":"0s","primaryPhone":"0s","recentSessions":"a","tags":"a","totalMessages":"n","totalSessions":"n"},required:["avatarUrl","createdAt","customFields","displayName","externalUserId","firstSeenAt","id","identities","lastSeenAt","organizationId","primaryEmail","primaryPhone","recentSessions","tags","totalMessages","totalSessions"]}},
   "GET /customers/by-external-id/:externalUserId": {name:"CustomerGetByExternalId",method:"GET",path:"/customers/by-external-id/:externalUserId",payload:{kind:"opaque",why:"a union at the top level has no single key set"}},
   "GET /deployment-folders": {name:"DeploymentFolderList",method:"GET",path:"/deployment-folders",payload:{kind:"object",fields:{"assignments":"a","folders":"a"},required:["assignments","folders"]}},
+  "GET /deployment-profile": {name:"DeploymentProfileRead",method:"GET",path:"/deployment-profile",payload:{kind:"object",fields:{"features":"a","profile":"s","slots":"a"},required:["features","profile","slots"]}},
   "GET /deployments": {name:"DeploymentList",method:"GET",path:"/deployments",payload:{kind:"array",items:{kind:"object",fields:{"agentId":"0s","agentName":"0s","createdAt":"","description":"0s","id":"s","isActive":"b","name":"s","type":"s","updatedAt":""},required:["agentId","agentName","createdAt","description","id","isActive","name","type","updatedAt"]}}},
   "GET /deployments/:deploymentId": {name:"DeploymentGet",method:"GET",path:"/deployments/:deploymentId",payload:{kind:"object",fields:{"agentId":"0s","agentName":"0s","connectionStatus":"0s","createdAt":"","description":"0s","id":"s","inboundWebhook":"0o","isActive":"b","name":"s","settings":"","type":"s","updatedAt":""},required:["agentId","agentName","connectionStatus","createdAt","description","id","isActive","name","settings","type","updatedAt"]}},
   "GET /deployments/:deploymentId/chat/messages": {name:"ChatHistoryList",method:"GET",path:"/deployments/:deploymentId/chat/messages",payload:{kind:"object",fields:{"hasMore":"b","messages":"a"},required:["hasMore","messages"]}},
@@ -167,6 +168,7 @@ export const V1_RESPONSE_CONTRACT: RouteShapeManifest = {
   "GET /folders": {name:"FolderList",method:"GET",path:"/folders",payload:{kind:"object",fields:{"assignments":"a","folders":"a"},required:["assignments","folders"]}},
   "GET /html-message-templates": {name:"HtmlMessageTemplateList",method:"GET",path:"/html-message-templates",payload:{kind:"object",fields:{"items":"a"},required:["items"]}},
   "GET /html-message-templates/:templateId": {name:"HtmlMessageTemplateGet",method:"GET",path:"/html-message-templates/:templateId",payload:{kind:"object",fields:{"createdAt":"","deploymentId":"s","description":"0s","endsTurn":"b","htmlContent":"s","id":"s","inputSchema":"0o","name":"s","updatedAt":""},required:["createdAt","deploymentId","description","endsTurn","htmlContent","id","inputSchema","name","updatedAt"]}},
+  "GET /issues": {name:"IssueList",method:"GET",path:"/issues",payload:{kind:"object",fields:{"issues":"a"},required:["issues"]}},
   "GET /known-issues": {name:"KnownIssuesForRoute",method:"GET",path:"/known-issues",payload:{kind:"object",fields:{"capturedAt":"","issues":"a","polled":"b","route":"s"},required:["capturedAt","issues","polled","route"]}},
   "GET /mcp-servers": {name:"McpServerList",method:"GET",path:"/mcp-servers",payload:{kind:"object",fields:{"servers":"a"},required:["servers"]}},
   "GET /mcp-servers/:serverId": {name:"McpServerGet",method:"GET",path:"/mcp-servers/:serverId",payload:{kind:"object",fields:{"authMode":"s","displayName":"s","drift":"o","instructionsApprovalState":"s","lastSyncErrorCode":"0s","lastSyncOutcome":"0s","lastSyncSucceededAt":"","serverId":"s","toolCounts":"o","tools":"a","transport":"s","url":"s"},required:["authMode","displayName","drift","instructionsApprovalState","lastSyncErrorCode","lastSyncOutcome","lastSyncSucceededAt","serverId","toolCounts","tools","transport","url"]}},

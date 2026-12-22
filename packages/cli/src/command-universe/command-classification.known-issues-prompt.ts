@@ -22,8 +22,11 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 51 leaves, `known-issues` … `prompt graph`. */
+/** 52 leaves, `issue list` … `prompt graph`. */
 export const KNOWN_ISSUES_TO_PROMPT: Readonly<Record<string, CommandDisposition>> = {
+  // ── issue ──────────────────────────────────────────────────────────────────
+  "issue list": "safe",
+
   // ── known-issues ───────────────────────────────────────────────────────────
   // A read, and it mutates nothing — but it takes a REQUIRED positional, so the
   // sweep has no value it could supply. `registration-only` is what a required

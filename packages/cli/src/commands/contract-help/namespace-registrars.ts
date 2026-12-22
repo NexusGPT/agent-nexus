@@ -29,6 +29,7 @@ import { registerExecutionCommands } from "../execution";
 import { registerExternalToolCommands } from "../external-tool";
 import { registerFolderCommands } from "../folder";
 import { registerHtmlMessageTemplateCommands } from "../html-message-template";
+import { registerIssueCommands } from "../issue";
 import { registerKnownIssuesCommand } from "../known-issues";
 import { registerMcpServerCommands } from "../mcp-server";
 import { registerModelCommands } from "../model";
@@ -117,6 +118,7 @@ export const NAMESPACE_REGISTRARS: Record<GeneratedNamespaceName, (program: Comm
   customer: registerCustomerCommands,
   execution: registerExecutionCommands,
   apps: registerAppsCommands,
+  issue: registerIssueCommands,
   "known-issues": registerKnownIssuesCommand,
   score: registerScoreCommands,
   prompt: registerPromptCommands,

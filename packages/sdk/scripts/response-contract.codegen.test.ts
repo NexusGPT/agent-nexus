@@ -213,6 +213,7 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "DeploymentGet",
   "DeploymentGetEmbedConfig",
   "DeploymentList",
+  "DeploymentProfileRead",
   "DeploymentStatistics",
   "DeploymentUpdate",
   "DeploymentUpdateEmbedConfig",
@@ -249,6 +250,7 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "HtmlMessageTemplateList",
   "HtmlMessageTemplateRender",
   "HtmlMessageTemplateUpdate",
+  "IssueList",
   "KnownIssuesForRoute",
   "McpRpc",
   // ── outbound MCP: an organization's OWN connected third-party servers ──

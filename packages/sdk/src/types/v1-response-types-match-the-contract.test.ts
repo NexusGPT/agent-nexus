@@ -1370,6 +1370,15 @@ export type V1ResponseAssertions = [
       MethodResult<NexusClient["htmlMessageTemplates"]["fill"]>
     >
   >,
+  // IssueList  GET /public/v1/issues  ->  client.issues.list()
+  Expect<Equals<ResponseOf<"IssueList">, MethodResult<NexusClient["issues"]["list"]>>>,
+  // DeploymentProfileRead  GET /public/v1/deployment-profile  ->  client.deploymentProfile.read()
+  Expect<
+    Equals<
+      ResponseOf<"DeploymentProfileRead">,
+      MethodResult<NexusClient["deploymentProfile"]["read"]>
+    >
+  >,
   // KnownIssuesForRoute  GET /public/v1/known-issues  ->  client.knownIssues.forRoute()
   Expect<
     Equals<ResponseOf<"KnownIssuesForRoute">, MethodResult<NexusClient["knownIssues"]["forRoute"]>>
@@ -3138,6 +3147,8 @@ const GATED_ROUTES = [
   "HtmlMessageTemplateDelete",
   "HtmlMessageTemplateRender",
   "HtmlMessageTemplateFill",
+  "IssueList",
+  "DeploymentProfileRead",
   "KnownIssuesForRoute",
   "ScoreRecord",
   "PromptAssistantChat",
@@ -4091,7 +4102,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 525;
+const GATED_ROUTE_COUNT = 527;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

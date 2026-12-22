@@ -109,6 +109,14 @@ export const BLOCKED_DESCRIPTORS: readonly BlockedDescriptor[] = [
     unreachable: []
   },
   {
+    // `GET /public/v1/deployment-profile` takes no path parameter, query or body:
+    // the answer is the deployment's, identical for every organization.
+    descriptor: "DeploymentProfileRead",
+    reason: "no-projected-fields",
+    leaf: "deployment-profile show",
+    unreachable: []
+  },
+  {
     // `channel setup` sends --auto to autoProvision and otherwise to
     // getSetupStatus. `--type` already carries this enum on the leaf, so the
     // block is the one-shape-per-command limit, never the flag.

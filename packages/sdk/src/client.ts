@@ -23,6 +23,7 @@ import { CueTranscriptsResource } from "./resources/cue-transcripts";
 import { CustomModelsResource } from "./resources/custom-models";
 import { CustomersResource } from "./resources/customers";
 import { DeploymentFoldersResource } from "./resources/deployment-folders";
+import { DeploymentProfileResource } from "./resources/deployment-profile";
 import { DeploymentsResource } from "./resources/deployments";
 import { DocsResource } from "./resources/docs";
 import { DocumentTemplateFoldersResource } from "./resources/document-template-folders";
@@ -32,6 +33,7 @@ import { EvaluationsResource } from "./resources/evaluations";
 import { FoldersResource } from "./resources/folders";
 import { GoldenConversationsResource } from "./resources/golden-conversations";
 import { HtmlMessageTemplatesResource } from "./resources/html-message-templates";
+import { IssuesResource } from "./resources/issues";
 import { KnownIssuesResource } from "./resources/known-issues";
 import { McpServersResource } from "./resources/mcp-servers";
 import { MeResource } from "./resources/me";
@@ -307,6 +309,12 @@ export class NexusClient {
   /** Manage folders and agent-folder assignments. */
   public readonly folders: FoldersResource;
 
+  /** Read the open operational issues affecting the organization. */
+  public readonly issues: IssuesResource;
+
+  /** Read what this Nexus deployment offers: profile, vendor selection, feature state. */
+  public readonly deploymentProfile: DeploymentProfileResource;
+
   /** Read the platform issues published against a CLI route. */
   public readonly knownIssues: KnownIssuesResource;
 
@@ -542,6 +550,8 @@ export class NexusClient {
     this.assets = new AssetsResource(http);
     this.documents = new DocumentsResource(http);
     this.folders = new FoldersResource(http);
+    this.issues = new IssuesResource(http);
+    this.deploymentProfile = new DeploymentProfileResource(http);
     this.knownIssues = new KnownIssuesResource(http);
     this.me = new MeResource(http);
     this.models = new ModelsResource(http);

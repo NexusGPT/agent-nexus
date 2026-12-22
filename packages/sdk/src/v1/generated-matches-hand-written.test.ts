@@ -22,6 +22,7 @@ import { type CueTranscriptsResource } from "../resources/cue-transcripts";
 import { type CustomModelsResource } from "../resources/custom-models";
 import { type CustomersResource } from "../resources/customers";
 import { type DeploymentFoldersResource } from "../resources/deployment-folders";
+import { type DeploymentProfileResource } from "../resources/deployment-profile";
 import { type DeploymentsResource } from "../resources/deployments";
 import { type DocsResource } from "../resources/docs";
 import { type DocumentTemplateFoldersResource } from "../resources/document-template-folders";
@@ -31,6 +32,7 @@ import { type EvaluationsResource } from "../resources/evaluations";
 import { type FoldersResource } from "../resources/folders";
 import { type GoldenConversationsResource } from "../resources/golden-conversations";
 import { type HtmlMessageTemplatesResource } from "../resources/html-message-templates";
+import { type IssuesResource } from "../resources/issues";
 import { type KnownIssuesResource } from "../resources/known-issues";
 import { type McpServersResource } from "../resources/mcp-servers";
 import { type MeResource } from "../resources/me";
@@ -80,6 +82,7 @@ import {
   type V1Customers,
   type V1CustomModels,
   type V1DeploymentFolders,
+  type V1DeploymentProfile,
   type V1Deployments,
   type V1Docs,
   type V1Documents,
@@ -89,6 +92,7 @@ import {
   type V1ExternalTools,
   type V1GoldenConversations,
   type V1HtmlMessageTemplates,
+  type V1Issues,
   type V1KnownIssues,
   type V1McpServers,
   type V1Me,
@@ -561,7 +565,9 @@ export type ReadsParity = [
   >,
   // ADAPTED — `forRoute(route)` takes the bare route where the generated method
   // takes `{ route }`; only the RESULT has to agree, and the wire arm pins the query.
-  Expect<ResultSafe<KnownIssuesResource["forRoute"], V1KnownIssues["knownIssuesForRoute"]>>
+  Expect<ResultSafe<KnownIssuesResource["forRoute"], V1KnownIssues["knownIssuesForRoute"]>>,
+  Expect<Equals<IssuesResource["list"], V1Issues["issueList"]>>,
+  Expect<Equals<DeploymentProfileResource["read"], V1DeploymentProfile["deploymentProfileRead"]>>
 ];
 
 // ─── htmlMessageTemplates — reads, delete, render and fill ──────────────────

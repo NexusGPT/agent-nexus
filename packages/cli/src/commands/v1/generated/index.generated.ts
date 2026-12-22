@@ -31,6 +31,7 @@ import { CUE_TRANSCRIPTS_ROUTES } from "./cue-transcripts.generated";
 import { CUSTOM_MODELS_ROUTES } from "./custom-models.generated";
 import { CUSTOMERS_ROUTES } from "./customers.generated";
 import { DEPLOYMENT_FOLDERS_ROUTES } from "./deployment-folders.generated";
+import { DEPLOYMENT_PROFILE_ROUTES } from "./deployment-profile.generated";
 import { DEPLOYMENTS_ROUTES } from "./deployments.generated";
 import { DOCS_ROUTES } from "./docs.generated";
 import { DOCUMENT_TEMPLATE_FOLDERS_ROUTES } from "./document-template-folders.generated";
@@ -40,6 +41,7 @@ import { EVALUATIONS_ROUTES } from "./evaluations.generated";
 import { EXTERNAL_TOOLS_ROUTES } from "./external-tools.generated";
 import { GOLDEN_CONVERSATIONS_ROUTES } from "./golden-conversations.generated";
 import { HTML_MESSAGE_TEMPLATES_ROUTES } from "./html-message-templates.generated";
+import { ISSUES_ROUTES } from "./issues.generated";
 import { KNOWN_ISSUES_ROUTES } from "./known-issues.generated";
 import { MCP_ROUTES } from "./mcp.generated";
 import { MCP_SERVERS_ROUTES } from "./mcp-servers.generated";
@@ -100,6 +102,7 @@ export const V1_ROUTE_COMMANDS: readonly V1RouteCommand[] = [
   ...CUSTOM_MODELS_ROUTES,
   ...CUSTOMERS_ROUTES,
   ...DEPLOYMENT_FOLDERS_ROUTES,
+  ...DEPLOYMENT_PROFILE_ROUTES,
   ...DEPLOYMENTS_ROUTES,
   ...DOCS_ROUTES,
   ...DOCUMENT_TEMPLATE_FOLDERS_ROUTES,
@@ -109,6 +112,7 @@ export const V1_ROUTE_COMMANDS: readonly V1RouteCommand[] = [
   ...EXTERNAL_TOOLS_ROUTES,
   ...GOLDEN_CONVERSATIONS_ROUTES,
   ...HTML_MESSAGE_TEMPLATES_ROUTES,
+  ...ISSUES_ROUTES,
   ...KNOWN_ISSUES_ROUTES,
   ...MCP_SERVERS_ROUTES,
   ...MCP_ROUTES,

@@ -198,8 +198,10 @@ const LEDGER: Readonly<Record<string, number>> = {
   // notifications`, `auth notifications-update` and their two `nexus v1 me` route leaves.
   // RAISED +2: `task set-model` and its `nexus v1 skills` route leaf. RAISED +2: `tracks
   // dependency list` and its `nexus v1 tracks` route leaf. RAISED +2: `access-card list-all`
-  // and its `nexus v1 access-cards` route leaf.
-  "cli-surface.generated.ts": 1259,
+  // and its `nexus v1 access-cards` route leaf. RAISED +2: `issue list` and its `nexus v1
+  // issues` route leaf. RAISED +2: `deployment-profile show` and its `nexus v1
+  // deployment-profile` route leaf.
+  "cli-surface.generated.ts": 1263,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -252,7 +254,10 @@ const LEDGER: Readonly<Record<string, number>> = {
   // GENERATED, ADDED at 161: the folder-listing route behind `workspace files`
   // took the namespace past the cap. Same reason as the workflow contract above.
   "commands/workspace.contract.generated.ts": 161,
-  "docs-page.frontmatter.ts": 390,
+  // RAISED +6: the authored frontmatter for the new `issue` namespace — a docs page cannot
+  // render without it, and the file is one entry per namespace by design. RAISED +6: the same
+  // for the new `deployment-profile` namespace.
+  "docs-page.frontmatter.ts": 402,
   // GENERATED, RAISED +6: one row per new leaf the id-graph classifies as not
   // threadable (a write, or a leaf with no provable method), each naming its reason.
   // RAISED +6: the six folder `upload-icon` / `remove-icon` leaves, each a bound
@@ -264,8 +269,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   // the six hand-written folder `upload-icon` / `remove-icon` leaves. RAISED +1:
   // `conversation live-calls`. RAISED +1: `conversation hang-up`. RAISED +2: `auth
   // notifications` and `auth notifications-update`. RAISED +1: `task set-model`. RAISED +1:
-  // `tracks dependency list`. RAISED +1: `access-card list-all`.
-  "json-shape.generated.ts": 525,
+  // `tracks dependency list`. RAISED +1: `access-card list-all`. RAISED +1: `issue list`.
+  // RAISED +1: `deployment-profile show`.
+  "json-shape.generated.ts": 527,
   "probe-barrier.ts": 666
 };
 

@@ -1,5 +1,5 @@
 /**
- * Part 2 of 5 of the contract-help rollout list, `model` through `ticket` — DATA ONLY.
+ * Part 2 of 5 of the contract-help rollout list, `issue`, then `model` through `ticket` — DATA ONLY.
  *
  * `contract-help.ledger.ts` concatenates the parts in order into
  * `GENERATED_NAMESPACE_LEDGER`; its header owns the rules. This file imports
@@ -7,6 +7,10 @@
  * fails on any import here.
  */
 export const CONTRACT_HELP_LEDGER_PART_2 = [
+  {
+    namespace: "issue",
+    descriptors: ["IssueList"]
+  },
   {
     // `model list` projects nothing and stays a BLOCKED_DESCRIPTORS record; the catalog
     // leaf carries the namespace's one contract enum, `--modality`.

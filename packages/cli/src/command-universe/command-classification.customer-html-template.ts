@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 90 leaves, `customer create` … `html-template update`. */
+/** 91 leaves, `customer create` … `html-template update`. */
 export const CUSTOMER_TO_HTML_TEMPLATE: Readonly<Record<string, CommandDisposition>> = {
   // ── customer ───────────────────────────────────────────────────────────────
   "customer create": "registration-only",
@@ -64,6 +64,9 @@ export const CUSTOMER_TO_HTML_TEMPLATE: Readonly<Record<string, CommandDispositi
   "deployment update": "registration-only",
   "deployment voice-preview": "registration-only", // answers raw audio
   "deployment voices": "registration-only", // needs a provider and a model
+
+  // ── deployment-profile ─────────────────────────────────────────────────────
+  "deployment-profile show": "safe",
 
   // ── docs ───────────────────────────────────────────────────────────────────
   "docs search": "never-execute", // interactive topic browser

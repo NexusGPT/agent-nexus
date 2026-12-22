@@ -99,7 +99,7 @@ export const LEDGER_CEILING = 0;
  * is one of the {@link NAMESPACE_TOTAL} namespaces and the two agree — which is
  * exactly when a dropped filter stops being visible in the number.
  */
-export const NAMESPACE_TOTAL = 57;
+export const NAMESPACE_TOTAL = 59;
 
 /**
  * Namespaces asserted to hold NO ledger entry at all — written out, never
@@ -245,6 +245,7 @@ export const CLEAN_NAMESPACES: readonly string[] = [
   "custom-model",
   "customer",
   "deployment",
+  "deployment-profile",
   "docs",
   "document",
   "emulator",
@@ -253,6 +254,7 @@ export const CLEAN_NAMESPACES: readonly string[] = [
   "external-tool",
   "folder",
   "html-template",
+  "issue",
   "known-issues",
   // `mcp` is the first namespace to arrive clean rather than be cleaned: it
   // shipped with `Examples:` and `Notes:` on every leaf, so it holds no ledger

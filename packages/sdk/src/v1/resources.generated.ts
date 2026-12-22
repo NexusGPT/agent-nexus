@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 557 routes across 66 contract files,
+// One method per Public API v1 route, 559 routes across 68 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -1194,6 +1194,16 @@ export class V1DeploymentFolders extends V1Resource {
   }
 }
 
+/** Generated from `ZPlatformDeploymentProfile` (`contract/deployment-profile.ts`). Mounted at `client.v1.deploymentProfile`. */
+export class V1DeploymentProfile extends V1Resource {
+  /**
+   * `GET /public/v1/deployment-profile` — contract route `DeploymentProfileRead`.
+   */
+  async deploymentProfileRead(): Promise<T.DeploymentProfileReadResponse> {
+    return this.http.request<T.DeploymentProfileReadResponse>("GET", "/deployment-profile", this.with());
+  }
+}
+
 /** Generated from `ZDeployments` (`contract/deployments.ts`). Mounted at `client.v1.deployments`. */
 export class V1Deployments extends V1Resource {
   /**
@@ -1820,6 +1830,16 @@ export class V1HtmlMessageTemplates extends V1Resource {
    */
   async htmlMessageTemplateFill(templateId: string, body: T.HtmlMessageTemplateFillBody): Promise<T.HtmlMessageTemplateFillResponse> {
     return this.http.request<T.HtmlMessageTemplateFillResponse>("POST", `/html-message-templates/${encodeURIComponent(templateId)}/fill`, this.with({ body }));
+  }
+}
+
+/** Generated from `ZOrgIssues` (`contract/issues.ts`). Mounted at `client.v1.issues`. */
+export class V1Issues extends V1Resource {
+  /**
+   * `GET /public/v1/issues` — contract route `IssueList`.
+   */
+  async issueList(params?: T.IssueListParams): Promise<T.IssueListResponse> {
+    return this.http.request<T.IssueListResponse>("GET", "/issues", this.with({ query: toQuery(params) }));
   }
 }
 
@@ -4236,6 +4256,8 @@ export class V1Api {
   readonly customers: V1Customers;
   /** 7 route(s) from `contract/deployment-folders.ts`. */
   readonly deploymentFolders: V1DeploymentFolders;
+  /** 1 route(s) from `contract/deployment-profile.ts`. */
+  readonly deploymentProfile: V1DeploymentProfile;
   /** 19 route(s) from `contract/deployments.ts`. */
   readonly deployments: V1Deployments;
   /** 1 route(s) from `contract/docs.ts`. */
@@ -4254,6 +4276,8 @@ export class V1Api {
   readonly goldenConversations: V1GoldenConversations;
   /** 7 route(s) from `contract/html-message-templates.ts`. */
   readonly htmlMessageTemplates: V1HtmlMessageTemplates;
+  /** 1 route(s) from `contract/issues.ts`. */
+  readonly issues: V1Issues;
   /** 1 route(s) from `contract/known-issues.ts`. */
   readonly knownIssues: V1KnownIssues;
   /** 4 route(s) from `contract/mcp-servers.ts`. */
@@ -4351,6 +4375,7 @@ export class V1Api {
     this.customModels = new V1CustomModels(http, defaults);
     this.customers = new V1Customers(http, defaults);
     this.deploymentFolders = new V1DeploymentFolders(http, defaults);
+    this.deploymentProfile = new V1DeploymentProfile(http, defaults);
     this.deployments = new V1Deployments(http, defaults);
     this.docs = new V1Docs(http, defaults);
     this.documentTemplateFolders = new V1DocumentTemplateFolders(http, defaults);
@@ -4360,6 +4385,7 @@ export class V1Api {
     this.externalTools = new V1ExternalTools(http, defaults);
     this.goldenConversations = new V1GoldenConversations(http, defaults);
     this.htmlMessageTemplates = new V1HtmlMessageTemplates(http, defaults);
+    this.issues = new V1Issues(http, defaults);
     this.knownIssues = new V1KnownIssues(http, defaults);
     this.mcpServers = new V1McpServers(http, defaults);
     this.mcp = new V1Mcp(http, defaults);

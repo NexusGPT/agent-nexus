@@ -217,6 +217,18 @@ export const AUTHORED_FRONTMATTER: Readonly<Record<string, AuthoredFrontmatter>>
     description:
       "Manage the rich HTML cards a Web Widget deployment sends into the chat -- list, create, update, delete, render, and agent-fill templates from the command line."
   },
+  "deployment-profile": {
+    title: "Deployment Profile CLI",
+    icon: "server",
+    description:
+      "Show what this Nexus deployment offers -- its profile, the vendor each slot selected, and whether each feature is offered here and how ready it is."
+  },
+  issue: {
+    title: "Issue CLI",
+    icon: "circle-alert",
+    description:
+      "List your organization's open operational issues -- a provider rejecting a deployment's credentials, a channel webhook failing -- the same list the console's issue banner shows."
+  },
   "known-issues": {
     title: "Known Issues CLI",
     icon: "triangle-alert",

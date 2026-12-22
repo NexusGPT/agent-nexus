@@ -1,5 +1,22 @@
 # @agent-nexus/cli
 
+## 3.12.0
+### Minor Changes
+
+- 775dca3: A Vibe app can follow its load. A size takes an optional `minInstances` beside `maxInstances`: copies are added while their CPU is busy and removed once it has been quiet, always between the two. Without it the count stays fixed at `maxInstances`, as before. A size is written whole, so leaving `minInstances` out of a change makes the count fixed.
+  
+  `GET /vibe/apps/:appId/quote` prices both ends (`monthlyAtMinInstances` beside `monthly`, the most it can cost), the price is confirmed once at the top of the range, and the app is billed for the copies that ran. `GET /vibe/apps/:appId` answers `runningCopies`, the copies running now. `nexus apps update` and `nexus apps get` show all of it.
+
+### Patch Changes
+
+- b8a599e: When a bigger app size asks for its price and nobody can answer, the refusal says "nothing was changed" once instead of twice, and its three price lines line up.
+- b229236: The voice-session and avatar-session mints answer a new `websocketUrl`: the absolute `wss://…/voice-relay-web` URL to dial for that session, naming the host the call was routed to when it was minted. `CreateVoiceSessionResponseSchema` and `CreateAvatarSessionResponseSchema` carry it, as does the embed widget's `VoiceAvatar.StartEmbedSession` response, and the SDK's `AvatarSession` and generated v1 types declare it. Prefer it to `websocketPath`; `websocketPath` on the API host still reaches the same session and is unchanged. The CLI's `avatar-session` notes now name `websocketUrl`.
+- f25e660: A Role's working year has one source. `resolveRoleWorkingYear` chooses between the organization's `workingWeeksPerYear` and the Role's own `RoleWorkingYear` breakdown (used when it states a calendar year), and says which with `origin`. The coverage engine, `GetRoleEffectiveWorkingYear` (`GET /api/roles/:id/effective-working-year`) and every screen that shows a working year read that one answer.
+  
+  Breaking: `resolveCoverageWorkingTime` takes `{ organizationDefaults, roleOverride, roleWorkingYear }`, and `CoverageWorkingTimeOverride` no longer has `workingWeeksPerYear`. The workload body's `workingTimeOverride.workingWeeksPerYear` is optional and ignored, and the workload response always returns it as `null`.
+  
+  `nexus role set-working-year` and `nexus role working-year` say that a Role's working year replaces the organization's, and `nexus role coverage` names it as an input.
+
 ## 3.11.1
 ### Patch Changes
 

@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.11.1 ───────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.12.0 ───────────────────────────────────────────────────
  *
  * 1153 promised paths — 1082 STABLE, 71 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.11.1",
+  version: "3.12.0",
   leaves: [
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
     { path: "access-card create", shape: "18251f2155ff", tier: "STABLE" },
@@ -1028,7 +1028,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 vibe get-app", shape: "7aadfe33a171", tier: "STABLE" },
     { path: "v1 vibe get-spend-ceiling", shape: "0202e61dad7e", tier: "STABLE" },
     { path: "v1 vibe list-apps", shape: "c625f5e34e84", tier: "STABLE" },
-    { path: "v1 vibe quote-app-size", shape: "09b764fba6f6", tier: "STABLE" },
+    { path: "v1 vibe quote-app-size", shape: "54d8d0fb5600", tier: "STABLE" },
     { path: "v1 vibe register-app-as-tool", shape: "d58cb0c155d7", tier: "STABLE" },
     { path: "v1 vibe resize-app", shape: "154f1f862e8e", tier: "STABLE" },
     { path: "v1 vibe set-spend-ceiling", shape: "9ab64e7d0cc3", tier: "STABLE" },

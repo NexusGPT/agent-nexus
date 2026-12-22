@@ -1,5 +1,12 @@
 # @agent-nexus/mcp-server
 
+## 1.4.0
+### Minor Changes
+
+- 775dca3: A Vibe app can follow its load. A size takes an optional `minInstances` beside `maxInstances`: copies are added while their CPU is busy and removed once it has been quiet, always between the two. Without it the count stays fixed at `maxInstances`, as before. A size is written whole, so leaving `minInstances` out of a change makes the count fixed.
+  
+  `GET /vibe/apps/:appId/quote` prices both ends (`monthlyAtMinInstances` beside `monthly`, the most it can cost), the price is confirmed once at the top of the range, and the app is billed for the copies that ran. `GET /vibe/apps/:appId` answers `runningCopies`, the copies running now. `nexus apps update` and `nexus apps get` show all of it.
+
 ## 1.3.3
 ### Patch Changes
 

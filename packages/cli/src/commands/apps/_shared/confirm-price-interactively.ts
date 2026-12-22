@@ -55,6 +55,11 @@ function priceLines(question: PriceQuestion): string[] {
  * asked, and with nobody to ask the answer is an error document naming the
  * re-run with `--confirm-price` — never a clean exit, because NOTHING was
  * applied and a script must not read the run as done.
+ *
+ * The server's message already says nothing was changed, so the heading only
+ * names the question and the sentence is printed once. The figures go into the
+ * hint, which the error document indents by two spaces: the first line drops
+ * its own indent so every figure lines up.
  */
 export async function confirmPriceInteractively(
   question: PriceQuestion,
@@ -63,14 +68,14 @@ export async function confirmPriceInteractively(
   if (!canAsk()) {
     process.exitCode = reportFailure(
       "remote-error",
-      `Price confirmation required — nothing was changed. ${question.message}`,
-      `${priceLines(question).join("\n")}\n  Re-run confirmed:\n  ${rerun}`
+      `Price confirmation required. ${question.message}`,
+      `${priceLines(question).join("\n").trimStart()}\n  Re-run confirmed:\n  ${rerun}`
     );
     return false;
   }
 
   // The figures go where the question goes, for the reason the overage prompt gives.
-  promptLine(color.yellow("Price confirmation required — nothing was changed yet."));
+  promptLine(color.yellow("Price confirmation required."));
   for (const line of priceLines(question)) promptLine(line);
   promptLine(`  ${question.message}`);
 

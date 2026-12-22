@@ -1,3 +1,5 @@
+import { stripVTControlCharacters } from "node:util";
+
 import { Command } from "commander";
 import { describe, expect, it, vi } from "vitest";
 
@@ -182,6 +184,31 @@ describe("apps update — a bigger size asks for its price", () => {
     expect(printed).toContain("USD 108.00 a month at most");
     // The size it runs at now is a fixed count, so it keeps one price.
     expect(printed).toMatch(/Now: +USD 12\.00 a month\n/);
+  });
+
+  // The server's own sentence, which already says nothing was changed.
+  const SERVER_MESSAGE =
+    "This size raises the app's monthly estimate. Nothing was changed: confirm the new price to apply it.";
+
+  // Red if the heading repeats what the server's message already says.
+  it("says nothing was changed once", async () => {
+    serveInOrder({ ...QUESTION, message: SERVER_MESSAGE });
+    await drive(["apps", "update", APP_ID, "--resource-quotas", QUOTAS]);
+    const printed = stderrLines.join("\n");
+    expect(printed).toContain(SERVER_MESSAGE);
+    expect(printed.match(/nothing was changed/gi)).toHaveLength(1);
+  });
+
+  // Red if the first figure keeps its own indent under the hint's: it would sit
+  // two columns right of the lines below it.
+  it("lines up the first figure with the others", async () => {
+    serveInOrder({ ...QUESTION, message: SERVER_MESSAGE });
+    await drive(["apps", "update", APP_ID, "--resource-quotas", QUOTAS]);
+    // Colour is off without a terminal; stripped anyway so a TTY run reads the same.
+    const figures = stripVTControlCharacters(stderrLines.join("\n"))
+      .split("\n")
+      .filter((line) => /^\s*(Now|New size|Change):/.test(line));
+    expect(figures.map((line) => line.match(/^\s*/)?.[0].length)).toEqual([2, 2, 2]);
   });
 
   // Red if the answer's status is ignored and `.app` is read off any answer.

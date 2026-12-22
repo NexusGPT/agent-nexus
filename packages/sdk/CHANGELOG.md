@@ -1,5 +1,27 @@
 # @agent-nexus/sdk
 
+## 6.13.0
+### Minor Changes
+
+- d2a34ed: Add the `INTEGRATION_ACTION` agent tool type: an action of a connected app, set up on the dashboard and readable through the public API. `AgentActionSchema` is the shape of its `config`. A connection that an agent's tool uses is refused deletion with `heldBy: "agents"` and the agents' names.
+  
+  A field of a Form, and a question asked before an account is connected, say what a list holds (`items`) and whether a row may be given by name (`rowsByName`).
+- 685f4c0: The error-code registry now also lists the codes the deployment, channel and Vibe app operations answer with, such as `PHONE_NUMBER_NOT_ACTIVE`, `VIBE_APP_NOT_FOUND` or `VIBE_SPEND_CEILING_REACHED`. `NEXUS_ERROR_CODES` in the SDK, `V1_ERROR_CODES` in `@nexus/types/public-api-v1` and `x-nexus-error-codes` in the OpenAPI document all carry them.
+- b83e560: The error codes any Public API v1 route can answer with are now part of the contract, each with its HTTP status and meaning. `@nexus/types/public-api-v1` exports them as `V1_ERROR_CODES`, and the SDK as `NEXUS_ERROR_CODES`. `NexusApiError.code` now offers them in an editor and still accepts any string, and `isNexusKnownErrorCode(code)` narrows a code to the listed ones. Nothing changes on the wire.
+- 64c276f: The error-code registry now also lists the codes a cloud import passes on from its provider, such as `REAUTH_REQUIRED`, and the ones that buying or releasing a phone number and searching the documentation answer with. `NEXUS_ERROR_CODES` in the SDK, `V1_ERROR_CODES` in `@nexus/types/public-api-v1` and `x-nexus-error-codes` in the OpenAPI document all carry them.
+- 582eec8: The error-code registry now also lists the codes each v1 operation raises about its own resource, such as `AGENT_NOT_FOUND` or `NODE_DUPLICATE_TRIGGER`. `NEXUS_ERROR_CODES` in the SDK, `V1_ERROR_CODES` in `@nexus/types/public-api-v1` and `x-nexus-error-codes` in the OpenAPI document all carry them. A code that two operations answer at different statuses names the second one in `otherStatuses`.
+- 9fe56f2: The error-code registry now also lists the codes v1 operations pass on from permissions, MCP servers, tool OAuth connections, voices, customers and Twilio connections, such as `MCP_SERVER_NOT_FOUND` or `OAUTH_FLOW_EXPIRED`, and six more the Vibe billing operations answer at 422. `NEXUS_ERROR_CODES` in the SDK, `V1_ERROR_CODES` in `@nexus/types/public-api-v1` and `x-nexus-error-codes` in the OpenAPI document all carry them.
+- 852f87e: The error-code registry now also lists the codes the Role operations answer with, such as `ROLE_TASK_NOT_FOUND` or `ROLE_OWNERSHIP_CHANGED`, and the ones that attaching a tool, deleting an external tool or testing a trigger can answer with. `NEXUS_ERROR_CODES` in the SDK, `V1_ERROR_CODES` in `@nexus/types/public-api-v1` and `x-nexus-error-codes` in the OpenAPI document all carry them. `FILE_TOO_LARGE` now also names the `413` a cloud import answers with.
+- ba5d6b1: The error-code registry now also lists the codes the workspace, vault and track operations answer with, such as `WORKSPACE_SLUG_CONFLICT`, `VAULT_SECRET_NOT_FOUND` or `TRACK_TASK_GATE_UNEVIDENCED`. `NEXUS_ERROR_CODES` in the SDK, `V1_ERROR_CODES` in `@nexus/types/public-api-v1` and `x-nexus-error-codes` in the OpenAPI document all carry them. A workspace folder archive that cannot be read from storage now answers `WORKSPACE_ARCHIVE_FAILED` in the documented error envelope.
+- 775dca3: A Vibe app can follow its load. A size takes an optional `minInstances` beside `maxInstances`: copies are added while their CPU is busy and removed once it has been quiet, always between the two. Without it the count stays fixed at `maxInstances`, as before. A size is written whole, so leaving `minInstances` out of a change makes the count fixed.
+  
+  `GET /vibe/apps/:appId/quote` prices both ends (`monthlyAtMinInstances` beside `monthly`, the most it can cost), the price is confirmed once at the top of the range, and the app is billed for the copies that ran. `GET /vibe/apps/:appId` answers `runningCopies`, the copies running now. `nexus apps update` and `nexus apps get` show all of it.
+- b229236: The voice-session and avatar-session mints answer a new `websocketUrl`: the absolute `wss://…/voice-relay-web` URL to dial for that session, naming the host the call was routed to when it was minted. `CreateVoiceSessionResponseSchema` and `CreateAvatarSessionResponseSchema` carry it, as does the embed widget's `VoiceAvatar.StartEmbedSession` response, and the SDK's `AvatarSession` and generated v1 types declare it. Prefer it to `websocketPath`; `websocketPath` on the API host still reaches the same session and is unchanged. The CLI's `avatar-session` notes now name `websocketUrl`.
+
+### Patch Changes
+
+- 5b0b048: The README documents API versions: how to pin one by sending `x-nexus-api-version` through `defaultHeaders`, the two `400` refusals a pinned version can answer (`OPERATION_NOT_IN_API_VERSION`, `UNKNOWN_API_VERSION`), and the `x-nexus-api-version-resolved` response header the client does not surface. No code changed.
+
 ## 6.12.2
 ### Patch Changes
 

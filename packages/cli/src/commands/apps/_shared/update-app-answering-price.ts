@@ -54,7 +54,7 @@ export async function updateAppAnsweringPrice(
   // this binary does not understand. Nothing was applied: never exit clean.
   process.exitCode = reportFailure(
     "remote-error",
-    `Price confirmation required after confirming — nothing was changed. ${answer.message}`,
+    `Price confirmation required after confirming. ${answer.message}`,
     `Re-run to see the current price:\n  ${rerun}`
   );
   return null;

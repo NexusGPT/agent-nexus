@@ -36,8 +36,8 @@ ${WORKING_YEAR_OVERRIDES_THE_ORGANIZATION}
 
   THIS MOVES "nexus role coverage" FOR THIS ROLE. Its workingTime reports the
   Role's weeks a year with origin ROLE, and every figure whose model converts by
-  the working year — an input stated per week, per day or per month — follows
-  it. A workload stating its weeks a year as a literal keeps its own.`
+  the working year — an input stated per week, per day or per month, and an
+  hours model's weeksPerYear row — follows it.`
     )
     .action(async (ref: string, opts: RoleSetWorkingYearOptions) => {
       try {

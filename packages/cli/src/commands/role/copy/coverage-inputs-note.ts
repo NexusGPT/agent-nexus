@@ -51,6 +51,6 @@ export const COVERAGE_INPUTS_NOTE = `
   So the Scope, the job types and the variables do NOT move this figure. They
   are the second cost model, and they are evaluated in the browser.
 
-  A WORKING YEAR MOVES A FIGURE ONLY WHERE A MODEL CONVERTS BY IT — an input
-  stated per week, per day or per month. A workload that states its weeks a
-  year as a literal, which the dashboard's hours form writes, keeps its own.`;
+  A WORKING YEAR MOVES A FIGURE WHERE A MODEL CONVERTS BY IT — an input
+  stated per week, per day or per month, and the weeksPerYear row of an hours
+  model, which is bound to the working year and stores no number of its own.`;

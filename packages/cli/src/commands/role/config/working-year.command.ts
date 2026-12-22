@@ -5,7 +5,7 @@ import { handleError } from "../../../errors";
 import { printStatedOrNothing } from "../_shared/print-stated-or-nothing";
 import { resolveRoleId } from "../_shared/resolve-role-id";
 import { NOT_STATED } from "../copy/not-stated";
-import { WORKING_YEAR_HAS_NO_ORGANIZATION_FALLBACK } from "../copy/working-year-has-no-organization-fallback";
+import { WORKING_YEAR_OVERRIDES_THE_ORGANIZATION } from "../copy/working-year-overrides-the-organization";
 
 /** `nexus role working-year` */
 export function registerRoleWorkingYearCommand(role: Command, program: Command): Command {
@@ -19,7 +19,7 @@ export function registerRoleWorkingYearCommand(role: Command, program: Command):
 Examples:
   $ nexus role working-year "Support agent"
 
-Notes:${WORKING_YEAR_HAS_NO_ORGANIZATION_FALLBACK}`
+Notes:${WORKING_YEAR_OVERRIDES_THE_ORGANIZATION}`
     )
     .action(async (ref: string) => {
       try {

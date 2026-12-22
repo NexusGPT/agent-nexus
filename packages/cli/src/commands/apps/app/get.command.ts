@@ -19,8 +19,8 @@ Examples:
   $ nexus --json apps get 11111111-2222-4333-8444-555555555555
 
 Notes:
-  THIS READ RESOLVES TWO JOINS NO OTHER APP COMMAND DOES. "deployability" and
-  "gitProject" sit BESIDE the app, never on it, and create/update answer without
+  THIS READ RESOLVES THREE JOINS NO OTHER APP COMMAND DOES. "deployability",
+  "gitProject" and "runningCopies" sit BESIDE the app, never on it, and create/update answer without
   them — so a script reading either off "apps update" gets undefined rather
   than a value.
     deployability  DEPLOYABLE, NO_SOURCE_ATTACHED or SOURCE_NOT_READY — the
@@ -28,6 +28,9 @@ Notes:
     gitProject     A NESTED OBJECT {id, name, status}, or null. THERE IS NO
                    gitProjectId SCALAR on this response: parsing for one returns
                    null on a correctly attached app and reads as "no repo".
+    runningCopies  how many copies run NOW, between minInstances and
+                   maxInstances for an app that follows its load. Null until the
+                   app's cluster has reported a count, never zero.
   THE "Ship gate" ROW PRINTS shipGateMode ITSELF — off, warn or enforce. warn
   means the gate reads the repository and ships the deploy anyway, so it is NOT
   off: those deploys write DEPLOYMENT_VERIFICATION_WARNED. The boolean
@@ -42,7 +45,7 @@ Notes:
   --json CARRIES MORE THAN THE TABLE: organizationId, createdByUserId,
   requireVerification and healthCheckConfig ride the wire and no table row
   shows them.
-  The two joins are merged in at the TOP level rather than nested.`
+  The three joins are merged in at the TOP level rather than nested.`
     )
     .action(async (appId: string) => {
       try {
@@ -60,7 +63,11 @@ Notes:
           data.app,
           data.deployability === undefined
             ? undefined
-            : { deployability: data.deployability, gitProject: data.gitProject ?? null }
+            : {
+                deployability: data.deployability,
+                gitProject: data.gitProject ?? null,
+                runningCopies: data.runningCopies
+              }
         );
       } catch (err) {
         process.exitCode = handleError(err);

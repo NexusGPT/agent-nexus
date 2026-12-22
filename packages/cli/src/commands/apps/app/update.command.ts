@@ -18,6 +18,7 @@ Examples:
   $ nexus apps update 11111111-2222-4333-8444-555555555555 --ship-gate warn
   $ nexus apps update 11111111-2222-4333-8444-555555555555 --build-size medium
   $ nexus apps update 11111111-2222-4333-8444-555555555555 --resource-quotas '{"cpuMhz":1000,"memoryMiB":1024,"maxInstances":5}'
+  $ nexus apps update 11111111-2222-4333-8444-555555555555 --resource-quotas '{"cpuMhz":1000,"memoryMiB":1024,"minInstances":1,"maxInstances":10}'
 
 Notes:
   --display-name SETS A LABEL AND NOTHING ELSE. The app's name stays its slug —
@@ -50,15 +51,22 @@ Notes:
     cpuMhz        CPU per copy. 1000 is one vCPU. From 100.
     memoryMiB     memory per copy. 1024 is 1 GiB. From 128.
     maxInstances  how many copies run. From 1.
+    minInstances  optional. The fewest copies that run. Set it below
+                  maxInstances and the app follows its load: copies are added as
+                  soon as their CPU is busy, and removed after five quiet
+                  minutes, always between the two. LEFT OUT, THE COUNT IS FIXED
+                  at maxInstances, so re-send it on every change to keep it.
   The largest size is the platform's to say and it grows as bigger machines come
   into service, so it is not written here: a value past it is refused, naming the
   field and its current maximum.
   --resource-quotas THAT RAISES THE MONTHLY ESTIMATE ASKS FIRST. Nothing changes
   until the new price is confirmed: at a terminal you are shown the month now,
-  at the new size and the difference, and asked y/N. Pass --confirm-price to
-  agree up front (scripts, CI); without a terminal and without it, the command
-  prints the price and exits non-zero having changed nothing. A change that
-  costs the same or less never asks.
+  at the new size and the difference, and asked y/N. With minInstances you are
+  shown the price at both ends and confirm the highest, once: the app is billed
+  for the copies that ran. Pass --confirm-price to agree up front (scripts, CI);
+  without a terminal and without it, the command prints the price and exits
+  non-zero having changed nothing. A change that costs the same or less never
+  asks.
 `;
 
 /** `nexus apps update` */

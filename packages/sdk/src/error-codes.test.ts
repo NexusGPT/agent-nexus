@@ -29,8 +29,10 @@ describe("the published error codes", () => {
   });
 
   it("still accepts a code it does not list", () => {
-    expectTypeOf<"ROLE_NOT_FOUND">().toExtend<NexusErrorCode>();
+    expectTypeOf<"A_CODE_FROM_NEXT_YEAR">().toExtend<NexusErrorCode>();
     expectTypeOf<string>().toExtend<NexusErrorCode>();
-    expect(new NexusApiError("ROLE_NOT_FOUND", "gone", 404).code).toBe("ROLE_NOT_FOUND");
+    expect(new NexusApiError("A_CODE_FROM_NEXT_YEAR", "gone", 404).code).toBe(
+      "A_CODE_FROM_NEXT_YEAR"
+    );
   });
 });

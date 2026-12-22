@@ -3,9 +3,8 @@ import type { Command } from "commander";
 import { createClient } from "../../../client";
 import { handleError } from "../../../errors";
 import { absent, printSuccess } from "../../../output";
-import { JOB_MODEL_DOES_NOT_MOVE_COVERAGE } from "../copy/job-model-does-not-move-coverage";
 import { NOT_STATED } from "../copy/not-stated";
-import { WORKING_YEAR_HAS_NO_ORGANIZATION_FALLBACK } from "../copy/working-year-has-no-organization-fallback";
+import { WORKING_YEAR_OVERRIDES_THE_ORGANIZATION } from "../copy/working-year-overrides-the-organization";
 import { type RoleSetWorkingYearOptions, setRoleWorkingYear } from "./set-working-year.handler";
 
 /** `nexus role set-working-year` */
@@ -31,10 +30,14 @@ Notes:
 
   "none" MEANS NOT STATED. IT IS NOT ZERO. --sickness none records that nobody
   has stated expected sickness; --sickness 0 asserts zero expected sickness.
-  Both are accepted, they produce different job-model denominators, and nothing
+  Both are accepted, they produce different working years, and nothing
   downstream will tell you which you meant.
-${WORKING_YEAR_HAS_NO_ORGANIZATION_FALLBACK}
-${JOB_MODEL_DOES_NOT_MOVE_COVERAGE}`
+${WORKING_YEAR_OVERRIDES_THE_ORGANIZATION}
+
+  THIS MOVES "nexus role coverage" FOR THIS ROLE. Its workingTime reports the
+  Role's weeks a year with origin ROLE, and every figure whose model converts by
+  the working year — an input stated per week, per day or per month — follows
+  it. A workload stating its weeks a year as a literal keeps its own.`
     )
     .action(async (ref: string, opts: RoleSetWorkingYearOptions) => {
       try {

@@ -2,18 +2,37 @@ import { reportFailure } from "../../../errors";
 import { color } from "../../../output";
 import { askYesNo } from "../../../util/ask";
 import { canAsk, promptLine, promptStream } from "../../../util/confirm";
-import { type UpdateVibeAppResponse } from "../../../vibe-wire-types";
+import { type UpdateVibeAppResponse, type VibeAppSizeQuoteDto } from "../../../vibe-wire-types";
 import { formatVibeMoney, formatVibeMoneyChange } from "./format-vibe-money";
 
 type PriceQuestion = Extract<UpdateVibeAppResponse, { status: "price_confirmation_required" }>;
+
+/** Whether a size gives its app a range of copies with room between its ends. */
+function followsLoad({ minInstances, maxInstances }: VibeAppSizeQuoteDto["resourceQuotas"]) {
+  return minInstances !== undefined && minInstances < maxInstances;
+}
+
+/**
+ * One size's month. A size that follows its load costs between two amounts, so both are
+ * named; a fixed count, or a backend that answers one amount, prints that amount alone.
+ */
+function monthOf({ monthly, monthlyAtMinInstances, resourceQuotas }: VibeAppSizeQuoteDto): string {
+  if (monthlyAtMinInstances === undefined || !followsLoad(resourceQuotas)) {
+    return `${formatVibeMoney(monthly)} a month`;
+  }
+  return (
+    `${formatVibeMoney(monthlyAtMinInstances)} to ${formatVibeMoney(monthly)} a month ` +
+    `(${resourceQuotas.minInstances} to ${resourceQuotas.maxInstances} copies, billed for the copies that ran)`
+  );
+}
 
 /** The quote as lines a person reads: the month now, at the new size, and the change. */
 function priceLines(question: PriceQuestion): string[] {
   const { current, proposed, spendCeiling } = question.quote;
   const lines = [
-    `  Now:      ${formatVibeMoney(current.monthly)} a month`,
-    `  New size: ${formatVibeMoney(proposed.monthly)} a month`,
-    `  Change:   ${formatVibeMoneyChange(current.monthly, proposed.monthly)} a month`
+    `  Now:      ${monthOf(current)}`,
+    `  New size: ${monthOf(proposed)}`,
+    `  Change:   ${formatVibeMoneyChange(current.monthly, proposed.monthly)} a month${followsLoad(proposed.resourceQuotas) ? " at most" : ""}`
   ];
   // Only a change that stays under the ceiling is asked about, so this says how much room is left.
   // A backend older than the ceiling omits the field, so absent reads like null rather than

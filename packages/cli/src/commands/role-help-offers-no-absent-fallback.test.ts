@@ -26,10 +26,15 @@ import { flatHelp, roleHelpIsRendered, roleHelpText, roleSubcommands } from "./r
  *
  * So a reader who left a term blank believed an organization number was standing
  * in for it. Nothing was standing in for it. `null` is stored, `null` is read
- * back, and every consumer treats it as "not stated" — which is what the domain
- * entity says it means, and what the `PUT /public/v1/roles/:roleId/working-year`
- * description says it means. The CLI was the one surface that disagreed, and it
- * disagreed on the channel a caller actually reads.
+ * back, and every consumer treats it as "not stated".
+ *
+ * ⚠️ THE WHOLE YEAR DOES FALL BACK, AND THAT IS A DIFFERENT STATEMENT. A Role
+ * with no calendar year works the organization's `workingWeeksPerYear` — a
+ * TOTAL the organization really holds, chosen by `resolveRoleWorkingYear`. What
+ * this file pins is that no TERM falls back: the organization holds no paid
+ * leave, no holidays and no sickness for a blank one to inherit. The copy names
+ * the organization's "weeks a year", never its "value" or "default", so the
+ * sweep below separates the two by construction.
  *
  * ── WHY THIS IS THE SIBLING OF `role-coverage-help-is-true.test.ts` ───────────
  *

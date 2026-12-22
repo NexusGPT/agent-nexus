@@ -38,6 +38,12 @@ export interface VibeAppEnvelopeExtras {
   gitProject: VibeAppGitProjectSummaryDto | null;
 }
 
+/** The joins of the single-app read: the envelope's, and the copies the app runs now. */
+export interface VibeAppDetailExtras extends VibeAppEnvelopeExtras {
+  /** Null when no count was reported; absent from a backend that predates it. */
+  runningCopies?: number | null;
+}
+
 /**
  * The list read carries the extras per item, because the grid must be able to
  * mark an app that will never build without an N+1 of git-project fetches.
@@ -61,7 +67,7 @@ export interface SingleVibeAppResponse {
 }
 
 /** `GET /api/vibe/apps/:id` — the app PLUS the joins only this read resolves. */
-export type GetVibeAppResponse = SingleVibeAppResponse & VibeAppEnvelopeExtras;
+export type GetVibeAppResponse = SingleVibeAppResponse & VibeAppDetailExtras;
 
 /**
  * `app create`'s response. Mirrors `CreateVibeAppResponseSchema` — the same

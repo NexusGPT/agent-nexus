@@ -9,8 +9,8 @@ export type NexusKnownErrorCode = keyof typeof NEXUS_ERROR_CODES;
 
 /**
  * What `NexusApiError.code` holds: a listed code, `HTTP_<status>` when the failure named
- * none, or a code this version of the SDK does not know — a resource's own, or one the
- * server gained since. So it accepts any string while an editor still offers the listed ones.
+ * none, or a code this version of the SDK does not know, because the server gained it
+ * since. So it accepts any string while an editor still offers the listed ones.
  */
 export type NexusErrorCode = NexusKnownErrorCode | `HTTP_${number}` | (string & {});
 

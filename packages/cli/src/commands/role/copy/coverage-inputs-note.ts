@@ -22,7 +22,9 @@ export const COVERAGE_INPUTS_NOTE = `
   person-hours it works in a year and is the denominator. Each held system's
   IMPACT model, which is the person-hours that system gives back and is one
   term of the numerator. And the organization's AUTOMATION SETTINGS —
-  hours a day, days a week, weeks a year, currency.
+  hours a day, days a week, weeks a year, currency — where a Role that states
+  its own WORKING YEAR replaces the weeks a year with its own, reported under
+  workingTime with origin ROLE.
 
   ONE MORE THING MOVES IT, AND IT IS NOT A MODEL: each system's LIFECYCLE.
   Only a system that is LIVE is summed into the numerator and into the money
@@ -39,12 +41,16 @@ export const COVERAGE_INPUTS_NOTE = `
   write's own output reports what it did to the figure.
 
   ONLY THE LAST OF THE THREE IS WRITABLE THROUGH THIS API, with
-  "nexus role set-automation-settings". The workload and the per-system impact
+  "nexus role set-automation-settings" for the organization and
+  "nexus role set-working-year" for one Role. The workload and the per-system impact
   are authored in the dashboard, on the Role's General tab. Their routes are
   absent from the public API deliberately and not by omission: they are the only
   writes that move a published labour-cost figure, and they are not shipped over
   a contract no client has ever sent.
 
-  So the Scope, the job types, the variables and the working year do NOT move
-  this figure. They are the second cost model, and they are evaluated in the
-  browser.`;
+  So the Scope, the job types and the variables do NOT move this figure. They
+  are the second cost model, and they are evaluated in the browser.
+
+  A WORKING YEAR MOVES A FIGURE ONLY WHERE A MODEL CONVERTS BY IT — an input
+  stated per week, per day or per month. A workload that states its weeks a
+  year as a literal, which the dashboard's hours form writes, keeps its own.`;

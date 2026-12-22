@@ -12,10 +12,12 @@ export interface VibeMoneyDto {
   amountTenThousandths: number;
 }
 
-/** What one size costs for a month of every copy running. */
+/** What one size costs for a month: `monthly` with every copy up to `maxInstances` running. */
 export interface VibeAppSizeQuoteDto {
   resourceQuotas: VibeAppDto["resourceQuotas"];
   monthly: VibeMoneyDto;
+  /** The month with only `minInstances` copies running. Absent from an older backend. */
+  monthlyAtMinInstances?: VibeMoneyDto;
   lines: Array<{ usageType: string; quantity: number; amount: VibeMoneyDto }>;
 }
 

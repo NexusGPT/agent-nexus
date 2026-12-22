@@ -1,7 +1,6 @@
 import { color, type RecordField } from "../../../output";
-import { type VibeAppDto, type VibeAppEnvelopeExtras } from "../../../vibe-wire-types";
+import { type VibeAppDetailExtras, type VibeAppDto } from "../../../vibe-wire-types";
 import { formatBuildComputeSize } from "./format-build-compute-size";
-import { formatDeployability } from "./format-deployability";
 import { formatEdgeReachability } from "./format-edge-reachability";
 import { formatShipGateMode } from "./format-ship-gate-mode";
 import { formatTimestamp } from "./format-timestamp";
@@ -24,33 +23,7 @@ import { formatUnlistedWord } from "./format-unlisted-word";
  * genuinely absent there — an intersection would type those two call sites as
  * carrying fields they do not have.
  */
-export type VibeAppRow = VibeAppDto & Partial<VibeAppEnvelopeExtras>;
-
-/**
- * The joins, and ONLY when the envelope actually carried them. CREATE and
- * UPDATE answer with a bare `{ app }`, and printing "Source: —" there would
- * assert the app has no git project when the read simply never asked.
- */
-export function envelopeFields(
-  extras: VibeAppEnvelopeExtras | undefined
-): RecordField<VibeAppRow>[] {
-  if (extras === undefined) return [];
-  return [
-    {
-      key: "gitProject",
-      label: "Source",
-      format: () =>
-        extras.gitProject === null
-          ? color.dim("none")
-          : `${extras.gitProject.name} (${extras.gitProject.status})`
-    },
-    {
-      key: "deployability",
-      label: "Deployability",
-      format: () => formatDeployability(extras.deployability, extras.gitProject)
-    }
-  ];
-}
+export type VibeAppRow = VibeAppDto & Partial<VibeAppDetailExtras>;
 
 /** What has to happen before a deploy lands. */
 export function policyFields(app: VibeAppDto): RecordField<VibeAppRow>[] {
@@ -122,7 +95,10 @@ export function runtimeFields(app: VibeAppDto): RecordField<VibeAppRow>[] {
     {
       key: "resourceQuotas",
       label: "Quotas",
-      format: () => `cpu=${q.cpuMhz}mhz mem=${q.memoryMiB}mib max=${q.maxInstances}`
+      format: () =>
+        `cpu=${q.cpuMhz}mhz mem=${q.memoryMiB}mib ` +
+        (q.minInstances === undefined ? "" : `min=${q.minInstances} `) +
+        `max=${q.maxInstances}`
     },
     {
       // Read off `app`, like the ship gate, so the union and the absent case

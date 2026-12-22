@@ -34,7 +34,10 @@ Notes:
   The three numbers have NO null form: a zero-length day makes every coverage
   figure in the organization unusable. --currency none IS accepted and means the
   organization states no currency, which turns every money figure into
-  "not modelled".`
+  "not modelled".
+
+  --working-weeks IS THE DEFAULT. A Role that states its own calendar year with
+  "nexus role set-working-year" works its own weeks a year instead.`
     )
     .action(async (opts) => {
       try {

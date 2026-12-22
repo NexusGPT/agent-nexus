@@ -10955,6 +10955,7 @@ export type VibeListAppsResponse = {
       cpuMhz: number;
       memoryMiB: number;
       maxInstances: number;
+      minInstances?: number | undefined;
     };
     buildComputeSize: "MEDIUM" | "LARGE" | string;
     healthCheckConfig: {
@@ -11100,6 +11101,7 @@ export type VibeGetAppResponse = {
       cpuMhz: number;
       memoryMiB: number;
       maxInstances: number;
+      minInstances?: number | undefined;
     };
     buildComputeSize: "MEDIUM" | "LARGE" | string;
     healthCheckConfig: {
@@ -11153,6 +11155,7 @@ export type VibeGetAppResponse = {
     name: string;
     status: "PENDING" | "READY" | "FAILED" | "ARCHIVED";
   } | null;
+  runningCopies?: number | null | undefined;
   archivedBy?: {
     id: string;
     firstName: string | null;
@@ -11186,11 +11189,14 @@ export type VibeQuoteAppSizePathVars = VibeGetAppPathVars;
  * Narrower than the contract's inference at `$.memoryMiB` (z.coerce.number() — zod infers its input as unknown): the type it parses to.
  *
  * Narrower than the contract's inference at `$.maxInstances` (z.coerce.number() — zod infers its input as unknown): the type it parses to.
+ *
+ * Narrower than the contract's inference at `$.minInstances` (z.coerce.number() — zod infers its input as unknown): the type it parses to.
  */
 export type VibeQuoteAppSizeParams = {
   cpuMhz?: number | undefined;
   memoryMiB?: number | undefined;
   maxInstances?: number | undefined;
+  minInstances?: number | undefined;
 };
 
 /** `VibeQuoteAppSize` — response `data`. */
@@ -11201,11 +11207,16 @@ export type VibeQuoteAppSizeResponse = {
       cpuMhz: number;
       memoryMiB: number;
       maxInstances: number;
+      minInstances?: number | undefined;
     };
     monthly: {
       currency: "USD" | "EUR" | "GBP" | string;
       amountTenThousandths: number;
     };
+    monthlyAtMinInstances?: {
+      currency: "USD" | "EUR" | "GBP" | string;
+      amountTenThousandths: number;
+    } | undefined;
     lines: {
       usageType: "VIBE_COMPUTE_MIN" | "VIBE_BUILD_MIN" | "VIBE_EGRESS_MB" | "VIBE_BACKUP_MIN" | "VIBE_MEMORY_GIB_MIN" | "VIBE_VCPU_MIN" | string;
       quantity: number;
@@ -11220,11 +11231,16 @@ export type VibeQuoteAppSizeResponse = {
       cpuMhz: number;
       memoryMiB: number;
       maxInstances: number;
+      minInstances?: number | undefined;
     };
     monthly: {
       currency: "USD" | "EUR" | "GBP" | string;
       amountTenThousandths: number;
     };
+    monthlyAtMinInstances?: {
+      currency: "USD" | "EUR" | "GBP" | string;
+      amountTenThousandths: number;
+    } | undefined;
     lines: {
       usageType: "VIBE_COMPUTE_MIN" | "VIBE_BUILD_MIN" | "VIBE_EGRESS_MB" | "VIBE_BACKUP_MIN" | "VIBE_MEMORY_GIB_MIN" | "VIBE_VCPU_MIN" | string;
       quantity: number;
@@ -11265,6 +11281,7 @@ export type VibeResizeAppBody = {
     cpuMhz: number;
     memoryMiB: number;
     maxInstances: number;
+    minInstances?: number | undefined;
   };
   confirmPrice?: boolean | undefined;
 };
@@ -11287,6 +11304,7 @@ export type VibeResizeAppResponse = {
       cpuMhz: number;
       memoryMiB: number;
       maxInstances: number;
+      minInstances?: number | undefined;
     };
     buildComputeSize: "MEDIUM" | "LARGE" | string;
     healthCheckConfig: {
@@ -11343,11 +11361,16 @@ export type VibeResizeAppResponse = {
         cpuMhz: number;
         memoryMiB: number;
         maxInstances: number;
+        minInstances?: number | undefined;
       };
       monthly: {
         currency: "USD" | "EUR" | "GBP" | string;
         amountTenThousandths: number;
       };
+      monthlyAtMinInstances?: {
+        currency: "USD" | "EUR" | "GBP" | string;
+        amountTenThousandths: number;
+      } | undefined;
       lines: {
         usageType: "VIBE_COMPUTE_MIN" | "VIBE_BUILD_MIN" | "VIBE_EGRESS_MB" | "VIBE_BACKUP_MIN" | "VIBE_MEMORY_GIB_MIN" | "VIBE_VCPU_MIN" | string;
         quantity: number;
@@ -11362,11 +11385,16 @@ export type VibeResizeAppResponse = {
         cpuMhz: number;
         memoryMiB: number;
         maxInstances: number;
+        minInstances?: number | undefined;
       };
       monthly: {
         currency: "USD" | "EUR" | "GBP" | string;
         amountTenThousandths: number;
       };
+      monthlyAtMinInstances?: {
+        currency: "USD" | "EUR" | "GBP" | string;
+        amountTenThousandths: number;
+      } | undefined;
       lines: {
         usageType: "VIBE_COMPUTE_MIN" | "VIBE_BUILD_MIN" | "VIBE_EGRESS_MB" | "VIBE_BACKUP_MIN" | "VIBE_MEMORY_GIB_MIN" | "VIBE_VCPU_MIN" | string;
         quantity: number;

@@ -11,14 +11,18 @@
  * input to it. The help had promised him an effect.
  *
  * COVERAGE is derived on the SERVER from three MODELS: `RoleWorkload`, one
- * `RoleSystemImpact` per held system, and `OrganizationAutomationSettings`.
- * `RoleWorkingYear`, `RoleScopeLine` and `RoleJobType` appear nowhere under
- * `packages/types/src/shared/domain/role-coverage/`.
+ * `RoleSystemImpact` per held system, and the working-time model — the
+ * organization's `OrganizationAutomationSettings`, with a Role's own
+ * `RoleWorkingYear` replacing its working year when the Role states a calendar
+ * year. `RoleScopeLine` and `RoleJobType` appear nowhere on the coverage read's
+ * path.
  *
- * THE JOB MODEL is the Scope, the job-type library, the Role's variables and its
- * working year. The server stores those rows and never reads them for coverage;
- * a browser evaluates them with a shunting-yard parser over infix strings, and
- * no endpoint returns its results.
+ * THE JOB MODEL is the Scope, the job-type library and the Role's variables. The
+ * server stores those rows and never reads them for coverage; a browser
+ * evaluates them with a shunting-yard parser over infix strings, and no endpoint
+ * returns its results. The working year is NOT in this set: it is read for
+ * coverage, so its two commands carry `working-year-overrides-the-organization.ts`
+ * instead of this paragraph.
  *
  * 🚨 A FOURTH THING MOVES THE FIGURE WITHOUT BEING A MODEL.
  * `RoleResource.lifecycle` decides whether a system's already-computed term
@@ -45,9 +49,8 @@
  * this change", so the answer has to be the first thing the paragraph says.
  */
 export const JOB_MODEL_DOES_NOT_MOVE_COVERAGE = `
-  THIS DOES NOT MOVE "nexus role coverage". The Scope, the job types, the
-  variables and the working year are a SECOND cost model: the server stores
-  them and never reads them for the coverage figure, which a browser evaluates
-  instead. Write any of them and the coverage read answers exactly what it
+  THIS DOES NOT MOVE "nexus role coverage". The Scope, the job types and the
+  variables are a SECOND cost model: the server stores them and never reads
+  them for the coverage figure, which a browser evaluates instead. Write any of them and the coverage read answers exactly what it
   answered before, with no error and nothing saying so.
   Run "nexus role coverage --help" for the three inputs that do move it.`;

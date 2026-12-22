@@ -92,7 +92,14 @@ export interface VibeAppDto {
    */
   shipGateMode?: VibeShipGateMode | VibeUnlistedValue;
   deployBranch: string;
-  resourceQuotas: { cpuMhz: number; memoryMiB: number; maxInstances: number };
+  resourceQuotas: {
+    cpuMhz: number;
+    memoryMiB: number;
+    /** The most copies that run, and how many run when there is no `minInstances`. */
+    maxInstances: number;
+    /** The fewest copies that run. Below `maxInstances` the app follows its load. */
+    minInstances?: number;
+  };
   /**
    * The compute the app's image builds on, separate from `resourceQuotas`.
    * OPTIONAL for the reason `shipGateMode` is: a backend one release behind

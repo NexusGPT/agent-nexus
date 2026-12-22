@@ -95,14 +95,16 @@ const MAY_NAME_THE_FIGURE: Readonly<Record<string, string>> = {
   coverage: "it IS the figure",
   "automation-settings": "reads the one coverage input this API can write",
   "set-automation-settings": "writes it, and moves the figure for every Role at once",
-  // The seven job-model writes carry the shared statement that names the figure
-  // in order to DENY moving it. That sentence is the whole point of them.
+  // The job-model writes carry the shared statement that names the figure in
+  // order to DENY moving it. That sentence is the whole point of them — except
+  // `set-working-year`, which moves the figure and says so.
   "create-job-type": "carries the job-model disclaimer",
   "update-job-type": "carries the job-model disclaimer",
   "delete-job-type": "carries the job-model disclaimer",
   "set-scope-lines": "carries the job-model disclaimer",
   "set-variables": "carries the job-model disclaimer",
-  "set-working-year": "carries the job-model disclaimer",
+  "set-working-year":
+    "writes the Role's working year, which replaces the organization's in the figure",
   "set-system-policy": "carries the job-model disclaimer",
   // 🔑 THE ONE ENTRY THAT IS NEITHER THE FIGURE NOR A DISCLAIMER: it MOVES the
   // figure, in both directions, and touches no model doing it. Only a LIVE

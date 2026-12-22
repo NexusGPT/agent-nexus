@@ -1,7 +1,7 @@
 import { isJsonMode, printRecord } from "../../../output";
-import { type VibeAppDto, type VibeAppEnvelopeExtras } from "../../../vibe-wire-types";
+import { type VibeAppDetailExtras, type VibeAppDto } from "../../../vibe-wire-types";
+import { envelopeFields } from "./vibe-app-envelope-fields";
 import {
-  envelopeFields,
   policyFields,
   presentationFields,
   runtimeFields,
@@ -10,7 +10,7 @@ import {
 } from "./vibe-app-fields";
 import { identityFields } from "./vibe-app-identity-fields";
 
-export function printVibeApp(app: VibeAppDto, extras?: VibeAppEnvelopeExtras): void {
+export function printVibeApp(app: VibeAppDto, extras?: VibeAppDetailExtras): void {
   if (isJsonMode()) {
     // Merged rather than nested: this command has always printed the app at the
     // top level, so `{ ...app }` keeps every existing key exactly where a script

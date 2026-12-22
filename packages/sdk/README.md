@@ -506,7 +506,7 @@ try {
 ```
 
 `err.code` is what to branch on; `err.message` is for people and may be reworded.
-`NEXUS_ERROR_CODES` lists the codes any route can answer with, each with its HTTP
+`NEXUS_ERROR_CODES` lists the codes the API answers with, each with its HTTP
 status and what it means, and an editor offers them on `err.code`:
 
 ```typescript
@@ -522,8 +522,8 @@ if (err instanceof NexusApiError) {
 }
 ```
 
-Keep a default branch. A resource answers with codes of its own that are not listed, a
-failure that names no code arrives as `HTTP_<status>` (`HTTP_429` for a rate limit), and
+Keep a default branch. A few operations pass on codes that are not listed, a failure
+that names no code arrives as `HTTP_<status>` (`HTTP_429` for a rate limit), and
 the server can gain a code after your version of this package was published.
 
 ## TypeScript

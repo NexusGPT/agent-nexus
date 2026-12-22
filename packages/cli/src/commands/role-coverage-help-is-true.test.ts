@@ -23,10 +23,11 @@ import { registerRoleCommands } from "./role";
  * ══════════════════════════════════════════════════════════════════════════════
  *
  * A Role carries two cost models. COVERAGE is derived on the server from the
- * Role's workload, each held system's impact model, and the organization's
- * automation settings. THE JOB MODEL — the Scope, the job-type library, the
- * Role's variables, its working year — is stored by the server, read by the
- * server for nothing, and evaluated in a browser.
+ * Role's workload, each held system's impact model, and the working-time model
+ * — the organization's automation settings, with the Role's own working year
+ * replacing the organization's when it states a calendar year. THE JOB MODEL —
+ * the Scope, the job-type library, the Role's variables — is stored by the
+ * server, read by the server for nothing, and evaluated in a browser.
  *
  * `nexus role`'s help conflated them in five places and told a caller that
  * writing the Scope authors the workload and moves coverage. He wrote every
@@ -82,28 +83,27 @@ const JOB_MODEL_WRITES = [
   "delete-job-type",
   "set-scope-lines",
   "set-variables",
-  "set-working-year",
   "set-system-policy"
 ] as const;
 
 /** The job-model READS. Silent about coverage is the requirement here. */
-const JOB_MODEL_READS = [
-  "job-types",
-  "scope-lines",
-  "variables",
-  "working-year",
-  "system-policy"
-] as const;
+const JOB_MODEL_READS = ["job-types", "scope-lines", "variables", "system-policy"] as const;
 
 /**
- * The two commands that genuinely DO reach a coverage input.
+ * The commands that genuinely DO reach a coverage input.
  *
- * `OrganizationAutomationSettings` is one of the three rows the engine divides
- * by, so these two must NOT carry the disclaimer. Without this direction a
+ * The working-time model the engine divides by is the organization's
+ * automation settings with a Role's own working year replacing its weeks a
+ * year, so these four must NOT carry the disclaimer. Without this direction a
  * sweep that pasted the paragraph onto every command in the namespace would
- * pass while telling a caller the one write that works does nothing.
+ * pass while telling a caller the writes that work do nothing.
  */
-const COVERAGE_INPUT_COMMANDS = ["automation-settings", "set-automation-settings"] as const;
+const COVERAGE_INPUT_COMMANDS = [
+  "automation-settings",
+  "set-automation-settings",
+  "working-year",
+  "set-working-year"
+] as const;
 
 const JOB_MODEL_COMMANDS = [...JOB_MODEL_WRITES, ...JOB_MODEL_READS] as const;
 
@@ -171,6 +171,7 @@ describe("nexus role coverage — the help names its own inputs", () => {
     expect(help, "the organization's automation settings are unnamed").toMatch(
       /AUTOMATION SETTINGS/
     );
+    expect(help, "the Role's own working year is unnamed").toMatch(/WORKING YEAR/);
   });
 
   it("names the one input this API can write, and where the other two are authored", () => {
@@ -178,6 +179,9 @@ describe("nexus role coverage — the help names its own inputs", () => {
 
     expect(help, "the writable input is not named as a command").toContain(
       "nexus role set-automation-settings"
+    );
+    expect(help, "the Role's working-year write is not named as a command").toContain(
+      "nexus role set-working-year"
     );
     expect(help, "the caller is not told where the other two are authored").toMatch(
       /dashboard.*General tab/i

@@ -167,6 +167,23 @@ describe("apps update — a bigger size asks for its price", () => {
     ]);
   });
 
+  // Red if only one end of a range is shown: the operator would agree to a price
+  // without seeing the most it can cost, or think the most is what it always costs.
+  it("names both ends of a size that follows its load", async () => {
+    const proposed = {
+      ...size(512, 1_200_000),
+      resourceQuotas: { cpuMhz: 4000, memoryMiB: 512, minInstances: 1, maxInstances: 10 },
+      monthlyAtMinInstances: usd(120_000)
+    };
+    serveInOrder({ ...QUESTION, quote: { ...QUESTION_QUOTE, proposed } });
+    await drive(["apps", "update", APP_ID, "--resource-quotas", QUOTAS]);
+    const printed = stderrLines.join("\n");
+    expect(printed).toContain("USD 12.00 to USD 120.00 a month (1 to 10 copies");
+    expect(printed).toContain("USD 108.00 a month at most");
+    // The size it runs at now is a fixed count, so it keeps one price.
+    expect(printed).toMatch(/Now: +USD 12\.00 a month\n/);
+  });
+
   // Red if the answer's status is ignored and `.app` is read off any answer.
   it("exits clean on an updated answer", async () => {
     serveInOrder(UPDATED);

@@ -12,13 +12,13 @@ import type { SurfaceLeaf } from "./cli-surface.model";
  *
  * ── THE TREE TODAY ──────────────────────────────────────────────────────────
  *
- * 1378 command nodes; 1203 invocable leaves; 61 top-level commands — 61 visible, 0 hidden.
+ * 1380 command nodes; 1205 invocable leaves; 61 top-level commands — 61 visible, 0 hidden.
  * Leaves with no root-program binding: none.
  *
- *   tier         1132 STABLE, 71 UNSTABLE
- *   disposition  28 never-execute, 1101 registration-only, 69 safe, 5 safe-with-fixture
- *   --yes        132 destructive — 132 confirmable
- *   --json       513 answered, 690 abstain
+ *   tier         1134 STABLE, 71 UNSTABLE
+ *   disposition  28 never-execute, 1103 registration-only, 69 safe, 5 safe-with-fixture
+ *   --yes        134 destructive — 134 confirmable
+ *   --json       514 answered, 691 abstain
  *
  * ── THE TIER IS ABOUT THE PATH AND THE REQUIRED POSITIONALS ─────────────────
  *
@@ -125,6 +125,7 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "agent-tool attach-collection", tier: "STABLE", module: "agent-tool.ts", disposition: "registration-only", args: ["<agent-id>"], flags: ["--collection-id <id>", "--label <label>", "--instructions <text>", "--body <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "df324957201b" },
   { path: "agent-tool create", tier: "STABLE", module: "agent-tool.ts", disposition: "registration-only", args: ["<agent-id>"], flags: ["--label <label>", "--type <type> {WORKFLOW|PLUGIN|TASK|COLLECTION|DOCUMENT_TEMPLATE}", "--config <json>", "--fire-and-forget", "--body <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "14cc3a5caf3c" },
   { path: "agent-tool delete", tier: "STABLE", module: "agent-tool.ts", disposition: "registration-only", args: ["<agent-id>", "<tool-id>"], flags: ["--yes", "--print-contract"], aliases: [], hidden: false, confirm: "confirmable", json: "success", shape: "3981d0effdde" },
+  { path: "agent-tool delete-all", tier: "STABLE", module: "agent-tool.ts", disposition: "registration-only", args: ["<agent-id>"], flags: ["--yes", "--print-contract"], aliases: [], hidden: false, confirm: "confirmable", json: "success", shape: "b2892570167f" },
   { path: "agent-tool get", tier: "STABLE", module: "agent-tool.ts", disposition: "registration-only", args: ["<agent-id>", "<tool-id>"], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "record", shape: "82d735a4b5a5" },
   { path: "agent-tool list", tier: "STABLE", module: "agent-tool.ts", disposition: "registration-only", args: ["<agent-id>"], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "array", shape: "4685e811594a" },
   { path: "agent-tool update", tier: "STABLE", module: "agent-tool.ts", disposition: "registration-only", args: ["<agent-id>", "<tool-id>"], flags: ["--label <label>", "--type <type> {WORKFLOW|PLUGIN|TASK|COLLECTION|DOCUMENT_TEMPLATE}", "--config <json>", "--fire-and-forget", "--no-fire-and-forget", "--body <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "873bb8e0ffe9" },
@@ -661,6 +662,7 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "v1 agent-tools tool-attach-collection", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<agent-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "66a5c5b71498" },
   { path: "v1 agent-tools tool-create", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<agent-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "fea84702d910" },
   { path: "v1 agent-tools tool-delete", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<agent-id>", "<tool-id>"], flags: ["--yes"], aliases: [], hidden: false, confirm: "confirmable", json: "(abstains)", shape: "eb4807d9af57" },
+  { path: "v1 agent-tools tool-delete-all", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<agent-id>"], flags: ["--yes"], aliases: [], hidden: false, confirm: "confirmable", json: "(abstains)", shape: "80de21237a68" },
   { path: "v1 agent-tools tool-get", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<agent-id>", "<tool-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "baa1abf80408" },
   { path: "v1 agent-tools tool-list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<agent-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "00ae2f4056ea" },
   { path: "v1 agent-tools tool-update", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<agent-id>", "<tool-id>"], flags: ["--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "2d5b43a7affb" },

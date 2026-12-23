@@ -3,6 +3,7 @@ import { Command } from "commander";
 import { registerAgentToolAttachCollectionCommand } from "./agent-tool/attach-collection.command";
 import { registerAgentToolCreateCommand } from "./agent-tool/create.command";
 import { registerAgentToolDeleteCommand } from "./agent-tool/delete.command";
+import { registerAgentToolDeleteAllCommand } from "./agent-tool/delete-all.command";
 import { registerAgentToolGetCommand } from "./agent-tool/get.command";
 import { registerAgentToolListCommand } from "./agent-tool/list.command";
 import { registerAgentToolUpdateCommand } from "./agent-tool/update.command";
@@ -32,5 +33,6 @@ Two facts decide whether a config does anything at run time:
   registerAgentToolCreateCommand(agentTool, program);
   registerAgentToolUpdateCommand(agentTool, program);
   registerAgentToolDeleteCommand(agentTool, program);
+  registerAgentToolDeleteAllCommand(agentTool, program);
   registerAgentToolAttachCollectionCommand(agentTool, program);
 }

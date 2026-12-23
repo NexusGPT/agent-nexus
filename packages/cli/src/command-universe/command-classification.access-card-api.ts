@@ -97,6 +97,7 @@ export const ACCESS_CARD_TO_API: Readonly<Record<string, CommandDisposition>> = 
   "agent-tool attach-collection": "registration-only",
   "agent-tool create": "registration-only",
   "agent-tool delete": "registration-only",
+  "agent-tool delete-all": "registration-only",
   "agent-tool get": "registration-only",
   "agent-tool list": "registration-only",
   "agent-tool update": "registration-only",

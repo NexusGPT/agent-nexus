@@ -72,6 +72,7 @@ export const ID_GRAPH_UNCOVERED: readonly (readonly [string, string])[] = [
   ["agent-tool attach-collection", "bound-but-mutates"],
   ["agent-tool create", "bound-but-mutates"],
   ["agent-tool delete", "bound-but-mutates"],
+  ["agent-tool delete-all", "bound-but-mutates"],
   ["agent-tool update", "bound-but-mutates"],
   ["analytics metrics", "bound-but-mutates"],
   ["analytics query", "bound-but-mutates"],

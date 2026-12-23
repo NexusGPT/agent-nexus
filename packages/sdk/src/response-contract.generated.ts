@@ -10,7 +10,7 @@
 // o object, a array, 0 null. An EMPTY string is the projection declining to
 // make a claim, and matches every value.
 //
-// 569 routes: 542 with a checkable shape, 13 publishing no
+// 570 routes: 543 with a checkable shape, 13 publishing no
 // response schema, 14 whose payload has no key set to check.
 
 import type { RouteShapeManifest } from "./response-contract";
@@ -22,6 +22,7 @@ export const V1_RESPONSE_CONTRACT: RouteShapeManifest = {
   "DELETE /agents/:agentId/favorite": {name:"AgentUnfavorite",method:"DELETE",path:"/agents/:agentId/favorite",payload:{kind:"object",fields:{"bio":"0s","createdAt":"","firstName":"s","gender":"0s","id":"s","inboundCallPrompt":"0s","isFavorite":"b","lastName":"s","model":"0s","modelConfig":"0o","modelName":"0s","modelProvider":"0s","outboundCallPrompt":"0s","playgroundFirstMessage":"0s","profilePicture":"s","prompt":"0s","role":"s","shortBio":"s","status":"s","tags":"0s","updatedAt":""},required:["bio","createdAt","firstName","gender","id","inboundCallPrompt","isFavorite","lastName","model","modelConfig","modelName","modelProvider","outboundCallPrompt","playgroundFirstMessage","profilePicture","prompt","role","shortBio","status","tags","updatedAt"]}},
   "DELETE /agents/:agentId/prompt-variants/:variantRef": {name:"PromptVariantArchive",method:"DELETE",path:"/agents/:agentId/prompt-variants/:variantRef",payload:{kind:"object",fields:{"agentId":"s","createdAt":"","createdById":"0s","forkedFromVersionId":"0s","id":"s","isMain":"b","name":"s","status":"s","tipVersionId":"0s","updatedAt":"","versionCount":"n"},required:["agentId","createdAt","createdById","forkedFromVersionId","id","isMain","name","status","tipVersionId","updatedAt","versionCount"]}},
   "DELETE /agents/:agentId/skills/:skillId": {name:"AgentSkillDelete",method:"DELETE",path:"/agents/:agentId/skills/:skillId",payload:{kind:"object",fields:{"message":"s","success":"b"},required:["message","success"]}},
+  "DELETE /agents/:agentId/tools": {name:"ToolDeleteAll",method:"DELETE",path:"/agents/:agentId/tools",payload:{kind:"object",fields:{"deleted":"n"},required:["deleted"]}},
   "DELETE /agents/:agentId/tools/:toolId": {name:"ToolDelete",method:"DELETE",path:"/agents/:agentId/tools/:toolId",payload:{kind:"object",fields:{"deleted":"b","id":"s"},required:["deleted","id"]}},
   "DELETE /agents/:agentId/versions/:versionId": {name:"VersionDelete",method:"DELETE",path:"/agents/:agentId/versions/:versionId",payload:{kind:"object",fields:{"deleted":"b","id":"s"},required:["deleted","id"]}},
   "DELETE /agents/:agentId/workspaces": {name:"AgentWorkspaceDetach",method:"DELETE",path:"/agents/:agentId/workspaces",payload:{kind:"object",fields:{"workspaces":"a"},required:["workspaces"]}},

@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 569 routes across 70 contract files,
+// One method per Public API v1 route, 570 routes across 70 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -239,6 +239,13 @@ export class V1AgentTools extends V1Resource {
    */
   async toolDelete(agentId: string, toolId: string): Promise<T.ToolDeleteResponse> {
     return this.http.request<T.ToolDeleteResponse>("DELETE", `/agents/${encodeURIComponent(agentId)}/tools/${encodeURIComponent(toolId)}`, this.with());
+  }
+
+  /**
+   * `DELETE /public/v1/agents/:agentId/tools` — contract route `ToolDeleteAll`.
+   */
+  async toolDeleteAll(agentId: string): Promise<T.ToolDeleteAllResponse> {
+    return this.http.request<T.ToolDeleteAllResponse>("DELETE", `/agents/${encodeURIComponent(agentId)}/tools`, this.with());
   }
 
   /**
@@ -4294,7 +4301,7 @@ export class V1Api {
   readonly agentFolders: V1AgentFolders;
   /** 7 route(s) from `contract/agent-skills.ts`. */
   readonly agentSkills: V1AgentSkills;
-  /** 6 route(s) from `contract/agent-tools.ts`. */
+  /** 7 route(s) from `contract/agent-tools.ts`. */
   readonly agentTools: V1AgentTools;
   /** 7 route(s) from `contract/agent-versions.ts`. */
   readonly agentVersions: V1AgentVersions;

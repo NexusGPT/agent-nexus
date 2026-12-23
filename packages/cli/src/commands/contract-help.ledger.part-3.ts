@@ -64,6 +64,7 @@ export const CONTRACT_HELP_LEDGER_PART_3 = [
       "ToolAttachCollection",
       "ToolCreate",
       "ToolDelete",
+      "ToolDeleteAll",
       "ToolGet",
       "ToolList",
       "ToolUpdate"

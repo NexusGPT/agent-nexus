@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1271 aliases asserted — 1191 EQUAL to the inference, 80 ASSIGNABLE to it
+// 1273 aliases asserted — 1193 EQUAL to the inference, 80 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 23 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -146,6 +146,8 @@ export type AssertsToolCreatePathVars = Expect<Equals<Shape<V1.ToolCreatePathVar
 export type AssertsToolUpdatePathVars = Expect<Equals<Shape<V1.ToolUpdatePathVars>, Shape<C["ToolUpdate"]["PathVars"]["_input"]>>>;
 export type AssertsToolDeletePathVars = Expect<Equals<Shape<V1.ToolDeletePathVars>, Shape<C["ToolDelete"]["PathVars"]["_input"]>>>;
 export type AssertsToolDeleteResponse = Expect<Equals<Out<V1.ToolDeleteResponse>, Out<C["ToolDelete"]["Response"]["_output"]>>>;
+export type AssertsToolDeleteAllPathVars = Expect<Equals<Shape<V1.ToolDeleteAllPathVars>, Shape<C["ToolDeleteAll"]["PathVars"]["_input"]>>>;
+export type AssertsToolDeleteAllResponse = Expect<Equals<Out<V1.ToolDeleteAllResponse>, Out<C["ToolDeleteAll"]["Response"]["_output"]>>>;
 export type AssertsToolAttachCollectionPathVars = Expect<Equals<Shape<V1.ToolAttachCollectionPathVars>, Shape<C["ToolAttachCollection"]["PathVars"]["_input"]>>>;
 export type AssertsToolAttachCollectionBody = Expect<Equals<Shape<V1.ToolAttachCollectionBody>, Shape<C["ToolAttachCollection"]["Body"]["_input"]>>>;
 export type AssertsVersionListPathVars = Expect<Equals<Shape<V1.VersionListPathVars>, Shape<C["VersionList"]["PathVars"]["_input"]>>>;

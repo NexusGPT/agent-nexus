@@ -88,6 +88,15 @@ export const TOOL_DELETE_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const TOOL_DELETE_ALL_CONTRACT = {
+  name: "ToolDeleteAll",
+  method: "DELETE",
+  route: "/public/v1/agents/:agentId/tools",
+  fields: [
+    { path: "PathVars.agentId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const TOOL_GET_CONTRACT = {
   name: "ToolGet",
   method: "GET",

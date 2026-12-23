@@ -395,6 +395,7 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "ToolConnectionGetHandshakeStatus",
   "ToolCreate",
   "ToolDelete",
+  "ToolDeleteAll",
   "ToolDiscoveryCredentials",
   "ToolDiscoveryGet",
   "ToolDiscoveryResolveOptions",

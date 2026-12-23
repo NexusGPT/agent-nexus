@@ -15,6 +15,7 @@ export const CONFIRMS_BEFORE_ACTING: readonly string[] = [
   "agent workspace detach",
   "agent-skill delete",
   "agent-tool delete",
+  "agent-tool delete-all",
   "analytics report delete",
   "apps delete",
   "apps deployments cancel",

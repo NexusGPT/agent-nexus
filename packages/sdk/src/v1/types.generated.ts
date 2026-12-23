@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1294 aliases; 23 hold a part whose inferred type is not derivable from
+// 1296 aliases; 23 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -755,6 +755,14 @@ export type ToolDeletePathVars = ToolGetPathVars;
 export type ToolDeleteResponse = {
   id: string;
   deleted: true;
+};
+
+/** `ToolDeleteAll` — path parameters. */
+export type ToolDeleteAllPathVars = AgentCollectionListPathVars;
+
+/** `ToolDeleteAll` — response `data`. */
+export type ToolDeleteAllResponse = {
+  deleted: number;
 };
 
 /** `ToolAttachCollection` — path parameters. */

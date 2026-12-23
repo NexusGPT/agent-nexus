@@ -283,7 +283,10 @@ const gate = shrinkOnlyLedger({
   // 357 -> 359: `template folder upload-icon` (POST) and `template folder remove-icon` (DELETE),
   // both bound and `bound-but-mutates`: each replaces or clears a tenant's stored folder icon,
   // and the harness threads only a GET.
-  ceiling: 359,
+  //
+  // 359 -> 360: `agent-tool delete-all <agent-id>` (DELETE), bound and `bound-but-mutates`: a
+  // threaded id would strip every tool from a tenant's agent on every sweep.
+  ceiling: 360,
   remedy:
     "Add a `bindCommand(...)` call to the leaf so its HTTP method is provable, or declare it " +
     "in `id-graph.leaf-residue.ts` with the refusal verbatim. Regenerating the ledger " +

@@ -191,6 +191,13 @@ export type V1ResponseAssertions = [
   Expect<Equals<ResponseOf<"ModelList">, MethodResult<NexusClient["models"]["list"]>>>,
   // ToolDelete  DELETE /public/v1/agents/:agentId/tools/:toolId  ->  client.agents.tools.delete()
   Expect<Equals<ResponseOf<"ToolDelete">, MethodResult<NexusClient["agents"]["tools"]["delete"]>>>,
+  // ToolDeleteAll  DELETE /public/v1/agents/:agentId/tools  ->  client.v1.agentTools.toolDeleteAll()
+  Expect<
+    Equals<
+      ResponseOf<"ToolDeleteAll">,
+      MethodResult<NexusClient["v1"]["agentTools"]["toolDeleteAll"]>
+    >
+  >,
   // FolderList  GET /public/v1/folders  ->  client.folders.list()
   Expect<Equals<ResponseOf<"FolderList">, MethodResult<NexusClient["folders"]["list"]>>>,
   // FolderCreate  POST /public/v1/folders  ->  client.folders.create()
@@ -2984,6 +2991,7 @@ const GATED_ROUTES = [
   "AgentUploadProfilePicture",
   "ModelList",
   "ToolDelete",
+  "ToolDeleteAll",
   "FolderList",
   "FolderCreate",
   "FolderUpdate",
@@ -4174,7 +4182,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 537;
+const GATED_ROUTE_COUNT = 538;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

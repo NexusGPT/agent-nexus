@@ -208,7 +208,8 @@ const LEDGER: Readonly<Record<string, number>> = {
   // gpt-live-delegation` and its `nexus v1 models` route leaf. RAISED +3: the three `nexus v1`
   // usage route leaves (workflow, AI task, external tool). RAISED +3: `workflow usage`, `task
   // usage` and `external-tool usage`.
-  "cli-surface.generated.ts": 1283,
+  // RAISED +2: `agent-tool delete-all` and its `nexus v1 agent-tools` route leaf.
+  "cli-surface.generated.ts": 1285,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -281,7 +282,8 @@ const LEDGER: Readonly<Record<string, number>> = {
   // `favorite`/`unfavorite`, `tool favorite`/`unfavorite`, `custom-model replace-and-delete`).
   // RAISED +1: `access-card duplicate`, `bound-but-mutates`. RAISED +2: `template folder
   // upload-icon` and `remove-icon`, bound writes.
-  "id-graph.uncovered.generated.ts": 387,
+  // RAISED +1: `agent-tool delete-all`, bound-but-mutates.
+  "id-graph.uncovered.generated.ts": 388,
   // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf. RAISED +6:
   // the six hand-written folder `upload-icon` / `remove-icon` leaves. RAISED +1:
   // `conversation live-calls`. RAISED +1: `conversation hang-up`. RAISED +2: `auth
@@ -291,7 +293,8 @@ const LEDGER: Readonly<Record<string, number>> = {
   // RAISED +1: `feature-flags show`. RAISED +1: `access-card duplicate`. RAISED +2:
   // `template folder upload-icon` and `remove-icon`. RAISED +1: `model gpt-live-delegation`.
   // RAISED +3: `workflow usage`, `task usage` and `external-tool usage`.
-  "json-shape.generated.ts": 537,
+  // RAISED +1: `agent-tool delete-all`.
+  "json-shape.generated.ts": 538,
   "probe-barrier.ts": 666
 };
 

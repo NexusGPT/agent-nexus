@@ -43,6 +43,16 @@ export const SKILLS_DELETE_EXTERNAL_TOOL_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const SKILLS_EXTERNAL_TOOL_USAGE_CONTRACT = {
+  name: "SkillsExternalToolUsage",
+  method: "GET",
+  route: "/public/v1/skills/external-tools/:externalToolId/usage",
+  responseListKey: "agents",
+  fields: [
+    { path: "PathVars.externalToolId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const SKILLS_GET_EXTERNAL_TOOL_CONTRACT = {
   name: "SkillsGetExternalTool",
   method: "GET",

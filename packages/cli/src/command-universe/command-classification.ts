@@ -35,6 +35,7 @@ import { assembleClassification } from "./command-classification.assemble";
 import { CHAT_TO_CUSTOM_MODEL } from "./command-classification.chat-custom-model";
 import { CUSTOMER_TO_HTML_TEMPLATE } from "./command-classification.customer-html-template";
 import { EVAL_TO_ROLE } from "./command-classification.eval-role";
+import { EXTERNAL_TOOL_TO_HTML_TEMPLATE } from "./command-classification.external-tool-html-template";
 import { KNOWN_ISSUES_TO_PROMPT } from "./command-classification.known-issues-prompt";
 import { SKILL_FOLDER_TO_TRACING } from "./command-classification.skill-folder-tracing";
 import { TRACKS_CORE } from "./command-classification.tracks-core";
@@ -97,16 +98,21 @@ import type { CommandDisposition } from "./disposition";
  */
 export const COMMAND_CLASSIFICATION: Readonly<Record<string, CommandDisposition>> =
   assembleClassification([
-    // `access-card available-actions` … `api` — 72 leaves
+    // `access-card available-actions` … `api` — 78 leaves
     { file: "command-classification.access-card-api.ts", entries: ACCESS_CARD_TO_API },
     // `apps approvals decide` … `channel whatsapp-template test-send` — 73 leaves
     { file: "command-classification.apps-channel.ts", entries: APPS_TO_CHANNEL },
     // `chat attach` … `custom-model update` — 64 leaves
     { file: "command-classification.chat-custom-model.ts", entries: CHAT_TO_CUSTOM_MODEL },
-    // `customer create` … `html-template update` — 90 leaves
+    // `customer create` … `execution-guard show` — 69 leaves
     {
       file: "command-classification.customer-html-template.ts",
       entries: CUSTOMER_TO_HTML_TEMPLATE
+    },
+    // `external-tool create` … `html-template update` — 28 leaves
+    {
+      file: "command-classification.external-tool-html-template.ts",
+      entries: EXTERNAL_TOOL_TO_HTML_TEMPLATE
     },
     // `known-issues` … `prompt graph` — 51 leaves
     { file: "command-classification.known-issues-prompt.ts", entries: KNOWN_ISSUES_TO_PROMPT },

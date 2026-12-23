@@ -1,6 +1,6 @@
 /**
  * Part 2 of 5 of the contract-help rollout list, `issue`, `model` through `ticket`, then
- * `execution-guard` — DATA ONLY.
+ * `execution-guard` and `template` — DATA ONLY.
  *
  * `contract-help.ledger.ts` concatenates the parts in order into
  * `GENERATED_NAMESPACE_LEDGER`; its header owns the rules. This file imports
@@ -43,5 +43,16 @@ export const CONTRACT_HELP_LEDGER_PART_2 = [
   {
     namespace: "execution-guard",
     descriptors: ["ExecutionGuardUpdate"]
+  },
+  {
+    // The template-folder icon pair, bound so each leaf's method is provable: both
+    // write, so the id-graph files them as `bound-but-mutates`.
+    namespace: "template",
+    descriptors: [
+      "DocumentTemplateFolderRemoveIcon",
+      "DocumentTemplateFolderUpdateIcon",
+      "SkillsCreateDocumentTemplate",
+      "SkillsListDocumentTemplates"
+    ]
   }
 ] as const;

@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 562 routes across 70 contract files,
+// One method per Public API v1 route, 569 routes across 70 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -46,6 +46,13 @@ export class V1AccessCards extends V1Resource {
    */
   async accessCardUpdate(accessCardId: string, body?: T.AccessCardUpdateBody): Promise<T.AccessCardUpdateResponse> {
     return this.http.request<T.AccessCardUpdateResponse>("PATCH", `/access-cards/${encodeURIComponent(accessCardId)}`, this.with({ body }));
+  }
+
+  /**
+   * `POST /public/v1/access-cards/:accessCardId/duplicate` — contract route `AccessCardDuplicate`.
+   */
+  async accessCardDuplicate(accessCardId: string, body?: T.AccessCardDuplicateBody): Promise<T.AccessCardDuplicateResponse> {
+    return this.http.request<T.AccessCardDuplicateResponse>("POST", `/access-cards/${encodeURIComponent(accessCardId)}/duplicate`, this.with({ body }));
   }
 
   /**
@@ -1386,6 +1393,22 @@ export class V1DocumentTemplateFolders extends V1Resource {
   async documentTemplateFolderAssign(body: T.DocumentTemplateFolderAssignBody): Promise<T.DocumentTemplateFolderAssignResponse> {
     return this.http.request<T.DocumentTemplateFolderAssignResponse>("POST", "/document-template-folders/assign", this.with({ body }));
   }
+
+  /**
+   * `POST /public/v1/document-template-folders/:folderId/icon` — contract route `DocumentTemplateFolderUpdateIcon`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
+   */
+  async documentTemplateFolderUpdateIcon(folderId: string, file: Blob, fileName?: string): Promise<T.DocumentTemplateFolderUpdateIconResponse> {
+    return this.http.request<T.DocumentTemplateFolderUpdateIconResponse>("POST", `/document-template-folders/${encodeURIComponent(folderId)}/icon`, this.withUploadDeadline({ body: toFormData("file", [{ file, fileName }], undefined) }));
+  }
+
+  /**
+   * `DELETE /public/v1/document-template-folders/:folderId/icon` — contract route `DocumentTemplateFolderRemoveIcon`.
+   */
+  async documentTemplateFolderRemoveIcon(folderId: string): Promise<T.DocumentTemplateFolderRemoveIconResponse> {
+    return this.http.request<T.DocumentTemplateFolderRemoveIconResponse>("DELETE", `/document-template-folders/${encodeURIComponent(folderId)}/icon`, this.with());
+  }
 }
 
 /** Generated from `ZDocuments` (`contract/documents.ts`). Mounted at `client.v1.documents`. */
@@ -1686,6 +1709,13 @@ export class V1ExternalTools extends V1Resource {
   }
 
   /**
+   * `GET /public/v1/skills/external-tools/:externalToolId/usage` — contract route `SkillsExternalToolUsage`.
+   */
+  async skillsExternalToolUsage(externalToolId: string): Promise<T.SkillsExternalToolUsageResponse> {
+    return this.http.request<T.SkillsExternalToolUsageResponse>("GET", `/skills/external-tools/${encodeURIComponent(externalToolId)}/usage`, this.with());
+  }
+
+  /**
    * `GET /public/v1/skills/external-tools/:externalToolId` — contract route `SkillsGetExternalTool`.
    */
   async skillsGetExternalTool(externalToolId: string): Promise<T.SkillsGetExternalToolResponse> {
@@ -1973,6 +2003,13 @@ export class V1Models extends V1Resource {
    */
   async catalogModelGet(modelId: string): Promise<T.CatalogModelGetResponse> {
     return this.http.request<T.CatalogModelGetResponse>("GET", `/models/catalog/${encodeURIComponent(modelId)}`, this.with());
+  }
+
+  /**
+   * `GET /public/v1/models/gpt-live-delegation` — contract route `GptLiveDelegationModelList`.
+   */
+  async gptLiveDelegationModelList(): Promise<T.GptLiveDelegationModelListResponse> {
+    return this.http.request<T.GptLiveDelegationModelListResponse>("GET", "/models/gpt-live-delegation", this.with());
   }
 }
 
@@ -2802,6 +2839,13 @@ export class V1Skills extends V1Resource {
    */
   async skillsGetTask(taskId: string): Promise<T.SkillsGetTaskResponse> {
     return this.http.request<T.SkillsGetTaskResponse>("GET", `/skills/tasks/${encodeURIComponent(taskId)}`, this.with());
+  }
+
+  /**
+   * `GET /public/v1/skills/tasks/:taskId/usage` — contract route `SkillsTaskUsage`.
+   */
+  async skillsTaskUsage(taskId: string): Promise<T.SkillsTaskUsageResponse> {
+    return this.http.request<T.SkillsTaskUsageResponse>("GET", `/skills/tasks/${encodeURIComponent(taskId)}/usage`, this.with());
   }
 
   /**
@@ -4078,6 +4122,13 @@ export class V1Workflows extends V1Resource {
   }
 
   /**
+   * `GET /public/v1/workflows/:workflowId/usage` — contract route `WorkflowUsage`.
+   */
+  async workflowUsage(workflowId: string): Promise<T.WorkflowUsageResponse> {
+    return this.http.request<T.WorkflowUsageResponse>("GET", `/workflows/${encodeURIComponent(workflowId)}/usage`, this.with());
+  }
+
+  /**
    * `PATCH /public/v1/workflows/:workflowId` — contract route `WorkflowUpdate`.
    */
   async workflowUpdate(workflowId: string, body?: T.WorkflowUpdateBody): Promise<T.WorkflowUpdateResponse> {
@@ -4235,7 +4286,7 @@ export class V1Workspaces extends V1Resource {
  * regeneration, with its request and response types, and no hand-written step.
  */
 export class V1Api {
-  /** 7 route(s) from `contract/access-cards.ts`. */
+  /** 8 route(s) from `contract/access-cards.ts`. */
   readonly accessCards: V1AccessCards;
   /** 3 route(s) from `contract/agent-collections.ts`. */
   readonly agentCollections: V1AgentCollections;
@@ -4289,7 +4340,7 @@ export class V1Api {
   readonly deployments: V1Deployments;
   /** 1 route(s) from `contract/docs.ts`. */
   readonly docs: V1Docs;
-  /** 5 route(s) from `contract/document-template-folders.ts`. */
+  /** 7 route(s) from `contract/document-template-folders.ts`. */
   readonly documentTemplateFolders: V1DocumentTemplateFolders;
   /** 13 route(s) from `contract/documents.ts`. */
   readonly documents: V1Documents;
@@ -4299,7 +4350,7 @@ export class V1Api {
   readonly evaluations: V1Evaluations;
   /** 2 route(s) from `contract/execution-guard.ts`. */
   readonly executionGuard: V1ExecutionGuard;
-  /** 6 route(s) from `contract/external-tools.ts`. */
+  /** 7 route(s) from `contract/external-tools.ts`. */
   readonly externalTools: V1ExternalTools;
   /** 1 route(s) from `contract/feature-flags.ts`. */
   readonly featureFlags: V1FeatureFlags;
@@ -4317,7 +4368,7 @@ export class V1Api {
   readonly mcp: V1Mcp;
   /** 4 route(s) from `contract/me.ts`. */
   readonly me: V1Me;
-  /** 3 route(s) from `contract/models.ts`. */
+  /** 4 route(s) from `contract/models.ts`. */
   readonly models: V1Models;
   /** 10 route(s) from `contract/permissions.ts`. */
   readonly permissions: V1Permissions;
@@ -4335,7 +4386,7 @@ export class V1Api {
   readonly scores: V1Scores;
   /** 7 route(s) from `contract/skill-folders.ts`. */
   readonly skillFolders: V1SkillFolders;
-  /** 29 route(s) from `contract/skills.ts`. */
+  /** 30 route(s) from `contract/skills.ts`. */
   readonly skills: V1Skills;
   /** 9 route(s) from `contract/tickets.ts`. */
   readonly tickets: V1Tickets;
@@ -4371,7 +4422,7 @@ export class V1Api {
   readonly workflowOverview: V1WorkflowOverview;
   /** 6 route(s) from `contract/workflow-testing.ts`. */
   readonly workflowTesting: V1WorkflowTesting;
-  /** 10 route(s) from `contract/workflows.ts`. */
+  /** 11 route(s) from `contract/workflows.ts`. */
   readonly workflows: V1Workflows;
   /** 13 route(s) from `contract/workspaces.ts`. */
   readonly workspaces: V1Workspaces;

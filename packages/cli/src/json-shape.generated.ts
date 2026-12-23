@@ -7,10 +7,10 @@ import type { JsonShapeId } from "./json-shape-help";
  * reaches. `commands/json-shape.scan.ts` holds the derivation and what it refuses to answer;
  * `json-shape-help.ts` holds the sentence each shape renders into `--help`.
  *
- * 506 of 1189 leaves are answered here. The
+ * 513 of 1203 leaves are answered here. The
  * rest carry NO shape line, which is the honest output rather than a gap:
  *
- *    565  no-registration
+ *    572  no-registration
  *      0  ambiguous
  *     93  writes-its-own-json
  *      6  no-printer
@@ -24,6 +24,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "access-card available-actions": "list",
   "access-card create": "record",
   "access-card delete": "success",
+  "access-card duplicate": "record",
   "access-card get": "record",
   "access-card list": "list",
   "access-card list-all": "envelope",
@@ -260,6 +261,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "external-tool update-auth": "success",
   "external-tool update-spec": "success",
   "external-tool upload-icon": "success",
+  "external-tool usage": "envelope",
   "feature-flags show": "envelope",
   "folder assign": "success",
   "folder create": "success",
@@ -282,6 +284,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "mcp-server get": "envelope",
   "mcp-server list": "envelope",
   "mcp-server sync": "envelope",
+  "model gpt-live-delegation": "list",
   "model list": "list",
   "permissions access": "envelope",
   "permissions check": "record",
@@ -385,6 +388,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "task list": "envelope",
   "task set-model": "success",
   "task update": "success",
+  "task usage": "envelope",
   "task-eval dataset add": "record",
   "task-eval dataset list": "list",
   "task-eval dataset upload": "record",
@@ -403,7 +407,9 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "template folder create": "success",
   "template folder delete": "success",
   "template folder list": "envelope",
+  "template folder remove-icon": "success",
   "template folder update": "success",
+  "template folder upload-icon": "success",
   "template generate": "success",
   "template get": "record",
   "template list": "envelope",
@@ -520,6 +526,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "workflow unpublish": "success",
   "workflow update": "success",
   "workflow upload-icon": "success",
+  "workflow usage": "envelope",
   "workflow validate": "record",
   "workspace delete": "success",
   "workspace files": "envelope",

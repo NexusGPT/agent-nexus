@@ -26,6 +26,7 @@
 /** `[leaf path, why it cannot be reached]`, sorted by path. */
 export const ID_GRAPH_UNCOVERED: readonly (readonly [string, string])[] = [
   ["access-card delete", "unbound-no-provable-method"],
+  ["access-card duplicate", "bound-but-mutates"],
   ["access-card get", "unbound-no-provable-method"],
   ["access-card update", "bound-but-mutates"],
   ["admin vibe-build-job claim", "unbound-no-provable-method"],
@@ -288,7 +289,9 @@ export const ID_GRAPH_UNCOVERED: readonly (readonly [string, string])[] = [
   ["task-eval session get", "unbound-no-provable-method"],
   ["template delete", "unbound-no-provable-method"],
   ["template folder delete", "unbound-no-provable-method"],
+  ["template folder remove-icon", "bound-but-mutates"],
   ["template folder update", "unbound-no-provable-method"],
+  ["template folder upload-icon", "bound-but-mutates"],
   ["template generate", "unbound-no-provable-method"],
   ["template get", "unbound-no-provable-method"],
   ["template upload", "unbound-no-provable-method"],

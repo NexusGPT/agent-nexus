@@ -12,6 +12,7 @@ import { registerWorkflowTestNodeCommand } from "./workflow/test-node.command";
 import { registerWorkflowUnpublishCommand } from "./workflow/unpublish.command";
 import { registerWorkflowUpdateCommand } from "./workflow/update.command";
 import { registerWorkflowUploadIconCommand } from "./workflow/upload-icon.command";
+import { registerWorkflowUsageCommand } from "./workflow/usage.command";
 import { registerWorkflowValidateCommand } from "./workflow/validate.command";
 import { registerWorkflowBuilderCommands } from "./workflow-builder";
 
@@ -64,6 +65,7 @@ not carry.`
 
   registerWorkflowListCommand(workflow, program);
   registerWorkflowGetCommand(workflow, program);
+  registerWorkflowUsageCommand(workflow, program);
   registerWorkflowCreateCommand(workflow, program);
   registerWorkflowUpdateCommand(workflow, program);
   registerWorkflowDeleteCommand(workflow, program);

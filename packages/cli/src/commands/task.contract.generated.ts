@@ -280,6 +280,15 @@ export const SKILLS_EXECUTE_TASK_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const SKILLS_TASK_USAGE_CONTRACT = {
+  name: "SkillsTaskUsage",
+  method: "GET",
+  route: "/public/v1/skills/tasks/:taskId/usage",
+  fields: [
+    { path: "PathVars.taskId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const SKILLS_UPDATE_TASK_CONTRACT = {
   name: "SkillsUpdateTask",
   method: "PATCH",

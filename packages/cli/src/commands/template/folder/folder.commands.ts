@@ -4,7 +4,9 @@ import { registerTemplateFolderAssignCommand } from "./assign.command";
 import { registerTemplateFolderCreateCommand } from "./create.command";
 import { registerTemplateFolderDeleteCommand } from "./delete.command";
 import { registerTemplateFolderListCommand } from "./list.command";
+import { registerTemplateFolderRemoveIconCommand } from "./remove-icon.command";
 import { registerTemplateFolderUpdateCommand } from "./update.command";
+import { registerTemplateFolderUploadIconCommand } from "./upload-icon.command";
 
 /** `nexus template folder …` */
 export function registerTemplateFolderCommands(template: Command, program: Command): void {
@@ -26,4 +28,6 @@ the root or detach a template.`
   registerTemplateFolderUpdateCommand(tplFolder, program);
   registerTemplateFolderDeleteCommand(tplFolder, program);
   registerTemplateFolderAssignCommand(tplFolder, program);
+  registerTemplateFolderUploadIconCommand(tplFolder, program);
+  registerTemplateFolderRemoveIconCommand(tplFolder, program);
 }

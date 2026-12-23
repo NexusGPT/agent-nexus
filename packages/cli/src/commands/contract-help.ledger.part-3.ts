@@ -111,10 +111,6 @@ export const CONTRACT_HELP_LEDGER_PART_3 = [
     ]
   },
   {
-    namespace: "template",
-    descriptors: ["SkillsCreateDocumentTemplate", "SkillsListDocumentTemplates"]
-  },
-  {
     namespace: "user-group",
     descriptors: [
       "UserGroupsAddMember",

@@ -14,6 +14,15 @@ import type { ResidueEntry } from "./id-graph.residue.types";
  */
 export const SELF_CLOSING_RESIDUE: readonly ResidueEntry[] = [
   {
+    leaf: "task usage",
+    param: "taskId",
+    reason: "producer-unbound",
+    because:
+      "`task list` serves `/skills/tasks` but reads the console's task list, not the v1 route, " +
+      "so it binds no contract and the graph cannot read a task id out of it. Binding `task " +
+      "list` to `SkillsListTasks` would make it this leaf's producer."
+  },
+  {
     leaf: "workspace files",
     param: "slug",
     reason: "producer-list-unreadable",

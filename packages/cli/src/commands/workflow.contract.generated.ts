@@ -149,3 +149,13 @@ export const WORKFLOW_OVERVIEW_VALIDATE_NODE_VARIABLES_CONTRACT = {
     { path: "PathVars.nodeId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;
+
+export const WORKFLOW_USAGE_CONTRACT = {
+  name: "WorkflowUsage",
+  method: "GET",
+  route: "/public/v1/workflows/:workflowId/usage",
+  responseListKey: "agents",
+  fields: [
+    { path: "PathVars.workflowId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;

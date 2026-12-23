@@ -12,6 +12,7 @@ import { registerExternalToolUpdateCommand } from "./external-tool/update.comman
 import { registerExternalToolUpdateAuthCommand } from "./external-tool/update-auth.command";
 import { registerExternalToolUpdateSpecCommand } from "./external-tool/update-spec.command";
 import { registerExternalToolUploadIconCommand } from "./external-tool/upload-icon.command";
+import { registerExternalToolUsageCommand } from "./external-tool/usage.command";
 
 /**
  * `nexus external-tool …` — external tools (OpenAPI integrations).
@@ -45,6 +46,7 @@ export function registerExternalToolCommands(program: Command): void {
 
   registerExternalToolListCommand(externalTool, program); //          the record
   registerExternalToolGetCommand(externalTool, program); //           the record
+  registerExternalToolUsageCommand(externalTool, program); //         what uses it
   registerExternalToolCreateCommand(externalTool, program); //        the record
   registerExternalToolUploadIconCommand(externalTool, program); //    its icon
   registerExternalToolInitiateOauthCommand(externalTool, program); // its auth

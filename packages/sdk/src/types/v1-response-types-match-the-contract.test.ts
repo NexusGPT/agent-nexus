@@ -739,6 +739,13 @@ export type V1ResponseAssertions = [
       MethodResult<NexusClient["credentials"]["cards"]["update"]>
     >
   >,
+  // AccessCardDuplicate  POST /public/v1/access-cards/:accessCardId/duplicate  ->  client.credentials.cards.duplicate()
+  Expect<
+    Equals<
+      ResponseOf<"AccessCardDuplicate">,
+      MethodResult<NexusClient["credentials"]["cards"]["duplicate"]>
+    >
+  >,
   // AccessCardDelete  DELETE /public/v1/access-cards/:accessCardId  ->  client.credentials.cards.delete()
   Expect<
     Equals<
@@ -2748,6 +2755,20 @@ export type V1ResponseAssertions = [
       MethodResult<NexusClient["v1"]["deploymentFolders"]["deploymentFolderRemoveIcon"]>
     >
   >,
+  // DocumentTemplateFolderUpdateIcon  POST /public/v1/document-template-folders/:folderId/icon  ->  client.v1.documentTemplateFolders.documentTemplateFolderUpdateIcon()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"DocumentTemplateFolderUpdateIcon">,
+      MethodResult<NexusClient["v1"]["documentTemplateFolders"]["documentTemplateFolderUpdateIcon"]>
+    >
+  >,
+  // DocumentTemplateFolderRemoveIcon  DELETE /public/v1/document-template-folders/:folderId/icon  ->  client.v1.documentTemplateFolders.documentTemplateFolderRemoveIcon()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"DocumentTemplateFolderRemoveIcon">,
+      MethodResult<NexusClient["v1"]["documentTemplateFolders"]["documentTemplateFolderRemoveIcon"]>
+    >
+  >,
   // SkillFolderUpdateIcon  POST /public/v1/skill-folders/:folderId/icon  ->  client.v1.skillFolders.skillFolderUpdateIcon()  (generated)
   Expect<
     Equals<
@@ -2774,6 +2795,34 @@ export type V1ResponseAssertions = [
     Equals<
       ResponseOf<"CatalogModelGet">,
       MethodResult<NexusClient["v1"]["models"]["catalogModelGet"]>
+    >
+  >,
+  // GptLiveDelegationModelList  GET /public/v1/models/gpt-live-delegation  ->  client.v1.models.gptLiveDelegationModelList()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"GptLiveDelegationModelList">,
+      MethodResult<NexusClient["v1"]["models"]["gptLiveDelegationModelList"]>
+    >
+  >,
+  // WorkflowUsage  GET /public/v1/workflows/:workflowId/usage  ->  client.v1.workflows.workflowUsage()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"WorkflowUsage">,
+      MethodResult<NexusClient["v1"]["workflows"]["workflowUsage"]>
+    >
+  >,
+  // SkillsTaskUsage  GET /public/v1/skills/tasks/:taskId/usage  ->  client.v1.skills.skillsTaskUsage()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"SkillsTaskUsage">,
+      MethodResult<NexusClient["v1"]["skills"]["skillsTaskUsage"]>
+    >
+  >,
+  // SkillsExternalToolUsage  GET /public/v1/skills/external-tools/:externalToolId/usage  ->  client.v1.externalTools.skillsExternalToolUsage()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"SkillsExternalToolUsage">,
+      MethodResult<NexusClient["v1"]["externalTools"]["skillsExternalToolUsage"]>
     >
   >,
   // CallLiveList  GET /public/v1/calls/live  ->  client.v1.calls.callLiveList()  (generated)
@@ -3045,6 +3094,7 @@ const GATED_ROUTES = [
   "AccessCardCreate",
   "AccessCardGet",
   "AccessCardUpdate",
+  "AccessCardDuplicate",
   "AccessCardDelete",
   "AssetUpload",
   "AssetGet",
@@ -3409,10 +3459,16 @@ const GATED_ROUTES = [
   "FolderRemoveIcon",
   "DeploymentFolderUpdateIcon",
   "DeploymentFolderRemoveIcon",
+  "DocumentTemplateFolderUpdateIcon",
+  "DocumentTemplateFolderRemoveIcon",
   "SkillFolderUpdateIcon",
   "SkillFolderRemoveIcon",
   "CatalogModelList",
   "CatalogModelGet",
+  "GptLiveDelegationModelList",
+  "WorkflowUsage",
+  "SkillsTaskUsage",
+  "SkillsExternalToolUsage",
   "CallLiveList",
   "WebhookEventTypeList",
   "WebhookEndpointCreate",
@@ -4118,7 +4174,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 530;
+const GATED_ROUTE_COUNT = 537;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

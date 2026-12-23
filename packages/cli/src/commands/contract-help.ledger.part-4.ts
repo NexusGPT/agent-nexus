@@ -12,6 +12,7 @@ export const CONTRACT_HELP_LEDGER_PART_4 = [
     descriptors: [
       "SkillsCreateExternalTool",
       "SkillsDeleteExternalTool",
+      "SkillsExternalToolUsage",
       "SkillsGetExternalTool",
       "SkillsListExternalTools",
       "SkillsTestExternalTool",

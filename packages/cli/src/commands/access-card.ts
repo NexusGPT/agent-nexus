@@ -3,6 +3,7 @@ import { Command } from "commander";
 import { registerAccessCardAvailableActionsCommand } from "./access-card/available-actions.command";
 import { registerAccessCardCreateCommand } from "./access-card/create.command";
 import { registerAccessCardDeleteCommand } from "./access-card/delete.command";
+import { registerAccessCardDuplicateCommand } from "./access-card/duplicate.command";
 import { registerAccessCardGetCommand } from "./access-card/get.command";
 import { registerAccessCardListCommand } from "./access-card/list.command";
 import { registerAccessCardListAllCommand } from "./access-card/list-all.command";
@@ -30,7 +31,7 @@ narrowing of something that already works.`
   // REGISTRATION ORDER IS THE ORDER `--help` LISTS THEM, so it is part of the
   // published surface rather than a detail of this file.
   //
-  // list-all, create AND update ARE CONTRACT-BOUND. The other four reads and the
+  // list-all, create, update AND duplicate ARE CONTRACT-BOUND. The other four reads and the
   // delete have no v1 contract descriptor, so those files call no `bindCommand`
   // and each says so in its own header — the claim lives here because it is a
   // statement about the SET, not about one verb.
@@ -39,6 +40,7 @@ narrowing of something that already works.`
   registerAccessCardGetCommand(accessCard, program);
   registerAccessCardCreateCommand(accessCard, program);
   registerAccessCardUpdateCommand(accessCard, program);
+  registerAccessCardDuplicateCommand(accessCard, program);
   registerAccessCardDeleteCommand(accessCard, program);
   registerAccessCardAvailableActionsCommand(accessCard, program);
 }

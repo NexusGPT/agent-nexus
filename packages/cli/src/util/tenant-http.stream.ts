@@ -53,7 +53,7 @@ function connectGuard(signal: AbortSignal, connectTimeoutMs: number): ConnectGua
  * `tenantRequest` cannot serve this: it `await`s the whole body and then demands
  * a `{ success, data }` envelope. The SSE routes are deliberately outside the
  * generated surface and carry no envelope at all — see
- * `vibe-app-log-stream.controller.ts`, which explains why a stream cannot wear
+ * `app-log-stream.controller.ts`, which explains why a stream cannot wear
  * one. So this shares the transport's auth, base-URL and error-shape machinery
  * and differs in exactly the two ways it must: it never buffers, and it never
  * interprets the body.

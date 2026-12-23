@@ -107,6 +107,7 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "AccessCardAvailableActions",
   "AccessCardCreate",
   "AccessCardDelete",
+  "AccessCardDuplicate",
   "AccessCardGet",
   "AccessCardList",
   "AccessCardListByCredential",
@@ -623,12 +624,20 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "FolderRemoveIcon",
   "DeploymentFolderUpdateIcon",
   "DeploymentFolderRemoveIcon",
+  "DocumentTemplateFolderUpdateIcon",
+  "DocumentTemplateFolderRemoveIcon",
   "SkillFolderUpdateIcon",
   "SkillFolderRemoveIcon",
   // ── the public model catalog: both serve `CatalogModelRead`, as the array and
   //    as the one row, so a model's capabilities, pricing and lifecycle are checked ──
   "CatalogModelList",
-  "CatalogModelGet"
+  "CatalogModelGet",
+  // ── the GPT-Live delegation picker: each model's id, rates and reasoning levels ──
+  "GptLiveDelegationModelList",
+  // ── where a skill is used: the agents holding a workflow, task or external tool ──
+  "WorkflowUsage",
+  "SkillsTaskUsage",
+  "SkillsExternalToolUsage"
 ];
 
 const projection = projectResponseContract();

@@ -202,8 +202,13 @@ const LEDGER: Readonly<Record<string, number>> = {
   // issues` route leaf. RAISED +2: `deployment-profile show` and its `nexus v1
   // deployment-profile` route leaf. RAISED +4: `execution-guard show` and `set` and their two
   // `nexus v1 execution-guard` route leaves. RAISED +2: `feature-flags show` and its `nexus v1
-  // feature-flags` route leaf.
-  "cli-surface.generated.ts": 1269,
+  // feature-flags` route leaf. RAISED +2: `access-card duplicate` and its `nexus v1
+  // access-cards` route leaf. RAISED +4: `template folder upload-icon` and `remove-icon` and
+  // their two `nexus v1 document-template-folders` route leaves. RAISED +2: `model
+  // gpt-live-delegation` and its `nexus v1 models` route leaf. RAISED +3: the three `nexus v1`
+  // usage route leaves (workflow, AI task, external tool). RAISED +3: `workflow usage`, `task
+  // usage` and `external-tool usage`.
+  "cli-surface.generated.ts": 1283,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -242,8 +247,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   "commands/permissions.contract.generated.ts": 335,
   "commands/role.contract.generated.ts": 556,
   // GENERATED, same reason as the agent contract above. RAISED +42: `task set-model`
-  // binds the bulk model-config route, whose body enums project here.
-  "commands/task.contract.generated.ts": 326,
+  // binds the bulk model-config route, whose body enums project here. RAISED +9: `task usage`
+  // binds the task usage read.
+  "commands/task.contract.generated.ts": 335,
   // GENERATED, RAISED +2: the v1 contract's generation `provider` enum gained
   // ELEVENLABS and GROQ, one projected line each.
   "commands/tracing.contract.generated.ts": 258,
@@ -256,8 +262,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   "commands/v1/generated/index.generated.ts": 153,
   // GENERATED, ADDED at 151: the node `validate-variables` route took the namespace
   // past the cap. Same reason as the agent contract — the size follows the routes
-  // the namespace binds, and a split would be undone by the next generation.
-  "commands/workflow.contract.generated.ts": 151,
+  // the namespace binds, and a split would be undone by the next generation. RAISED +10:
+  // `workflow usage` binds the workflow usage read.
+  "commands/workflow.contract.generated.ts": 161,
   // GENERATED, ADDED at 161: the folder-listing route behind `workspace files`
   // took the namespace past the cap. Same reason as the workflow contract above.
   "commands/workspace.contract.generated.ts": 161,
@@ -272,15 +279,19 @@ const LEDGER: Readonly<Record<string, number>> = {
   // write (`bound-but-mutates`). RAISED +1: `analytics report slack-channels`,
   // `declared-unsweepable`. RAISED +7: seven newly bound writes (`agent pause`/`resume`/
   // `favorite`/`unfavorite`, `tool favorite`/`unfavorite`, `custom-model replace-and-delete`).
-  "id-graph.uncovered.generated.ts": 384,
+  // RAISED +1: `access-card duplicate`, `bound-but-mutates`. RAISED +2: `template folder
+  // upload-icon` and `remove-icon`, bound writes.
+  "id-graph.uncovered.generated.ts": 387,
   // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf. RAISED +6:
   // the six hand-written folder `upload-icon` / `remove-icon` leaves. RAISED +1:
   // `conversation live-calls`. RAISED +1: `conversation hang-up`. RAISED +2: `auth
   // notifications` and `auth notifications-update`. RAISED +1: `task set-model`. RAISED +1:
   // `tracks dependency list`. RAISED +1: `access-card list-all`. RAISED +1: `issue list`.
   // RAISED +1: `deployment-profile show`. RAISED +2: `execution-guard show` and `set`.
-  // RAISED +1: `feature-flags show`.
-  "json-shape.generated.ts": 530,
+  // RAISED +1: `feature-flags show`. RAISED +1: `access-card duplicate`. RAISED +2:
+  // `template folder upload-icon` and `remove-icon`. RAISED +1: `model gpt-live-delegation`.
+  // RAISED +3: `workflow usage`, `task usage` and `external-tool usage`.
+  "json-shape.generated.ts": 537,
   "probe-barrier.ts": 666
 };
 

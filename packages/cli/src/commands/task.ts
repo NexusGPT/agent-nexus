@@ -8,6 +8,7 @@ import { registerTaskGetCommand } from "./task/get.command";
 import { registerTaskListCommand } from "./task/list.command";
 import { registerTaskSetModelCommand } from "./task/set-model.command";
 import { registerTaskUpdateCommand } from "./task/update.command";
+import { registerTaskUsageCommand } from "./task/usage.command";
 
 export function registerTaskCommands(program: Command): void {
   const task = program.command("task").description("Manage AI tasks");
@@ -41,6 +42,7 @@ multimodal and fewShots have no flag and are --body only.`
 
   registerTaskListCommand(task, program);
   registerTaskGetCommand(task, program);
+  registerTaskUsageCommand(task, program);
   registerTaskCreateCommand(task, program);
   registerTaskUpdateCommand(task, program);
   registerTaskSetModelCommand(task, program);

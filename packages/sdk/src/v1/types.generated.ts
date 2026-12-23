@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1280 aliases; 23 hold a part whose inferred type is not derivable from
+// 1294 aliases; 23 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -355,6 +355,17 @@ export type AccessCardUpdateBody = {
 /** `AccessCardUpdate` — response `data`. */
 export type AccessCardUpdateResponse = AccessCardCreateResponse;
 
+/** `AccessCardDuplicate` — path parameters. */
+export type AccessCardDuplicatePathVars = AccessCardGetPathVars;
+
+/** `AccessCardDuplicate` — request body. */
+export type AccessCardDuplicateBody = {
+  name?: string | undefined;
+};
+
+/** `AccessCardDuplicate` — response `data`. */
+export type AccessCardDuplicateResponse = AccessCardCreateResponse;
+
 /** `AccessCardDelete` — path parameters. */
 export type AccessCardDeletePathVars = AccessCardGetPathVars;
 
@@ -375,6 +386,11 @@ export type AccessCardAvailableActionsResponse = {
     name: string;
     description: string;
     componentType?: "action" | "source" | undefined;
+    effect?: "reads" | "changes" | "destroys" | undefined;
+    scopeGroups?: {
+      readonly scopeGroup: string;
+      readonly whenGiven: readonly string[] | null;
+    }[] | undefined;
     parameters: {
       name: string;
       type: "string" | "text" | "email" | "phone" | "number" | "boolean" | "url" | "object" | "array";
@@ -4257,6 +4273,18 @@ export type DocumentTemplateFolderAssignResponse = {
   assigned: boolean;
 };
 
+/** `DocumentTemplateFolderUpdateIcon` — path parameters. */
+export type DocumentTemplateFolderUpdateIconPathVars = DocumentTemplateFolderUpdatePathVars;
+
+/** `DocumentTemplateFolderUpdateIcon` — response `data`. */
+export type DocumentTemplateFolderUpdateIconResponse = FolderUpdateIconResponse;
+
+/** `DocumentTemplateFolderRemoveIcon` — path parameters. */
+export type DocumentTemplateFolderRemoveIconPathVars = DocumentTemplateFolderUpdatePathVars;
+
+/** `DocumentTemplateFolderRemoveIcon` — response `data`. */
+export type DocumentTemplateFolderRemoveIconResponse = FolderRemoveIconResponse;
+
 /** `DocumentGet` — path parameters. */
 export type DocumentGetPathVars = {
   documentId: string;
@@ -4988,10 +5016,26 @@ export type SkillsListExternalToolsResponse = {
   total: number;
 };
 
-/** `SkillsGetExternalTool` — path parameters. */
-export type SkillsGetExternalToolPathVars = {
+/** `SkillsExternalToolUsage` — path parameters. */
+export type SkillsExternalToolUsagePathVars = {
   externalToolId: string;
 };
+
+/** `SkillsExternalToolUsage` — response `data`. */
+export type SkillsExternalToolUsageResponse = {
+  isUsed: boolean;
+  usageCount: number;
+  agents: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    role: string;
+    profilePicture: string;
+  }[];
+};
+
+/** `SkillsGetExternalTool` — path parameters. */
+export type SkillsGetExternalToolPathVars = SkillsExternalToolUsagePathVars;
 
 /** `SkillsGetExternalTool` — response `data`. */
 export type SkillsGetExternalToolResponse = {
@@ -5055,7 +5099,7 @@ export type SkillsCreateExternalToolBody = {
 export type SkillsCreateExternalToolResponse = SkillsGetExternalToolResponse;
 
 /** `SkillsUpdateExternalTool` — path parameters. */
-export type SkillsUpdateExternalToolPathVars = SkillsGetExternalToolPathVars;
+export type SkillsUpdateExternalToolPathVars = SkillsExternalToolUsagePathVars;
 
 /** `SkillsUpdateExternalTool` — request body. */
 export type SkillsUpdateExternalToolBody = {
@@ -5108,7 +5152,7 @@ export type SkillsUpdateExternalToolParams = {
 export type SkillsUpdateExternalToolResponse = SkillsGetExternalToolResponse;
 
 /** `SkillsDeleteExternalTool` — path parameters. */
-export type SkillsDeleteExternalToolPathVars = SkillsGetExternalToolPathVars;
+export type SkillsDeleteExternalToolPathVars = SkillsExternalToolUsagePathVars;
 
 /** `SkillsDeleteExternalTool` — query parameters. */
 export type SkillsDeleteExternalToolParams = {
@@ -5121,7 +5165,7 @@ export type SkillsDeleteExternalToolResponse = {
 };
 
 /** `SkillsTestExternalTool` — path parameters. */
-export type SkillsTestExternalToolPathVars = SkillsGetExternalToolPathVars;
+export type SkillsTestExternalToolPathVars = SkillsExternalToolUsagePathVars;
 
 /** `SkillsTestExternalTool` — request body. */
 export type SkillsTestExternalToolBody = {
@@ -6300,6 +6344,20 @@ export type CatalogModelGetResponse = {
     phone: boolean;
   } | null;
 };
+
+/** `GptLiveDelegationModelList` — response `data`. */
+export type GptLiveDelegationModelListResponse = {
+  modelId: string;
+  displayName: string;
+  pricing: {
+    inputTokenPrice: number;
+    outputTokenPrice: number;
+    cacheReadTokenPrice: number | null;
+    cacheWriteTokenPrice: number | null;
+  };
+  reasoningLevels: ("none" | "minimal" | "low" | "medium" | "high" | "xhigh")[];
+  defaultReasoningLevel: "none" | "minimal" | "low" | "medium" | "high" | "xhigh" | null;
+}[];
 
 /** `PermissionsListResourceAccess` — path parameters. */
 export type PermissionsListResourceAccessPathVars = {
@@ -8930,6 +8988,27 @@ export type SkillsGetTaskResponse = {
   customModelId?: string | undefined;
 };
 
+/** `SkillsTaskUsage` — path parameters. */
+export type SkillsTaskUsagePathVars = SkillsGetTaskPathVars;
+
+/** `SkillsTaskUsage` — response `data`. */
+export type SkillsTaskUsageResponse = {
+  isUsed: boolean;
+  agents: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    role: string;
+    profilePicture: string;
+  }[];
+  workflows: {
+    id: string;
+    name: string;
+    status: string;
+    iconUrl: string | null;
+  }[];
+};
+
 /** `SkillsDeleteTask` — path parameters. */
 export type SkillsDeleteTaskPathVars = SkillsGetTaskPathVars;
 
@@ -9293,7 +9372,7 @@ export type SkillsBulkUpdateTaskModelConfigResponse = {
 };
 
 /** `SkillsUploadExternalToolIcon` — path parameters. */
-export type SkillsUploadExternalToolIconPathVars = SkillsGetExternalToolPathVars;
+export type SkillsUploadExternalToolIconPathVars = SkillsExternalToolUsagePathVars;
 
 /** `SkillsUploadExternalToolIcon` — response `data`. */
 export type SkillsUploadExternalToolIconResponse = SkillsGetExternalToolResponse;
@@ -13028,6 +13107,22 @@ export type WorkflowGetPathVars = SkillsGetWorkflowPathVars;
 
 /** `WorkflowGet` — response `data`. */
 export type WorkflowGetResponse = WorkflowCreateResponse;
+
+/** `WorkflowUsage` — path parameters. */
+export type WorkflowUsagePathVars = SkillsGetWorkflowPathVars;
+
+/** `WorkflowUsage` — response `data`. */
+export type WorkflowUsageResponse = {
+  isUsed: boolean;
+  usageCount: number;
+  agents: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    role: string;
+    profilePicture: string;
+  }[];
+};
 
 /** `WorkflowUpdate` — path parameters. */
 export type WorkflowUpdatePathVars = SkillsGetWorkflowPathVars;

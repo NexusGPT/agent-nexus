@@ -55,6 +55,7 @@ export const CONFIRMS_BEFORE_ACTING: readonly string[] = [
   "task-eval session delete",
   "template delete",
   "template folder delete",
+  "template folder remove-icon",
   "tool delete-credential",
   "tracks memory delete",
   "user-group delete",

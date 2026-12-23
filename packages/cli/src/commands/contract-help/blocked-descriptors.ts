@@ -125,11 +125,17 @@ export const BLOCKED_DESCRIPTORS: readonly BlockedDescriptor[] = [
     unreachable: []
   },
   {
-    // `GET /public/v1/feature-flags` takes no path parameter, query or body: the caller's
-    // organization and user decide the answer.
+    // `GET /public/v1/feature-flags` takes no input: the caller's org and user decide it.
     descriptor: "FeatureFlagsRead",
     reason: "no-projected-fields",
     leaf: "feature-flags show",
+    unreachable: []
+  },
+  {
+    // `GET /public/v1/models/gpt-live-delegation` takes no input: it is the global catalog.
+    descriptor: "GptLiveDelegationModelList",
+    reason: "no-projected-fields",
+    leaf: "model gpt-live-delegation",
     unreachable: []
   },
   {

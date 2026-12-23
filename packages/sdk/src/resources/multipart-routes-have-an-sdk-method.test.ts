@@ -127,6 +127,11 @@ const SDK_UPLOAD_METHODS: Readonly<Record<string, UploadCall>> = {
     call: (client, [folderId], file, fileName) =>
       client.v1.deploymentFolders.deploymentFolderUpdateIcon(folderId, file, fileName)
   },
+  DocumentTemplateFolderUpdateIcon: {
+    ids: ["folder-1"],
+    call: (client, [folderId], file, fileName) =>
+      client.v1.documentTemplateFolders.documentTemplateFolderUpdateIcon(folderId, file, fileName)
+  },
   DocumentUploadFile: {
     ids: [],
     call: (client, _ids, file, fileName) => client.documents.uploadFile(file, fileName)

@@ -1,5 +1,5 @@
 /**
- * DECLARED DISPOSITIONS, `customer create` … `html-template update`.
+ * DECLARED DISPOSITIONS, `customer create` … `execution-guard show`.
  *
  * ONE SLICE of the single table `./command-classification.ts` assembles. DATA, and nothing
  * else: one `"<path>": "<disposition>"` line per leaf, held in the order the table has always
@@ -21,7 +21,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 94 leaves, `customer create` … `html-template update`. */
+/** 69 leaves, `customer create` … `execution-guard show`. */
 export const CUSTOMER_TO_HTML_TEMPLATE: Readonly<Record<string, CommandDisposition>> = {
   // ── customer ───────────────────────────────────────────────────────────────
   "customer create": "registration-only",
@@ -111,40 +111,5 @@ export const CUSTOMER_TO_HTML_TEMPLATE: Readonly<Record<string, CommandDispositi
 
   // ── execution-guard ────────────────────────────────────────────────────────
   "execution-guard set": "registration-only", // switches every model call in the org
-  "execution-guard show": "safe",
-
-  // ── external-tool ──────────────────────────────────────────────────────────
-  "external-tool create": "registration-only",
-  "external-tool delete": "registration-only",
-  "external-tool execute": "registration-only",
-  "external-tool get": "registration-only",
-  "external-tool initiate-oauth": "never-execute", // opens a browser OAuth flow
-  "external-tool list": "safe",
-  "external-tool test": "registration-only",
-  "external-tool test-auth": "registration-only",
-  "external-tool update": "registration-only",
-  "external-tool update-auth": "registration-only",
-  "external-tool update-spec": "registration-only",
-  "external-tool upload-icon": "registration-only",
-
-  // ── feature-flags ──────────────────────────────────────────────────────────
-  "feature-flags show": "safe",
-
-  // ── folder ─────────────────────────────────────────────────────────────────
-  "folder assign": "registration-only",
-  "folder create": "registration-only",
-  "folder delete": "registration-only",
-  "folder list": "safe",
-  "folder remove-icon": "registration-only",
-  "folder update": "registration-only",
-  "folder upload-icon": "registration-only",
-
-  // ── html-template ──────────────────────────────────────────────────────────
-  "html-template create": "registration-only",
-  "html-template delete": "registration-only",
-  "html-template fill": "registration-only",
-  "html-template get": "registration-only",
-  "html-template list": "safe-with-fixture",
-  "html-template render": "registration-only",
-  "html-template update": "registration-only"
+  "execution-guard show": "safe"
 };

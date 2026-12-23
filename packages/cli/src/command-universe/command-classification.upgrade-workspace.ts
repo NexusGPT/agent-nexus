@@ -101,6 +101,7 @@ export const UPGRADE_TO_WORKSPACE: Readonly<Record<string, CommandDisposition>> 
   "workflow unpublish": "registration-only",
   "workflow update": "registration-only",
   "workflow upload-icon": "registration-only",
+  "workflow usage": "registration-only",
   "workflow validate": "registration-only",
 
   // ── workspace ──────────────────────────────────────────────────────────────

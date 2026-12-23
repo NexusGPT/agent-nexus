@@ -86,6 +86,16 @@ export const ACCESS_CARD_CREATE_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const ACCESS_CARD_DUPLICATE_CONTRACT = {
+  name: "AccessCardDuplicate",
+  method: "POST",
+  route: "/public/v1/access-cards/:accessCardId/duplicate",
+  fields: [
+    { path: "PathVars.accessCardId", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "Body.name", slot: "Body", type: "string", required: false, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const ACCESS_CARD_LIST_CONTRACT = {
   name: "AccessCardList",
   method: "GET",

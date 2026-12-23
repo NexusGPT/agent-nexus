@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 73 leaves, `skill-folder assign` … `tracing traces`. */
+/** 75 leaves, `skill-folder assign` … `tracing traces`. */
 export const SKILL_FOLDER_TO_TRACING: Readonly<Record<string, CommandDisposition>> = {
   // ── skill-folder ───────────────────────────────────────────────────────────
   "skill-folder assign": "registration-only",
@@ -48,6 +48,7 @@ export const SKILL_FOLDER_TO_TRACING: Readonly<Record<string, CommandDisposition
   "task list": "safe",
   "task set-model": "registration-only",
   "task update": "registration-only",
+  "task usage": "registration-only",
 
   // ── task-eval ──────────────────────────────────────────────────────────────
   "task-eval dataset add": "registration-only",
@@ -70,7 +71,9 @@ export const SKILL_FOLDER_TO_TRACING: Readonly<Record<string, CommandDisposition
   "template folder create": "registration-only",
   "template folder delete": "registration-only",
   "template folder list": "safe-with-fixture",
+  "template folder remove-icon": "registration-only",
   "template folder update": "registration-only",
+  "template folder upload-icon": "registration-only",
   "template generate": "registration-only",
   "template get": "registration-only",
   "template list": "safe",

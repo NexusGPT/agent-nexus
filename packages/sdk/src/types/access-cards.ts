@@ -98,6 +98,11 @@ export interface CreateAccessCardBody {
   color?: string;
 }
 
+/** The copy's name; omitted, the copy is named after its source, marked as a copy. */
+export interface DuplicateAccessCardBody {
+  name?: string;
+}
+
 export interface UpdateAccessCardBody {
   name?: string;
   description?: string | null;
@@ -130,7 +135,20 @@ export interface ActionDefinition {
   name: string;
   description: string;
   componentType?: "action" | "source";
+  /** What running the action does to the account: reads it, changes it, or destroys data in it. */
+  effect?: "reads" | "changes" | "destroys";
+  /** The consent the account must hold for the action to run, one entry per scope group. */
+  scopeGroups?: ActionScopeGroup[];
   parameters: ParameterDefinition[];
+}
+
+/**
+ * A scope group an action's runs need beyond its app's base grant. `whenGiven` names the inputs
+ * whose non-default value makes it needed; null where every run needs it.
+ */
+export interface ActionScopeGroup {
+  readonly scopeGroup: string;
+  readonly whenGiven: readonly string[] | null;
 }
 
 export interface AvailableActionsResponse {

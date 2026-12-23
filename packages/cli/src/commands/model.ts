@@ -4,6 +4,7 @@ import { createClient } from "../client";
 import { handleError } from "../errors";
 import { printList } from "../output";
 import { registerModelCatalogCommand } from "./model/catalog.command";
+import { registerModelGptLiveDelegationCommand } from "./model/gpt-live-delegation.command";
 
 const MODEL_NAMESPACE_HELP = `
 THIS NAMESPACE ONLY READS. There is nothing here to create, update or delete,
@@ -11,6 +12,7 @@ and a model id is spent in ANOTHER namespace:
 
   list      the TEXT models an agent may run on, plus your custom endpoints
   catalog   the platform catalog, every modality, or one model by its modelId
+  gpt-live-delegation  the text models a GPT-Live phone deployment may delegate to
 
 A "model list" row is what the commands that spend a model id take:
 
@@ -114,4 +116,5 @@ export function registerModelCommands(program: Command): void {
     });
 
   registerModelCatalogCommand(model, program);
+  registerModelGptLiveDelegationCommand(model, program);
 }

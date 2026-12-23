@@ -276,7 +276,14 @@ const gate = shrinkOnlyLedger({
   // `agent unfavorite`, `tool favorite` and `tool unfavorite` (PUT/DELETE) rewrite the
   // organization's shared favourites. All are bound; threading a real id through any of them
   // would change tenant data.
-  ceiling: 356,
+  //
+  // 356 -> 357: `access-card duplicate <id>`, `bound-but-mutates`. It is bound (POST); a
+  // threaded id would mint a new card on a tenant's credential on every sweep.
+  //
+  // 357 -> 359: `template folder upload-icon` (POST) and `template folder remove-icon` (DELETE),
+  // both bound and `bound-but-mutates`: each replaces or clears a tenant's stored folder icon,
+  // and the harness threads only a GET.
+  ceiling: 359,
   remedy:
     "Add a `bindCommand(...)` call to the leaf so its HTTP method is provable, or declare it " +
     "in `id-graph.leaf-residue.ts` with the refusal verbatim. Regenerating the ledger " +

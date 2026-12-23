@@ -72,7 +72,8 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
       "SkillsUpdateTask",
       "SkillsBulkUpdateTaskModelConfig",
       "SkillsDuplicateTask",
-      "SkillsExecuteTask"
+      "SkillsExecuteTask",
+      "SkillsTaskUsage"
     ]
   },
   {
@@ -83,12 +84,13 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
       "WorkflowBatchExecute",
       "WorkflowEdgeCreate",
       "WorkflowGetWebhookSecret",
-      "WorkflowOverviewValidateNodeVariables"
+      "WorkflowOverviewValidateNodeVariables",
+      "WorkflowUsage"
     ]
   },
   {
     namespace: "access-card",
-    descriptors: ["AccessCardList", "AccessCardCreate", "AccessCardUpdate"]
+    descriptors: ["AccessCardList", "AccessCardCreate", "AccessCardUpdate", "AccessCardDuplicate"]
   },
   {
     namespace: "agent",

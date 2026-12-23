@@ -34,6 +34,7 @@
     "src/command-universe/command-classification.chat-custom-model.ts",
     "src/command-universe/command-classification.customer-html-template.ts",
     "src/command-universe/command-classification.eval-role.ts",
+    "src/command-universe/command-classification.external-tool-html-template.ts",
     "src/command-universe/command-classification.known-issues-prompt.ts",
     "src/command-universe/command-classification.skill-folder-tracing.ts",
     "src/command-universe/command-classification.tracks-core.ts",

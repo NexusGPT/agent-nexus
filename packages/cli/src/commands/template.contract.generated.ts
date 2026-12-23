@@ -29,6 +29,24 @@ export const SKILLS_CREATE_DOCUMENT_TEMPLATE__BODY_TYPE = {
   ]
 } as const satisfies ContractEnum;
 
+export const DOCUMENT_TEMPLATE_FOLDER_REMOVE_ICON_CONTRACT = {
+  name: "DocumentTemplateFolderRemoveIcon",
+  method: "DELETE",
+  route: "/public/v1/document-template-folders/:folderId/icon",
+  fields: [
+    { path: "PathVars.folderId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const DOCUMENT_TEMPLATE_FOLDER_UPDATE_ICON_CONTRACT = {
+  name: "DocumentTemplateFolderUpdateIcon",
+  method: "POST",
+  route: "/public/v1/document-template-folders/:folderId/icon",
+  fields: [
+    { path: "PathVars.folderId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const SKILLS_CREATE_DOCUMENT_TEMPLATE_CONTRACT = {
   name: "SkillsCreateDocumentTemplate",
   method: "POST",

@@ -4,6 +4,7 @@ import type {
   AvailableActionsResponse,
   CreateAccessCardBody,
   DeleteAccessCardResponse,
+  DuplicateAccessCardBody,
   ListAccessCardsParams,
   UpdateAccessCardBody
 } from "../types/access-cards";
@@ -36,6 +37,14 @@ export class AccessCardsResource extends BaseResource {
 
   async update(accessCardId: string, body: UpdateAccessCardBody): Promise<AccessCard> {
     return this.v1.accessCardUpdate(accessCardId, body);
+  }
+
+  /**
+   * Copy a card into a new one on the same credential, with its rules, variables, description and
+   * colour. The master card cannot be copied — that request is a 400.
+   */
+  async duplicate(accessCardId: string, body: DuplicateAccessCardBody = {}): Promise<AccessCard> {
+    return this.v1.accessCardDuplicate(accessCardId, body);
   }
 
   async delete(accessCardId: string): Promise<DeleteAccessCardResponse> {

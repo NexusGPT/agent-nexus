@@ -22,7 +22,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 52 leaves, `issue list` … `prompt graph`. */
+/** 53 leaves, `issue list` … `prompt graph`. */
 export const KNOWN_ISSUES_TO_PROMPT: Readonly<Record<string, CommandDisposition>> = {
   // ── issue ──────────────────────────────────────────────────────────────────
   "issue list": "safe",
@@ -80,6 +80,7 @@ export const KNOWN_ISSUES_TO_PROMPT: Readonly<Record<string, CommandDisposition>
   // `catalog` with no model id is a bounded platform read needing nothing; the
   // optional `[model-id]` is never supplied by the sweep.
   "model catalog": "safe",
+  "model gpt-live-delegation": "safe",
   "model list": "safe",
 
   // ── permissions ────────────────────────────────────────────────────────────

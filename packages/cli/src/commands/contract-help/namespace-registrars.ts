@@ -26,6 +26,7 @@ import { registerEmulatorCommands } from "../emulator";
 import { registerEvalCommands } from "../eval";
 import { registerEvaluationCommands } from "../evaluation";
 import { registerExecutionCommands } from "../execution";
+import { registerExecutionGuardCommands } from "../execution-guard";
 import { registerExternalToolCommands } from "../external-tool";
 import { registerFolderCommands } from "../folder";
 import { registerHtmlMessageTemplateCommands } from "../html-message-template";
@@ -119,6 +120,7 @@ export const NAMESPACE_REGISTRARS: Record<GeneratedNamespaceName, (program: Comm
   execution: registerExecutionCommands,
   apps: registerAppsCommands,
   issue: registerIssueCommands,
+  "execution-guard": registerExecutionGuardCommands,
   "known-issues": registerKnownIssuesCommand,
   score: registerScoreCommands,
   prompt: registerPromptCommands,

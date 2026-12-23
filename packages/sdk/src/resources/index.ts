@@ -37,6 +37,8 @@ export { DocumentTemplateFoldersResource } from "./document-template-folders";
 export { DocumentsResource } from "./documents";
 export { EmulatorResource } from "./emulator";
 export { EvaluationsResource } from "./evaluations";
+export { ExecutionGuardResource } from "./execution-guard";
+export { FeatureFlagsResource } from "./feature-flags";
 export { FoldersResource } from "./folders";
 export { GoldenConversationsResource } from "./golden-conversations";
 export { HtmlMessageTemplatesResource } from "./html-message-templates";

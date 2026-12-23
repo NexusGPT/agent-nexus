@@ -30,6 +30,8 @@ import { DocumentTemplateFoldersResource } from "./resources/document-template-f
 import { DocumentsResource } from "./resources/documents";
 import { EmulatorResource } from "./resources/emulator";
 import { EvaluationsResource } from "./resources/evaluations";
+import { ExecutionGuardResource } from "./resources/execution-guard";
+import { FeatureFlagsResource } from "./resources/feature-flags";
 import { FoldersResource } from "./resources/folders";
 import { GoldenConversationsResource } from "./resources/golden-conversations";
 import { HtmlMessageTemplatesResource } from "./resources/html-message-templates";
@@ -315,6 +317,12 @@ export class NexusClient {
   /** Read what this Nexus deployment offers: profile, vendor selection, feature state. */
   public readonly deploymentProfile: DeploymentProfileResource;
 
+  /** Read or switch the organization's AI kill switch. */
+  public readonly executionGuard: ExecutionGuardResource;
+
+  /** Read the feature flags in force for the caller. */
+  public readonly featureFlags: FeatureFlagsResource;
+
   /** Read the platform issues published against a CLI route. */
   public readonly knownIssues: KnownIssuesResource;
 
@@ -552,6 +560,8 @@ export class NexusClient {
     this.folders = new FoldersResource(http);
     this.issues = new IssuesResource(http);
     this.deploymentProfile = new DeploymentProfileResource(http);
+    this.executionGuard = new ExecutionGuardResource(http);
+    this.featureFlags = new FeatureFlagsResource(http);
     this.knownIssues = new KnownIssuesResource(http);
     this.me = new MeResource(http);
     this.models = new ModelsResource(http);

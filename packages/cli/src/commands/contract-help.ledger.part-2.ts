@@ -1,5 +1,6 @@
 /**
- * Part 2 of 5 of the contract-help rollout list, `issue`, then `model` through `ticket` — DATA ONLY.
+ * Part 2 of 5 of the contract-help rollout list, `issue`, `model` through `ticket`, then
+ * `execution-guard` — DATA ONLY.
  *
  * `contract-help.ledger.ts` concatenates the parts in order into
  * `GENERATED_NAMESPACE_LEDGER`; its header owns the rules. This file imports
@@ -38,5 +39,9 @@ export const CONTRACT_HELP_LEDGER_PART_2 = [
   {
     namespace: "ticket",
     descriptors: ["TicketCreate", "TicketList", "TicketUpdate"]
+  },
+  {
+    namespace: "execution-guard",
+    descriptors: ["ExecutionGuardUpdate"]
   }
 ] as const;

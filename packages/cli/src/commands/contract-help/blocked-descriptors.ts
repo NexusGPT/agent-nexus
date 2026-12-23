@@ -117,6 +117,22 @@ export const BLOCKED_DESCRIPTORS: readonly BlockedDescriptor[] = [
     unreachable: []
   },
   {
+    // `GET /public/v1/execution-guard/settings` takes no path parameter, query or body;
+    // `execution-guard set` carries the namespace's one projected field, `--enabled`.
+    descriptor: "ExecutionGuardGet",
+    reason: "no-projected-fields",
+    leaf: "execution-guard show",
+    unreachable: []
+  },
+  {
+    // `GET /public/v1/feature-flags` takes no path parameter, query or body: the caller's
+    // organization and user decide the answer.
+    descriptor: "FeatureFlagsRead",
+    reason: "no-projected-fields",
+    leaf: "feature-flags show",
+    unreachable: []
+  },
+  {
     // `channel setup` sends --auto to autoProvision and otherwise to
     // getSetupStatus. `--type` already carries this enum on the leaf, so the
     // block is the one-shape-per-command limit, never the flag.

@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 559 routes across 68 contract files,
+// One method per Public API v1 route, 562 routes across 70 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -1659,6 +1659,23 @@ export class V1Evaluations extends V1Resource {
   }
 }
 
+/** Generated from `ZExecutionGuardSettings` (`contract/execution-guard.ts`). Mounted at `client.v1.executionGuard`. */
+export class V1ExecutionGuard extends V1Resource {
+  /**
+   * `GET /public/v1/execution-guard/settings` — contract route `ExecutionGuardGet`.
+   */
+  async executionGuardGet(): Promise<T.ExecutionGuardGetResponse> {
+    return this.http.request<T.ExecutionGuardGetResponse>("GET", "/execution-guard/settings", this.with());
+  }
+
+  /**
+   * `PATCH /public/v1/execution-guard/settings` — contract route `ExecutionGuardUpdate`.
+   */
+  async executionGuardUpdate(body: T.ExecutionGuardUpdateBody): Promise<T.ExecutionGuardUpdateResponse> {
+    return this.http.request<T.ExecutionGuardUpdateResponse>("PATCH", "/execution-guard/settings", this.with({ body }));
+  }
+}
+
 /** Generated from `ZExternalTools` (`contract/external-tools.ts`). Mounted at `client.v1.externalTools`. */
 export class V1ExternalTools extends V1Resource {
   /**
@@ -1703,6 +1720,16 @@ export class V1ExternalTools extends V1Resource {
    */
   async skillsTestExternalTool(externalToolId: string, body: T.SkillsTestExternalToolBody): Promise<T.SkillsTestExternalToolResponse> {
     return this.http.request<T.SkillsTestExternalToolResponse>("POST", `/skills/external-tools/${encodeURIComponent(externalToolId)}/test`, this.withLongDeadline({ body }));
+  }
+}
+
+/** Generated from `ZPlatformFeatureFlags` (`contract/feature-flags.ts`). Mounted at `client.v1.featureFlags`. */
+export class V1FeatureFlags extends V1Resource {
+  /**
+   * `GET /public/v1/feature-flags` — contract route `FeatureFlagsRead`.
+   */
+  async featureFlagsRead(): Promise<T.FeatureFlagsReadResponse> {
+    return this.http.request<T.FeatureFlagsReadResponse>("GET", "/feature-flags", this.with());
   }
 }
 
@@ -4270,8 +4297,12 @@ export class V1Api {
   readonly emulator: V1Emulator;
   /** 12 route(s) from `contract/evaluations.ts`. */
   readonly evaluations: V1Evaluations;
+  /** 2 route(s) from `contract/execution-guard.ts`. */
+  readonly executionGuard: V1ExecutionGuard;
   /** 6 route(s) from `contract/external-tools.ts`. */
   readonly externalTools: V1ExternalTools;
+  /** 1 route(s) from `contract/feature-flags.ts`. */
+  readonly featureFlags: V1FeatureFlags;
   /** 10 route(s) from `contract/golden-conversations.ts`. */
   readonly goldenConversations: V1GoldenConversations;
   /** 7 route(s) from `contract/html-message-templates.ts`. */
@@ -4382,7 +4413,9 @@ export class V1Api {
     this.documents = new V1Documents(http, defaults);
     this.emulator = new V1Emulator(http, defaults);
     this.evaluations = new V1Evaluations(http, defaults);
+    this.executionGuard = new V1ExecutionGuard(http, defaults);
     this.externalTools = new V1ExternalTools(http, defaults);
+    this.featureFlags = new V1FeatureFlags(http, defaults);
     this.goldenConversations = new V1GoldenConversations(http, defaults);
     this.htmlMessageTemplates = new V1HtmlMessageTemplates(http, defaults);
     this.issues = new V1Issues(http, defaults);

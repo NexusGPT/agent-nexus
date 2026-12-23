@@ -38,7 +38,9 @@ import { DOCUMENT_TEMPLATE_FOLDERS_ROUTES } from "./document-template-folders.ge
 import { DOCUMENTS_ROUTES } from "./documents.generated";
 import { EMULATOR_ROUTES } from "./emulator.generated";
 import { EVALUATIONS_ROUTES } from "./evaluations.generated";
+import { EXECUTION_GUARD_ROUTES } from "./execution-guard.generated";
 import { EXTERNAL_TOOLS_ROUTES } from "./external-tools.generated";
+import { FEATURE_FLAGS_ROUTES } from "./feature-flags.generated";
 import { GOLDEN_CONVERSATIONS_ROUTES } from "./golden-conversations.generated";
 import { HTML_MESSAGE_TEMPLATES_ROUTES } from "./html-message-templates.generated";
 import { ISSUES_ROUTES } from "./issues.generated";
@@ -109,7 +111,9 @@ export const V1_ROUTE_COMMANDS: readonly V1RouteCommand[] = [
   ...DOCUMENTS_ROUTES,
   ...EMULATOR_ROUTES,
   ...EVALUATIONS_ROUTES,
+  ...EXECUTION_GUARD_ROUTES,
   ...EXTERNAL_TOOLS_ROUTES,
+  ...FEATURE_FLAGS_ROUTES,
   ...GOLDEN_CONVERSATIONS_ROUTES,
   ...HTML_MESSAGE_TEMPLATES_ROUTES,
   ...ISSUES_ROUTES,

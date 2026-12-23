@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1276 aliases; 23 hold a part whose inferred type is not derivable from
+// 1280 aliases; 23 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -4942,6 +4942,21 @@ export type EvaluationJudgesResponse = {
   displayName: string;
 }[];
 
+/** `ExecutionGuardGet` — response `data`. */
+export type ExecutionGuardGetResponse = {
+  enabled: boolean;
+  disabledAt?: string | undefined;
+  disabledBy?: string | undefined;
+};
+
+/** `ExecutionGuardUpdate` — request body. */
+export type ExecutionGuardUpdateBody = {
+  enabled: boolean;
+};
+
+/** `ExecutionGuardUpdate` — response `data`. */
+export type ExecutionGuardUpdateResponse = ExecutionGuardGetResponse;
+
 /** `SkillsListExternalTools` — query parameters.
  *
  * Narrower than the contract's inference at `$.limit` (z.coerce.number() — zod infers its input as unknown): the type it parses to.
@@ -5121,6 +5136,11 @@ export type SkillsTestExternalToolResponse = {
   output: unknown;
   error?: string | undefined;
   executionTimeMs: number;
+};
+
+/** `FeatureFlagsRead` — response `data`. */
+export type FeatureFlagsReadResponse = {
+  flags: { [key: string]: boolean };
 };
 
 /** `GoldenConversationCreate` — request body. */

@@ -12,13 +12,13 @@ import type { SurfaceLeaf } from "./cli-surface.model";
  *
  * ── THE TREE TODAY ──────────────────────────────────────────────────────────
  *
- * 1354 command nodes; 1183 invocable leaves; 59 top-level commands — 59 visible, 0 hidden.
+ * 1364 command nodes; 1189 invocable leaves; 61 top-level commands — 61 visible, 0 hidden.
  * Leaves with no root-program binding: none.
  *
- *   tier         1112 STABLE, 71 UNSTABLE
- *   disposition  28 never-execute, 1084 registration-only, 66 safe, 5 safe-with-fixture
+ *   tier         1118 STABLE, 71 UNSTABLE
+ *   disposition  28 never-execute, 1088 registration-only, 68 safe, 5 safe-with-fixture
  *   --yes        130 destructive — 130 confirmable
- *   --json       503 answered, 680 abstain
+ *   --json       506 answered, 683 abstain
  *
  * ── THE TIER IS ABOUT THE PATH AND THE REQUIRED POSITIONALS ─────────────────
  *
@@ -372,6 +372,8 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "execution output", tier: "STABLE", module: "execution.ts", disposition: "registration-only", args: ["<id>"], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "record", shape: "c357c3eebe6c" },
   { path: "execution poll", tier: "STABLE", module: "execution.ts", disposition: "registration-only", args: ["[id]"], flags: ["--token <token>", "--watch", "--interval <ms>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "record", shape: "101da03f6ff2" },
   { path: "execution retry", tier: "STABLE", module: "execution.ts", disposition: "registration-only", args: ["<id>", "<node-id>"], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "108a05a0cbd8" },
+  { path: "execution-guard set", tier: "STABLE", module: "execution-guard.ts", disposition: "registration-only", args: [], flags: ["!--enabled <bool>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "571483891d0a" },
+  { path: "execution-guard show", tier: "STABLE", module: "execution-guard.ts", disposition: "safe", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "record", shape: "8366b9367c66" },
   { path: "external-tool create", tier: "STABLE", module: "external-tool.ts", disposition: "registration-only", args: [], flags: ["--body <json>", "--image-url <url>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "90af01cf4160" },
   { path: "external-tool delete", tier: "STABLE", module: "external-tool.ts", disposition: "registration-only", args: ["<id>"], flags: ["--force", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "430ea235bbc9" },
   { path: "external-tool execute", tier: "STABLE", module: "external-tool.ts", disposition: "registration-only", args: ["<toolId>"], flags: ["--action <key>", "--input <json>", "--credential <id>", "--body <json>"], aliases: [], hidden: false, confirm: null, json: "record", shape: "a1aabd98ba04" },
@@ -384,6 +386,7 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "external-tool update-auth", tier: "STABLE", module: "external-tool.ts", disposition: "registration-only", args: ["<id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "success", shape: "82096b29b5b5" },
   { path: "external-tool update-spec", tier: "STABLE", module: "external-tool.ts", disposition: "registration-only", args: ["<id>"], flags: ["--file <path>", "--body <json>", "--force"], aliases: [], hidden: false, confirm: null, json: "success", shape: "e3c312bac0de" },
   { path: "external-tool upload-icon", tier: "STABLE", module: "external-tool.ts", disposition: "registration-only", args: ["<id>"], flags: ["!--file <path>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "775dc5f61aaf" },
+  { path: "feature-flags show", tier: "STABLE", module: "feature-flags.ts", disposition: "safe", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "envelope", shape: "9a696f7319d7" },
   { path: "folder assign", tier: "STABLE", module: "folder.ts", disposition: "registration-only", args: [], flags: ["--agent-id <id>", "--folder-id <id>", "--body <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "8d09331996c2" },
   { path: "folder create", tier: "STABLE", module: "folder.ts", disposition: "registration-only", args: [], flags: ["--name <name>", "--parent-id <id>", "--body <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "success", shape: "eb31c2289d59" },
   { path: "folder delete", tier: "STABLE", module: "folder.ts", disposition: "registration-only", args: ["<id>"], flags: ["--yes", "--print-contract"], aliases: [], hidden: false, confirm: "confirmable", json: "success", shape: "eaed784d7e17" },
@@ -841,12 +844,15 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "v1 evaluations judges", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "a28431efa856" },
   { path: "v1 evaluations list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<task-id>"], flags: ["--page <number>", "--limit <number>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "d6e43b021462" },
   { path: "v1 evaluations results", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<task-id>", "<session-id>"], flags: ["--page <number>", "--limit <number>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "4ddb2f613765" },
+  { path: "v1 execution-guard get", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "e9153b1fe376" },
+  { path: "v1 execution-guard update", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "eb212de941e3" },
   { path: "v1 external-tools skills-create-external-tool", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "cf529b43f60e" },
   { path: "v1 external-tools skills-delete-external-tool", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<external-tool-id>"], flags: ["--yes", "--force <value> {true}"], aliases: [], hidden: false, confirm: "confirmable", json: "(abstains)", shape: "5e2375f0ff8f" },
   { path: "v1 external-tools skills-get-external-tool", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<external-tool-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "bc88714635d6" },
   { path: "v1 external-tools skills-list-external-tools", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["--search <value>", "--limit <number>", "--offset <number>", "--folder <value>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "7f42308227f8" },
   { path: "v1 external-tools skills-test-external-tool", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<external-tool-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "fd38213cb74b" },
   { path: "v1 external-tools skills-update-external-tool", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<external-tool-id>"], flags: ["--force <value> {true}", "--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "4dd6187f6604" },
+  { path: "v1 feature-flags read", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "926a66b96d44" },
   { path: "v1 golden-conversations accept", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<conversation-id>"], flags: ["--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "547e4c7e7902" },
   { path: "v1 golden-conversations add-user-turn", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<conversation-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "31002552135d" },
   { path: "v1 golden-conversations create", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "7a3c6c1895cd" },

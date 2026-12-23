@@ -99,7 +99,7 @@ export const LEDGER_CEILING = 0;
  * is one of the {@link NAMESPACE_TOTAL} namespaces and the two agree — which is
  * exactly when a dropped filter stops being visible in the number.
  */
-export const NAMESPACE_TOTAL = 59;
+export const NAMESPACE_TOTAL = 61;
 
 /**
  * Namespaces asserted to hold NO ledger entry at all — written out, never
@@ -251,7 +251,9 @@ export const CLEAN_NAMESPACES: readonly string[] = [
   "emulator",
   "eval",
   "execution",
+  "execution-guard",
   "external-tool",
+  "feature-flags",
   "folder",
   "html-template",
   "issue",

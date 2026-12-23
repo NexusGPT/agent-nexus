@@ -223,6 +223,18 @@ export const AUTHORED_FRONTMATTER: Readonly<Record<string, AuthoredFrontmatter>>
     description:
       "Show what this Nexus deployment offers -- its profile, the vendor each slot selected, and whether each feature is offered here and how ready it is."
   },
+  "execution-guard": {
+    title: "Execution Guard CLI",
+    icon: "octagon-x",
+    description:
+      "Read or switch your organization's AI kill switch -- turn every model call off at once in an incident, and back on when it is over."
+  },
+  "feature-flags": {
+    title: "Feature Flags CLI",
+    icon: "flag",
+    description:
+      "Show the feature flags in force for you -- which features your organization has, with your own overrides applied, so a script can skip what you cannot use."
+  },
   issue: {
     title: "Issue CLI",
     icon: "circle-alert",

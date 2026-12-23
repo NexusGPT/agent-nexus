@@ -1,10 +1,9 @@
 /**
  * DECLARED DISPOSITIONS, `customer create` … `html-template update`.
  *
- * ONE SLICE of the single table `./command-classification.ts` assembles. DATA,
- * and nothing else: one `"<path>": "<disposition>"` line per leaf, held in the
- * order the table has always carried them, so which slice a leaf sits in is
- * invisible to every reader of `COMMAND_CLASSIFICATION`.
+ * ONE SLICE of the single table `./command-classification.ts` assembles. DATA, and nothing
+ * else: one `"<path>": "<disposition>"` line per leaf, held in the order the table has always
+ * carried them, so which slice a leaf sits in is invisible to `COMMAND_CLASSIFICATION`'s readers.
  *
  * WHAT BELONGS HERE: a leaf whose path falls inside the span above, with a
  * comment where its disposition is surprising. The promotion rules live on
@@ -22,7 +21,7 @@
 
 import type { CommandDisposition } from "./disposition";
 
-/** 91 leaves, `customer create` … `html-template update`. */
+/** 94 leaves, `customer create` … `html-template update`. */
 export const CUSTOMER_TO_HTML_TEMPLATE: Readonly<Record<string, CommandDisposition>> = {
   // ── customer ───────────────────────────────────────────────────────────────
   "customer create": "registration-only",
@@ -110,6 +109,10 @@ export const CUSTOMER_TO_HTML_TEMPLATE: Readonly<Record<string, CommandDispositi
   "execution poll": "registration-only",
   "execution retry": "registration-only",
 
+  // ── execution-guard ────────────────────────────────────────────────────────
+  "execution-guard set": "registration-only", // switches every model call in the org
+  "execution-guard show": "safe",
+
   // ── external-tool ──────────────────────────────────────────────────────────
   "external-tool create": "registration-only",
   "external-tool delete": "registration-only",
@@ -123,6 +126,9 @@ export const CUSTOMER_TO_HTML_TEMPLATE: Readonly<Record<string, CommandDispositi
   "external-tool update-auth": "registration-only",
   "external-tool update-spec": "registration-only",
   "external-tool upload-icon": "registration-only",
+
+  // ── feature-flags ──────────────────────────────────────────────────────────
+  "feature-flags show": "safe",
 
   // ── folder ─────────────────────────────────────────────────────────────────
   "folder assign": "registration-only",

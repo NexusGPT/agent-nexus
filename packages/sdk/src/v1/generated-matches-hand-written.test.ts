@@ -29,6 +29,8 @@ import { type DocumentTemplateFoldersResource } from "../resources/document-temp
 import { type DocumentsResource } from "../resources/documents";
 import { type EmulatorResource } from "../resources/emulator";
 import { type EvaluationsResource } from "../resources/evaluations";
+import { type ExecutionGuardResource } from "../resources/execution-guard";
+import { type FeatureFlagsResource } from "../resources/feature-flags";
 import { type FoldersResource } from "../resources/folders";
 import { type GoldenConversationsResource } from "../resources/golden-conversations";
 import { type HtmlMessageTemplatesResource } from "../resources/html-message-templates";
@@ -89,7 +91,9 @@ import {
   type V1DocumentTemplateFolders,
   type V1Emulator,
   type V1Evaluations,
+  type V1ExecutionGuard,
   type V1ExternalTools,
+  type V1FeatureFlags,
   type V1GoldenConversations,
   type V1HtmlMessageTemplates,
   type V1Issues,
@@ -567,7 +571,10 @@ export type ReadsParity = [
   // takes `{ route }`; only the RESULT has to agree, and the wire arm pins the query.
   Expect<ResultSafe<KnownIssuesResource["forRoute"], V1KnownIssues["knownIssuesForRoute"]>>,
   Expect<Equals<IssuesResource["list"], V1Issues["issueList"]>>,
-  Expect<Equals<DeploymentProfileResource["read"], V1DeploymentProfile["deploymentProfileRead"]>>
+  Expect<Equals<DeploymentProfileResource["read"], V1DeploymentProfile["deploymentProfileRead"]>>,
+  Expect<Equals<ExecutionGuardResource["get"], V1ExecutionGuard["executionGuardGet"]>>,
+  Expect<Equals<ExecutionGuardResource["update"], V1ExecutionGuard["executionGuardUpdate"]>>,
+  Expect<Equals<FeatureFlagsResource["read"], V1FeatureFlags["featureFlagsRead"]>>
 ];
 
 // ─── htmlMessageTemplates — reads, delete, render and fill ──────────────────

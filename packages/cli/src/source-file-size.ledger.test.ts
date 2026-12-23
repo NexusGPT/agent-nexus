@@ -200,8 +200,10 @@ const LEDGER: Readonly<Record<string, number>> = {
   // dependency list` and its `nexus v1 tracks` route leaf. RAISED +2: `access-card list-all`
   // and its `nexus v1 access-cards` route leaf. RAISED +2: `issue list` and its `nexus v1
   // issues` route leaf. RAISED +2: `deployment-profile show` and its `nexus v1
-  // deployment-profile` route leaf.
-  "cli-surface.generated.ts": 1263,
+  // deployment-profile` route leaf. RAISED +4: `execution-guard show` and `set` and their two
+  // `nexus v1 execution-guard` route leaves. RAISED +2: `feature-flags show` and its `nexus v1
+  // feature-flags` route leaf.
+  "cli-surface.generated.ts": 1269,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -247,6 +249,11 @@ const LEDGER: Readonly<Record<string, number>> = {
   "commands/tracing.contract.generated.ts": 258,
   // GENERATED. RAISED +10: `tracks dependency list` binds the dependency-edge read.
   "commands/tracks.contract.generated.ts": 601,
+  // GENERATED, ADDED at 151: one import and one registration line per `nexus v1` namespace,
+  // emitted by `gen:v1-commands`, so the file grows with the contract and cannot be split by
+  // hand. The `execution-guard` namespace took it past the cap. RAISED +2: the `feature-flags`
+  // namespace's import and registration.
+  "commands/v1/generated/index.generated.ts": 153,
   // GENERATED, ADDED at 151: the node `validate-variables` route took the namespace
   // past the cap. Same reason as the agent contract — the size follows the routes
   // the namespace binds, and a split would be undone by the next generation.
@@ -256,8 +263,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   "commands/workspace.contract.generated.ts": 161,
   // RAISED +6: the authored frontmatter for the new `issue` namespace — a docs page cannot
   // render without it, and the file is one entry per namespace by design. RAISED +6: the same
-  // for the new `deployment-profile` namespace.
-  "docs-page.frontmatter.ts": 402,
+  // for the new `deployment-profile` namespace, and +6 each for `execution-guard` and
+  // `feature-flags`.
+  "docs-page.frontmatter.ts": 414,
   // GENERATED, RAISED +6: one row per new leaf the id-graph classifies as not
   // threadable (a write, or a leaf with no provable method), each naming its reason.
   // RAISED +6: the six folder `upload-icon` / `remove-icon` leaves, each a bound
@@ -270,8 +278,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   // `conversation live-calls`. RAISED +1: `conversation hang-up`. RAISED +2: `auth
   // notifications` and `auth notifications-update`. RAISED +1: `task set-model`. RAISED +1:
   // `tracks dependency list`. RAISED +1: `access-card list-all`. RAISED +1: `issue list`.
-  // RAISED +1: `deployment-profile show`.
-  "json-shape.generated.ts": 527,
+  // RAISED +1: `deployment-profile show`. RAISED +2: `execution-guard show` and `set`.
+  // RAISED +1: `feature-flags show`.
+  "json-shape.generated.ts": 530,
   "probe-barrier.ts": 666
 };
 
@@ -289,7 +298,7 @@ const LEDGER: Readonly<Record<string, number>> = {
  * explicit decision this gate exists to buy. Draining rows lowers it in the same
  * change and passes in silence.
  */
-const LEDGER_CEILING = 21;
+const LEDGER_CEILING = 22;
 
 /** The directory this spec lives in, which IS `packages/cli/src`. */
 const SRC_ROOT = dirname(fileURLToPath(import.meta.url));

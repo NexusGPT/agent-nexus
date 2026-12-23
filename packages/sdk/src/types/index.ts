@@ -46,6 +46,8 @@ export type * from "./document-template-folders";
 export type * from "./documents";
 export type * from "./emulator";
 export type * from "./evaluations";
+export type * from "./execution-guard";
+export type * from "./feature-flags";
 export type * from "./folders";
 export type * from "./golden-conversations";
 export type * from "./html-message-templates";

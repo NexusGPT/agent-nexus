@@ -30,7 +30,9 @@ import { registerEmulatorCommands } from "./commands/emulator";
 import { registerEvalCommands } from "./commands/eval";
 import { registerEvaluationCommands } from "./commands/evaluation";
 import { registerExecutionCommands } from "./commands/execution";
+import { registerExecutionGuardCommands } from "./commands/execution-guard";
 import { registerExternalToolCommands } from "./commands/external-tool";
+import { registerFeatureFlagsCommands } from "./commands/feature-flags";
 import { registerFolderCommands } from "./commands/folder";
 import { registerHtmlMessageTemplateCommands } from "./commands/html-message-template";
 import { registerIssueCommands } from "./commands/issue";
@@ -80,12 +82,8 @@ import { registerWorkspaceCommands } from "./commands/workspace";
  * `configureHelp({ sortSubcommands: true })`, so this order does NOT decide how
  * the namespaces are listed on the root screen — only what each leaf renders.
  *
- * The declarations live here rather than in `index.ts` because that file is the
- * package entry point and this is 54 imports plus 54 calls; it carries only the
- * ten lines that compose them. Nothing here imports `index.ts` or
- * `root-program.ts` back — `import/no-cycle` is `warn` in
- * `packages/config/lint/oxlint/workspace-files.json` and this package runs
- * `oxlint . --max-warnings 9` sitting at 8.
+ * Declared here, not in `index.ts`, which only composes them. Nothing here imports `index.ts`
+ * or `root-program.ts` back: `import/no-cycle` warns under this package's `--max-warnings` budget.
  */
 export function registerNamespaces(program: Command): void {
   registerAuthCommands(program);
@@ -115,6 +113,8 @@ export function registerNamespaces(program: Command): void {
   registerHtmlMessageTemplateCommands(program);
   registerIssueCommands(program);
   registerDeploymentProfileCommands(program);
+  registerExecutionGuardCommands(program);
+  registerFeatureFlagsCommands(program);
   registerKnownIssuesCommand(program);
   registerScoreCommands(program);
   registerMcpCommands(program);

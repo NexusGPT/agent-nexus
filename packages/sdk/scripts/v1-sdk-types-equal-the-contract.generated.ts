@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1253 aliases asserted — 1173 EQUAL to the inference, 80 ASSIGNABLE to it
+// 1257 aliases asserted — 1177 EQUAL to the inference, 80 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 23 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -557,6 +557,9 @@ export type AssertsEvaluationResultsResponse = Expect<Equals<Out<V1.EvaluationRe
 export type AssertsEvaluationResultsItem = Expect<Equals<Out<V1.EvaluationResultsItem>, Out<C["EvaluationResults"]["Response"]["element"]["_output"]>>>;
 export type AssertsEvaluationFormatsResponse = Expect<Equals<Out<V1.EvaluationFormatsResponse>, Out<C["EvaluationFormats"]["Response"]["_output"]>>>;
 export type AssertsEvaluationJudgesResponse = Expect<Equals<Out<V1.EvaluationJudgesResponse>, Out<C["EvaluationJudges"]["Response"]["_output"]>>>;
+export type AssertsExecutionGuardGetResponse = Expect<Equals<Out<V1.ExecutionGuardGetResponse>, Out<C["ExecutionGuardGet"]["Response"]["_output"]>>>;
+export type AssertsExecutionGuardUpdateBody = Expect<Equals<Shape<V1.ExecutionGuardUpdateBody>, Shape<C["ExecutionGuardUpdate"]["Body"]["_input"]>>>;
+export type AssertsExecutionGuardUpdateResponse = Expect<Equals<Out<V1.ExecutionGuardUpdateResponse>, Out<C["ExecutionGuardUpdate"]["Response"]["_output"]>>>;
 export type AssertsSkillsListExternalToolsParams = Expect<Assignable<Shape<V1.SkillsListExternalToolsParams>, Shape<C["SkillsListExternalTools"]["Params"]["_input"]>>>;
 export type AssertsSkillsListExternalToolsResponse = Expect<Equals<Out<V1.SkillsListExternalToolsResponse>, Out<C["SkillsListExternalTools"]["Response"]["_output"]>>>;
 export type AssertsSkillsGetExternalToolPathVars = Expect<Equals<Shape<V1.SkillsGetExternalToolPathVars>, Shape<C["SkillsGetExternalTool"]["PathVars"]["_input"]>>>;
@@ -573,6 +576,7 @@ export type AssertsSkillsDeleteExternalToolResponse = Expect<Equals<Out<V1.Skill
 export type AssertsSkillsTestExternalToolPathVars = Expect<Equals<Shape<V1.SkillsTestExternalToolPathVars>, Shape<C["SkillsTestExternalTool"]["PathVars"]["_input"]>>>;
 export type AssertsSkillsTestExternalToolBody = Expect<Equals<Shape<V1.SkillsTestExternalToolBody>, Shape<C["SkillsTestExternalTool"]["Body"]["_input"]>>>;
 export type AssertsSkillsTestExternalToolResponse = Expect<Equals<Out<V1.SkillsTestExternalToolResponse>, Out<C["SkillsTestExternalTool"]["Response"]["_output"]>>>;
+export type AssertsFeatureFlagsReadResponse = Expect<Equals<Out<V1.FeatureFlagsReadResponse>, Out<C["FeatureFlagsRead"]["Response"]["_output"]>>>;
 export type AssertsGoldenConversationCreateBody = Expect<Equals<Shape<V1.GoldenConversationCreateBody>, Shape<C["GoldenConversationCreate"]["Body"]["_input"]>>>;
 export type AssertsGoldenConversationCreateResponse = Expect<Equals<Out<V1.GoldenConversationCreateResponse>, Out<C["GoldenConversationCreate"]["Response"]["_output"]>>>;
 export type AssertsGoldenConversationListParams = Expect<Assignable<Shape<V1.GoldenConversationListParams>, Shape<C["GoldenConversationList"]["Params"]["_input"]>>>;

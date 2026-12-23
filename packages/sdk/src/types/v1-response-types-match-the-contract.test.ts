@@ -1379,6 +1379,19 @@ export type V1ResponseAssertions = [
       MethodResult<NexusClient["deploymentProfile"]["read"]>
     >
   >,
+  // ExecutionGuardGet  GET /public/v1/execution-guard/settings  ->  client.executionGuard.get()
+  Expect<
+    Equals<ResponseOf<"ExecutionGuardGet">, MethodResult<NexusClient["executionGuard"]["get"]>>
+  >,
+  // ExecutionGuardUpdate  PATCH /public/v1/execution-guard/settings  ->  client.executionGuard.update()
+  Expect<
+    Equals<
+      ResponseOf<"ExecutionGuardUpdate">,
+      MethodResult<NexusClient["executionGuard"]["update"]>
+    >
+  >,
+  // FeatureFlagsRead  GET /public/v1/feature-flags  ->  client.featureFlags.read()
+  Expect<Equals<ResponseOf<"FeatureFlagsRead">, MethodResult<NexusClient["featureFlags"]["read"]>>>,
   // KnownIssuesForRoute  GET /public/v1/known-issues  ->  client.knownIssues.forRoute()
   Expect<
     Equals<ResponseOf<"KnownIssuesForRoute">, MethodResult<NexusClient["knownIssues"]["forRoute"]>>
@@ -3149,6 +3162,9 @@ const GATED_ROUTES = [
   "HtmlMessageTemplateFill",
   "IssueList",
   "DeploymentProfileRead",
+  "ExecutionGuardGet",
+  "ExecutionGuardUpdate",
+  "FeatureFlagsRead",
   "KnownIssuesForRoute",
   "ScoreRecord",
   "PromptAssistantChat",
@@ -4102,7 +4118,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 527;
+const GATED_ROUTE_COUNT = 530;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

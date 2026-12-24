@@ -19,7 +19,7 @@ import { registerRoleWorkingYearCommand } from "./working-year.command";
 
 /** Registers every `nexus role` config leaf, in registration order. */
 export function registerConfigCommands(role: Command, program: Command): void {
-  // ── the Scope — the job model's per-Role work items ───────────────────────
+  // ── the Scope — who and what a Role pays for ───────────────────────
   //
   // NOT the Role's workload. `RoleWorkload` is a different table behind a
   // different route, it is the coverage denominator, and it is not writable

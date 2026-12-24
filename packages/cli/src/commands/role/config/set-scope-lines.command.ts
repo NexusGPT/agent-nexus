@@ -7,7 +7,7 @@ import { printSuccess, printWarning } from "../../../output";
 import { asRequestBody, resolveRequiredBody } from "../../../util/body";
 import { resolveRoleId } from "../_shared/resolve-role-id";
 import { SCOPE_LINES_BODY_SHAPE } from "../body-shapes/scope-lines-body-shape";
-import { JOB_MODEL_DOES_NOT_MOVE_COVERAGE } from "../copy/job-model-does-not-move-coverage";
+import { JOB_MODEL_PRICES_THE_TASKS } from "../copy/job-model-prices-the-tasks";
 
 /** `nexus role set-scope-lines` */
 export function registerRoleSetScopeLinesCommand(role: Command, program: Command): Command {
@@ -26,13 +26,18 @@ Examples:
 Notes:
 ${SCOPE_LINES_BODY_SHAPE}
 
-  THIS REPLACES THE WHOLE LIST. A line's identity is its index in the array, so
-  anything absent from "lines" is DELETED. Read, modify, send the whole list
-  back. { "lines": [] } removes every line and leaves the Role with no Scope.
+  THIS REPLACES THE WHOLE LIST. Anything absent from "lines" is DELETED. Read,
+  modify, send the whole list back. { "lines": [] } removes every line and
+  leaves the Role with no Scope. The array index is the line's position.
+
+  SEND EACH LINE'S id BACK. A line carrying its id is updated in place; one
+  without an id is created. A task names a scope line by id, so a line a task
+  still uses cannot be removed: the save is refused with a 409 naming the tasks,
+  and nothing is stored.
 
   A quantity of 0 is LEGAL and is not a delete — it records a decision, and the
   line keeps its scope sentence.
-${JOB_MODEL_DOES_NOT_MOVE_COVERAGE}`
+${JOB_MODEL_PRICES_THE_TASKS}`
     )
     .action(async (ref: string, opts) => {
       try {

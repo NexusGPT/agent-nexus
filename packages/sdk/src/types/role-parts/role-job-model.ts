@@ -125,6 +125,8 @@ export interface RoleAutomationSettings {
 
 /** One scope line as a caller writes it. No `id`: identity is the array index. */
 export interface RoleScopeLineInput {
+  /** The stored line this updates. Leave it out to create a line. */
+  id?: string;
   /** A row of the organization's job-type library. */
   jobTypeId: string;
   /**
@@ -141,10 +143,9 @@ export interface RoleScopeLineInput {
 /**
  * Request body for `client.roles.replaceScopeLines()`.
  *
- * 🚨 THIS REPLACES THE WHOLE LIST. A line's identity is its index in the array,
- * so sending a subset DELETES everything absent from it. Read with
- * `listScopeLines()`, modify, send the whole list back. `[]` empties the Role's
- * workload, which makes its coverage `not-modelled`.
+ * 🚨 THIS REPLACES THE WHOLE LIST: sending a subset DELETES everything absent
+ * from it. Read with `listScopeLines()`, modify, send the whole list back with
+ * each line's `id`. A line a task still names cannot be removed (409).
  */
 export interface RoleScopeLinesBody {
   /** Every line the Role should have afterwards. Up to 200. */

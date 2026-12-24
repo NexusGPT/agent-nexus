@@ -1446,6 +1446,13 @@ describe("membership and grant writes", () => {
 function coverageFixture(coverage: Record<string, unknown>) {
   return {
     roleId: ROLE_ID,
+    source: "WORKLOAD",
+    tasks: {
+      currency: null,
+      tasks: [],
+      totals: { tasks: 0, timed: 0, automated: 0, proposed: 0, people: 0 },
+      scopeRates: { lines: [], medianRate: null }
+    },
     coverage,
     workloadPersonHours: null,
     impactPersonHours: 0,
@@ -2455,7 +2462,11 @@ describe("the help text carries the trap, not a summary of it", () => {
       '"occurrencesPerYear"',
       '"peoplePerYear"',
       '"revenuePerYear"',
-      '"assignments"'
+      '"assignments"',
+      '"time"',
+      '"peopleLines"',
+      '"toolLines"',
+      '"revenueLines"'
     ]) {
       expect(help, `set-tasks help must name ${key}`).toContain(key);
     }

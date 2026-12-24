@@ -9,6 +9,7 @@ import type {
   RoleCoverageMoney,
   UnmodelledRoleSystem
 } from "./role-coverage";
+import type { RoleCoverageSource, RoleTasksFigures } from "./role-task-figures";
 
 /**
  * Which bucket a system's figures land in.
@@ -49,10 +50,7 @@ export type RoleResourceLifecycle = "BUILDING" | "LIVE" | "RETIRED";
  * working day, week and year, which are reported separately on `workingTime`
  * with their own origin.
  *
- * It describes the COVERAGE model — the org's automation settings, the Role's
- * workload and one impact per held system. It says nothing about the job model
- * (`jobTypes`, `scopeLines`, `workingYear`), which shares this feature's
- * vocabulary and is evaluated elsewhere.
+ * A figure whose `source` is `TASKS` is `ESTIMATED`: a person stated every time.
  */
 export type CoverageBasis = "ESTIMATED" | "MIXED" | "MEASURED";
 
@@ -137,6 +135,13 @@ export interface RoleCoverageContribution {
 export interface RoleCoverage {
   /** The Role this figure is about. */
   roleId: string;
+  /**
+   * What the figures below come from. `TASKS`: the sums of `tasks`, with an empty
+   * `contributions`. `WORKLOAD`: the Role's workload and one impact per system.
+   */
+  source: RoleCoverageSource;
+  /** Every task of the Role worked out, timed or not, whatever `source` says. */
+  tasks: RoleTasksFigures;
   /** The percentage, or a named statement that there is none. */
   coverage: CoverageRatio;
   /** The denominator in person-hours per year, or `null` when there is none. */

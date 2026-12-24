@@ -3,7 +3,7 @@ import type { Command } from "commander";
 import { createClient } from "../../../client";
 import { handleError } from "../../../errors";
 import { printSuccess } from "../../../output";
-import { JOB_MODEL_DOES_NOT_MOVE_COVERAGE } from "../copy/job-model-does-not-move-coverage";
+import { JOB_MODEL_PRICES_THE_TASKS } from "../copy/job-model-prices-the-tasks";
 
 /** `nexus role delete-job-type` */
 export function registerRoleDeleteJobTypeCommand(role: Command, program: Command): Command {
@@ -34,7 +34,7 @@ Notes:
 
   Once it IS deletable there is no confirmation prompt and no undo.
   Verify with "nexus role job-types" — the id is gone from the library.
-${JOB_MODEL_DOES_NOT_MOVE_COVERAGE}`
+${JOB_MODEL_PRICES_THE_TASKS}`
     )
     .action(async (jobTypeId: string) => {
       try {

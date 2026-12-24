@@ -7,10 +7,10 @@ import type { JsonShapeId } from "./json-shape-help";
  * reaches. `commands/json-shape.scan.ts` holds the derivation and what it refuses to answer;
  * `json-shape-help.ts` holds the sentence each shape renders into `--help`.
  *
- * 514 of 1205 leaves are answered here. The
+ * 517 of 1220 leaves are answered here. The
  * rest carry NO shape line, which is the honest output rather than a gap:
  *
- *    573  no-registration
+ *    585  no-registration
  *      0  ambiguous
  *     93  writes-its-own-json
  *      6  no-printer
@@ -69,6 +69,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "agent-collection list": "array",
   "agent-skill create": "success",
   "agent-skill delete": "success",
+  "agent-skill first-party": "envelope",
   "agent-skill get": "record",
   "agent-skill list": "list",
   "agent-skill update": "success",
@@ -382,6 +383,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "skill-folder remove-icon": "success",
   "skill-folder update": "success",
   "skill-folder upload-icon": "success",
+  "task collection list": "envelope",
   "task create": "success",
   "task delete": "success",
   "task duplicate": "success",
@@ -417,6 +419,7 @@ export const JSON_SHAPES: Readonly<Record<string, JsonShapeId>> = {
   "template upload": "success",
   "ticket attach": "success",
   "ticket attachments": "list",
+  "ticket bug-report": "success",
   "ticket close": "record",
   "ticket comment": "success",
   "ticket comments": "list",

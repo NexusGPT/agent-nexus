@@ -90,6 +90,8 @@ export const NEXUS_ERROR_CODES = {
   CONNECTION_NOT_FOUND: { status: 404, meaning: "No such connection in this organization." },
   /** 400 — The connection is for another service than the deployment type needs. */
   CONNECTION_SERVICE_MISMATCH: { status: 400, meaning: "The connection is for another service than the deployment type needs." },
+  /** 400 — Only the credential's owner can hold Owner access. */
+  CREDENTIAL_OWNER_NOT_GRANTABLE: { status: 400, meaning: "Only the credential's owner can hold Owner access." },
   /** 404 — No such customer in this organization. */
   CUSTOMER_NOT_FOUND: { status: 404, meaning: "No such customer in this organization." },
   /** 403 — The caller may not grant more access than they hold themselves. */
@@ -426,6 +428,10 @@ export const NEXUS_ERROR_CODES = {
   ROLE_RESOURCE_ASSIGNMENT_TARGET_NOT_FOUND: { status: 404, meaning: "The resource to attach does not exist in this organization." },
   /** 404 — The Role has no such responsibility. */
   ROLE_RESPONSIBILITY_NOT_FOUND: { status: 404, meaning: "The Role has no such responsibility." },
+  /** 400 — The body names scope lines of another Role. */
+  ROLE_SCOPE_LINE_FOREIGN: { status: 400, meaning: "The body names scope lines of another Role." },
+  /** 409 — A task still uses a scope line this save removes. Change the task first. */
+  ROLE_SCOPE_LINE_IN_USE: { status: 409, meaning: "A task still uses a scope line this save removes. Change the task first." },
   /** 400 — A scope line names a job type this organization does not have. */
   ROLE_SCOPE_LINE_JOB_TYPE_UNKNOWN: { status: 400, meaning: "A scope line names a job type this organization does not have." },
   /** 409 — The system changed during the request. Read it again, then retry. */
@@ -446,6 +452,8 @@ export const NEXUS_ERROR_CODES = {
   ROLE_TASK_NOT_FOUND: { status: 404, meaning: "The Role has no such task." },
   /** 400 — The body names responsibilities of another Role. */
   ROLE_TASK_RESPONSIBILITY_FOREIGN: { status: 400, meaning: "The body names responsibilities of another Role." },
+  /** 400 — A task names a scope line of another Role. */
+  ROLE_TASK_SCOPE_LINE_FOREIGN: { status: 400, meaning: "A task names a scope line of another Role." },
   /** 404 — The workspace to grant does not exist in this organization. */
   ROLE_WORKSPACE_GRANT_TARGET_WORKSPACE_NOT_FOUND: { status: 404, meaning: "The workspace to grant does not exist in this organization." },
   /** 503 — The server is momentarily busy. The same request can succeed shortly after. */

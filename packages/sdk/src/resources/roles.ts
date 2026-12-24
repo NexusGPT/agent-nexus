@@ -905,11 +905,11 @@ export class RolesResource extends BaseResource {
   }
 
   // ──────────────────────────────────────────────────────────────────────────
-  // The Role's authored workload
+  // The Role's Scope
   // ──────────────────────────────────────────────────────────────────────────
 
   /**
-   * The Role's scope lines — its authored workload.
+   * The Role's scope lines: how much of each job type it pays for.
    *
    * 🚨 READ `unresolvedVariables`. A non-empty array means these lines' job types
    * reference variables the Role does not define, so the lines are priced from an
@@ -925,9 +925,9 @@ export class RolesResource extends BaseResource {
   /**
    * Replace the Role's scope lines.
    *
-   * 🚨 THIS REPLACES THE WHOLE LIST — a line's identity is its index, so anything
-   * absent from `lines` is DELETED. Read, modify, send back. `lines: []` empties
-   * the workload and makes the Role's coverage `not-modelled`.
+   * 🚨 THIS REPLACES THE WHOLE LIST — anything absent from `lines` is DELETED.
+   * Read, modify, send back. Send each line's `id`: a line without one is created
+   * anew, and a line a task still names cannot be removed (409).
    *
    * A `quantity` of `0` is legal and is NOT a delete: it records a decision.
    *
@@ -1086,7 +1086,7 @@ export class RolesResource extends BaseResource {
    * Add ONE duty. The server assigns its id and appends it at the END of the list.
    *
    * 🚨 ONE PER REQUEST, AND THERE IS NO WHOLE-LIST REPLACE — the opposite grain
-   * from `replaceScopeLines` and `replaceVariables`, deliberately. A replace
+   * from `replaceVariables`, deliberately. That replace
    * re-mints every row id on every save, and a duty has to stay referenceable
    * because a task's coverage checklist points at it. Seeding several duties
    * means several calls.
@@ -1124,16 +1124,12 @@ export class RolesResource extends BaseResource {
   }
 
   /**
-   * The tasks this Role proposes to run, with their assignments.
+   * The tasks of this Role as stated: who and what does each, its time and lines.
+   * What they add up to is `getCoverage()`'s `tasks`.
    *
    * ✅ A TASK ID IS DURABLE — a task submitted back with its id is updated in
    * place and keeps it. ⚠️ AN ASSIGNMENT HAS NO ID ON THIS SURFACE: its arm is
    * its identity, unique within the task by database constraint.
-   *
-   * 🚨 READ-ONLY OVER v1 TODAY. There is no task write and no graduation call,
-   * and the two absences are different: the write is DEFERRED to its own slice
-   * with a ticket, the graduation is REFUSED because it performs an impact write
-   * v1 does not offer. The contract's omissions section carries both.
    *
    * ⚠️ `assignments[]` carries ids and no display names. Resolve a `userId` with
    * `listMembers()` and a `resourceId` with `listSystems()`.
@@ -1155,6 +1151,12 @@ export class RolesResource extends BaseResource {
    * keeps it; one with no `id` is created. That is what keeps the task's duty
    * ticks alive — a re-minted id takes every link row with it — so send the ids
    * you read rather than dropping them.
+   *
+   * ✅ `time`, `peopleLines`, `toolLines` and `revenueLines` are optional. On a
+   * task sent with its `id`, one you leave out keeps what is stored.
+   *
+   * 🚨 THIS MOVES `getCoverage()`. One task with minutes by hand and a rhythm makes
+   * the Role's figures the sum of its tasks.
    *
    * ⚠️ An ASSIGNMENT is not named and needs no id: its arm is its identity.
    *

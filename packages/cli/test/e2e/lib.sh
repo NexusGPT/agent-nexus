@@ -152,8 +152,8 @@ dump_diagnostics() {
 #
 # So the list is never typed here. It is `production-api-hosts.txt` beside this
 # file, generated from that config by `scripts/print-production-api-hosts.mjs` —
-# the same reader the reaper (`scripts/cli-e2e-reap-orphans.mjs`) imports — and
-# `scripts/__tests__/cli-e2e-triggers.spec.ts` reds the moment the two differ, so
+# the same list the reaper (`scripts/cli-e2e-reap-orphans.mjs`) reads — and
+# `scripts/__tests__/cli-e2e-production-guards.spec.ts` reds the moment the two differ, so
 # the copy cannot lag a new region or host.
 #
 # 🚨 IT IS A FILE IN THIS DIRECTORY, NOT A CALL TO THAT SCRIPT, because this suite

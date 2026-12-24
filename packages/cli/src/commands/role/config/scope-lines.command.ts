@@ -9,7 +9,7 @@ import { resolveRoleId } from "../_shared/resolve-role-id";
 export function registerRoleScopeLinesCommand(role: Command, program: Command): Command {
   const leaf = role
     .command("scope-lines")
-    .description("List a Role's scope lines — the job model's per-Role work items")
+    .description("List a Role's scope lines — who and what it pays for")
     .argument("<role>", "Role name or UUID")
     .addHelpText(
       "after",

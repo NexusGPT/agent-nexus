@@ -38,7 +38,7 @@ export const CONTRACT_HELP_LEDGER_PART_2 = [
   },
   {
     namespace: "ticket",
-    descriptors: ["TicketCreate", "TicketList", "TicketUpdate"]
+    descriptors: ["TicketCreate", "TicketList", "TicketSubmitBugReport", "TicketUpdate"]
   },
   {
     namespace: "execution-guard",
@@ -53,6 +53,20 @@ export const CONTRACT_HELP_LEDGER_PART_2 = [
       "DocumentTemplateFolderUpdateIcon",
       "SkillsCreateDocumentTemplate",
       "SkillsListDocumentTemplates"
+    ]
+  },
+  {
+    namespace: "task",
+    descriptors: [
+      "SkillsCreateTask",
+      "SkillsUpdateTask",
+      "SkillsBulkUpdateTaskModelConfig",
+      "SkillsDuplicateTask",
+      "SkillsExecuteTask",
+      "SkillsTaskUsage",
+      "SkillsListTaskCollections",
+      "SkillsAttachTaskCollections",
+      "SkillsDetachTaskCollections"
     ]
   }
 ] as const;

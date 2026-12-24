@@ -127,6 +127,7 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "AgentSkillDelete",
   "AgentSkillDownloadUrl",
   "AgentSkillGet",
+  "AgentFirstPartySkillList",
   "AgentSkillList",
   "AgentSkillUpdate",
   "AgentSkillUpload",
@@ -241,6 +242,10 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "EvaluationJudge",
   "ExecutionGuardGet",
   "ExecutionGuardUpdate",
+  "AgentMemorySchemaList",
+  "AgentMemorySchemaDeclare",
+  "AgentMemorySchemaActivate",
+  "AgentMemorySchemaDeactivate",
   "FeatureFlagsRead",
   "FolderAssignAgent",
   "FolderCreate",
@@ -596,6 +601,7 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "SkillsListCollectionDocuments",
   "SkillsRemoveCollectionDocument",
   "TicketListAcrossOrganizations",
+  "TicketSubmitBugReport",
   "ToolConnectionCreatePipedreamCredential",
   "ToolConnectionDeleteCredential",
   "ToolConnectionInitiateClientCredentials",
@@ -638,7 +644,11 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   // ── where a skill is used: the agents holding a workflow, task or external tool ──
   "WorkflowUsage",
   "SkillsTaskUsage",
-  "SkillsExternalToolUsage"
+  "SkillsExternalToolUsage",
+  // ── the knowledge collections an AI task reads, after the write on the two writes ──
+  "SkillsListTaskCollections",
+  "SkillsAttachTaskCollections",
+  "SkillsDetachTaskCollections"
 ];
 
 const projection = projectResponseContract();

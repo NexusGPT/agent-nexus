@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 570 routes across 70 contract files,
+// One method per Public API v1 route, 580 routes across 71 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -148,6 +148,44 @@ export class V1AgentFolders extends V1Resource {
   }
 }
 
+/** Generated from `ZPublicAgentMemory` (`contract/agent-memory.ts`). Mounted at `client.v1.agentMemory`. */
+export class V1AgentMemory extends V1Resource {
+  /**
+   * `GET /public/v1/agent-memory/:scope/:subjectId` — contract route `AgentMemoryRead`.
+   */
+  async agentMemoryRead(scope: "chat" | "customer" | "agent", subjectId: string): Promise<T.AgentMemoryReadResponse> {
+    return this.http.request<T.AgentMemoryReadResponse>("GET", `/agent-memory/${encodeURIComponent(String(scope))}/${encodeURIComponent(subjectId)}`, this.with());
+  }
+
+  /**
+   * `GET /public/v1/agent-memory-schemas` — contract route `AgentMemorySchemaList`.
+   */
+  async agentMemorySchemaList(params: T.AgentMemorySchemaListParams): Promise<T.AgentMemorySchemaListResponse> {
+    return this.http.request<T.AgentMemorySchemaListResponse>("GET", "/agent-memory-schemas", this.with({ query: toQuery(params) }));
+  }
+
+  /**
+   * `POST /public/v1/agent-memory-schemas` — contract route `AgentMemorySchemaDeclare`.
+   */
+  async agentMemorySchemaDeclare(body: T.AgentMemorySchemaDeclareBody): Promise<T.AgentMemorySchemaDeclareResponse> {
+    return this.http.request<T.AgentMemorySchemaDeclareResponse>("POST", "/agent-memory-schemas", this.with({ body }));
+  }
+
+  /**
+   * `POST /public/v1/agent-memory-schemas/:memorySchemaId/activate` — contract route `AgentMemorySchemaActivate`.
+   */
+  async agentMemorySchemaActivate(memorySchemaId: string): Promise<T.AgentMemorySchemaActivateResponse> {
+    return this.http.request<T.AgentMemorySchemaActivateResponse>("POST", `/agent-memory-schemas/${encodeURIComponent(memorySchemaId)}/activate`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/agent-memory-schemas/:memorySchemaId/deactivate` — contract route `AgentMemorySchemaDeactivate`.
+   */
+  async agentMemorySchemaDeactivate(memorySchemaId: string): Promise<T.AgentMemorySchemaDeactivateResponse> {
+    return this.http.request<T.AgentMemorySchemaDeactivateResponse>("POST", `/agent-memory-schemas/${encodeURIComponent(memorySchemaId)}/deactivate`, this.with());
+  }
+}
+
 /** Generated from `ZAgentSkills` (`contract/agent-skills.ts`). Mounted at `client.v1.agentSkills`. */
 export class V1AgentSkills extends V1Resource {
   /**
@@ -185,6 +223,13 @@ export class V1AgentSkills extends V1Resource {
    */
   async agentSkillDelete(agentId: string, skillId: string): Promise<T.AgentSkillDeleteResponse> {
     return this.http.request<T.AgentSkillDeleteResponse>("DELETE", `/agents/${encodeURIComponent(agentId)}/skills/${encodeURIComponent(skillId)}`, this.with());
+  }
+
+  /**
+   * `GET /public/v1/agents/:agentId/first-party-skills` — contract route `AgentFirstPartySkillList`.
+   */
+  async agentFirstPartySkillList(agentId: string): Promise<T.AgentFirstPartySkillListResponse> {
+    return this.http.request<T.AgentFirstPartySkillListResponse>("GET", `/agents/${encodeURIComponent(agentId)}/first-party-skills`, this.with());
   }
 
   /**
@@ -2856,6 +2901,27 @@ export class V1Skills extends V1Resource {
   }
 
   /**
+   * `GET /public/v1/skills/tasks/:taskId/collections` — contract route `SkillsListTaskCollections`.
+   */
+  async skillsListTaskCollections(taskId: string): Promise<T.SkillsListTaskCollectionsResponse> {
+    return this.http.request<T.SkillsListTaskCollectionsResponse>("GET", `/skills/tasks/${encodeURIComponent(taskId)}/collections`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/skills/tasks/:taskId/collections` — contract route `SkillsAttachTaskCollections`.
+   */
+  async skillsAttachTaskCollections(taskId: string, body: T.SkillsAttachTaskCollectionsBody): Promise<T.SkillsAttachTaskCollectionsResponse> {
+    return this.http.request<T.SkillsAttachTaskCollectionsResponse>("POST", `/skills/tasks/${encodeURIComponent(taskId)}/collections`, this.with({ body }));
+  }
+
+  /**
+   * `DELETE /public/v1/skills/tasks/:taskId/collections` — contract route `SkillsDetachTaskCollections`.
+   */
+  async skillsDetachTaskCollections(taskId: string, body: T.SkillsDetachTaskCollectionsBody): Promise<T.SkillsDetachTaskCollectionsResponse> {
+    return this.http.request<T.SkillsDetachTaskCollectionsResponse>("DELETE", `/skills/tasks/${encodeURIComponent(taskId)}/collections`, this.with({ body }));
+  }
+
+  /**
    * `DELETE /public/v1/skills/tasks/:taskId` — contract route `SkillsDeleteTask`.
    */
   async skillsDeleteTask(taskId: string): Promise<T.SkillsDeleteTaskResponse> {
@@ -3095,6 +3161,15 @@ export class V1Tickets extends V1Resource {
    */
   async ticketListAttachments(ticketId: string): Promise<T.TicketListAttachmentsResponse> {
     return this.http.request<T.TicketListAttachmentsResponse>("GET", `/tickets/${encodeURIComponent(ticketId)}/attachments`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/tickets/bug-reports` — contract route `TicketSubmitBugReport`.
+   *
+   * Waits up to `UPLOAD_TIMEOUT_MS`: the multipart body is the work, so its transfer gets the upload deadline.
+   */
+  async ticketSubmitBugReport(files: readonly V1UploadFile[], fields: T.TicketSubmitBugReportBody): Promise<T.TicketSubmitBugReportResponse> {
+    return this.http.request<T.TicketSubmitBugReportResponse>("POST", "/tickets/bug-reports", this.withUploadDeadline({ body: toFormData("screenshots", files, fields) }));
   }
 
   /**
@@ -4299,7 +4374,9 @@ export class V1Api {
   readonly agentCollections: V1AgentCollections;
   /** 7 route(s) from `contract/agent-folders.ts`. */
   readonly agentFolders: V1AgentFolders;
-  /** 7 route(s) from `contract/agent-skills.ts`. */
+  /** 5 route(s) from `contract/agent-memory.ts`. */
+  readonly agentMemory: V1AgentMemory;
+  /** 8 route(s) from `contract/agent-skills.ts`. */
   readonly agentSkills: V1AgentSkills;
   /** 7 route(s) from `contract/agent-tools.ts`. */
   readonly agentTools: V1AgentTools;
@@ -4393,9 +4470,9 @@ export class V1Api {
   readonly scores: V1Scores;
   /** 7 route(s) from `contract/skill-folders.ts`. */
   readonly skillFolders: V1SkillFolders;
-  /** 30 route(s) from `contract/skills.ts`. */
+  /** 33 route(s) from `contract/skills.ts`. */
   readonly skills: V1Skills;
-  /** 9 route(s) from `contract/tickets.ts`. */
+  /** 10 route(s) from `contract/tickets.ts`. */
   readonly tickets: V1Tickets;
   /** 5 route(s) from `contract/tool-connection.ts`. */
   readonly toolConnection: V1ToolConnection;
@@ -4443,6 +4520,7 @@ export class V1Api {
     this.accessCards = new V1AccessCards(http, defaults);
     this.agentCollections = new V1AgentCollections(http, defaults);
     this.agentFolders = new V1AgentFolders(http, defaults);
+    this.agentMemory = new V1AgentMemory(http, defaults);
     this.agentSkills = new V1AgentSkills(http, defaults);
     this.agentTools = new V1AgentTools(http, defaults);
     this.agentVersions = new V1AgentVersions(http, defaults);

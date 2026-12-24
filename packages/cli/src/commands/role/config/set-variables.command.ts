@@ -7,7 +7,7 @@ import { printSuccess } from "../../../output";
 import { asRequestBody, resolveRequiredBody } from "../../../util/body";
 import { resolveRoleId } from "../_shared/resolve-role-id";
 import { VARIABLES_BODY_SHAPE } from "../body-shapes/variables-body-shape";
-import { JOB_MODEL_DOES_NOT_MOVE_COVERAGE } from "../copy/job-model-does-not-move-coverage";
+import { JOB_MODEL_PRICES_THE_TASKS } from "../copy/job-model-prices-the-tasks";
 
 /** `nexus role set-variables` */
 export function registerRoleSetVariablesCommand(role: Command, program: Command): Command {
@@ -41,10 +41,10 @@ ${VARIABLES_BODY_SHAPE}
   THAT IS NOT "expressions are checked elsewhere and not here". Nothing on this
   API parses one at all: a job type's costExpression, hoursExpression and
   revenueExpression are infix STRINGS stored verbatim, so a malformed one is
-  accepted by every write here and fails only in the browser that evaluates it.
+  accepted by every write here, and every line it prices then has no rate.
   The dimensioned models the product DOES check are a different shape on a
   different row, and they are authored in the dashboard.
-${JOB_MODEL_DOES_NOT_MOVE_COVERAGE}`
+${JOB_MODEL_PRICES_THE_TASKS}`
     )
     .action(async (ref: string, opts) => {
       try {

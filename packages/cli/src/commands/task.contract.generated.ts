@@ -191,6 +191,16 @@ export const SKILLS_UPDATE_TASK__BODY_OUTPUT_FORMAT = {
   ]
 } as const satisfies ContractEnum;
 
+export const SKILLS_ATTACH_TASK_COLLECTIONS_CONTRACT = {
+  name: "SkillsAttachTaskCollections",
+  method: "POST",
+  route: "/public/v1/skills/tasks/:taskId/collections",
+  fields: [
+    { path: "PathVars.taskId", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "Body.collectionIds", slot: "Body", type: "array", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const SKILLS_BULK_UPDATE_TASK_MODEL_CONFIG_CONTRACT = {
   name: "SkillsBulkUpdateTaskModelConfig",
   method: "POST",
@@ -250,6 +260,16 @@ export const SKILLS_CREATE_TASK_CONTRACT = {
   ]
 } as const satisfies ProjectedDescriptor;
 
+export const SKILLS_DETACH_TASK_COLLECTIONS_CONTRACT = {
+  name: "SkillsDetachTaskCollections",
+  method: "DELETE",
+  route: "/public/v1/skills/tasks/:taskId/collections",
+  fields: [
+    { path: "PathVars.taskId", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "Body.collectionIds", slot: "Body", type: "array", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const SKILLS_DUPLICATE_TASK_CONTRACT = {
   name: "SkillsDuplicateTask",
   method: "POST",
@@ -277,6 +297,15 @@ export const SKILLS_EXECUTE_TASK_CONTRACT = {
     { path: "Body.modelOverride.customModelId", slot: "Body", type: "string", required: false, depth: 1 },
     { path: "Body.modelOverride.reasoningLevel", slot: "Body", type: "string", required: false, depth: 1, enumValues: ["minimal", "low", "medium", "high", "xhigh", "max", "fast", "detailed", "extended", "dynamic", "none"] },
     { path: "Body.modelOverride.thinkingDisplay", slot: "Body", type: "string", required: false, depth: 1, enumValues: ["summarized", "omitted"] }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const SKILLS_LIST_TASK_COLLECTIONS_CONTRACT = {
+  name: "SkillsListTaskCollections",
+  method: "GET",
+  route: "/public/v1/skills/tasks/:taskId/collections",
+  fields: [
+    { path: "PathVars.taskId", slot: "PathVars", type: "string", required: true, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;
 

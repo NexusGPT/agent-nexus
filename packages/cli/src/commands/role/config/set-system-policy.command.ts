@@ -3,7 +3,6 @@ import type { Command } from "commander";
 import { createClient } from "../../../client";
 import { handleError } from "../../../errors";
 import { printSuccess } from "../../../output";
-import { JOB_MODEL_DOES_NOT_MOVE_COVERAGE } from "../copy/job-model-does-not-move-coverage";
 import { type RoleSetSystemPolicyOptions, setRoleSystemPolicy } from "./set-system-policy.handler";
 
 /** `nexus role set-system-policy` */
@@ -31,8 +30,7 @@ Notes:
   a 400 rather than "leave it alone".
   A value that is not exactly "true" or "false" is refused rather than read as
   false, because a typo that silently disables a review gate is the worst
-  outcome available here.
-${JOB_MODEL_DOES_NOT_MOVE_COVERAGE}`
+  outcome available here.`
     )
     .action(async (ref: string, opts: RoleSetSystemPolicyOptions) => {
       try {

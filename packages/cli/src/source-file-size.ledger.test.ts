@@ -209,7 +209,11 @@ const LEDGER: Readonly<Record<string, number>> = {
   // usage route leaves (workflow, AI task, external tool). RAISED +3: `workflow usage`, `task
   // usage` and `external-tool usage`.
   // RAISED +2: `agent-tool delete-all` and its `nexus v1 agent-tools` route leaf.
-  "cli-surface.generated.ts": 1285,
+  // RAISED +2: `agent-skill first-party` and its `nexus v1 agent-skills` route leaf.
+  // RAISED +2: `ticket bug-report` and its `nexus v1 tickets` route leaf.
+  // RAISED +6: `task collection list`, `attach` and `detach`, and their three `nexus v1 skills`
+  // route leaves.
+  "cli-surface.generated.ts": 1300,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -246,11 +250,18 @@ const LEDGER: Readonly<Record<string, number>> = {
   // GENERATED, RAISED +168: the five `permissions` routes it now binds. Same reason as
   // the agent contract.
   "commands/permissions.contract.generated.ts": 335,
-  "commands/role.contract.generated.ts": 556,
+  // GENERATED, RAISED +58: `role set-tasks` is bound, so the replace-tasks route projects
+  // here with its two rhythm enums and the fields of a task's time and lines.
+  "commands/role.contract.generated.ts": 614,
   // GENERATED, same reason as the agent contract above. RAISED +42: `task set-model`
   // binds the bulk model-config route, whose body enums project here. RAISED +9: `task usage`
-  // binds the task usage read.
-  "commands/task.contract.generated.ts": 335,
+  // binds the task usage read. RAISED +29: `task collection list`, `attach` and `detach` bind
+  // the AI-task collection routes.
+  "commands/task.contract.generated.ts": 364,
+  // GENERATED, same reason as the agent contract. Crossed the line at 154 when `ticket
+  // bug-report` began binding the multipart bug-report route, whose severity enum and
+  // repeatable screenshot field project here.
+  "commands/ticket.contract.generated.ts": 154,
   // GENERATED, RAISED +2: the v1 contract's generation `provider` enum gained
   // ELEVENLABS and GROQ, one projected line each.
   "commands/tracing.contract.generated.ts": 258,
@@ -260,7 +271,7 @@ const LEDGER: Readonly<Record<string, number>> = {
   // emitted by `gen:v1-commands`, so the file grows with the contract and cannot be split by
   // hand. The `execution-guard` namespace took it past the cap. RAISED +2: the `feature-flags`
   // namespace's import and registration.
-  "commands/v1/generated/index.generated.ts": 153,
+  "commands/v1/generated/index.generated.ts": 155,
   // GENERATED, ADDED at 151: the node `validate-variables` route took the namespace
   // past the cap. Same reason as the agent contract — the size follows the routes
   // the namespace binds, and a split would be undone by the next generation. RAISED +10:
@@ -283,7 +294,8 @@ const LEDGER: Readonly<Record<string, number>> = {
   // RAISED +1: `access-card duplicate`, `bound-but-mutates`. RAISED +2: `template folder
   // upload-icon` and `remove-icon`, bound writes.
   // RAISED +1: `agent-tool delete-all`, bound-but-mutates.
-  "id-graph.uncovered.generated.ts": 388,
+  // RAISED +2: `task collection attach` and `detach`, bound-but-mutates.
+  "id-graph.uncovered.generated.ts": 390,
   // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf. RAISED +6:
   // the six hand-written folder `upload-icon` / `remove-icon` leaves. RAISED +1:
   // `conversation live-calls`. RAISED +1: `conversation hang-up`. RAISED +2: `auth
@@ -293,8 +305,9 @@ const LEDGER: Readonly<Record<string, number>> = {
   // RAISED +1: `feature-flags show`. RAISED +1: `access-card duplicate`. RAISED +2:
   // `template folder upload-icon` and `remove-icon`. RAISED +1: `model gpt-live-delegation`.
   // RAISED +3: `workflow usage`, `task usage` and `external-tool usage`.
-  // RAISED +1: `agent-tool delete-all`.
-  "json-shape.generated.ts": 538,
+  // RAISED +1: `agent-tool delete-all`. RAISED +1: `agent-skill first-party`.
+  // RAISED +1: `ticket bug-report`. RAISED +1: `task collection list`.
+  "json-shape.generated.ts": 541,
   "probe-barrier.ts": 666
 };
 
@@ -312,7 +325,7 @@ const LEDGER: Readonly<Record<string, number>> = {
  * explicit decision this gate exists to buy. Draining rows lowers it in the same
  * change and passes in silence.
  */
-const LEDGER_CEILING = 22;
+const LEDGER_CEILING = 23;
 
 /** The directory this spec lives in, which IS `packages/cli/src`. */
 const SRC_ROOT = dirname(fileURLToPath(import.meta.url));

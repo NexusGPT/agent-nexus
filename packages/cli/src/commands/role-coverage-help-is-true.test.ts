@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { setJsonMode } from "../output";
 import { COVERAGE_INPUTS_NOTE } from "./role/copy/coverage-inputs-note";
-import { JOB_MODEL_DOES_NOT_MOVE_COVERAGE } from "./role/copy/job-model-does-not-move-coverage";
+import { JOB_MODEL_PRICES_THE_TASKS } from "./role/copy/job-model-prices-the-tasks";
 import { flatHelp, roleHelpText, roleSubcommand } from "./role-help.testkit";
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
@@ -18,33 +18,13 @@ import { registerRoleCommands } from "./role";
 /**
  * THE HELP TEXT MAY NOT PROMISE AN EFFECT THE SERVER DOES NOT HAVE.
  *
- * ══════════════════════════════════════════════════════════════════════════════
- * THE DEFECT THIS PINS
- * ══════════════════════════════════════════════════════════════════════════════
+ * A Role's figure has one of two sources. From its TASKS, the Scope, the job types
+ * and the variables price the hours. From its WORKLOAD, they reach nothing. So a
+ * command writing them owes the caller both halves, and a command that reaches the
+ * figure in neither case says nothing about it.
  *
- * A Role carries two cost models. COVERAGE is derived on the server from the
- * Role's workload, each held system's impact model, and the working-time model
- * — the organization's automation settings, with the Role's own working year
- * replacing the organization's when it states a calendar year. THE JOB MODEL —
- * the Scope, the job-type library, the Role's variables — is stored by the
- * server, read by the server for nothing, and evaluated in a browser.
- *
- * `nexus role`'s help conflated them in five places and told a caller that
- * writing the Scope authors the workload and moves coverage. He wrote every
- * input the public API exposes on one Role, read them all back correctly, and
- * the figure did not move. Nothing was broken; the copy was wrong, and it was
- * wrong in the one direction that costs an afternoon — it promised an effect.
- *
- * ── WHY THIS IS A TEST AND NOT A REVIEW NOTE ─────────────────────────────────
- *
- * Three of the five wrong statements were not in the bug report. They were
- * found by reading every job-model command rather than the three the reporter
- * happened to hit, and they are the same conflation wearing different words:
- * `set-working-year` claimed to produce "different coverage denominators",
- * `delete-job-type` claimed to change "coverage and money figures", and
- * `update-job-type` told the caller to re-read coverage after a write. A rule
- * over the whole namespace catches the fourth spelling; a fix to five strings
- * does not.
+ * A rule over the whole namespace, because the same conflation came back in five
+ * places wearing five different words.
  *
  * ── WHAT THIS FILE CAN AND CANNOT PROVE ──────────────────────────────────────
  *
@@ -53,7 +33,7 @@ import { registerRoleCommands } from "./role";
  * would keep the placement assertions green. Two things cover that: the
  * independent literal assertions on `nexus role coverage` below, which do not
  * go through the constant, and
- * `apps/backend/src/__governance__/role-coverage-inputs-are-the-documented-three.spec.ts`,
+ * `apps/backend/src/__governance__/role-coverage-inputs-are-documented.spec.ts`,
  * which derives the coverage input set from the use case and goes red naming
  * `commands/role/copy/` the day that set moves.
  */
@@ -70,24 +50,23 @@ import { registerRoleCommands } from "./role";
 const renderHelp = (name: string): string => roleHelpText(roleSubcommand(name));
 const flat = flatHelp;
 
-/**
- * The commands that WRITE the job model.
- *
- * Each one promises an effect, which is what made the wrong copy expensive: a
- * read that is silent about coverage misleads nobody, and a write that claims
- * coverage moves sends the caller looking for a figure that will never change.
- */
+/** The commands that write what an hour of a Role costs. */
 const JOB_MODEL_WRITES = [
   "create-job-type",
   "update-job-type",
   "delete-job-type",
   "set-scope-lines",
-  "set-variables",
-  "set-system-policy"
+  "set-variables"
 ] as const;
 
-/** The job-model READS. Silent about coverage is the requirement here. */
-const JOB_MODEL_READS = ["job-types", "scope-lines", "variables", "system-policy"] as const;
+/** The reads beside them, and the policy write. Silent about coverage is the requirement. */
+const JOB_MODEL_READS = [
+  "job-types",
+  "scope-lines",
+  "variables",
+  "system-policy",
+  "set-system-policy"
+] as const;
 
 /**
  * The commands that genuinely DO reach a coverage input.
@@ -107,7 +86,7 @@ const COVERAGE_INPUT_COMMANDS = [
 
 const JOB_MODEL_COMMANDS = [...JOB_MODEL_WRITES, ...JOB_MODEL_READS] as const;
 
-describe("nexus role — job-model help never promises a coverage effect", () => {
+describe("nexus role — job-model help states its one coverage effect", () => {
   it("every command this file names is registered", () => {
     // A typo in a list above would test nothing and report nothing. Resolving
     // each name through `renderHelp`, which throws on a miss, is what makes the
@@ -117,18 +96,17 @@ describe("nexus role — job-model help never promises a coverage effect", () =>
     }
   });
 
-  it.each(JOB_MODEL_WRITES)("nexus role %s --help states it does not move coverage", (name) => {
+  it.each(JOB_MODEL_WRITES)("nexus role %s --help states what it moves", (name) => {
     expect(
       flat(renderHelp(name)),
-      `nexus role ${name} writes the job model and does not say the coverage read is unaffected`
-    ).toContain(flat(JOB_MODEL_DOES_NOT_MOVE_COVERAGE));
+      `nexus role ${name} prices a Role's tasks and does not say what that moves`
+    ).toContain(flat(JOB_MODEL_PRICES_THE_TASKS));
   });
 
   it.each(JOB_MODEL_COMMANDS)("nexus role %s --help makes no other coverage claim", (name) => {
     // Strip the one sanctioned mention, then require silence. Any survivor is a
-    // second statement about coverage on a command that cannot affect it —
-    // which is the whole defect, in whatever words the next author picks.
-    const remainder = flat(renderHelp(name)).replace(flat(JOB_MODEL_DOES_NOT_MOVE_COVERAGE), "");
+    // second statement of the effect, free to drift from the shared one.
+    const remainder = flat(renderHelp(name)).replace(flat(JOB_MODEL_PRICES_THE_TASKS), "");
 
     expect(
       remainder,
@@ -140,7 +118,7 @@ describe("nexus role — job-model help never promises a coverage effect", () =>
     // "Workload" names exactly one thing: `RoleWorkload`, the coverage
     // denominator, which none of these commands touches. Borrowing the word for
     // the Scope is the conflation itself rather than a symptom of it.
-    const remainder = flat(renderHelp(name)).replace(flat(JOB_MODEL_DOES_NOT_MOVE_COVERAGE), "");
+    const remainder = flat(renderHelp(name)).replace(flat(JOB_MODEL_PRICES_THE_TASKS), "");
 
     expect(
       remainder,
@@ -152,7 +130,7 @@ describe("nexus role — job-model help never promises a coverage effect", () =>
     expect(
       flat(renderHelp(name)),
       `nexus role ${name} reaches a real coverage input and must not deny it`
-    ).not.toContain(flat(JOB_MODEL_DOES_NOT_MOVE_COVERAGE));
+    ).not.toContain(flat(JOB_MODEL_PRICES_THE_TASKS));
   });
 });
 
@@ -161,11 +139,13 @@ describe("nexus role coverage — the help names its own inputs", () => {
     expect(flat(renderHelp("coverage"))).toContain(flat(COVERAGE_INPUTS_NOTE));
   });
 
-  it("names all three inputs, independently of the constant", () => {
+  it("names both sources and every input, independently of the constant", () => {
     // These literals do not go through `COVERAGE_INPUTS_NOTE`, so a rewrite
     // that guts it while keeping its name is caught here.
     const help = flat(renderHelp("coverage"));
 
+    expect(help, "the task source is unnamed").toMatch(/TASKS, once one of the Role's tasks/);
+    expect(help, "the task write is not named as a command").toContain("nexus role set-tasks");
     expect(help, "the workload is unnamed").toMatch(/WORKLOAD/);
     expect(help, "the per-system impact model is unnamed").toMatch(/IMPACT/);
     expect(help, "the organization's automation settings are unnamed").toMatch(
@@ -174,7 +154,7 @@ describe("nexus role coverage — the help names its own inputs", () => {
     expect(help, "the Role's own working year is unnamed").toMatch(/WORKING YEAR/);
   });
 
-  it("names the one input this API can write, and where the other two are authored", () => {
+  it("names the working-time writes, and where the workload source is authored", () => {
     const help = flat(renderHelp("coverage"));
 
     expect(help, "the writable input is not named as a command").toContain(
@@ -183,7 +163,7 @@ describe("nexus role coverage — the help names its own inputs", () => {
     expect(help, "the Role's working-year write is not named as a command").toContain(
       "nexus role set-working-year"
     );
-    expect(help, "the caller is not told where the other two are authored").toMatch(
+    expect(help, "the caller is not told where the workload and the impacts are authored").toMatch(
       /dashboard.*General tab/i
     );
   });
@@ -215,9 +195,9 @@ describe("nexus role coverage — the help names its own inputs", () => {
  * The warning a caller reads at WRITE time, which no help assertion can reach.
  *
  * `nexus role update-job-type` prints a stderr warning when the write repriced
- * other Roles' scope lines, and that warning told the reader to "re-read the
- * affected Roles' coverage". Same false promise as the help, on a surface the
- * help tests are structurally blind to: `printWarning` writes to `process.stderr`
+ * other Roles' scope lines. It names the lines, which every reprice changes, and
+ * not coverage, which it changes only on a Role read off its tasks. The help tests
+ * cannot see it: `printWarning` writes to `process.stderr`
  * and fires only on a non-zero `repricedScopeLines`, so it appears in no
  * `--help` output and on no run that repriced nothing.
  */
@@ -263,8 +243,9 @@ describe("nexus role update-job-type — the reprice warning points at the right
     // Positive control first: without it, a warning that never fired would
     // satisfy the negative assertion below and prove nothing at all.
     expect(stderr, "the reprice warning did not fire").toContain("REPRICED");
-    expect(stderr, "the warning sends the caller to a figure this write cannot move").not.toMatch(
-      /coverage/i
-    );
+    expect(
+      stderr,
+      "the warning sends the caller to a figure this write may not have moved"
+    ).not.toMatch(/coverage/i);
   });
 });

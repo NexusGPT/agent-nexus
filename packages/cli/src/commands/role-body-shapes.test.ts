@@ -189,16 +189,16 @@ describe("the job-type --body help names every field the route requires", () => 
 });
 
 describe("set-scope-lines names the line shape, and the field callers miss", () => {
-  it("names all three keys and says scope is required", () => {
+  it("names all four keys and says scope is required", () => {
     const notes = notesOnly(["role", "set-scope-lines"]);
 
     // The ALIGNED BLOCK, for the reason the job-type case measured: the example
     // JSON below it carries all three names, so a substring search over the
     // whole Notes passes against a block that lists none of them.
-    // `RoleScopeLineInputSchema` is a strict object of exactly these three, and
+    // `RoleScopeLineInputSchema` is a strict object of exactly these four, and
     // `scope` being required-and-undocumented was the defect — a caller sending
     // {jobTypeId, quantity, note} is refused twice in one response.
-    expect(namedFields(notes).sort()).toEqual(["jobTypeId", "quantity", "scope"]);
+    expect(namedFields(notes).sort()).toEqual(["id", "jobTypeId", "quantity", "scope"]);
     expect(notes).toContain("REQUIRED");
     // The key that does NOT exist, named as a refusal rather than left out: it
     // is the obvious guess for the text field, and a silent omission leaves the
@@ -206,7 +206,7 @@ describe("set-scope-lines names the line shape, and the field callers miss", () 
     expect(notes).toContain('"note"');
   });
 
-  it("shows a copyable body that parses and carries all three keys", () => {
+  it("shows a copyable body that parses and carries every key", () => {
     const notes = notesOnly(["role", "set-scope-lines"]);
     const example = /\{"lines":[\s\S]*?\}\]\}/.exec(notes.replace(/\n\s*/g, ""));
 
@@ -215,6 +215,7 @@ describe("set-scope-lines names the line shape, and the field callers miss", () 
     const parsed = JSON.parse(example?.[0] ?? "null") as { lines: Record<string, unknown>[] };
     const [line] = parsed.lines;
 
+    expect(line).toHaveProperty("id");
     expect(line).toHaveProperty("jobTypeId");
     expect(line).toHaveProperty("quantity");
     expect(line).toHaveProperty("scope");

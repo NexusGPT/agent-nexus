@@ -58,6 +58,15 @@ export const TICKET_LIST__PARAMS_PRIORITY = {
   ]
 } as const satisfies ContractEnum;
 
+export const TICKET_SUBMIT_BUG_REPORT__BODY_SEVERITY = {
+  path: "TicketSubmitBugReport.Body.severity",
+  contractValues: [
+    "high",
+    "medium",
+    "low"
+  ]
+} as const satisfies ContractEnum;
+
 export const TICKET_UPDATE__BODY_TYPE = {
   path: "TicketUpdate.Body.type",
   contractValues: [
@@ -115,6 +124,17 @@ export const TICKET_LIST_CONTRACT = {
     { path: "Params.priority", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["NONE", "URGENT", "HIGH", "MEDIUM", "LOW"] },
     { path: "Params.status", slot: "Params", type: "string", required: false, depth: 0 },
     { path: "Params.search", slot: "Params", type: "string", required: false, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const TICKET_SUBMIT_BUG_REPORT_CONTRACT = {
+  name: "TicketSubmitBugReport",
+  method: "POST",
+  route: "/public/v1/tickets/bug-reports",
+  fields: [
+    { path: "Body.description", slot: "Body", type: "string", required: true, depth: 0 },
+    { path: "Body.stepsToReproduce", slot: "Body", type: "string", required: true, depth: 0 },
+    { path: "Body.severity", slot: "Body", type: "string", required: true, depth: 0, enumValues: ["high", "medium", "low"] }
   ]
 } as const satisfies ProjectedDescriptor;
 

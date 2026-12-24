@@ -4,6 +4,7 @@ import { registerAgentSkillAddPresetCommand } from "./agent-skill/add-preset.com
 import { registerAgentSkillCreateCommand } from "./agent-skill/create.command";
 import { registerAgentSkillDeleteCommand } from "./agent-skill/delete.command";
 import { registerAgentSkillDownloadCommand } from "./agent-skill/download.command";
+import { registerAgentSkillFirstPartyCommand } from "./agent-skill/first-party.command";
 import { registerAgentSkillGetCommand } from "./agent-skill/get.command";
 import { registerAgentSkillListCommand } from "./agent-skill/list.command";
 import { registerAgentSkillPresetsCommand } from "./agent-skill/presets.command";
@@ -22,11 +23,12 @@ import { registerAgentSkillUploadCommand } from "./agent-skill/upload.command";
  *
  * ── WHICH LEAVES BIND A CONTRACT, AND WHY THE OTHERS MUST NOT ────────────────
  *
- * Each leaf binds its own contract as its last act. Only `create` and `list` do.
+ * Each leaf binds its own contract as its last act. Only `create`, `list` and
+ * `first-party` do.
  *
- * The v1 contract declares SEVEN descriptors for this namespace — List, Create,
- * Get, Update, Delete, Upload and DownloadUrl, all in
- * `packages/types/src/api/public/v1/contract/agent-skills.ts`. What names the two
+ * The v1 contract declares EIGHT descriptors for this namespace — List, Create,
+ * Get, Update, Delete, Upload, DownloadUrl and FirstPartySkillList, all in
+ * `packages/types/src/api/public/v1/contract/agent-skills.ts`. What names the three
  * bound here is the ROLLOUT LEDGER in `contract-help.ledger.ts`: the generator
  * projects only the descriptors that file lists, so the other five are UNROLLED,
  * not uncontracted.
@@ -104,7 +106,7 @@ __pycache__, .DS_Store, __MACOSX and Thumbs.db never travel, and SYMLINKS ARE
 SKIPPED RATHER THAN FOLLOWED. A SKILL.md that is a symlink therefore does not
 count as one, and the pack fails saying the folder has no SKILL.md.
 
-SCOPES: list, get and download need agent_skills:read; create, upload, update
+SCOPES: list, first-party, get and download need agent_skills:read; create, upload, update
 and add-preset need agent_skills:write; delete needs agent_skills:delete. A key
 with only :write cannot clean up after itself.`
   );
@@ -116,6 +118,7 @@ with only :write cannot clean up after itself.`
   registerAgentSkillUpdateCommand(skill, program);
   registerAgentSkillDeleteCommand(skill, program);
   registerAgentSkillDownloadCommand(skill, program);
+  registerAgentSkillFirstPartyCommand(skill, program);
   registerAgentSkillPresetsCommand(skill);
   registerAgentSkillAddPresetCommand(skill, program);
 }

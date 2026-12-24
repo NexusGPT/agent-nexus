@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1296 aliases; 23 hold a part whose inferred type is not derivable from
+// 1318 aliases; 23 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -524,6 +524,170 @@ export type FolderRemoveIconResponse = {
   iconUrl: null;
 };
 
+/** `AgentMemoryRead` — path parameters. */
+export type AgentMemoryReadPathVars = {
+  scope: "chat" | "customer" | "agent";
+  subjectId: string;
+};
+
+/** `AgentMemoryRead` — response `data`. */
+export type AgentMemoryReadResponse = {
+  state: "unavailable";
+  block: {
+    text: string;
+    bytes: number;
+    renderedEntries: number;
+    omittedEntries: number;
+  };
+} | {
+  state: "empty";
+  entries: {
+    key: string;
+    value: string;
+    updatedAt: string;
+  }[];
+  block: {
+    text: string;
+    bytes: number;
+    renderedEntries: number;
+    omittedEntries: number;
+  };
+  storedMemoryBytes: number | null;
+  integrity: {
+    status: "not-applicable";
+  } | {
+    status: "holding";
+    chargeBytes: number;
+  } | {
+    status: "drifted";
+    counterBytes: number;
+    chargeBytes: number;
+    deltaBytes: number;
+  };
+} | {
+  state: "present";
+  entries: {
+    key: string;
+    value: string;
+    updatedAt: string;
+  }[];
+  block: {
+    text: string;
+    bytes: number;
+    renderedEntries: number;
+    omittedEntries: number;
+  };
+  storedMemoryBytes: number | null;
+  integrity: {
+    status: "not-applicable";
+  } | {
+    status: "holding";
+    chargeBytes: number;
+  } | {
+    status: "drifted";
+    counterBytes: number;
+    chargeBytes: number;
+    deltaBytes: number;
+  };
+};
+
+/** `AgentMemorySchemaList` — query parameters. */
+export type AgentMemorySchemaListParams = {
+  scope: string;
+};
+
+/** `AgentMemorySchemaList` — response `data`. */
+export type AgentMemorySchemaListResponse = {
+  scope: string;
+  pads: {
+    name: string;
+    active: {
+      id: string;
+      scope: string;
+      name: string;
+      cardinality: string;
+      version: number;
+      keys: {
+        key: string;
+        label: string;
+        type: "text" | "number" | "boolean" | "date" | "choice";
+        description: string;
+        scope: string;
+        requiredForCompletion: boolean;
+      }[];
+      activatedAt: string | null;
+      createdAt: string;
+    } | null;
+    versions: {
+      id: string;
+      scope: string;
+      name: string;
+      cardinality: string;
+      version: number;
+      keys: {
+        key: string;
+        label: string;
+        type: "text" | "number" | "boolean" | "date" | "choice";
+        description: string;
+        scope: string;
+        requiredForCompletion: boolean;
+      }[];
+      activatedAt: string | null;
+      createdAt: string;
+    }[];
+    totalVersions: number;
+  }[];
+  totalPads: number;
+};
+
+/** `AgentMemorySchemaDeclare` — request body. */
+export type AgentMemorySchemaDeclareBody = {
+  scope: string;
+  name: string;
+  cardinality?: "single" | "multiple" | undefined;
+  keys: {
+    key: string;
+    label: string;
+    type: "text" | "number" | "boolean" | "date" | "choice";
+    description: string;
+    scope: string;
+    requiredForCompletion?: boolean | undefined;
+  }[];
+};
+
+/** `AgentMemorySchemaDeclare` — response `data`. */
+export type AgentMemorySchemaDeclareResponse = {
+  id: string;
+  scope: string;
+  name: string;
+  cardinality: string;
+  version: number;
+  keys: {
+    key: string;
+    label: string;
+    type: "text" | "number" | "boolean" | "date" | "choice";
+    description: string;
+    scope: string;
+    requiredForCompletion: boolean;
+  }[];
+  activatedAt: string | null;
+  createdAt: string;
+};
+
+/** `AgentMemorySchemaActivate` — path parameters. */
+export type AgentMemorySchemaActivatePathVars = {
+  memorySchemaId: string;
+};
+
+/** `AgentMemorySchemaActivate` — response `data`. */
+export type AgentMemorySchemaActivateResponse = AgentMemorySchemaDeclareResponse;
+
+/** `AgentMemorySchemaDeactivate` — path parameters. */
+export type AgentMemorySchemaDeactivatePathVars = AgentMemorySchemaActivatePathVars;
+
+/** `AgentMemorySchemaDeactivate` — response `data`. */
+export type AgentMemorySchemaDeactivateResponse = AgentMemorySchemaDeclareResponse;
+
 /** `AgentSkillList` — path parameters. */
 export type AgentSkillListPathVars = AgentCollectionListPathVars;
 
@@ -590,6 +754,25 @@ export type AgentSkillDeletePathVars = AgentSkillGetPathVars;
 export type AgentSkillDeleteResponse = {
   success: boolean;
   message: string;
+};
+
+/** `AgentFirstPartySkillList` — path parameters. */
+export type AgentFirstPartySkillListPathVars = AgentCollectionListPathVars;
+
+/** `AgentFirstPartySkillList` — response `data`. */
+export type AgentFirstPartySkillListResponse = {
+  skills: {
+    slug: string;
+    title: string;
+    description: string;
+    createGrantLabel: string;
+    enabled: boolean;
+    canCreateGitProjects: boolean;
+    available: boolean;
+    unavailableReason: "feature_disabled" | "requires_code_interpreter" | null;
+    apiKeyHint: string | null;
+    vibeAppIds: string[];
+  }[];
 };
 
 /** `AgentSkillUpload` — path parameters. */
@@ -7522,6 +7705,70 @@ export type RolesGetCoveragePathVars = RolesGetPathVars;
 /** `RolesGetCoverage` — response `data`. */
 export type RolesGetCoverageResponse = {
   roleId: string;
+  source: "TASKS" | "WORKLOAD";
+  tasks: {
+    currency: string | null;
+    tasks: readonly {
+      taskId: string;
+      state: "AUTOMATED" | "PROPOSED" | "PEOPLE";
+      timed: boolean;
+      runsPerYear: number | null;
+      minutesByHand: number | null;
+      minutesWithSystem: number | null;
+      minutesNow: number | null;
+      hoursBefore: number | null;
+      hoursNow: number | null;
+      hoursSaved: number | null;
+      hoursProposed: number | null;
+      hourlyRate: number | null;
+      rateSource: "PEOPLE_LINES" | "MEDIAN" | null;
+      costSaved: number | null;
+      costProposed: number | null;
+      unpricedHours: number | null;
+      revenue: number | null;
+      peopleCost: number | null;
+      toolCost: number | null;
+      incomplete: readonly ("costSaved" | "costProposed" | "revenue" | "peopleCost" | "toolCost")[];
+      systems: readonly {
+        resourceType: string;
+        resourceId: string;
+        roleResourceId: string | null;
+        lifecycle: "BUILDING" | "LIVE" | "RETIRED" | null;
+      }[];
+    }[];
+    totals: {
+      tasks: number;
+      timed: number;
+      automated: number;
+      proposed: number;
+      people: number;
+      runsPerYear: number | null;
+      hoursBefore: number | null;
+      hoursNow: number | null;
+      hoursSaved: number | null;
+      hoursProposed: number | null;
+      automatedShare: number | null;
+      costSaved: number | null;
+      costProposed: number | null;
+      savedHourlyRate: number | null;
+      unpricedHours: number | null;
+      revenue: number | null;
+      cumulativeImpact: number | null;
+      cumulativeImpactWithProposals: number | null;
+      peopleCost: number | null;
+      toolCost: number | null;
+      incomplete: readonly ("costSaved" | "costProposed" | "revenue" | "peopleCost" | "toolCost" | "cumulativeImpact" | "cumulativeImpactWithProposals")[];
+    };
+    scopeRates: {
+      lines: readonly {
+        scopeLineId: string;
+        yearlyCost: number | null;
+        yearlyHours: number | null;
+        hourlyRate: number | null;
+      }[];
+      medianRate: number | null;
+    };
+  };
   coverage: {
     kind: "not-modelled";
     reason: "NO_WORKLOAD_MODEL" | "NO_WORKING_TIME_MODEL" | "WORKING_TIME_MODEL_INVALID" | "WORKLOAD_MODEL_INVALID" | "WORKLOAD_WRONG_DIMENSION" | "WORKLOAD_ZERO_HOURS" | "WORKLOAD_NEGATIVE_HOURS" | "WORKLOAD_WRONG_PERIOD_BASIS" | "RATIO_NOT_FINITE";
@@ -7647,7 +7894,7 @@ export type RolesGetCoverageResponse = {
   integrity: {
     status: "OK" | "DEGRADED";
     warnings: readonly {
-      code: "WORKING_TIME_MODEL_INVALID" | "WORKLOAD_MODEL_INVALID" | "WORKLOAD_WRONG_DIMENSION" | "WORKLOAD_ZERO_HOURS" | "WORKLOAD_NEGATIVE_HOURS" | "WORKLOAD_WRONG_PERIOD_BASIS" | "IMPACT_WRONG_PERIOD_BASIS" | "IMPACT_INADMISSIBLE_PERIOD_BASIS" | "RATIO_NOT_FINITE" | "IMPACT_MODEL_INVALID" | "IMPACT_WRONG_DIMENSION" | "RATIO_EXCEEDS_ONE" | "RATIO_BELOW_ZERO" | "WORKLOAD_MONEY_MODEL_INVALID" | "WORKLOAD_MONEY_WRONG_DIMENSION" | "WORKLOAD_MONEY_INADMISSIBLE_PERIOD_BASIS" | "WORKLOAD_MONEY_WRONG_PERIOD_BASIS" | "IMPACT_MONEY_MODEL_INVALID" | "IMPACT_MONEY_WRONG_DIMENSION" | "IMPACT_MONEY_INADMISSIBLE_PERIOD_BASIS" | "IMPACT_MONEY_WRONG_PERIOD_BASIS";
+      code: "WORKING_TIME_MODEL_INVALID" | "WORKLOAD_MODEL_INVALID" | "WORKLOAD_WRONG_DIMENSION" | "WORKLOAD_ZERO_HOURS" | "WORKLOAD_NEGATIVE_HOURS" | "WORKLOAD_WRONG_PERIOD_BASIS" | "IMPACT_WRONG_PERIOD_BASIS" | "IMPACT_INADMISSIBLE_PERIOD_BASIS" | "RATIO_NOT_FINITE" | "IMPACT_MODEL_INVALID" | "IMPACT_WRONG_DIMENSION" | "RATIO_EXCEEDS_ONE" | "RATIO_BELOW_ZERO" | "WORKLOAD_MONEY_MODEL_INVALID" | "WORKLOAD_MONEY_WRONG_DIMENSION" | "WORKLOAD_MONEY_INADMISSIBLE_PERIOD_BASIS" | "WORKLOAD_MONEY_WRONG_PERIOD_BASIS" | "IMPACT_MONEY_MODEL_INVALID" | "IMPACT_MONEY_WRONG_DIMENSION" | "IMPACT_MONEY_INADMISSIBLE_PERIOD_BASIS" | "IMPACT_MONEY_WRONG_PERIOD_BASIS" | "TASK_MONEY_INCOMPLETE";
       severity: "error" | "warning";
       subject: {
         kind: "workingTime";
@@ -8170,10 +8417,10 @@ export type RolesListScopeLinesPathVars = RolesGetPathVars;
 /** `RolesListScopeLines` — response `data`. */
 export type RolesListScopeLinesResponse = {
   lines: {
+    id: string;
     jobTypeId: string;
     quantity: number;
     scope: string;
-    id: string;
     position: number;
     updatedAt: string;
   }[];
@@ -8186,6 +8433,7 @@ export type RolesReplaceScopeLinesPathVars = RolesGetPathVars;
 /** `RolesReplaceScopeLines` — request body. */
 export type RolesReplaceScopeLinesBody = {
   lines: {
+    id?: string | undefined;
     jobTypeId: string;
     quantity: number;
     scope: string;
@@ -8384,6 +8632,28 @@ export type RolesListTasksResponse = {
       resourceType: string;
       resourceId: string;
     })[];
+    time: {
+      minutesByHand: number | null;
+      minutesWithSystem: number | null;
+      times: number | null;
+      per: "HOUR" | "DAY" | "WEEK" | "MONTH" | "YEAR" | "ONCE" | null;
+    } | null;
+    peopleLines: {
+      minutesByHand: number | null;
+      minutesWithSystem: number | null;
+      times: number | null;
+      per: "HOUR" | "DAY" | "WEEK" | "MONTH" | "YEAR" | "ONCE" | null;
+      scopeLineId: string;
+      people: number | null;
+    }[];
+    toolLines: {
+      scopeLineId: string;
+      sharePercent: number;
+    }[];
+    revenueLines: {
+      runsPercent: number;
+      amount: number;
+    }[];
     updatedAt: string;
   }[];
 };
@@ -8408,6 +8678,28 @@ export type RolesReplaceTasksBody = {
       resourceType: "agent" | "workflow" | "deployment" | "ai_task" | "document_template";
       resourceId: string;
     })[];
+    time?: {
+      minutesByHand: number | null;
+      minutesWithSystem: number | null;
+      times: number | null;
+      per: "HOUR" | "DAY" | "WEEK" | "MONTH" | "YEAR" | "ONCE" | null;
+    } | null | undefined;
+    peopleLines?: {
+      scopeLineId: string;
+      people: number | null;
+      minutesByHand: number | null;
+      minutesWithSystem: number | null;
+      times: number | null;
+      per: "HOUR" | "DAY" | "WEEK" | "MONTH" | "YEAR" | null;
+    }[] | undefined;
+    toolLines?: {
+      scopeLineId: string;
+      sharePercent: number;
+    }[] | undefined;
+    revenueLines?: {
+      runsPercent: number;
+      amount: number;
+    }[] | undefined;
   }[];
 };
 
@@ -9016,6 +9308,39 @@ export type SkillsTaskUsageResponse = {
     iconUrl: string | null;
   }[];
 };
+
+/** `SkillsListTaskCollections` — path parameters. */
+export type SkillsListTaskCollectionsPathVars = SkillsGetTaskPathVars;
+
+/** `SkillsListTaskCollections` — response `data`. */
+export type SkillsListTaskCollectionsResponse = {
+  id: string;
+  name: string;
+  displayName: string | null;
+  description: string | null;
+  documentCount: number;
+  isActive: boolean;
+}[];
+
+/** `SkillsAttachTaskCollections` — path parameters. */
+export type SkillsAttachTaskCollectionsPathVars = SkillsGetTaskPathVars;
+
+/** `SkillsAttachTaskCollections` — request body. */
+export type SkillsAttachTaskCollectionsBody = {
+  collectionIds: string[];
+};
+
+/** `SkillsAttachTaskCollections` — response `data`. */
+export type SkillsAttachTaskCollectionsResponse = SkillsListTaskCollectionsResponse;
+
+/** `SkillsDetachTaskCollections` — path parameters. */
+export type SkillsDetachTaskCollectionsPathVars = SkillsGetTaskPathVars;
+
+/** `SkillsDetachTaskCollections` — request body. */
+export type SkillsDetachTaskCollectionsBody = SkillsAttachTaskCollectionsBody;
+
+/** `SkillsDetachTaskCollections` — response `data`. */
+export type SkillsDetachTaskCollectionsResponse = SkillsListTaskCollectionsResponse;
 
 /** `SkillsDeleteTask` — path parameters. */
 export type SkillsDeleteTaskPathVars = SkillsGetTaskPathVars;
@@ -9706,6 +10031,19 @@ export type TicketListAttachmentsResponse = {
     size: number | null;
     createdAt: string;
   }[];
+};
+
+/** `TicketSubmitBugReport` — request body. */
+export type TicketSubmitBugReportBody = {
+  description: string;
+  stepsToReproduce: string;
+  severity: "high" | "medium" | "low";
+};
+
+/** `TicketSubmitBugReport` — response `data`. */
+export type TicketSubmitBugReportResponse = {
+  linearIssueId: string;
+  linearIssueUrl: string;
 };
 
 /** `TicketListAcrossOrganizations` — query parameters.

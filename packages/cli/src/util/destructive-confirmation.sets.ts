@@ -51,6 +51,7 @@ export const CONFIRMS_BEFORE_ACTING: readonly string[] = [
   "skill-folder delete",
   "skill-folder remove-icon",
   "skills update",
+  "task collection detach",
   "task delete",
   "task-eval dataset upload",
   "task-eval session delete",

@@ -95,17 +95,15 @@ const MAY_NAME_THE_FIGURE: Readonly<Record<string, string>> = {
   coverage: "it IS the figure",
   "automation-settings": "reads the one coverage input this API can write",
   "set-automation-settings": "writes it, and moves the figure for every Role at once",
-  // The job-model writes carry the shared statement that names the figure in
-  // order to DENY moving it. That sentence is the whole point of them — except
-  // `set-working-year`, which moves the figure and says so.
-  "create-job-type": "carries the job-model disclaimer",
-  "update-job-type": "carries the job-model disclaimer",
-  "delete-job-type": "carries the job-model disclaimer",
-  "set-scope-lines": "carries the job-model disclaimer",
-  "set-variables": "carries the job-model disclaimer",
+  "set-tasks": "states the tasks the figure is the sum of",
+  // These price those tasks, and carry one shared statement of what that moves.
+  "create-job-type": "prices the tasks: moves the figure's money, never its percentage",
+  "update-job-type": "prices the tasks: moves the figure's money, never its percentage",
+  "delete-job-type": "prices the tasks: moves the figure's money, never its percentage",
+  "set-scope-lines": "prices the tasks: moves the figure's money, never its percentage",
+  "set-variables": "prices the tasks: moves the figure's money, never its percentage",
   "set-working-year":
     "writes the Role's working year, which replaces the organization's in the figure",
-  "set-system-policy": "carries the job-model disclaimer",
   // 🔑 THE ONE ENTRY THAT IS NEITHER THE FIGURE NOR A DISCLAIMER: it MOVES the
   // figure, in both directions, and touches no model doing it. Only a LIVE
   // system is summed, so this write is the whole of the difference between
@@ -195,8 +193,8 @@ describe("nexus role — the coverage word names the automation figure and nothi
   it("every allowed command's help still uses it — a blanket scrub must fail", () => {
     // The other direction, and the reason this is a fix rather than a sweep.
     // Deleting the word everywhere satisfies the assertion above completely,
-    // and would take the one honest statement — that writing the job model does
-    // NOT move the figure — out of all seven writes that need it.
+    // and would take the one honest statement — what writing the job model does
+    // to the figure — out of every write that needs it.
     const silent = subcommands
       .filter((cmd) => cmd.name() in MAY_NAME_THE_FIGURE)
       .filter((cmd) => !COVERAGE_WORD.test(helpText(cmd)))

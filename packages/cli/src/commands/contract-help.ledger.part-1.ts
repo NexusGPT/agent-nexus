@@ -66,17 +66,6 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
     descriptors: ["PromptAssistantChat"]
   },
   {
-    namespace: "task",
-    descriptors: [
-      "SkillsCreateTask",
-      "SkillsUpdateTask",
-      "SkillsBulkUpdateTaskModelConfig",
-      "SkillsDuplicateTask",
-      "SkillsExecuteTask",
-      "SkillsTaskUsage"
-    ]
-  },
-  {
     namespace: "workflow",
     descriptors: [
       "WorkflowList",

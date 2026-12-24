@@ -161,6 +161,17 @@ const SDK_UPLOAD_METHODS: Readonly<Record<string, UploadCall>> = {
     call: (client, [externalToolId], file, fileName) =>
       client.skills.uploadExternalToolIcon(externalToolId, file, fileName)
   },
+  // The bug report's screenshots are a LIST under one field, beside three text
+  // fields the contract's body declares; the fixture file is one screenshot.
+  TicketSubmitBugReport: {
+    ids: [],
+    call: (client, _ids, file, fileName) =>
+      client.v1.tickets.ticketSubmitBugReport([{ file, fileName }], {
+        description: "The save button does nothing",
+        stepsToReproduce: "Open an agent, edit its prompt, press save",
+        severity: "medium"
+      })
+  },
   TicketUploadAttachment: {
     ids: ["ticket-1"],
     call: (client, [ticketId], file, fileName) =>

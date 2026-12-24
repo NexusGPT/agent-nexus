@@ -10,6 +10,7 @@ import type { V1RouteCommand } from "../route-command";
 import { ACCESS_CARDS_ROUTES } from "./access-cards.generated";
 import { AGENT_COLLECTIONS_ROUTES } from "./agent-collections.generated";
 import { AGENT_FOLDERS_ROUTES } from "./agent-folders.generated";
+import { AGENT_MEMORY_ROUTES } from "./agent-memory.generated";
 import { AGENT_SKILLS_ROUTES } from "./agent-skills.generated";
 import { AGENT_TOOLS_ROUTES } from "./agent-tools.generated";
 import { AGENT_VERSIONS_ROUTES } from "./agent-versions.generated";
@@ -83,6 +84,7 @@ export const V1_ROUTE_COMMANDS: readonly V1RouteCommand[] = [
   ...ACCESS_CARDS_ROUTES,
   ...AGENT_COLLECTIONS_ROUTES,
   ...AGENT_FOLDERS_ROUTES,
+  ...AGENT_MEMORY_ROUTES,
   ...AGENT_SKILLS_ROUTES,
   ...AGENT_TOOLS_ROUTES,
   ...AGENT_VERSIONS_ROUTES,

@@ -2,6 +2,7 @@ import { Command } from "commander";
 
 import { registerTicketAttachCommand } from "./ticket/attach.command";
 import { registerTicketAttachmentsCommand } from "./ticket/attachments.command";
+import { registerTicketBugReportCommand } from "./ticket/bug-report.command";
 import { registerTicketCloseCommand } from "./ticket/close.command";
 import { registerTicketCommentCommand } from "./ticket/comment.command";
 import { registerTicketCommentsCommand } from "./ticket/comments.command";
@@ -53,4 +54,5 @@ verbatim. Redaction is not a safety net — do not paste secrets.`
   registerTicketCommentsCommand(ticket, program);
   registerTicketAttachCommand(ticket, program);
   registerTicketAttachmentsCommand(ticket, program);
+  registerTicketBugReportCommand(ticket, program);
 }

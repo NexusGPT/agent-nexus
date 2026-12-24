@@ -41,6 +41,9 @@ export const SKILL_FOLDER_TO_TRACING: Readonly<Record<string, CommandDisposition
 
   // ── task ───────────────────────────────────────────────────────────────────
   "task create": "registration-only",
+  "task collection attach": "registration-only",
+  "task collection detach": "registration-only",
+  "task collection list": "registration-only",
   "task delete": "registration-only",
   "task duplicate": "registration-only",
   "task execute": "registration-only",
@@ -82,6 +85,7 @@ export const SKILL_FOLDER_TO_TRACING: Readonly<Record<string, CommandDisposition
   // ── ticket ─────────────────────────────────────────────────────────────────
   "ticket attach": "registration-only",
   "ticket attachments": "registration-only",
+  "ticket bug-report": "registration-only",
   "ticket close": "registration-only",
   "ticket comment": "registration-only",
   "ticket comments": "registration-only",

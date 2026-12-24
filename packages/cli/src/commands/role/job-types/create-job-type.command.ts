@@ -9,7 +9,7 @@ import { asRequestBody, resolveRequiredBody } from "../../../util/body";
 import { ROLE_JOB_TYPES_CREATE_CONTRACT } from "../../role.contract.generated";
 import { JOB_TYPE_BODY_ONLY } from "../_shared/job-type-body-only";
 import { JOB_TYPE_BODY_SHAPE } from "../body-shapes/job-type-body-shape";
-import { JOB_MODEL_DOES_NOT_MOVE_COVERAGE } from "../copy/job-model-does-not-move-coverage";
+import { JOB_MODEL_PRICES_THE_TASKS } from "../copy/job-model-prices-the-tasks";
 
 /** `nexus role create-job-type` */
 export function registerRoleCreateJobTypeCommand(role: Command, program: Command): Command {
@@ -36,7 +36,7 @@ ${JOB_TYPE_BODY_SHAPE}
   basis "CUSTOM" with costExpression null is REFUSED — CUSTOM has no built-in
   cost expression, so a null one would price every scope line quantifying this
   type at ZERO with no error on any read.
-${JOB_MODEL_DOES_NOT_MOVE_COVERAGE}`
+${JOB_MODEL_PRICES_THE_TASKS}`
     )
     .action(async (opts) => {
       try {

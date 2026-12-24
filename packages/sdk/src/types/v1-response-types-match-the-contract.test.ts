@@ -1262,6 +1262,13 @@ export type V1ResponseAssertions = [
       MethodResult<NexusClient["agentCollections"]["detach"]>
     >
   >,
+  // AgentFirstPartySkillList  GET /public/v1/agents/:agentId/first-party-skills  ->  client.v1.agentSkills.agentFirstPartySkillList()
+  Expect<
+    Equals<
+      ResponseOf<"AgentFirstPartySkillList">,
+      MethodResult<NexusClient["v1"]["agentSkills"]["agentFirstPartySkillList"]>
+    >
+  >,
   // AgentSkillList  GET /public/v1/agents/:agentId/skills  ->  client.agents.skills.list()
   Expect<
     Equals<ResponseOf<"AgentSkillList">, MethodResult<NexusClient["agents"]["skills"]["list"]>>
@@ -1402,6 +1409,41 @@ export type V1ResponseAssertions = [
     Equals<
       ResponseOf<"ExecutionGuardUpdate">,
       MethodResult<NexusClient["executionGuard"]["update"]>
+    >
+  >,
+  // AgentMemoryRead  GET /public/v1/agent-memory/:scope/:subjectId  ->  client.v1.agentMemory.agentMemoryRead()
+  Expect<
+    Equals<
+      ResponseOf<"AgentMemoryRead">,
+      MethodResult<NexusClient["v1"]["agentMemory"]["agentMemoryRead"]>
+    >
+  >,
+  // AgentMemorySchemaList  GET /public/v1/agent-memory-schemas  ->  client.v1.agentMemory.agentMemorySchemaList()
+  Expect<
+    Equals<
+      ResponseOf<"AgentMemorySchemaList">,
+      MethodResult<NexusClient["v1"]["agentMemory"]["agentMemorySchemaList"]>
+    >
+  >,
+  // AgentMemorySchemaDeclare  POST /public/v1/agent-memory-schemas  ->  client.v1.agentMemory.agentMemorySchemaDeclare()
+  Expect<
+    Equals<
+      ResponseOf<"AgentMemorySchemaDeclare">,
+      MethodResult<NexusClient["v1"]["agentMemory"]["agentMemorySchemaDeclare"]>
+    >
+  >,
+  // AgentMemorySchemaActivate  POST /public/v1/agent-memory-schemas/:memorySchemaId/activate  ->  client.v1.agentMemory.agentMemorySchemaActivate()
+  Expect<
+    Equals<
+      ResponseOf<"AgentMemorySchemaActivate">,
+      MethodResult<NexusClient["v1"]["agentMemory"]["agentMemorySchemaActivate"]>
+    >
+  >,
+  // AgentMemorySchemaDeactivate  POST /public/v1/agent-memory-schemas/:memorySchemaId/deactivate  ->  client.v1.agentMemory.agentMemorySchemaDeactivate()
+  Expect<
+    Equals<
+      ResponseOf<"AgentMemorySchemaDeactivate">,
+      MethodResult<NexusClient["v1"]["agentMemory"]["agentMemorySchemaDeactivate"]>
     >
   >,
   // FeatureFlagsRead  GET /public/v1/feature-flags  ->  client.featureFlags.read()
@@ -2568,6 +2610,13 @@ export type V1ResponseAssertions = [
       Omit<MethodResult<NexusClient["tickets"]["listAcrossOrganizations"]>, "meta">
     >
   >,
+  // TicketSubmitBugReport  POST /public/v1/tickets/bug-reports  ->  client.v1.tickets.ticketSubmitBugReport()
+  Expect<
+    Equals<
+      ResponseOf<"TicketSubmitBugReport">,
+      MethodResult<NexusClient["v1"]["tickets"]["ticketSubmitBugReport"]>
+    >
+  >,
   // ToolConnectionConnect  POST /public/v1/tools/:toolId/connect  ->  client.toolConnection.connect()
   Expect<
     Equals<
@@ -2823,6 +2872,27 @@ export type V1ResponseAssertions = [
     Equals<
       ResponseOf<"SkillsTaskUsage">,
       MethodResult<NexusClient["v1"]["skills"]["skillsTaskUsage"]>
+    >
+  >,
+  // SkillsListTaskCollections  GET /public/v1/skills/tasks/:taskId/collections  ->  client.v1.skills.skillsListTaskCollections()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"SkillsListTaskCollections">,
+      MethodResult<NexusClient["v1"]["skills"]["skillsListTaskCollections"]>
+    >
+  >,
+  // SkillsAttachTaskCollections  POST /public/v1/skills/tasks/:taskId/collections  ->  client.v1.skills.skillsAttachTaskCollections()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"SkillsAttachTaskCollections">,
+      MethodResult<NexusClient["v1"]["skills"]["skillsAttachTaskCollections"]>
+    >
+  >,
+  // SkillsDetachTaskCollections  DELETE /public/v1/skills/tasks/:taskId/collections  ->  client.v1.skills.skillsDetachTaskCollections()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"SkillsDetachTaskCollections">,
+      MethodResult<NexusClient["v1"]["skills"]["skillsDetachTaskCollections"]>
     >
   >,
   // SkillsExternalToolUsage  GET /public/v1/skills/external-tools/:externalToolId/usage  ->  client.v1.externalTools.skillsExternalToolUsage()  (generated)
@@ -3194,6 +3264,7 @@ const GATED_ROUTES = [
   "AgentCollectionList",
   "AgentCollectionAttach",
   "AgentCollectionDetach",
+  "AgentFirstPartySkillList",
   "AgentSkillList",
   "AgentSkillCreate",
   "AgentSkillGet",
@@ -3222,6 +3293,11 @@ const GATED_ROUTES = [
   "DeploymentProfileRead",
   "ExecutionGuardGet",
   "ExecutionGuardUpdate",
+  "AgentMemoryRead",
+  "AgentMemorySchemaList",
+  "AgentMemorySchemaDeclare",
+  "AgentMemorySchemaActivate",
+  "AgentMemorySchemaDeactivate",
   "FeatureFlagsRead",
   "KnownIssuesForRoute",
   "ScoreRecord",
@@ -3435,6 +3511,7 @@ const GATED_ROUTES = [
   "SkillsListCollectionDocuments",
   "SkillsRemoveCollectionDocument",
   "TicketListAcrossOrganizations",
+  "TicketSubmitBugReport",
   "ToolConnectionConnect",
   "ToolConnectionCreatePipedreamCredential",
   "ToolConnectionDeleteCredential",
@@ -3476,6 +3553,9 @@ const GATED_ROUTES = [
   "GptLiveDelegationModelList",
   "WorkflowUsage",
   "SkillsTaskUsage",
+  "SkillsListTaskCollections",
+  "SkillsAttachTaskCollections",
+  "SkillsDetachTaskCollections",
   "SkillsExternalToolUsage",
   "CallLiveList",
   "WebhookEventTypeList",
@@ -4182,7 +4262,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * that grew by 52 in that same window: that one stays a floor, and the
  * difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 538;
+const GATED_ROUTE_COUNT = 548;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

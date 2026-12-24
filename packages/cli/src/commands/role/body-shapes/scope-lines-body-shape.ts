@@ -7,10 +7,10 @@ export const SCOPE_LINES_BODY_SHAPE = `
 
 ${renderFields(SCOPE_LINE_FIELDS)}
 
-  THOSE THREE KEYS AND NO OTHERS. The schema is strict, so a line carrying a
+  THOSE FOUR KEYS AND NO OTHERS. The schema is strict, so a line carrying a
   "note" is refused by name — "scope" is the text field, and it is required
   rather than optional.
 
   A COMPLETE BODY THAT IS ACCEPTED, to copy:
-    {"lines":[{"jobTypeId":"<uuid>","quantity":6,
+    {"lines":[{"id":"<uuid>","jobTypeId":"<uuid>","quantity":6,
                "scope":"France, Monday to Friday"}]}`;

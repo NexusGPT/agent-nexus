@@ -87,6 +87,7 @@ export const ACCESS_CARD_TO_API: Readonly<Record<string, CommandDisposition>> = 
   "agent-skill create": "registration-only",
   "agent-skill delete": "registration-only",
   "agent-skill download": "registration-only",
+  "agent-skill first-party": "registration-only",
   "agent-skill get": "registration-only",
   "agent-skill list": "registration-only",
   "agent-skill presets": "safe",

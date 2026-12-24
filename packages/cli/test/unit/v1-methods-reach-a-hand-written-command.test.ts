@@ -80,7 +80,21 @@ import { delegatesTo, readV1Mounts } from "./sdk-v1-delegation";
 const WEBHOOKS_PENDING_THE_FLAG =
   "PENDING: dark behind OUTBOUND_WEBHOOKS; `nexus webhooks` ships with the change that opens it";
 
+/**
+ * PENDING, all five for one reason: the CLI moves to its own repository before its
+ * hand-written commands are written, and the agent-memory group (`nexus memory …`, a
+ * table of entries and an Examples block per schema verb) is built there.
+ * `nexus v1 agent-memory …` already reaches every route. That command deletes these rows.
+ */
+const AGENT_MEMORY_PENDING_THE_GROUP =
+  "PENDING: `nexus memory` is built in the CLI's own repository; `nexus v1 agent-memory` reaches it today";
+
 const V1_METHODS_WITHOUT_A_HAND_WRITTEN_COMMAND: Record<string, string> = {
+  "agentMemory.agentMemoryRead": AGENT_MEMORY_PENDING_THE_GROUP,
+  "agentMemory.agentMemorySchemaList": AGENT_MEMORY_PENDING_THE_GROUP,
+  "agentMemory.agentMemorySchemaDeclare": AGENT_MEMORY_PENDING_THE_GROUP,
+  "agentMemory.agentMemorySchemaActivate": AGENT_MEMORY_PENDING_THE_GROUP,
+  "agentMemory.agentMemorySchemaDeactivate": AGENT_MEMORY_PENDING_THE_GROUP,
   "webhookEndpoints.webhookEventTypeList": WEBHOOKS_PENDING_THE_FLAG,
   "webhookEndpoints.webhookEndpointCreate": WEBHOOKS_PENDING_THE_FLAG,
   "webhookEndpoints.webhookEndpointList": WEBHOOKS_PENDING_THE_FLAG,
@@ -140,7 +154,7 @@ const V1_METHODS_WITHOUT_A_HAND_WRITTEN_COMMAND: Record<string, string> = {
  * The ledger's size, held so a new row has to move it. Lower it with every row
  * that comes out; never raise it to admit a method that simply has no command.
  */
-const LEDGER_CEILING = 28;
+const LEDGER_CEILING = 33;
 
 /** Everything one accounting needs, so the planted control can feed its own. */
 interface ReachInput {

@@ -52,6 +52,7 @@ export const CONTRACT_HELP_LEDGER_PART_3 = [
       "RolesListBoards",
       "RolesMoveBoardCard",
       "RolesReorderBoards",
+      "RolesReplaceTasks",
       "RolesTransitionSystemLifecycle",
       "RolesUpdateBoard",
       "RolesUpdatePermissionSet",
@@ -141,6 +142,6 @@ export const CONTRACT_HELP_LEDGER_PART_3 = [
   },
   {
     namespace: "agent-skill",
-    descriptors: ["AgentSkillCreate", "AgentSkillList"]
+    descriptors: ["AgentFirstPartySkillList", "AgentSkillCreate", "AgentSkillList"]
   }
 ] as const;

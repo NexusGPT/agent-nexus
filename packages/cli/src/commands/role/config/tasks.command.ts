@@ -2,15 +2,15 @@ import type { Command } from "commander";
 
 import { createClient } from "../../../client";
 import { handleError } from "../../../errors";
-import { printList } from "../../../output";
 import { resolveRoleId } from "../_shared/resolve-role-id";
 import { ASSIGNMENT_KIND_NAMES, RESOURCE_TYPE_NAMES } from "../_shared/role-kinds";
+import { renderRoleTasks } from "./tasks.render";
 
 /** `nexus role tasks` */
 export function registerRoleTasksCommand(role: Command, program: Command): Command {
   const leaf = role
     .command("tasks")
-    .description("List a Role's proposed tasks and their assignments")
+    .description("List a Role's tasks: who and what does each, and how long it takes")
     .argument("<role>", "Role name or UUID")
     .addHelpText(
       "after",
@@ -39,6 +39,11 @@ Notes:
   it. There is still no graduation verb: that one is refused outright rather than
   merely absent, and the public contract carries the reason.
 
+  MINUTES IS THE TASK'S OWN TIME, by hand and with the system. A task timed by its
+  people lines leaves it blank and counts them under PEOPLE; --json carries every
+  line. This list is what somebody stated: what the tasks add up to is the Role's
+  automation figure, a read of its own.
+
   ASSIGNMENTS carry the ids they point AT and no display names. Resolve a person
   with "nexus role members" and a system with "nexus role systems".`
     )
@@ -47,24 +52,7 @@ Notes:
         const client = createClient(program.optsWithGlobals());
         const result = await client.roles.listTasks(await resolveRoleId(client, ref));
 
-        // THE ROWS GO IN WHOLE, and the count is a COLUMN `format`. Rewriting
-        // `assignments` to its length before this call would reach `--json` too —
-        // printList dumps its rows as-is there — so a scripted caller would get a
-        // number where the help text above tells it to resolve the ids. The table
-        // still needs a count, because a column cannot render the union arms.
-        printList(result.tasks, undefined, [
-          { key: "id", label: "ID", width: 36 },
-          { key: "position", label: "POS", width: 5 },
-          { key: "name", label: "TASK", width: 44 },
-          { key: "occurrencesPerYear", label: "OCC/YR", width: 8 },
-          { key: "peoplePerYear", label: "PPL/YR", width: 8 },
-          {
-            key: "assignments",
-            label: "ASSIGNED",
-            width: 9,
-            format: (val) => (Array.isArray(val) ? String(val.length) : "0")
-          }
-        ]);
+        renderRoleTasks(result.tasks);
       } catch (err) {
         process.exitCode = handleError(err);
       }

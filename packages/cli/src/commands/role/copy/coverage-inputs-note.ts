@@ -1,56 +1,41 @@
 /**
- * Appended to `nexus role coverage`: which inputs actually produce the figure.
+ * Appended to `nexus role coverage`: what the figure comes from, and which of its
+ * inputs this API writes.
  *
- * `job-model-does-not-move-coverage.ts` carries the two-cost-model background
- * this note is the positive half of.
- */
-
-/**
- * Appended to `nexus role coverage`.
- *
- * The Notes block already there is correct and stays — it explains how to read
- * the discriminant and that the permission is necessary and not sufficient. It
- * is simply silent on which inputs produce the figure, which is the one thing
- * the reporter needed and the one thing no surface told him.
- *
- * The absence of the two writes is stated as a REFUSAL with its reason, not as
- * a gap. A caller who reads "not supported yet" retries next release; a caller
- * who reads why it will not be there goes to the dashboard.
+ * The absence of the two workload writes is stated as a REFUSAL with its reason,
+ * not as a gap. A caller who reads "not supported yet" retries next release; a
+ * caller who reads why it will not be there writes the tasks instead.
  */
 export const COVERAGE_INPUTS_NOTE = `
-  THREE ROWS PRODUCE THIS FIGURE. The Role's WORKLOAD, which is the
-  person-hours it works in a year and is the denominator. Each held system's
-  IMPACT model, which is the person-hours that system gives back and is one
-  term of the numerator. And the organization's AUTOMATION SETTINGS —
-  hours a day, days a week, weeks a year, currency — where a Role that states
-  its own WORKING YEAR replaces the weeks a year with its own, reported under
-  workingTime with origin ROLE.
+  "source" SAYS WHAT THE FIGURE COMES FROM. A Role has one source at a time, so
+  no hour is counted twice.
 
-  ONE MORE THING MOVES IT, AND IT IS NOT A MODEL: each system's LIFECYCLE.
-  Only a system that is LIVE is summed into the numerator and into the money
-  totals. A system that is BUILDING or RETIRED still reports its own hours on
-  its own row — what it will save, or used to — and is outside every total.
-  So "coverage" here means LIVE coverage: work that is being saved today, not
-  work that has been modelled. Every system starts LIVE unless the Role's
-  system policy sets startPaused.
+  TASKS, once one of the Role's tasks states its minutes by hand and how often it
+  happens. Every figure is then the sum of the tasks: the hours a live system
+  gives back, over the hours the work takes by hand. A task counts as automated
+  when it takes less time with the system AND a system assigned to it is LIVE on
+  this Role. Until then it is a proposal, reported beside the totals and never
+  inside them. "tasks" carries every task worked out, with the totals.
+  All of it is writable here: "nexus role set-tasks" for the times,
+  "nexus role set-scope-lines", "nexus role set-variables" and the job types for
+  what an hour costs. An hour nobody priced has no price: it is reported under
+  unpricedHours, never at a default rate.
 
-  THE LIFECYCLE IS WRITABLE THROUGH THIS API, unlike the two models above, with
-  "nexus role set-system-lifecycle". It moves this figure in both directions and
-  touches no model: into LIVE adds the system's hours and money to the totals,
-  out of LIVE removes them. Re-read this command afterwards — nothing in the
-  write's own output reports what it did to the figure.
+  WORKLOAD, for a Role with no timed task. Three rows produce it. The Role's
+  WORKLOAD, which is the person-hours it works in a year and is the denominator.
+  Each held system's IMPACT model, which is the person-hours that system gives
+  back and is one term of the numerator. And the organization's AUTOMATION
+  SETTINGS. The workload and the per-system impact are authored in the dashboard,
+  on the Role's General tab. Their routes are absent from the public API
+  deliberately and not by omission: this API describes a Role by its tasks.
 
-  ONLY THE LAST OF THE THREE IS WRITABLE THROUGH THIS API, with
-  "nexus role set-automation-settings" for the organization and
-  "nexus role set-working-year" for one Role. The workload and the per-system impact
-  are authored in the dashboard, on the Role's General tab. Their routes are
-  absent from the public API deliberately and not by omission: they are the only
-  writes that move a published labour-cost figure, and they are not shipped over
-  a contract no client has ever sent.
+  BOTH SOURCES READ THE WORKING TIME: hours a day, days a week, weeks a year and
+  the currency, from "nexus role set-automation-settings". A Role that states its
+  own WORKING YEAR, with "nexus role set-working-year", replaces the weeks a year
+  with its own, reported under workingTime with origin ROLE.
 
-  So the Scope, the job types and the variables do NOT move this figure. They
-  are the second cost model, and they are evaluated in the browser.
-
-  A WORKING YEAR MOVES A FIGURE WHERE A MODEL CONVERTS BY IT — an input
-  stated per week, per day or per month, and the weeksPerYear row of an hours
-  model, which is bound to the working year and stores no number of its own.`;
+  A SYSTEM'S LIFECYCLE MOVES BOTH, AND IT IS NOT A MODEL. Only a LIVE system
+  counts. Moving one with "nexus role set-system-lifecycle" moves this figure in
+  both directions; re-read this command afterwards, because nothing in the
+  write's own output reports what it did. Every system starts LIVE unless the
+  Role's system policy sets startPaused.`;

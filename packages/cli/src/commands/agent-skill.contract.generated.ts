@@ -17,6 +17,16 @@
 
 import type { ProjectedDescriptor } from "../contract-help.render";
 
+export const AGENT_FIRST_PARTY_SKILL_LIST_CONTRACT = {
+  name: "AgentFirstPartySkillList",
+  method: "GET",
+  route: "/public/v1/agents/:agentId/first-party-skills",
+  responseListKey: "skills",
+  fields: [
+    { path: "PathVars.agentId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
 export const AGENT_SKILL_CREATE_CONTRACT = {
   name: "AgentSkillCreate",
   method: "POST",

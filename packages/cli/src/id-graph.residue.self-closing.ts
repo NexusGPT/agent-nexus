@@ -23,6 +23,15 @@ export const SELF_CLOSING_RESIDUE: readonly ResidueEntry[] = [
       "list` to `SkillsListTasks` would make it this leaf's producer."
   },
   {
+    leaf: "task collection list",
+    param: "taskId",
+    reason: "producer-unbound",
+    because:
+      "Same producer as `task usage`: `task list` reads the console's task list and binds no " +
+      "contract, so no bound leaf yields a task id. Binding `task list` to `SkillsListTasks` " +
+      "closes this row with the other."
+  },
+  {
     leaf: "workspace files",
     param: "slug",
     reason: "producer-list-unreadable",

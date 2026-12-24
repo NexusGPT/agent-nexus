@@ -1,4 +1,11 @@
 import type { RoleResourceType } from "./role-core";
+import type {
+  RoleTaskPeopleLine,
+  RoleTaskPeopleLineInput,
+  RoleTaskRevenueLine,
+  RoleTaskTime,
+  RoleTaskToolLine
+} from "./role-task-figures";
 
 // ============================================================================
 // The Role's WORK — what it is answerable for, and what it proposes to do
@@ -58,7 +65,7 @@ export interface RoleResponsibilityRemoved {
 }
 
 /**
- * Who or what a proposed task is assigned to.
+ * Who or what a task is assigned to.
  *
  * ⚠️ IDS AND NO DISPLAY NAME, deliberately. The resource arm spans every table
  * {@link RoleResourceType} names, behind a loose `resourceType` with no foreign
@@ -88,7 +95,7 @@ export type RoleTaskAssignment =
  * one layer and addressed to another reads as checked (NEX-3778).
  */
 
-/** One task the Role proposes to run. */
+/** One piece of work the Role does, as somebody stated it. */
 export interface RoleTask {
   /**
    * Row UUID, and a DURABLE handle.
@@ -112,6 +119,14 @@ export interface RoleTask {
   position: number;
   /** Who and what runs it. */
   assignments: RoleTaskAssignment[];
+  /** Its own time and rhythm, or `null` when none of the four is stated. */
+  time: RoleTaskTime | null;
+  /** Who does it, each a line of the Role's Scope with its own time. */
+  peopleLines: RoleTaskPeopleLine[];
+  /** The tools it uses. */
+  toolLines: RoleTaskToolLine[];
+  /** What a share of its runs brings in. */
+  revenueLines: RoleTaskRevenueLine[];
   /** ISO 8601. */
   updatedAt: string;
 }
@@ -158,8 +173,19 @@ export interface RoleTaskInput {
   peoplePerYear: number | null;
   /** Revenue a year. `null` is "not stated" and is NOT `0`. */
   revenuePerYear: number | null;
-  /** Who and what does it. An empty array is the ordinary state for a proposal. */
+  /** Who and what does it. A `resource` here is the system that does the task. */
   assignments: RoleTaskAssignmentInput[];
+  /**
+   * How long one run takes and how often it happens. LEAVE IT OUT to keep what is
+   * stored on a task sent with its `id`; send `null` to clear it.
+   */
+  time?: RoleTaskTime | null;
+  /** Who does it. Leave it out to keep the stored lines; `[]` clears them. */
+  peopleLines?: RoleTaskPeopleLineInput[];
+  /** The tools it uses. Leave it out to keep the stored lines; `[]` clears them. */
+  toolLines?: RoleTaskToolLine[];
+  /** What a share of its runs brings in. Same rule as the lists above. */
+  revenueLines?: RoleTaskRevenueLine[];
 }
 
 /** The whole task list a replace sends. The array INDEX is the position. */

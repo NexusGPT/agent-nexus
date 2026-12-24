@@ -1526,7 +1526,7 @@ export const HELP_SUGGESTIONS: readonly HelpSuggestion[] = [
     summary: "--body <json> { lines: [...] } as JSON, .json file, or '-' for stdin",
     state: "placed",
     leaf: "role set-scope-lines",
-    probe: "THOSE THREE KEYS AND NO OTHERS"
+    probe: "THOSE FOUR KEYS AND NO OTHERS"
   },
   {
     id: "role-06",
@@ -1543,7 +1543,7 @@ export const HELP_SUGGESTIONS: readonly HelpSuggestion[] = [
       "THREE ROWS PRODUCE THIS FIGURE ... plus each system's LIFECYCLE, which moves it without being a model ... The workload and the per-system impact are authored in the dashboard",
     state: "placed",
     leaf: "role coverage",
-    probe: "THREE ROWS PRODUCE THIS FIGURE"
+    probe: "Three rows produce it."
   },
   {
     id: "skill-folder-01",

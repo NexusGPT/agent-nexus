@@ -223,6 +223,29 @@ export const ROLES_MOVE_BOARD_CARD__PATH_VARS_CARD_TYPE = {
   ]
 } as const satisfies ContractEnum;
 
+export const ROLES_REPLACE_TASKS__BODY_TASKS_ITEM_TIME_PER = {
+  path: "RolesReplaceTasks.Body.tasks[].time.per",
+  contractValues: [
+    "HOUR",
+    "DAY",
+    "WEEK",
+    "MONTH",
+    "YEAR",
+    "ONCE"
+  ]
+} as const satisfies ContractEnum;
+
+export const ROLES_REPLACE_TASKS__BODY_TASKS_ITEM_PEOPLE_LINES_ITEM_PER = {
+  path: "RolesReplaceTasks.Body.tasks[].peopleLines[].per",
+  contractValues: [
+    "HOUR",
+    "DAY",
+    "WEEK",
+    "MONTH",
+    "YEAR"
+  ]
+} as const satisfies ContractEnum;
+
 export const ROLES_TRANSITION_SYSTEM_LIFECYCLE__BODY_LIFECYCLE = {
   path: "RolesTransitionSystemLifecycle.Body.lifecycle",
   contractValues: [
@@ -503,6 +526,41 @@ export const ROLES_REORDER_BOARDS_CONTRACT = {
   fields: [
     { path: "PathVars.roleId", slot: "PathVars", type: "string", required: true, depth: 0 },
     { path: "Body.boardIds", slot: "Body", type: "array", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const ROLES_REPLACE_TASKS_CONTRACT = {
+  name: "RolesReplaceTasks",
+  method: "PUT",
+  route: "/public/v1/roles/:roleId/tasks",
+  fields: [
+    { path: "PathVars.roleId", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "Body.tasks", slot: "Body", type: "array", required: true, depth: 0 },
+    { path: "Body.tasks[].id", slot: "Body", type: "string", required: false, depth: 1 },
+    { path: "Body.tasks[].name", slot: "Body", type: "string", required: true, depth: 1 },
+    { path: "Body.tasks[].description", slot: "Body", type: "string", required: true, depth: 1 },
+    { path: "Body.tasks[].occurrencesPerYear", slot: "Body", type: "number", required: true, depth: 1 },
+    { path: "Body.tasks[].peoplePerYear", slot: "Body", type: "number", required: true, depth: 1 },
+    { path: "Body.tasks[].revenuePerYear", slot: "Body", type: "number", required: true, depth: 1 },
+    { path: "Body.tasks[].assignments", slot: "Body", type: "array", required: true, depth: 1 },
+    { path: "Body.tasks[].time", slot: "Body", type: "object", required: false, depth: 1 },
+    { path: "Body.tasks[].time.minutesByHand", slot: "Body", type: "number", required: true, depth: 2 },
+    { path: "Body.tasks[].time.minutesWithSystem", slot: "Body", type: "number", required: true, depth: 2 },
+    { path: "Body.tasks[].time.times", slot: "Body", type: "number", required: true, depth: 2 },
+    { path: "Body.tasks[].time.per", slot: "Body", type: "string", required: true, depth: 2, enumValues: ["HOUR", "DAY", "WEEK", "MONTH", "YEAR", "ONCE"] },
+    { path: "Body.tasks[].peopleLines", slot: "Body", type: "array", required: false, depth: 1 },
+    { path: "Body.tasks[].peopleLines[].scopeLineId", slot: "Body", type: "string", required: true, depth: 2 },
+    { path: "Body.tasks[].peopleLines[].people", slot: "Body", type: "number", required: true, depth: 2 },
+    { path: "Body.tasks[].peopleLines[].minutesByHand", slot: "Body", type: "number", required: true, depth: 2 },
+    { path: "Body.tasks[].peopleLines[].minutesWithSystem", slot: "Body", type: "number", required: true, depth: 2 },
+    { path: "Body.tasks[].peopleLines[].times", slot: "Body", type: "number", required: true, depth: 2 },
+    { path: "Body.tasks[].peopleLines[].per", slot: "Body", type: "string", required: true, depth: 2, enumValues: ["HOUR", "DAY", "WEEK", "MONTH", "YEAR"] },
+    { path: "Body.tasks[].toolLines", slot: "Body", type: "array", required: false, depth: 1 },
+    { path: "Body.tasks[].toolLines[].scopeLineId", slot: "Body", type: "string", required: true, depth: 2 },
+    { path: "Body.tasks[].toolLines[].sharePercent", slot: "Body", type: "number", required: true, depth: 2 },
+    { path: "Body.tasks[].revenueLines", slot: "Body", type: "array", required: false, depth: 1 },
+    { path: "Body.tasks[].revenueLines[].runsPercent", slot: "Body", type: "number", required: true, depth: 2 },
+    { path: "Body.tasks[].revenueLines[].amount", slot: "Body", type: "number", required: true, depth: 2 }
   ]
 } as const satisfies ProjectedDescriptor;
 

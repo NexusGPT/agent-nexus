@@ -9,7 +9,7 @@ import { asRequestBody, resolveRequiredBody } from "../../../util/body";
 import { ROLE_JOB_TYPES_UPDATE_CONTRACT } from "../../role.contract.generated";
 import { JOB_TYPE_BODY_ONLY } from "../_shared/job-type-body-only";
 import { JOB_TYPE_BODY_SHAPE } from "../body-shapes/job-type-body-shape";
-import { JOB_MODEL_DOES_NOT_MOVE_COVERAGE } from "../copy/job-model-does-not-move-coverage";
+import { JOB_MODEL_PRICES_THE_TASKS } from "../copy/job-model-prices-the-tasks";
 
 /** `nexus role update-job-type` */
 export function registerRoleUpdateJobTypeCommand(role: Command, program: Command): Command {
@@ -33,7 +33,7 @@ ${JOB_TYPE_BODY_SHAPE}
   A JOB TYPE IS SHARED ACROSS ROLES. REPRICED SCOPE LINES in the output is how
   many lines this write just repriced org-wide. That is the blast radius, and it
   is the reason the number is reported rather than left to be discovered.
-${JOB_MODEL_DOES_NOT_MOVE_COVERAGE}`
+${JOB_MODEL_PRICES_THE_TASKS}`
     )
     .action(async (jobTypeId: string, opts) => {
       try {
@@ -52,8 +52,6 @@ ${JOB_MODEL_DOES_NOT_MOVE_COVERAGE}`
           printWarning(
             `${String(result.repricedScopeLines)} scope line(s) were REPRICED by this edit.`,
             "A job type is shared, so this changed what other Roles cost — not just this one.",
-            // The job model's cost, which is the Scope's. Naming the coverage
-            // read here sent a caller to a figure this write cannot move.
             "Re-read the affected Roles' scope lines if the money matters."
           );
         }

@@ -17,6 +17,19 @@ export function renderRoleCoverage(view: RoleCoverage): void {
           ? `${(view.coverage.ratio * 100).toFixed(2)}%`
           : `not modelled (${view.coverage.reason})`
     },
+    { key: "source", label: "Source" },
+    {
+      key: "tasks",
+      label: "Tasks",
+      format: () => {
+        const { totals } = view.tasks;
+        return (
+          `${String(totals.tasks)} (${String(totals.automated)} automated, ` +
+          `${String(totals.proposed)} proposed, ${String(totals.people)} by people, ` +
+          `${String(totals.tasks - totals.timed)} with no time)`
+        );
+      }
+    },
     {
       key: "workloadPersonHours",
       label: "Worked h/yr",

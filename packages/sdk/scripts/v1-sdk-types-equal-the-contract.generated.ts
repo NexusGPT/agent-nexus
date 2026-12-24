@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1273 aliases asserted — 1193 EQUAL to the inference, 80 ASSIGNABLE to it
+// 1295 aliases asserted — 1215 EQUAL to the inference, 80 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 23 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -124,6 +124,16 @@ export type AssertsFolderUpdateIconPathVars = Expect<Equals<Shape<V1.FolderUpdat
 export type AssertsFolderUpdateIconResponse = Expect<Equals<Out<V1.FolderUpdateIconResponse>, Out<C["FolderUpdateIcon"]["Response"]["_output"]>>>;
 export type AssertsFolderRemoveIconPathVars = Expect<Equals<Shape<V1.FolderRemoveIconPathVars>, Shape<C["FolderRemoveIcon"]["PathVars"]["_input"]>>>;
 export type AssertsFolderRemoveIconResponse = Expect<Equals<Out<V1.FolderRemoveIconResponse>, Out<C["FolderRemoveIcon"]["Response"]["_output"]>>>;
+export type AssertsAgentMemoryReadPathVars = Expect<Equals<Shape<V1.AgentMemoryReadPathVars>, Shape<C["AgentMemoryRead"]["PathVars"]["_input"]>>>;
+export type AssertsAgentMemoryReadResponse = Expect<Equals<Out<V1.AgentMemoryReadResponse>, Out<C["AgentMemoryRead"]["Response"]["_output"]>>>;
+export type AssertsAgentMemorySchemaListParams = Expect<Equals<Shape<V1.AgentMemorySchemaListParams>, Shape<C["AgentMemorySchemaList"]["Params"]["_input"]>>>;
+export type AssertsAgentMemorySchemaListResponse = Expect<Equals<Out<V1.AgentMemorySchemaListResponse>, Out<C["AgentMemorySchemaList"]["Response"]["_output"]>>>;
+export type AssertsAgentMemorySchemaDeclareBody = Expect<Equals<Shape<V1.AgentMemorySchemaDeclareBody>, Shape<C["AgentMemorySchemaDeclare"]["Body"]["_input"]>>>;
+export type AssertsAgentMemorySchemaDeclareResponse = Expect<Equals<Out<V1.AgentMemorySchemaDeclareResponse>, Out<C["AgentMemorySchemaDeclare"]["Response"]["_output"]>>>;
+export type AssertsAgentMemorySchemaActivatePathVars = Expect<Equals<Shape<V1.AgentMemorySchemaActivatePathVars>, Shape<C["AgentMemorySchemaActivate"]["PathVars"]["_input"]>>>;
+export type AssertsAgentMemorySchemaActivateResponse = Expect<Equals<Out<V1.AgentMemorySchemaActivateResponse>, Out<C["AgentMemorySchemaActivate"]["Response"]["_output"]>>>;
+export type AssertsAgentMemorySchemaDeactivatePathVars = Expect<Equals<Shape<V1.AgentMemorySchemaDeactivatePathVars>, Shape<C["AgentMemorySchemaDeactivate"]["PathVars"]["_input"]>>>;
+export type AssertsAgentMemorySchemaDeactivateResponse = Expect<Equals<Out<V1.AgentMemorySchemaDeactivateResponse>, Out<C["AgentMemorySchemaDeactivate"]["Response"]["_output"]>>>;
 export type AssertsAgentSkillListPathVars = Expect<Equals<Shape<V1.AgentSkillListPathVars>, Shape<C["AgentSkillList"]["PathVars"]["_input"]>>>;
 export type AssertsAgentSkillListResponse = Expect<Equals<Out<V1.AgentSkillListResponse>, Out<C["AgentSkillList"]["Response"]["_output"]>>>;
 export type AssertsAgentSkillCreatePathVars = Expect<Equals<Shape<V1.AgentSkillCreatePathVars>, Shape<C["AgentSkillCreate"]["PathVars"]["_input"]>>>;
@@ -136,6 +146,8 @@ export type AssertsAgentSkillUpdateBody = Expect<Equals<Shape<V1.AgentSkillUpdat
 export type AssertsAgentSkillUpdateResponse = Expect<Equals<Out<V1.AgentSkillUpdateResponse>, Out<C["AgentSkillUpdate"]["Response"]["_output"]>>>;
 export type AssertsAgentSkillDeletePathVars = Expect<Equals<Shape<V1.AgentSkillDeletePathVars>, Shape<C["AgentSkillDelete"]["PathVars"]["_input"]>>>;
 export type AssertsAgentSkillDeleteResponse = Expect<Equals<Out<V1.AgentSkillDeleteResponse>, Out<C["AgentSkillDelete"]["Response"]["_output"]>>>;
+export type AssertsAgentFirstPartySkillListPathVars = Expect<Equals<Shape<V1.AgentFirstPartySkillListPathVars>, Shape<C["AgentFirstPartySkillList"]["PathVars"]["_input"]>>>;
+export type AssertsAgentFirstPartySkillListResponse = Expect<Equals<Out<V1.AgentFirstPartySkillListResponse>, Out<C["AgentFirstPartySkillList"]["Response"]["_output"]>>>;
 export type AssertsAgentSkillUploadPathVars = Expect<Equals<Shape<V1.AgentSkillUploadPathVars>, Shape<C["AgentSkillUpload"]["PathVars"]["_input"]>>>;
 export type AssertsAgentSkillUploadResponse = Expect<Equals<Out<V1.AgentSkillUploadResponse>, Out<C["AgentSkillUpload"]["Response"]["_output"]>>>;
 export type AssertsAgentSkillDownloadUrlPathVars = Expect<Equals<Shape<V1.AgentSkillDownloadUrlPathVars>, Shape<C["AgentSkillDownloadUrl"]["PathVars"]["_input"]>>>;
@@ -910,6 +922,14 @@ export type AssertsSkillsGetTaskPathVars = Expect<Equals<Shape<V1.SkillsGetTaskP
 export type AssertsSkillsGetTaskResponse = Expect<Equals<Out<V1.SkillsGetTaskResponse>, Out<C["SkillsGetTask"]["Response"]["_output"]>>>;
 export type AssertsSkillsTaskUsagePathVars = Expect<Equals<Shape<V1.SkillsTaskUsagePathVars>, Shape<C["SkillsTaskUsage"]["PathVars"]["_input"]>>>;
 export type AssertsSkillsTaskUsageResponse = Expect<Equals<Out<V1.SkillsTaskUsageResponse>, Out<C["SkillsTaskUsage"]["Response"]["_output"]>>>;
+export type AssertsSkillsListTaskCollectionsPathVars = Expect<Equals<Shape<V1.SkillsListTaskCollectionsPathVars>, Shape<C["SkillsListTaskCollections"]["PathVars"]["_input"]>>>;
+export type AssertsSkillsListTaskCollectionsResponse = Expect<Equals<Out<V1.SkillsListTaskCollectionsResponse>, Out<C["SkillsListTaskCollections"]["Response"]["_output"]>>>;
+export type AssertsSkillsAttachTaskCollectionsPathVars = Expect<Equals<Shape<V1.SkillsAttachTaskCollectionsPathVars>, Shape<C["SkillsAttachTaskCollections"]["PathVars"]["_input"]>>>;
+export type AssertsSkillsAttachTaskCollectionsBody = Expect<Equals<Shape<V1.SkillsAttachTaskCollectionsBody>, Shape<C["SkillsAttachTaskCollections"]["Body"]["_input"]>>>;
+export type AssertsSkillsAttachTaskCollectionsResponse = Expect<Equals<Out<V1.SkillsAttachTaskCollectionsResponse>, Out<C["SkillsAttachTaskCollections"]["Response"]["_output"]>>>;
+export type AssertsSkillsDetachTaskCollectionsPathVars = Expect<Equals<Shape<V1.SkillsDetachTaskCollectionsPathVars>, Shape<C["SkillsDetachTaskCollections"]["PathVars"]["_input"]>>>;
+export type AssertsSkillsDetachTaskCollectionsBody = Expect<Equals<Shape<V1.SkillsDetachTaskCollectionsBody>, Shape<C["SkillsDetachTaskCollections"]["Body"]["_input"]>>>;
+export type AssertsSkillsDetachTaskCollectionsResponse = Expect<Equals<Out<V1.SkillsDetachTaskCollectionsResponse>, Out<C["SkillsDetachTaskCollections"]["Response"]["_output"]>>>;
 export type AssertsSkillsDeleteTaskPathVars = Expect<Equals<Shape<V1.SkillsDeleteTaskPathVars>, Shape<C["SkillsDeleteTask"]["PathVars"]["_input"]>>>;
 export type AssertsSkillsDeleteTaskResponse = Expect<Equals<Out<V1.SkillsDeleteTaskResponse>, Out<C["SkillsDeleteTask"]["Response"]["_output"]>>>;
 export type AssertsSkillsListCollectionsParams = Expect<Assignable<Shape<V1.SkillsListCollectionsParams>, Shape<C["SkillsListCollections"]["Params"]["_input"]>>>;
@@ -988,6 +1008,8 @@ export type AssertsTicketUploadAttachmentPathVars = Expect<Equals<Shape<V1.Ticke
 export type AssertsTicketUploadAttachmentResponse = Expect<Equals<Out<V1.TicketUploadAttachmentResponse>, Out<C["TicketUploadAttachment"]["Response"]["_output"]>>>;
 export type AssertsTicketListAttachmentsPathVars = Expect<Equals<Shape<V1.TicketListAttachmentsPathVars>, Shape<C["TicketListAttachments"]["PathVars"]["_input"]>>>;
 export type AssertsTicketListAttachmentsResponse = Expect<Equals<Out<V1.TicketListAttachmentsResponse>, Out<C["TicketListAttachments"]["Response"]["_output"]>>>;
+export type AssertsTicketSubmitBugReportBody = Expect<Equals<Shape<V1.TicketSubmitBugReportBody>, Shape<C["TicketSubmitBugReport"]["Body"]["_input"]>>>;
+export type AssertsTicketSubmitBugReportResponse = Expect<Equals<Out<V1.TicketSubmitBugReportResponse>, Out<C["TicketSubmitBugReport"]["Response"]["_output"]>>>;
 export type AssertsTicketListAcrossOrganizationsParams = Expect<Assignable<Shape<V1.TicketListAcrossOrganizationsParams>, Shape<C["TicketListAcrossOrganizations"]["Params"]["_input"]>>>;
 export type AssertsTicketListAcrossOrganizationsResponse = Expect<Equals<Out<V1.TicketListAcrossOrganizationsResponse>, Out<C["TicketListAcrossOrganizations"]["Response"]["_output"]>>>;
 export type AssertsToolConnectionConnectPathVars = Expect<Equals<Shape<V1.ToolConnectionConnectPathVars>, Shape<C["ToolConnectionConnect"]["PathVars"]["_input"]>>>;

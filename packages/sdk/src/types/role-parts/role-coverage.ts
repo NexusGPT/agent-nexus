@@ -42,7 +42,8 @@ export type CoverageWarningCode =
   | "IMPACT_MONEY_MODEL_INVALID"
   | "IMPACT_MONEY_WRONG_DIMENSION"
   | "IMPACT_MONEY_INADMISSIBLE_PERIOD_BASIS"
-  | "IMPACT_MONEY_WRONG_PERIOD_BASIS";
+  | "IMPACT_MONEY_WRONG_PERIOD_BASIS"
+  | "TASK_MONEY_INCOMPLETE";
 
 /** How much a warning matters. */
 export type CoverageWarningSeverity = "error" | "warning";

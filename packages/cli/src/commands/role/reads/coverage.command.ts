@@ -27,8 +27,9 @@ Notes:
   server also checks the key OWNER's coverage.view permission on this Role, so
   a valid key can still get a 403.
 
-  "not modelled" is NOT 0% and NOT 100%. An empty contributions list beside a
-  populated unmodelledSystems list means nobody has modelled anything.
+  "not modelled" is NOT 0% and NOT 100%. From source WORKLOAD, an empty
+  contributions list beside a populated unmodelledSystems list means nobody has
+  modelled anything. From source TASKS it is always empty: read "tasks".
 ${COVERAGE_REASON_VOCABULARY}
 ${COVERAGE_INPUTS_NOTE}`
     )

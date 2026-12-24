@@ -1,5 +1,47 @@
 # @agent-nexus/sdk
 
+## 6.15.0
+### Minor Changes
+
+- df1b0b3: `credentials.cards.duplicate(accessCardId, { name? })` copies a non-master access card into a new card on the same credential, over the new Public API v1 route `POST /public/v1/access-cards/:accessCardId/duplicate`; the master card is refused with a 400. `ActionDefinition` gains an optional `effect` (`reads` | `changes` | `destroys`). The CLI gains `nexus access-card duplicate <id> [--name]`, and its generated v1 route table carries the new route.
+- f260d84: Add the `CREDENTIAL_OWNER_NOT_GRANTABLE` error code (400): only the credential's owner can hold Owner access. A grant or a relation change asking for owner on a credential for anyone else — another user, a group, or a type-wide `*` row — is refused with this code. `@nexus/types` lists it in `V1_PERMISSION_ERROR_CODES` and the public v1 OpenAPI document, and the SDK's `NEXUS_ERROR_CODES` carries it.
+- f260d84: Integrations: a Component summary and an access-card action definition carry the scope groups its runs need (`scopeGroups`, with `whenGiven` naming the fields that make one needed), and `ZIntegrations.FindConnectionConsent` (`GET /api/integrations/connections/:id/consent`) answers the scope groups a Connection's sign-in granted (`ConnectionConsent`).
+  
+  The v1 SDK's generated types carry the same `scopeGroups` on an action definition.
+- f260d84: A Role's automation figure can come from its tasks. A task now states how long one run takes by hand and with the system, how often it happens, the people and tools that do it, and what it brings in: `PUT /public/v1/roles/:roleId/tasks` accepts optional `time`, `peopleLines`, `toolLines` and `revenueLines`, and a named task keeps what the body leaves out. Once one task is timed, `GET /public/v1/roles/:roleId/coverage` is the sum of the tasks. The new `source` field says which model answered, and `tasks` carries every task worked out, with its state, hours, rate, cost saved and revenue, and the totals. A price nobody can work out is never a zero: each money figure that leaves a stated part out is named in `incomplete`. A Role with no timed task keeps the figure it had.
+  
+  A scope line sent with its `id` keeps it across `PUT /public/v1/roles/:roleId/scope-lines`. Removing a line a task still names is refused with `ROLE_SCOPE_LINE_IN_USE`.
+  
+  `@nexus/types` exports the formulas (`computeRoleTaskFigures`, `computeRoleTasksFigures`, `priceRoleScope`), so a form previews an unsaved task with the function the server uses.
+  
+  The dashboard's own coverage, task and graduation answers carry what is new only on `include=taskFigures`, so a dashboard built before them keeps reading every Role. `RoleCoverageAnswerSchema` and `RoleTasksAnswerSchema` ignore a key they do not know. The public API always answers the new fields.
+- f260d84: Read an agent's first-party skills through the public API v1: `GET /public/v1/agents/:agentId/first-party-skills` answers the platform's pre-built skill catalog with this agent's state (enabled, the create grant, availability and why not, the masked key hint, the Vibe apps the key reaches) under the `agent_skills:read` scope, and 404 for an agent the caller does not reach. The SDK reaches it as `client.v1.agentSkills.agentFirstPartySkillList()`, and the CLI as `nexus agent-skill first-party <agent-id>`. Enabling and disabling stay in the dashboard: enabling mints a scoped API key.
+- 60a074f: Read agent memory and manage memory schemas through the public API v1. `GET /public/v1/agent-memory/:scope/:subjectId` answers what agents remember about a chat, customer or agent: the stored entries, the block the model is shown, and whether the stored memory is intact. `GET /public/v1/agent-memory-schemas?scope=` lists a scope's declarations, `POST /public/v1/agent-memory-schemas` declares a new version of a pad's field list (stored inactive; unknown body keys are a 400), and `POST /public/v1/agent-memory-schemas/:memorySchemaId/activate` and `/deactivate` switch which version agents write against. Reads need the new `agent_memory:read` scope and writes `agent_memory:write`; the three writes are organization-admin acts for a session and a key alike, as in the console. The SDK reaches them as `client.v1.agentMemory.agentMemoryRead()`, `agentMemorySchemaList()`, `agentMemorySchemaDeclare()`, `agentMemorySchemaActivate()` and `agentMemorySchemaDeactivate()`, and the CLI as `nexus v1 agent-memory`.
+- f260d84: Remove every tool of an agent through the public API v1: `DELETE /public/v1/agents/:agentId/tools` answers `{ deleted: <n> }` under the `agent_tools:delete` scope, and 404 for an agent the caller does not reach. The SDK reaches it as `client.v1.agentTools.toolDeleteAll()`, and the CLI as `nexus agent-tool delete-all <agent-id>`, which asks before acting (`--yes` in a script).
+- f260d84: Manage the knowledge collections an AI task reads through the public API v1: `GET`, `POST` and `DELETE /public/v1/skills/tasks/:taskId/collections` list them, attach them and detach them, each answering the task's collections (after the write on the two writes). Reads need `skills:read`, writes `skills:write`; a task of another organization is a 404, and a collection the caller's Role grants narrow out is hidden from the list and refuses an attach with the same 404 an absent one does. The SDK reaches them as `client.v1.skills.skillsListTaskCollections()`, `skillsAttachTaskCollections()` and `skillsDetachTaskCollections()`, and the CLI as `nexus task collection list|attach|detach`; `detach` asks before acting and takes `--yes` in a script.
+- f260d84: The feature flags in force for the caller can now be read over the public API. `GET /api/public/v1/feature-flags` (scope `platform:read`) answers every flag's state for your organization with your own user overrides applied — the same record the console uses to show and hide features — so a client can hide a feature whose routes would refuse it. The SDK calls it `client.featureFlags.read()`, the CLI `nexus feature-flags show`.
+- f260d84: List the text models a GPT-Live phone deployment may delegate its reasoning to through the
+  public API v1: `GET /public/v1/models/gpt-live-delegation` under the `models:read` scope, the
+  same list the console's picker shows, each model with the value to store as
+  `gptLiveDelegationModel`, its billing rates and its reasoning levels. The SDK reaches it as
+  `client.v1.models.gptLiveDelegationModelList()`, and the CLI as
+  `nexus model gpt-live-delegation`.
+- f260d84: Upload and remove a document-template folder's icon through the public API v1:
+  `POST /public/v1/document-template-folders/:folderId/icon` (multipart field `file`) and
+  `DELETE` on the same path, both under the `doc_template_folders:write` scope. The SDK
+  reaches them as `client.v1.documentTemplateFolders.documentTemplateFolderUpdateIcon()` and
+  `documentTemplateFolderRemoveIcon()`, and the CLI as `nexus template folder upload-icon`
+  and `nexus template folder remove-icon`.
+- f260d84: File a bug report with the Nexus team through the public API v1: `POST /public/v1/tickets/bug-reports` (multipart: `description`, `stepsToReproduce`, `severity`, and up to 10 image `screenshots`) files the same Linear issue the dashboard's "Report a bug" form does, under the `tickets:write` scope, and answers `{ linearIssueId, linearIssueUrl }`. The SDK reaches it as `client.v1.tickets.ticketSubmitBugReport()`, and the CLI as `nexus ticket bug-report --description … --steps … --severity … [--screenshot <path>]…`.
+- f260d84: Read where a skill is used through the public API v1, before deleting or changing it:
+  `GET /public/v1/workflows/:workflowId/usage` lists the agents that hold a workflow as a tool,
+  `GET /public/v1/skills/tasks/:taskId/usage` the agents and workflows that use an AI task, and
+  `GET /public/v1/skills/external-tools/:externalToolId/usage` the agents that hold an external
+  tool, under the `workflows:read` and `skills:read` scopes. They answer from the same query as
+  the console's usage views. The SDK reaches them as `client.v1.workflows.workflowUsage()`,
+  `client.v1.skills.skillsTaskUsage()` and `client.v1.externalTools.skillsExternalToolUsage()`,
+  and the CLI as their `nexus v1` leaves.
+
 ## 6.14.0
 ### Minor Changes
 

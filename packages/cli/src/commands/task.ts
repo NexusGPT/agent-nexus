@@ -1,5 +1,6 @@
 import { Command } from "commander";
 
+import { registerTaskCollectionCommands } from "./task/collection";
 import { registerTaskCreateCommand } from "./task/create.command";
 import { registerTaskDeleteCommand } from "./task/delete.command";
 import { registerTaskDuplicateCommand } from "./task/duplicate.command";
@@ -49,4 +50,5 @@ multimodal and fewShots have no flag and are --body only.`
   registerTaskDuplicateCommand(task, program);
   registerTaskDeleteCommand(task, program);
   registerTaskExecuteCommand(task, program);
+  registerTaskCollectionCommands(task, program);
 }

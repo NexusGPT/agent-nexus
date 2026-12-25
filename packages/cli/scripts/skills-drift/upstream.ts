@@ -18,7 +18,7 @@ export const BRANCH = "main";
  * the skills repository cannot supply: when the release it is judging was cut, and
  * when that release merged.
  */
-export const RELEASE_REPO = "NexusGPT/nexus";
+export const RELEASE_REPO = "NexusGPT/nexus-sdk";
 
 /**
  * The command that ADVANCES the pin, from the repository root.

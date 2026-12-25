@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { eachOrRefuse } from "@nexusgpt/types-testing/each-or-refuse";
@@ -208,6 +208,26 @@ describe("the packed tarball installs and the installed binary runs", () => {
           join(installedPackageRoot(sharedPrefix), "dist", "skills-content.generated.json")
         )
       ).toBe(true);
+    },
+    SLOW
+  );
+
+  it(
+    "carries the docs artifacts a consumer pins instead of reading this package's source",
+    () => {
+      // `pnpm build` runs `scripts/emit-docs-artifacts.ts` after tsup. The docs site and
+      // the backend's known-issues route labels live in another repository and read this
+      // file from a pinned release, so a package without it, or with an empty one, ships
+      // their regeneration nothing.
+      const file = join(installedPackageRoot(sharedPrefix), "dist", "docs-artifacts.json");
+      const artifacts = JSON.parse(readFileSync(file, "utf8")) as {
+        format: number;
+        routeIds: string[];
+        pages: { name: string; page: string }[];
+      };
+      expect(artifacts.format).toBe(1);
+      expect(artifacts.routeIds).toContain("agent.list");
+      expect(artifacts.pages.map((page) => page.name)).toContain("agent");
     },
     SLOW
   );

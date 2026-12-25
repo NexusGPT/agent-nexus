@@ -9,7 +9,7 @@
  * neither.
  */
 
-import { rewriteManifestToVendoredTarball } from "@nexus/vibe-app-vendoring";
+import { rewriteManifestToVendoredTarball } from "@nexusgpt/vibe-app-vendoring";
 
 import { planDockerfile } from "./plan-dockerfile";
 import { planLockfile } from "./plan-lockfile";

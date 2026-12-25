@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 
-import { VENDOR_DIRECTORY, vendoredTarballFilename } from "@nexus/vibe-app-vendoring";
+import { VENDOR_DIRECTORY, vendoredTarballFilename } from "@nexusgpt/vibe-app-vendoring";
 
 import { refuse, reportFailure } from "../../../errors";
 import { tenantDownload, type TenantHttpOptions } from "../../../util/tenant-http";

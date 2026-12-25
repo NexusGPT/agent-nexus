@@ -181,6 +181,27 @@ const NEEDS_NO_ALIAS: ReadonlySet<UnaliasedResolution["kind"]> = new Set(["sourc
  */
 const IMPORTED = new Set(scan().specifiers.keys());
 
+/**
+ * This package's `workspace:` dependencies, read off its own manifest. The runtime arm
+ * below has rows only when one exists: with none, every workspace-scoped import is a
+ * REGISTRY dependency (`@nexus/types` installs as the published `@nexusgpt/types`),
+ * whose build belongs to its publisher and can never be stale here, so there is no
+ * alias to apply and nothing for that arm to load.
+ */
+const MANIFEST = JSON.parse(fs.readFileSync(path.join(PKG, "package.json"), "utf-8")) as {
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+};
+const DECLARED = { ...MANIFEST.dependencies, ...MANIFEST.devDependencies };
+const WORKSPACE_DEPENDENCIES = Object.keys(DECLARED).filter((name) =>
+  DECLARED[name]?.startsWith("workspace:")
+);
+
+/** The aliased workspace specifiers this package imports: the runtime arm's rows. */
+const ALIASED_IMPORTS = Object.entries(WORKSPACE_SOURCE_ALIASES).filter(([specifier]) =>
+  IMPORTED.has(specifier)
+);
+
 describe("workspace imports stay aliased to source", () => {
   it("maps every workspace specifier this package would otherwise read from a build", () => {
     const { specifiers } = scan();
@@ -210,19 +231,23 @@ describe("workspace imports stay aliased to source", () => {
     ).toEqual([]);
   });
 
-  it("CONTROL: an unaliased dist-built specifier is reported as `build`", () => {
+  it("CONTROL: an unaliased dist-built specifier is reported as `build`, or `published` from the registry", () => {
     // 🔴 THE ARM ABOVE EXEMPTS EVERY `source` VERDICT, so a resolver that answered
     // `source` for everything would satisfy it over any tree at all. This is the
     // non-zero control: the specifier this package imports most is genuinely served
     // from `dist/` when no alias applies, which is the whole reason the table exists.
     // Without it, the arm above and a broken classifier are the same green.
+    // Which of the two depends on how this package installs `@nexus/types`: a
+    // `workspace:` copy is this repository's own build, an `npm:` alias is its
+    // publisher's. Either way it is NOT `source`, which is what this control proves.
+    const expected = DECLARED["@nexus/types"]?.startsWith("workspace:") ? "build" : "published";
     const at = unaliasedResolution("@nexus/types");
     expect(
       at,
       "`@nexus/types` resolves its `node` condition to `dist/`, so with no alias applied it " +
-        "must be reported as a build read. Anything else means `unaliasedResolution` can no " +
+        `must be reported as \`${expected}\`. Anything else means \`unaliasedResolution\` can no ` +
         "longer tell a build from source, and the arm above is passing vacuously."
-    ).toMatchObject({ kind: "build" });
+    ).toMatchObject({ kind: expected });
     expect(
       at.detail,
       "the reported path should name the build output directory it was found in"
@@ -386,11 +411,21 @@ describe("workspace imports stay aliased to source", () => {
     ).toEqual([]);
   });
 
-  it.each(
-    eachOrRefuse(
-      Object.entries(WORKSPACE_SOURCE_ALIASES).filter(([specifier]) => IMPORTED.has(specifier)),
-      "the aliased workspace specifiers this package imports"
-    )
+  it("has an alias row for an import exactly when it declares a workspace dependency", () => {
+    // The runtime arm below refuses an EMPTY table, which is right while a workspace
+    // dependency exists and wrong when none does. This pins which of the two holds, so
+    // the arm cannot be silenced by emptying the table while a workspace dependency stays.
+    expect(
+      ALIASED_IMPORTS.length > 0,
+      `workspace dependencies: [${WORKSPACE_DEPENDENCIES.join(", ")}]; aliased imports: ` +
+        `[${ALIASED_IMPORTS.map(([specifier]) => specifier).join(", ")}]`
+    ).toBe(WORKSPACE_DEPENDENCIES.length > 0);
+  });
+
+  it.skipIf(WORKSPACE_DEPENDENCIES.length === 0).each(
+    WORKSPACE_DEPENDENCIES.length === 0
+      ? []
+      : eachOrRefuse(ALIASED_IMPORTS, "the aliased workspace specifiers this package imports")
   )(
     "%s resolves, at run time, to the module its alias names",
     async (specifier, source) => {

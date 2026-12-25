@@ -1,4 +1,4 @@
-import { NPM_LOCKFILE_NAMES, rewriteLockfileToVendoredTarball } from "@nexus/vibe-app-vendoring";
+import { NPM_LOCKFILE_NAMES, rewriteLockfileToVendoredTarball } from "@nexusgpt/vibe-app-vendoring";
 
 import type { AppFiles, Leg, VendorPlan } from "./vendor-plan";
 

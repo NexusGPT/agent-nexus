@@ -167,21 +167,29 @@ describe("workspace imports stay aliased to source", () => {
     // 🔴 THE ARM ABOVE EXEMPTS EVERY `source` AND `published` VERDICT, so a classifier
     // that answered one of those for everything would satisfy it over any tree at all.
     // This is the non-zero control, and it is the SAME claim the old `DIST_BUILT`
-    // population control made — that these three are read from a build when unaliased —
+    // population control made — that these are read from a build when unaliased —
     // measured through the live classifier instead of through a model of `exports`.
     //
     // Every verdict is collected and asserted ONCE: three `expect`s in a row would stop
     // at the first failure, leaving the other two unscored by any mutant that moves them
     // together. Spelled whole rather than assembled, because `SPECIFIER` matches only a
     // quote preceded by `from` or `import` and an array element is neither.
-    const subjects = ["@agent-nexus/sdk", "@nexus/types", "@nexus/vibe-app-vendoring"];
+    //
+    // `@nexus/types` is the REGISTRY package here (`npm:@nexusgpt/types@…`), so its
+    // `dist/` is its publisher's build and the classifier must call it `published`;
+    // the two `workspace:` dependencies are this repository's own builds.
+    const expected: ReadonlyArray<readonly [string, UnaliasedResolution["kind"]]> = [
+      ["@agent-nexus/sdk", "build"],
+      ["@nexus/types", "published"],
+      ["@nexusgpt/vibe-app-vendoring", "build"]
+    ];
     expect(
-      subjects.map((specifier) => `${specifier}: ${unaliasedResolution(specifier).kind}`),
-      "Each of these routes its `node` condition to `dist/` and is a `workspace:` dependency " +
-        "here, so with no alias applied each must be reported as a build read. Anything else " +
+      expected.map(([specifier]) => `${specifier}: ${unaliasedResolution(specifier).kind}`),
+      "Each of these routes its `node` condition to `dist/`: the `workspace:` dependencies " +
+        "must be reported as a build read and the registry one as `published`. Anything else " +
         "means `unaliasedResolution` can no longer tell a build from source, and the arm " +
         "above is passing vacuously."
-    ).toEqual(subjects.map((specifier) => `${specifier}: build`));
+    ).toEqual(expected.map(([specifier, kind]) => `${specifier}: ${kind}`));
   });
 
   it("CONTROL: a specifier naming a file that does not exist is reported as `absent`", () => {

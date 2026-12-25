@@ -45,7 +45,7 @@ const _listAuditEvents: Mirrors<
  * The generated event-type list covers every arm the payload union can carry.
  *
  * A SECOND drift axis, independent of the shapes above:
- * `vibe-audit-event-types.test.ts` proves the generated list matches the Prisma
+ * `vibe-audit-event-types.test.ts` proves the generated list matches the published
  * enum, and this proves the payload union matches the same list. Between them,
  * an event type cannot exist that `--type` refuses to filter for or that
  * `AuditPayloadUnmodelled` fails to admit.

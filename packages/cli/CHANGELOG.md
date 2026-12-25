@@ -1,5 +1,10 @@
 # @agent-nexus/cli
 
+## 3.15.0
+### Minor Changes
+
+- 141ee75: The package ships `dist/docs-artifacts.json`: every rendered command docs page, each `--help` screen apart, and the route id of every command. The docs site and the known-issues route labels regenerate from a pinned release of it instead of from this package's source.
+
 ## 3.14.0
 ### Minor Changes
 

@@ -7,7 +7,7 @@
  * reason that has nothing to do with that peer's behaviour.
  */
 
-import type { NPM_LOCKFILE_NAMES } from "@nexus/vibe-app-vendoring";
+import type { NPM_LOCKFILE_NAMES } from "@nexusgpt/vibe-app-vendoring";
 
 /** Everything the plan reads. `null` means the file is not there. */
 export interface AppFiles {

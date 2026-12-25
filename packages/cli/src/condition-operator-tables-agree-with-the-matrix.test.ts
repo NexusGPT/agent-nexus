@@ -38,8 +38,8 @@ import {
  *
  * The estate's cure for a document that restates a fact is to INTERPOLATE it —
  * `branching.guide.ts` builds its operator list out of `CONDITION_OPERATORS`, so
- * a partial list is not expressible. That cure is unavailable for both documents
- * below, for different reasons, and neither is fixable from this repository:
+ * a partial list is not expressible. That cure is unavailable for the document
+ * below, and it is not fixable from this repository:
  *
  *   · The bundled skill guide is MARKDOWN IN ANOTHER REPOSITORY.
  *     `packages/cli/src/skills-content.generated.json` is a verbatim copy of
@@ -48,42 +48,33 @@ import {
  *     TypeScript constant from this one. The table can only be checked at the
  *     moment the copy enters this tree — which is exactly when the pin moves,
  *     and exactly when this file runs.
- *   · The academy page is PUBLISHED PROSE. `sync-product-docs.ts` pushes
- *     `content/docs/**` to the customer-facing index, and its table carries a
- *     plain-English description per row that no projection could write.
  *
  * A table is not a sentence, and that is the whole reason this gate is possible
  * where the sibling problem (a CARDINALITY inside a sentence) needed derivation
  * instead. A table has addressable cells, so it can be compared.
  *
- * ── WHY THIS FILE IS IN `packages/cli/src/` ─────────────────────────────────
+ * The academy page carries the same table and is held to the same matrix in
+ * NexusGPT/nexus, which owns `content/docs/**` and `@nexus/types`: its
+ * `condition-operator-academy-table-agrees-with-the-matrix.spec.ts`. That half
+ * cannot live here — the page is not in this repository.
  *
- * 🚨 PLACEMENT DECIDES WHETHER A GATE RUNS AT ALL. `scripts/ci-affected.ts` maps
- * `content/` to `@nexus/backend` AND `@agent-nexus/cli` — that
- * last line exists for `cli-docs-are-generated.test.ts` and is what puts
- * `content/**` into the `test_vitest` output. So one vitest file here is woken by
- * all three ways these tables can go wrong:
- *
- *   · the academy page is edited          -> `content/` -> @agent-nexus/cli
- *   · the skills pin moves                -> packages/cli/** -> @agent-nexus/cli
- *   · the matrix in @nexus/types changes  -> dependency graph -> @agent-nexus/cli
- *
- * A backend governance spec would cover the first and miss the second.
+ * This file wakes on both ways the skill guide's table can go wrong: the skills
+ * pin moves (`packages/cli/**`), or the matrix moves (a bump of the
+ * `@nexus/types` pin, which is this package's own manifest).
  *
  * ── WHAT THIS CANNOT SEE ────────────────────────────────────────────────────
  *
  * It reads the `Works on` COLUMN and nothing else. A row can name the right
  * types and describe the operator wrongly in the same breath, and this file is
  * blind to it. It also says nothing about a document that carries no table:
- * {@link DOCUMENTS} is a hand-kept list, so a THIRD copy of this table written
- * into a new page is caught by nobody until someone adds it here. That is the
- * residual hole and it is named rather than papered over — the alternative, a
- * scan for "any markdown table containing operator names", matches the
- * near-miss tables and the prose lists too.
+ * {@link DOCUMENTS} is a hand-kept list, so another copy of this table written
+ * into a new shipped document is caught by nobody until someone adds it here.
+ * That is the residual hole and it is named rather than papered over — the
+ * alternative, a scan for "any markdown table containing operator names",
+ * matches the near-miss tables and the prose lists too.
  */
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = join(HERE, "../../..");
 
 /**
  * The matrix arrives through a `*.conformance.ts` because `wire-types-bundle.test.ts`
@@ -129,8 +120,6 @@ function readBundledBranchingGuide(): string {
   return file.content;
 }
 
-const ACADEMY_PAGE = join(REPO_ROOT, "content/docs/user-manual/academy/automation.mdx");
-
 const DOCUMENTS: readonly DocumentUnderTest[] = [
   {
     label: "the bundled skill guide (nexus-workflow-builder/node-types/logic/branching/GUIDE.md)",
@@ -139,13 +128,6 @@ const DOCUMENTS: readonly DocumentUnderTest[] = [
     typeColumn: 1,
     remedy:
       "edit the table in NexusGPT/claude-code-skills-nexus, then bump packages/cli/skills-nexus.lock and run `pnpm --filter @agent-nexus/cli run gen:skills`"
-  },
-  {
-    label: "the academy page (content/docs/user-manual/academy/automation.mdx)",
-    read: () => readFileSync(ACADEMY_PAGE, "utf-8"),
-    header: "| Operator | Description | Applicable Types |",
-    typeColumn: 2,
-    remedy: "edit the table in content/docs/user-manual/academy/automation.mdx"
   }
 ];
 
@@ -227,8 +209,10 @@ describe("every shipped condition-operator table agrees with CONDITION_OPERATORS
     }
   });
 
-  it("checks more than one document, and knows which", () => {
-    expect(DOCUMENTS.map((d) => d.label).length).toBe(2);
+  it("checks the one document this repository ships, and knows which", () => {
+    expect(DOCUMENTS.map((d) => d.label)).toEqual([
+      "the bundled skill guide (nexus-workflow-builder/node-types/logic/branching/GUIDE.md)"
+    ]);
   });
 
   describe.each(DOCUMENTS.map((document) => [document.label, document] as const))(

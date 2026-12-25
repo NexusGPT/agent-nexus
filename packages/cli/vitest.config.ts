@@ -78,6 +78,15 @@ export default defineConfig({
     // and reports any test file no glob here reaches, which is what stops a new
     // directory going invisible the way `test/unit` did.
     include: ["src/**/*.test.ts", "test/**/*.test.ts"],
+    // THE FILE BELOW JUDGES THE DOCS SITE'S `content/docs/cli/commands/*.mdx` AGAINST THIS
+    // PACKAGE'S COMMAND TREE. The pages are in NexusGPT/nexus and the tree is here, so in
+    // this repository it fails on ENOENT rather than on the CLI, and nothing runs it.
+    //
+    // debt: excluded, not re-homed — the generated CLI pages are judged by nothing.
+    //       Upgrade trigger: this package ships its rendered pages inside the published
+    //       @agent-nexus/cli and NexusGPT/nexus checks its copies against them; then
+    //       delete this file and this list.
+    exclude: ["src/cli-docs-are-generated.test.ts"],
     // THE REPOSITORY'S EVENT-LOOP STALL GUARD, the one the root config installs for
     // `scripts/__tests__`: a turn of the worker's loop before and after every test,
     // and a refusal for a test or hook that holds it past a third of vitest's 60s

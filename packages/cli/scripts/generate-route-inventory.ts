@@ -59,11 +59,7 @@ import "@nexusgpt/config/lib/public-api-v1-reads-source.cjs";
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { ZPublicApiV1 } from "@nexus/types/public-api-v1";
-import { Command } from "commander";
-
-import { discoverRootRegistrars } from "../src/command-universe";
-import { allRouteIds } from "../src/util/route-id";
+import { cliRouteIds } from "../src/docs-artifacts";
 
 /**
  * Where the artifact lands, named by the caller. The consumer owns that file, so its path is
@@ -77,31 +73,6 @@ function outputPath(): string {
     process.exit(2);
   }
   return resolve(path);
-}
-
-/**
- * A floor, not a target.
- *
- * It exists so a walk that HALF works is a failure rather than a very small
- * inventory — a drop to single digits means a registrar stopped being
- * discovered, not that the CLI shrank. The gate compares byte for byte, so the
- * real count never has to be written down anywhere and cannot go stale here.
- */
-const MINIMUM_PLAUSIBLE_ROUTES = 50;
-
-/** The whole CLI tree, rebuilt from its root registrars. */
-async function deriveRouteIds(): Promise<string[]> {
-  const program = new Command();
-  program.name("nexus").exitOverride();
-
-  for (const registrar of await discoverRootRegistrars()) {
-    registrar.register(program);
-  }
-
-  // Sorted rather than in declaration order: the artifact is diffed by a gate,
-  // and a stable order means a new command shows up as one added line instead of
-  // a reshuffle nobody can read.
-  return [...new Set(allRouteIds(program))].sort();
 }
 
 function render(routeIds: readonly string[]): string {
@@ -129,38 +100,13 @@ ${routeIds.map((id) => `  ${JSON.stringify(id)}`).join(",\n")}
 
 async function main(): Promise<void> {
   const output = outputPath();
-  const routeIds = await deriveRouteIds();
-
-  if (routeIds.length < MINIMUM_PLAUSIBLE_ROUTES) {
-    console.error(
-      `REFUSED: the tree walk produced ${routeIds.length} route id(s), below the floor of ` +
-        `${MINIMUM_PLAUSIBLE_ROUTES}. That is a broken walk, not a small CLI.`
-    );
-    console.error(
-      "  Writing it would turn every `route:` label in the workspace into a " +
-        "'no such command' warning."
-    );
-    process.exit(1);
-  }
-
-  // Every id this CLI can produce must be a value the known-issues read end
-  // accepts, or the command it names can never carry a `route:` label at all.
-  // That is a curation hole with no owner, so it is refused HERE — where someone
-  // is adding the command — rather than found later as an inventory entry
-  // nothing can ever match.
-  const unlabellable = routeIds.filter(
-    (id) => !ZPublicApiV1.KnownIssuesForRoute.Params.safeParse({ route: id }).success
-  );
-  if (unlabellable.length > 0) {
-    console.error(
-      `REFUSED: ${unlabellable.length} command(s) have a route id the known-issues read end ` +
-        "cannot accept, so no `route:` label could ever reach them:"
-    );
-    for (const id of unlabellable) console.error(`    ${id}`);
-    console.error(
-      "  Rename the command to dot-separated lowercase, or widen " +
-        "KnownIssuesForRouteParamsSchema in packages/types."
-    );
+  // `cliRouteIds` owns the walk, its floor and the known-issues read end's refusal; the
+  // published `dist/docs-artifacts.json` carries the same list from the same function.
+  let routeIds: string[];
+  try {
+    routeIds = await cliRouteIds();
+  } catch (error) {
+    console.error(`REFUSED: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);
   }
 

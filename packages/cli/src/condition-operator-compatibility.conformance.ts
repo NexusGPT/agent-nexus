@@ -23,8 +23,9 @@ import {
  *
  * ── WHAT IT IS FOR ──────────────────────────────────────────────────────────
  *
- * `condition-operator-tables-agree-with-the-matrix.test.ts` holds two shipped
- * markdown tables against this. Both used to carry a row reading "all types",
+ * `condition-operator-tables-agree-with-the-matrix.test.ts` holds the bundled skill
+ * guide's markdown table against this (the academy page's copy is held to the same
+ * matrix in NexusGPT/nexus). Both used to carry a row reading "all types",
  * and eight of the cells that row licensed answer a CONSTANT — measured by
  * executing the evaluator in
  * `condition-operator-matrix-agrees-with-the-evaluator.spec.ts`:

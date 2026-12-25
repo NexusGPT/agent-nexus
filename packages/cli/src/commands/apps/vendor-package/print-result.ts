@@ -1,4 +1,4 @@
-import { VENDOR_DIRECTORY } from "@nexus/vibe-app-vendoring";
+import { VENDOR_DIRECTORY } from "@nexusgpt/vibe-app-vendoring";
 
 import { color, isJsonMode } from "../../../output";
 

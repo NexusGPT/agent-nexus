@@ -1,9 +1,9 @@
 {
-  "name": "@nexus/vibe-app-vendoring",
+  "name": "@nexusgpt/vibe-app-vendoring",
   "version": "0.2.2",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/NexusGPT/nexus.git",
+    "url": "git+https://github.com/NexusGPT/nexus-sdk.git",
     "directory": "packages/vibe-app-vendoring"
   },
   "description": "Vendoring a private npm package into an app, shared by the backend and the CLI.",

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-import { NPM_LOCKFILE_NAMES, VENDOR_DIRECTORY } from "@nexus/vibe-app-vendoring";
+import { NPM_LOCKFILE_NAMES, VENDOR_DIRECTORY } from "@nexusgpt/vibe-app-vendoring";
 
 import type { AppFiles } from "./vendor-plan";
 

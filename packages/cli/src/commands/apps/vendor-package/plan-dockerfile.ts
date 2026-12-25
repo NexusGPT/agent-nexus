@@ -1,4 +1,4 @@
-import { VENDOR_DIRECTORY, vendorIntoDockerfile } from "@nexus/vibe-app-vendoring";
+import { VENDOR_DIRECTORY, vendorIntoDockerfile } from "@nexusgpt/vibe-app-vendoring";
 
 import type { Leg } from "./vendor-plan";
 

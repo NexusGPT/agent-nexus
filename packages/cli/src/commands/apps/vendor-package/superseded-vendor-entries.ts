@@ -1,4 +1,4 @@
-import { VENDOR_DIRECTORY, vendoredTarballFilename } from "@nexus/vibe-app-vendoring";
+import { VENDOR_DIRECTORY, vendoredTarballFilename } from "@nexusgpt/vibe-app-vendoring";
 
 /**
  * Tarballs of the SAME package at another version.

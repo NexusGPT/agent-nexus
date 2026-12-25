@@ -1,9 +1,9 @@
 // GENERATED FILE — DO NOT EDIT BY HAND.
-// Source: packages/prisma-db/schema.prisma, enum VibeAuditEventType.
+// Source: @nexus/types (the published @nexusgpt/types), DbEnum.VIBE_AUDIT_EVENT_TYPE_VALUES.
 // Regenerate: pnpm --filter @agent-nexus/cli run gen:audit-types
 //
 // `vibe-audit-event-types.test.ts` fails when this file drifts from the
-// schema, so a new event type cannot ship with the CLI still refusing it.
+// published enum, so a new event type cannot ship with the CLI still refusing it.
 
 /**
  * Every event type the Vibe audit feed can emit — the allowed values of

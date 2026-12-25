@@ -28,7 +28,7 @@ import { fileURLToPath } from "node:url";
  *
  * DERIVED, NOT LISTED. `sourceAliasesFor` (`@nexusgpt/config/lib/source-aliases.cjs`) reads
  * the table off every `workspace:` dependency's `exports` — `@agent-nexus/sdk`,
- * `@nexus/types` and `@nexus/vibe-app-vendoring` — through the derivation the backend's
+ * `@nexus/types` and `@nexusgpt/vibe-app-vendoring` — through the derivation the backend's
  * jest resolver aliases from, so a new subpath is aliased the moment it is exported.
  * `src/workspace-imports-stay-aliased.test.ts` holds every workspace specifier this package
  * imports to that same derivation. Two more readers take the table as it is:

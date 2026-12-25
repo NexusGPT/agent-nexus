@@ -1,7 +1,7 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { VENDOR_DIRECTORY } from "@nexus/vibe-app-vendoring";
+import { VENDOR_DIRECTORY } from "@nexusgpt/vibe-app-vendoring";
 
 import type { VendorPlan } from "./vendor-plan";
 

@@ -35,7 +35,7 @@ import { createScanProgram, scanSourceFiles } from "./scan-program";
  * LIKE PROTECTION. Under `Classic` the program resolves the package's OWN sources
  * perfectly — 771 files either way, measured — because those are reached by
  * relative specifiers that every resolution mode handles. What collapses is the
- * DEPENDENCY closure: `@agent-nexus/sdk` 108 files to 0, `@nexus/vibe-app-vendoring`
+ * DEPENDENCY closure: `@agent-nexus/sdk` 108 files to 0, `@nexusgpt/vibe-app-vendoring`
  * 5 to 0, `commander` 2 to 0. The scanners ask the type checker what an SDK call
  * RETURNS; with the SDK unresolved every such type degrades and every question
  * they ask answers "nothing to report".

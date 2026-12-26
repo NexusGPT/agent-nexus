@@ -396,12 +396,10 @@ export async function detectDrift(params: {
 function tokenRemedy(): string[] {
   return [
     `This job needs a credential that can READ the private ${REPO}.`,
-    `Repository secret: SKILLS_NEXUS_READ_TOKEN`,
-    `Scope, and nothing beyond it: a fine-grained PAT whose repository access is`,
-    `  ${REPO} alone, with Repository permissions -> Contents: Read-only.`,
-    `  (Metadata: Read-only is mandatory and GitHub adds it automatically.)`,
-    `Equivalently, a GitHub App installed on that repository with Contents: Read,`,
-    `minted per-run via actions/create-github-app-token.`,
+    `It arrives as SKILLS_NEXUS_READ_TOKEN, minted per run by the NexusGPT Release Bot`,
+    `GitHub App (vars.RELEASE_BOT_CLIENT_ID + secrets.RELEASE_BOT_PRIVATE_KEY) with`,
+    `actions/create-github-app-token, narrowed to ${REPO} alone with Contents: read.`,
+    `If it is empty: the App is not installed on ${REPO}, or that variable or secret is missing.`,
     `No write permission of any kind is required — this check only reads.`
   ];
 }

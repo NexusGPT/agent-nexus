@@ -215,9 +215,11 @@ export async function checkPublishPin(params: {
       "NO_TOKEN",
       `No credential for ${REPO}, so the pin could not be compared to ${BRANCH}.`,
       [
-        `Set the SKILLS_NEXUS_READ_TOKEN secret on this workflow. ${REPO} is private, and a`,
-        "workflow's ambient GITHUB_TOKEN is scoped to this repository alone — it earns a 404",
-        "there, which reads as a missing branch rather than a missing secret."
+        `The step that mints SKILLS_NEXUS_READ_TOKEN from the NexusGPT Release Bot App gave`,
+        `nothing: check vars.RELEASE_BOT_CLIENT_ID, secrets.RELEASE_BOT_PRIVATE_KEY, and that`,
+        `the App is installed on ${REPO}. ${REPO} is private, and a workflow's ambient`,
+        "GITHUB_TOKEN is scoped to this repository alone — it earns a 404 there, which reads",
+        "as a missing branch rather than a missing credential."
       ]
     );
   }

@@ -22,7 +22,7 @@ import { TASK_EXECUTE_HELP } from "./copy/execute-help";
  *
  * 🔴 **IT SAID "inherited from the task unless the override changes provider", AND
  * `AiTaskModelOverrideSchema` SAYS THE OPPOSITE IN ITS OWN WORDS**, in its own header in
- * `packages/types/src/schemas/ModelConfig/model-override.schema.ts`: "The
+ * NexusGPT/nexus `packages/types/src/schemas/ModelConfig/model-override.schema.ts`: "The
  * provider-specific knobs below are NOT inherited — not even when the override
  * keeps the same provider. An override that names none runs with none, so name the
  * one you want here." That is `mergeModelConfig`'s rule, shared with

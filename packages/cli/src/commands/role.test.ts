@@ -572,12 +572,8 @@ describe("role list --json is a JOIN, and its help says so", () => {
  * It never reads a key name and never looks at a value's type. So for these
  * leaves the live gate proved "the route answered something JSON-shaped", and
  * that is the whole of what was lost. Everything asserted below is strictly more
- * than the sweep ever checked, and it runs in `Tests: Vitest`, which is a
- * required context on staging and main — where `CLI: Sweep` is declared
- * `"gating": true` in .github/required-contexts.json and is armed on NEITHER.
- * Measured with the repo's own instrument, `scripts/required-contexts.ts
- * --reconcile`: 18 live against 19 declared on both branches, and `CLI: Sweep`
- * is the single row of difference.
+ * than the sweep ever checked, and it runs in `@agent-nexus/cli: typecheck,
+ * test, lint`, one of main's required contexts, where no sweep runs at all.
  *
  * What is genuinely NOT recoverable here is route existence, tenancy scoping and
  * the server's own shape. A contract test cannot see a deleted route. That gap is
@@ -1494,7 +1490,7 @@ describe("the money figures do not print floating-point residue", () => {
   /**
    * The exact numbers `evaluateRoleCoverage` returns for `4 × 40 × 46` worked
    * hours priced at €260,000 — measured over HTTP against a real Postgres in
-   * `apps/backend/test/integration/roles/demo-coverage-http-replay.integration.spec.ts`.
+   * NexusGPT/nexus `apps/backend/test/integration/roles/demo-coverage-http-replay.integration.spec.ts`.
    *
    * `16250.000000000002` is REAL and is not a defect: `ratePerHour` is
    * `260000 / 7360` and the amount multiplies it back by the same 7360, which

@@ -28,7 +28,7 @@ import { registerAgentSkillUploadCommand } from "./agent-skill/upload.command";
  *
  * The v1 contract declares EIGHT descriptors for this namespace — List, Create,
  * Get, Update, Delete, Upload, DownloadUrl and FirstPartySkillList, all in
- * `packages/types/src/api/public/v1/contract/agent-skills.ts`. What names the three
+ * NexusGPT/nexus `packages/types/src/api/public/v1/contract/agent-skills.ts`. What names the three
  * bound here is the ROLLOUT LEDGER in `contract-help.ledger.ts`: the generator
  * projects only the descriptors that file lists, so the other five are UNROLLED,
  * not uncontracted.

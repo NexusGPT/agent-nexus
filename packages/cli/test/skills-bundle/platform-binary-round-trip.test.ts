@@ -17,7 +17,7 @@
  * Everything from the served gzip onwards is shipped code. The ONE step reproduced by
  * hand is the server's encoding decision — `bytes.toString("base64")` plus the marker —
  * because the builder that makes it is backend code this package cannot import.
- * `apps/backend/src/cli-skills/domain/build-cli-skills-corpus.spec.ts` pins that half
+ * NexusGPT/nexus `apps/backend/src/cli-skills/domain/build-cli-skills-corpus.spec.ts` pins that half
  * against the same property, so the two meet on a literal both sides assert.
  *
  * ## What it deliberately does not do

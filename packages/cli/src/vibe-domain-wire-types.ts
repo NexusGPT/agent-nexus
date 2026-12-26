@@ -1,7 +1,7 @@
 /**
  * The WIRE SHAPES `nexus apps domains …` reads off the Vibe custom-domain routes.
  *
- * Mirrors `packages/types/src/api/domains/vibe/schemas/app-domains.schemas.ts`,
+ * Mirrors NexusGPT/nexus `packages/types/src/api/domains/vibe/schemas/app-domains.schemas.ts`,
  * re-declared for the reason `vibe-wire-types.ts` gives: the CLI ships
  * standalone and `@nexus/types` is not a runtime dependency. Its own module
  * because custom domains are their own surface, and

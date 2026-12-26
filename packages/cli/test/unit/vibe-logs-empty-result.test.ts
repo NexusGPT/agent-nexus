@@ -10,8 +10,8 @@ import { describeCensus, takeCensus, VIBE_LOG_PIPELINE_STATUSES } from "@nexus/t
  *
  * Here rather than beside the judge because the census needs the SERVER's
  * status registry, and the published CLI may import `@nexus/types` only from
- * its conformance modules (`wire-types-bundle.test.ts`). A Gate specs file
- * reads both by source path.
+ * its conformance modules (`src/wire-types-bundle.test.ts`). A spec under
+ * `test/` is outside that rule.
  *
  * The population is every status the gateway can send, plus the verdict an
  * older gateway never sends at all — the one branch a status list cannot

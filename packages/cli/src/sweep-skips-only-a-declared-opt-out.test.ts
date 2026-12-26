@@ -64,8 +64,8 @@
  * moves it to `60 pass · 1 skip · 0 warn · 8 fail`.
  *
  * It also cannot see the backend. These phrases are English sentences owned by
- * `apps/backend`, and `packages/cli` is mirrored to a public repository on its
- * own, so no assertion here may reach across that boundary. A backend reword
+ * NexusGPT/nexus `apps/backend`, a repository this one cannot read, so no
+ * assertion here may reach across that boundary. A backend reword
  * therefore re-reds this gate silently — the phrase list is a coupling that is
  * documented, not enforced.
  */

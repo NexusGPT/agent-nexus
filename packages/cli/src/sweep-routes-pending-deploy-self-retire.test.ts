@@ -60,7 +60,7 @@
  * ⚠️ WHAT THIS CANNOT DO. It never calls the live API, so it cannot prove today's
  * staging emits this sentence — the measurement above is the evidence for that,
  * and the `Cannot <VERB> <path>` half is an English sentence owned by
- * `apps/backend` which `packages/cli` is mirrored away from and may not assert.
+ * NexusGPT/nexus `apps/backend`, a repository this one cannot read or assert.
  * A backend reword re-reds the gate silently; the coupling is documented, not
  * enforced, exactly as `policy-refusal.sh` says of its own phrases.
  *

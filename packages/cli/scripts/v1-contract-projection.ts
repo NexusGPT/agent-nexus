@@ -57,7 +57,7 @@ import { z } from "zod";
  * ── Why `z.toJSONSchema` and not a hand-rolled Zod walk ──────────────────────
  *
  * Because production already does it this way.
- * `apps/backend/src/public/v1/mcp-inbound/infrastructure/catalog/build-tool-input-schema.ts`
+ * NexusGPT/nexus `apps/backend/src/public/v1/mcp-inbound/infrastructure/catalog/build-tool-input-schema.ts`
  * derives every MCP tool's input schema with exactly the call below, same two
  * options and the same reasons: `io: "input"` describes what the CLIENT sends
  * (the pre-transform shape), and `unrepresentable: "any"` keeps one exotic type

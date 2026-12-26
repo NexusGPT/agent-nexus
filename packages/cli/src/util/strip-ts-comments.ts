@@ -10,8 +10,8 @@ import { stripComments } from "@nexusgpt/config/lib/strip-comments.mjs";
  * the guard pass on its own documentation. A check that counts the text
  * explaining it reports a floor it can never reach.
  *
- * It delegates to the repository's one comment stripper,
- * `packages/config/lib/strip-comments.mjs`, so the CLI's specs and the build gates read
+ * It delegates to the one comment stripper this repository uses,
+ * `@nexusgpt/config`'s `lib/strip-comments.mjs`, so the CLI's specs and the build gates read
  * code by the same state machine. A walk that tracks quotes and nothing else
  * reads the inside of a pattern literal as a comment opener — `/"/` opens a
  * string that swallows the following lines, and `/\/*\//` opens a block comment

@@ -60,7 +60,7 @@ export interface ConnectToolHttpResponse {
  * so SDK consumers can branch on the cause without parsing the
  * human-readable `errorMessage`. Null on PENDING/COMPLETED and on
  * unclassified FAILED outcomes. Mirrors the backend's
- * `HandshakeStatusResponseSchema` (`packages/types/src/api/public/v1/schemas/tool-connection.schemas.ts`).
+ * `HandshakeStatusResponseSchema` (NexusGPT/nexus `packages/types/src/api/public/v1/schemas/tool-connection.schemas.ts`).
  */
 export type HandshakeErrorCode =
   "ORG_HAS_NO_MEMBERS" | "PIPEDREAM_TOOL_NOT_IN_MARKETPLACE" | "PIPEDREAM_INVALID_ACCOUNT";

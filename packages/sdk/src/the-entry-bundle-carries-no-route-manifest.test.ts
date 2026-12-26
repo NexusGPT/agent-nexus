@@ -25,7 +25,7 @@ import {
  *
  * A spec asserting over `dist/` would have to skip when the package has not been
  * built, and a skipped arm is indistinguishable from a passing one — the same
- * reasoning `packages/config/scripts/assert-declarations.mjs` gives for being a build step
+ * reasoning `@nexusgpt/config`'s `scripts/assert-declarations.mjs` gives for being a build step
  * rather than a test. This asks the question the build can only answer
  * downstream of, and needs nothing on disk but the sources.
  *
@@ -239,8 +239,8 @@ describe("the default entry does not carry the v1 route manifest", () => {
       expect(conditions, `tsup entry ${entry.declaredPath} -> exports[${subpath}]`).toBeDefined();
 
       for (const [condition, target] of Object.entries(conditions ?? {})) {
-        // The SHAPE, never the file: `dist/` is absent in a clean checkout —
-        // `Gate specs` installs with `--ignore-scripts` — and asserting
+        // The SHAPE, never the file: `dist/` is absent in a clean checkout — CI
+        // builds a package's dependencies, not the package, first — and asserting
         // existence only where it happens to be built is an arm that is strong
         // in one environment and silent in the other. `assert-declarations.mjs`
         // owns existence: it reads this same `exports` map after the build and

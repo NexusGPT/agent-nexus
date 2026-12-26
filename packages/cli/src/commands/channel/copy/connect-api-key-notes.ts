@@ -2,7 +2,7 @@
  * Appended to `nexus channel connect-api-key`: which services the server
  * verifies, where the returned id goes, and how to keep the token out of argv.
  * Checked against `CreateApiKeyConnectionUseCase` and the validators registered
- * in `apps/backend/src/deployments/validators/` (TWILIO, TELEGRAM, SLACK_BOT).
+ * in NexusGPT/nexus `apps/backend/src/deployments/validators/` (TWILIO, TELEGRAM, SLACK_BOT).
  */
 export const CONNECT_API_KEY_NOTES = `
 Examples:

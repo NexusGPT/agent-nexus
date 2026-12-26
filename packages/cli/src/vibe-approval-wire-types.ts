@@ -2,7 +2,7 @@
  * The WIRE SHAPES of a Vibe deployment approval, as the CLI reads them off the
  * approvals endpoints and the deploy trigger.
  *
- * Mirrors `packages/types/src/api/domains/vibe/schemas/approvals.schemas.ts`
+ * Mirrors NexusGPT/nexus `packages/types/src/api/domains/vibe/schemas/approvals.schemas.ts`
  * (full `VibeApprovalRequestSchema` shape — the deploy trigger returns it, and
  * the deploy printer reads a subset), re-declared for the reason
  * `vibe-wire-types.ts` gives: the CLI ships standalone and `@nexus/types` is not

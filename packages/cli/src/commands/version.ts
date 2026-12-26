@@ -16,7 +16,7 @@ export function registerVersionCommands(program: Command): void {
   // 🔴 EVERY ROUTE BEHIND THIS NAMESPACE IS DEPRECATED, AND THE ANNOUNCEMENT HAS
   // TO REACH THE GENERATED DOCS PAGE AS WELL AS THE TERMINAL.
   //
-  // `apps/backend/src/public/v1/v1-agent-versions.controller.ts` applies
+  // NexusGPT/nexus `apps/backend/src/public/v1/v1-agent-versions.controller.ts` applies
   // `@DeprecatedForPromptVariants()` — `applyDecorators(Header("Deprecation", …),
   // Header("Sunset", …))` — to all seven of its handlers, which resolve to four
   // distinct served paths. `content/docs/cli/commands/version.mdx` is a projection

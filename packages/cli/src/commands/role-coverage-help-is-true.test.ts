@@ -33,7 +33,7 @@ import { registerRoleCommands } from "./role";
  * would keep the placement assertions green. Two things cover that: the
  * independent literal assertions on `nexus role coverage` below, which do not
  * go through the constant, and
- * `apps/backend/src/__governance__/role-coverage-inputs-are-documented.spec.ts`,
+ * NexusGPT/nexus `apps/backend/src/__governance__/role-coverage-inputs-are-documented.spec.ts`,
  * which derives the coverage input set from the use case and goes red naming
  * `commands/role/copy/` the day that set moves.
  */

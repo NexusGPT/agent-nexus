@@ -5,7 +5,7 @@ import { isJsonObject } from "../util/is-json-object";
  *
  * Hand-declared, because the CLI publishes standalone and cannot take
  * `@nexus/types` as a runtime dependency. The originals are
- * `packages/types/src/api/domains/cli-skills/zcli-skills.ts`, and
+ * NexusGPT/nexus `packages/types/src/api/domains/cli-skills/zcli-skills.ts`, and
  * `wire.conformance.ts` beside this file fails the CLI typecheck when a copy here
  * stops matching one there.
  *

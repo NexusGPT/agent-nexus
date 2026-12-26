@@ -148,16 +148,6 @@ function manifestOf(stdout: string): Packed {
 /**
  * The one `npm pack` this file runs, started by the `beforeAll` below and read by
  * every test through `pack.manifest` and `pack.paths`.
- *
- * ⚠️ A `const` FROM ONE CALL, READ BY PROPERTY — NEVER DESTRUCTURED INTO `let`s.
- * `packages/types/src/testing/ledger-gates-do-not-refuse-their-cure.test.ts` reads
- * what every `expect` here is built on. `({ manifest, paths } = await packedPaths())`
- * in the hook is a destructuring write of an `await`, which
- * `ledger-assertion-scan/hook-assigned-let.ts` excludes, so `manifest` counted as a
- * table the gate could not LOOK at and `paths`'s `= []` read as one written by hand.
- * Destructuring the subject inside each `it` instead is worse, not better: a
- * destructured name is a binding the scan does not record, so it stops being
- * COUNTED at all and the bound falls over the same unread value.
  */
 const pack = packOnce();
 

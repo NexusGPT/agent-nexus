@@ -12,7 +12,7 @@ import type { VibeAppDto } from "./vibe-app-wire-types";
 /**
  * An app's per-app edge-auth token — the shared secret the edge matches before
  * admitting a request to a PRIVATE app. Mirrors `VibeEdgeTokenSchema` in
- * packages/types/src/api/domains/vibe/schemas/edge-token.schemas.ts.
+ * NexusGPT/nexus `packages/types/src/api/domains/vibe/schemas/edge-token.schemas.ts`.
  *
  * `token` is a live credential: presenting it at the edge grants access to the
  * deployed app. It is printed only by `app edge-token` and `app

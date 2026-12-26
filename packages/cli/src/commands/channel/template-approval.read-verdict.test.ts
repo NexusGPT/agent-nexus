@@ -21,7 +21,7 @@ import {
  *
  * Importing the module's own arrays would make the completeness arm below a
  * tautology — it would compare the source with itself. This list is copied from
- * `apps/backend/src/external/twilio/admin/templates/twilio-template-approvals.api.ts`
+ * NexusGPT/nexus `apps/backend/src/external/twilio/admin/templates/twilio-template-approvals.api.ts`
  * ("unsubmitted | received | pending | approved | rejected"), which is where the
  * vocabulary is documented and is not a file this package can drift alongside.
  */

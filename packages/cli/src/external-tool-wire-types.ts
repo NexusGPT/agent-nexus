@@ -5,7 +5,7 @@
  * `@nexus/types` cannot be a runtime dependency: it pulls Zod and, transitively,
  * the generated Prisma enums — the +5MB the type-only import rule exists to keep
  * out of a bundle. So these are copies of the canonical schemas in
- * `packages/types/src/api/public/v1/schemas/skills.schemas.ts`.
+ * NexusGPT/nexus `packages/types/src/api/public/v1/schemas/skills.schemas.ts`.
  *
  * WHY A COPY RATHER THAN A `safeParse`. The canonical schemas carry a comment
  * saying "Consumers (CLI, dashboard popup) safeParse against this". The CLI

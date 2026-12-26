@@ -12,7 +12,7 @@ import type { VibeUnlistedValue } from "./vibe-deploy-state-vocabulary";
 
 /**
  * Mirrors `VIBE_APP_DEFAULT_CONTAINER_PORT` in
- * `packages/types/src/schemas/VibeApp/container-port.ts`, re-declared for the
+ * NexusGPT/nexus `packages/types/src/schemas/VibeApp/container-port.ts`, re-declared for the
  * same reason as the wire types above — this package cannot depend on
  * `@nexus/types` at runtime.
  *
@@ -25,7 +25,7 @@ export const VIBE_DEFAULT_CONTAINER_PORT = 8080;
 /**
  * How hard the server-side ship gate applies to an app's deploys. Mirrors
  * `VibeShipGateModeSchema` in
- * packages/types/src/shared/domain/vibe/ship-gate-mode.ts.
+ * NexusGPT/nexus `packages/types/src/shared/domain/vibe/ship-gate-mode.ts`.
  *
  * THREE STATES, AND THE MIDDLE ONE IS THE REASON THIS TYPE EXISTS. `OFF` and
  * `ENFORCE` are what the older boolean `requireVerification` called `false` and
@@ -38,7 +38,7 @@ export type VibeShipGateMode = "OFF" | "WARN" | "ENFORCE";
 
 /**
  * The compute an app's image builds on. Mirrors `VibeBuildComputeSizeSchema` in
- * packages/types/src/shared/domain/vibe/build-compute-size.ts. `MEDIUM` is
+ * NexusGPT/nexus `packages/types/src/shared/domain/vibe/build-compute-size.ts`. `MEDIUM` is
  * CodeBuild's 7 GB / 4 vCPU, `LARGE` its 15 GB / 8 vCPU and the default.
  */
 export type VibeBuildComputeSize = "MEDIUM" | "LARGE";
@@ -52,7 +52,7 @@ export type VibeAppEdgeReachability =
 
 /**
  * A Vibe app, mirroring `VibeAppSchema` in
- * packages/types/src/api/domains/vibe/schemas/core.ts. Keep in lockstep
+ * NexusGPT/nexus `packages/types/src/api/domains/vibe/schemas/core.ts`. Keep in lockstep
  * (the CLI ships standalone — `@nexus/types` is not a runtime dep).
  */
 export interface VibeAppDto {
@@ -127,7 +127,7 @@ export interface VibeAppDto {
 /**
  * Why an app can or cannot deploy right now — the ONE thing standing in the
  * way, named. Mirrors `VibeAppDeployability` in
- * packages/types/src/shared/domain/vibe/app-deployability.ts.
+ * NexusGPT/nexus `packages/types/src/shared/domain/vibe/app-deployability.ts`.
  *
  * DERIVED server-side from the git project that resolves for the app, never
  * stored, so it cannot go stale. It is the one-field answer to "why does my

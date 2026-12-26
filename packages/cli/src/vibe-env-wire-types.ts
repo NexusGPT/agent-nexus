@@ -15,10 +15,10 @@
 
 import type { VibeUnlistedValue } from "./vibe-deploy-state-vocabulary";
 
-// Env vars — mirror packages/types/src/api/domains/vibe/schemas/
-// env-vars.schemas.ts. Scope + name shape are validated locally before
-// the HTTP call so a typo surfaces without a round-trip; the backend's
-// Zod boundary re-validates either way.
+// Env vars — mirror NexusGPT/nexus
+// `packages/types/src/api/domains/vibe/schemas/env-vars.schemas.ts`. Scope + name
+// shape are validated locally before the HTTP call so a typo surfaces without a
+// round-trip; the backend's Zod boundary re-validates either way.
 export const VIBE_ENV_VAR_SCOPES = ["ALL", "PROD", "STAGING"] as const;
 export type VibeEnvVarScope = (typeof VIBE_ENV_VAR_SCOPES)[number];
 
@@ -38,8 +38,8 @@ export interface VibeAppEnvVarDto {
   updatedAt: string;
 }
 
-// Card bindings — mirror packages/types/src/api/domains/vibe/schemas/
-// card-bindings.schemas.ts.
+// Card bindings — mirror NexusGPT/nexus
+// `packages/types/src/api/domains/vibe/schemas/card-bindings.schemas.ts`.
 
 /**
  * How an imported access card is DELIVERED into the app's environment.

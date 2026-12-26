@@ -24,7 +24,7 @@ export { emptyHoldLine } from "./track-blockers.render.empty-line";
  * The ceiling the ready-set route clamps to. Asking for it makes the cross-check whole.
  *
  * 🔴 HAND-COPIED, AND PINNED RATHER THAN IMPORTED. The server's own
- * `READY_SET_MAX_LIMIT` lives in `apps/backend` and is not published; the only
+ * `READY_SET_MAX_LIMIT` lives in NexusGPT/nexus `apps/backend` and is not published; the only
  * published form of this number is `.max(200)` inside `ReadySetQuerySchema`, and
  * `wire-types-bundle.test.ts` forbids importing `@nexus/types` anywhere the
  * binary could reach. So the pin lives in `ready-set-ceiling.conformance.ts` and

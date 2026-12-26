@@ -46,7 +46,7 @@
 # reddens it immediately.
 #
 # `opted out of this feature` is the OPT-OUT branch of
-# `apps/backend/src/feature-flags/infrastructure/guards/feature-flag.guard.ts`:
+# NexusGPT/nexus `apps/backend/src/feature-flags/infrastructure/guards/feature-flag.guard.ts`:
 # the org asked not to have the feature, so the 403 is the environment answering
 # correctly and there is no CLI defect to find. It is a distinct sentence from
 # the positive branch on purpose — the flag IS enabled, which is precisely why
@@ -62,9 +62,9 @@
 # is the fix, and `sweep-skips-only-a-declared-opt-out.test.ts` is where to prove
 # it both ways before you do.
 #
-# ⚠️ These phrases are English sentences owned by `apps/backend`, and
-# `packages/cli` is mirrored to a public repository on its own, so nothing here
-# may reach across that boundary to assert them. A backend reword re-reds both
+# ⚠️ These phrases are English sentences owned by NexusGPT/nexus `apps/backend`,
+# a repository this one cannot read, so nothing here may reach across that
+# boundary to assert them. A backend reword re-reds both
 # readers silently — the coupling is documented, not enforced.
 
 # The pattern, in ERE, matched against the CLI's `--json` error document. Kept as

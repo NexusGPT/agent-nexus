@@ -6,7 +6,7 @@ import { firstNonBlankOr } from "./present-text";
  * Resolve the admin token: `--admin-token` first, then `NEXUS_ADMIN_TOKEN`.
  *
  * Token source matches the precedent set by
- * `apps/backend/src/tools/scripts/nuke-orgs.ts` — the operator copies a Clerk
+ * NexusGPT/nexus `apps/backend/src/tools/scripts/nuke-orgs.ts` — the operator copies a Clerk
  * JWT out of the browser session and passes it here. The CLI never persists it
  * (admin sessions are short-lived).
  *

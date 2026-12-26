@@ -5,29 +5,21 @@ import { fileURLToPath } from "node:url";
 /**
  * Workspace specifiers this package's vitest suite must resolve to SOURCE.
  *
- * WHY THIS FILE EXISTS. `@nexus/types` is a `workspace:*` devDependency, and its
- * `exports` map puts a `node` condition — `types`, `import`, `require`, every one
- * of them under `./dist/` — ahead of the `default` that names `./src/`. vitest
- * resolves with the `node` condition, so without this table every spec here that
- * reads the v1 contract AT RUNTIME reads whatever `packages/types/dist` was last
- * built: the route scan behind `v1-routes-have-an-sdk-method.test.ts` and the
- * response-type gate, the ledgers they reconcile, and `eachOrRefuse` /
- * `shrinkOnlyLedger` themselves. `turbo.json` declares no `test` task, so nothing
- * orders a `@nexus/types` build before this suite. A route added to the contract
- * and not yet rebuilt was invisible to that scan, which passed.
+ * WHY THIS FILE EXISTS. A `workspace:` dependency's `exports` map can put a `node`
+ * condition naming `./dist/` ahead of a `default` naming `./src/`, and vitest resolves
+ * with the `node` condition, so a spec would read whatever that package last built
+ * rather than its source. This table aliases each `workspace:` dependency to source.
+ * This package has none today — `@nexus/types` installs from the registry as
+ * `npm:@nexusgpt/types@…`, already built — so the table is empty, and it is where a
+ * future workspace dependency is aliased.
  *
- * `tsc` was never part of the defect: under `moduleResolution: "bundler"` it does
- * not match the `node` condition and falls through to `default`, which is source.
- *
- * WHY AN ALIAS RATHER THAN THE `exports` MAP. `@nexus/types` is a dependency of
- * the backend and of every app; reordering its conditions changes resolution for
- * all of them. The alias is local to this package's test run and changes nothing
+ * WHY AN ALIAS RATHER THAN THE `exports` MAP. The map is the dependency's own and serves
+ * every consumer. The alias is local to this package's test run and changes nothing
  * that is built or published.
  *
  * DERIVED, NOT LISTED. `sourceAliasesFor` (`@nexusgpt/config/lib/source-aliases.cjs`) reads
- * the table off each `workspace:` dependency's `exports`, through the derivation the
- * backend's jest resolver aliases from, so a new `@nexus/types` subpath is aliased here the
- * moment it is exported. `scripts/workspace-imports-stay-aliased.test.ts` asserts every
+ * the table off each `workspace:` dependency's `exports`, so a new subpath is aliased here
+ * the moment it is exported. `scripts/workspace-imports-stay-aliased.test.ts` asserts every
  * workspace specifier this package imports is in it, and that each imported one resolves,
  * at run time, to the very module it names.
  *
@@ -35,7 +27,7 @@ import { fileURLToPath } from "node:url";
  * `packages/cli` keeps both in `src/`. Anything in this package's `src/` that is
  * not a `.test.ts` or a `.conformance.ts` is emitted by `tsc -p
  * tsconfig.build.json` into `dist/` — the published tarball — and is classified
- * as PUBLISHABLE by the version-bump gate (`packages/config/lib/published-surface.mjs`),
+ * as PUBLISHABLE by the version-bump gate (`@nexusgpt/config`'s `lib/published-surface.mjs`),
  * so a test-only table there would ship a `.d.ts` to npm and oblige a release.
  * Here it reaches neither: `files` ships `dist` only, and tsup's entries never
  * import it.

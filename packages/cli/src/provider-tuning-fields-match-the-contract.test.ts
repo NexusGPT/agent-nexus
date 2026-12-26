@@ -55,7 +55,7 @@ import {
  * ── WHAT THIS CANNOT DO ─────────────────────────────────────────────────────
  *
  * It does not check the SENTENCES around those names. "NOT inherited from the
- * task" is `mergeModelConfig`'s behaviour in `apps/backend`, expressible in no
+ * task" is `mergeModelConfig`'s behaviour in NexusGPT/nexus `apps/backend`, expressible in no
  * schema, so no arm here can separate a correct sentence from a reworded wrong
  * one. `provider-tuning-fields.conformance.ts` carries that limit too.
  *

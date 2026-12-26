@@ -15,7 +15,7 @@ import type { NoInventedFields, OmitsExactly, SharedFieldsMatch } from "./wire-c
  * ONE NAME SHORT OF TOTAL, AND FOR THE SAME REASON IT IS A DISCIPLINE: this module
  * is types-only, so `published-inputs.json` lists it inert and the mirror's
  * stripped-import audit (`classifyStrippedImports` in
- * `packages/config/lib/mirror-manifests.mjs`) does not read it. The sibling import below
+ * `scripts/no-install/config/lib/mirror-manifests.mjs`) does not read it. The sibling import below
  * is a relative path and no package at all. Keep every declaration generic, and
  * import nothing but this package's own operators.
  */

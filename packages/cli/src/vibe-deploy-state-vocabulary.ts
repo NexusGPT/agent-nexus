@@ -3,7 +3,7 @@
  * `outcome` and `resolved.from` — as this binary lists them, plus the type for a
  * value it does not.
  *
- * Mirrors `packages/types/src/api/domains/vibe/schemas/deploy-state.schemas.ts`.
+ * Mirrors NexusGPT/nexus `packages/types/src/api/domains/vibe/schemas/deploy-state.schemas.ts`.
  * Its own module rather than a block in a wire-types module because these are
  * runtime values the renderer needs as well as types.
  * `vibe-deploy-state-vocabulary.conformance.ts` holds both lists to the

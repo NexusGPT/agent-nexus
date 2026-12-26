@@ -70,25 +70,13 @@
 # that would promote it: the route starts answering, nothing anywhere goes red,
 # and the leaf's live coverage is gone with nobody watching for its return.
 #
-# 🚨 DOES THIS GATE? NOT ASSERTED HERE, AND THE LINE ABOVE USED TO ASSERT IT.
+# 🚨 DOES THIS GATE? NOT IN THIS REPOSITORY. No job in pr-checks.yml runs this
+# script, and main's required contexts carry no sweep. Branch protection lives on
+# GitHub and no file here can see it, so a sentence claiming the context is
+# required goes wrong SILENTLY the moment it is armed or disarmed. Ask the live
+# system (admin only — the default GITHUB_TOKEN cannot read protection):
 #
-# Branch protection lives on GitHub and no file in this repository can see it, so
-# a sentence here claiming the context is required goes wrong SILENTLY the moment
-# it is armed or disarmed. That is not hypothetical: this header read `CLI: Sweep`
-# "is REQUIRED on staging and main" while the context was required on NEITHER, so
-# a red sweep read as blocking and its absence from a rollup read as impossible.
-#
-# `.github/required-contexts.json` declares the INTENT and is the input
-# `scripts/required-contexts.ts` reads. Ask the live system:
-#
-#   pnpm dlx tsx scripts/required-contexts.ts --reconcile
-#
-# It needs ADMIN — `GET /branches/{b}/protection` is admin-only and the default
-# GITHUB_TOKEN does not have it — so it CANNOT run in CI, and a declaration can
-# sit unarmed indefinitely with nothing noticing. `--verify` is the half that
-# does run in CI (via `Gate specs`) and it is OFFLINE: it checks the declaration
-# against the workflow, never against protection. So this exact drift class is
-# invisible to every automated check in the repository, by construction.
+#   gh api repos/NexusGPT/nexus-sdk/branches/main/protection --jq .required_status_checks.contexts
 #
 # WHERE THE COMMAND LIST LIVES — not here, deliberately.
 #

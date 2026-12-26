@@ -2,7 +2,7 @@
  * THE WIRE SHAPES `nexus vibe …` reads off the Vibe HTTP surface.
  *
  * These mirror the Zod schemas under
- * `packages/types/src/api/domains/vibe/schemas/`. The CLI is published as a
+ * NexusGPT/nexus `packages/types/src/api/domains/vibe/schemas/`. The CLI is published as a
  * standalone npm package and `@nexus/types` is not a runtime dependency, so the
  * shapes are re-declared here rather than imported.
  *
@@ -26,7 +26,7 @@
  * AN ACCIDENT. A leaf declares its own shapes and takes what it needs from
  * another LEAF, never from this file — an index its own siblings import back
  * from is a cycle, and `import/no-cycle` is armed on this package from
- * `packages/config/lint/oxlint/workspace-files.json` at one warning per sibling.
+ * `@nexusgpt/config`'s `lint/oxlint/workspace-files.json` at one warning per sibling.
  *
  * It never reaches the published binary as a dependency edge: every conformance
  * module is unreachable from `src/index.ts`, so tsup leaves each one — and the
@@ -36,7 +36,7 @@
 /**
  * The registered-tool detail returned by the register-as-tool bridge.
  * Mirrors `ExternalToolDetailSchema` in
- * packages/types/src/api/public/v1/schemas/skills.schemas.ts.
+ * NexusGPT/nexus `packages/types/src/api/public/v1/schemas/skills.schemas.ts`.
  */
 export interface ExternalToolDetail {
   id: string;

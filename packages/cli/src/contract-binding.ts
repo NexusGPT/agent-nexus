@@ -4,7 +4,7 @@
  * ── Why this file exists ─────────────────────────────────────────────────────
  *
  * `--help` is hand-typed prose describing behaviour defined three packages away
- * in `packages/types/src/api/public/v1/`. Nothing linked the two, so an audit of
+ * in NexusGPT/nexus `packages/types/src/api/public/v1/`. Nothing linked the two, so an audit of
  * 674 help claims found 75 contradicted. The specific, mechanical half of that
  * is enum values: every enum the CLI accepts was validated only by the server
  * and documented only as English inside a `.option()` description. There was not
@@ -59,7 +59,7 @@
  * not move. What moved out are the declarations, into the `contract-binding.*`
  * siblings this file re-exports — one job each, and none of them imports this
  * file back. That direction is load-bearing rather than tidy: `import/no-cycle`
- * is `warn` in `packages/config/lint/oxlint/workspace-files.json`, a sibling importing a
+ * is `warn` in `@nexusgpt/config`'s `lint/oxlint/workspace-files.json`, a sibling importing a
  * shared value back out of the index it is re-exported from costs ONE warning
  * PER SIBLING, and this package runs `oxlint . --max-warnings 9` sitting at 8.
  */

@@ -2,7 +2,7 @@
  * DEPLOY STATE — the one read that answers "did my push land, and is what I
  * pushed what is live".
  *
- * Mirrors packages/types/src/api/domains/vibe/schemas/deploy-state.schemas.ts.
+ * Mirrors NexusGPT/nexus `packages/types/src/api/domains/vibe/schemas/deploy-state.schemas.ts`.
  * Every field is documented at length on the schema it copies, and the two that
  * are easy to misread are re-documented here because this file is what the
  * renderer reads.

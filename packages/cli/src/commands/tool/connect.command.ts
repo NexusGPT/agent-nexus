@@ -28,8 +28,8 @@ function isConnectAuthType(value: string): value is ConnectAuthType {
 }
 
 // Each branch builds a member of the server's own discriminated union
-// (`ConnectToolBodySchema`, packages/types/src/api/public/v1/schemas/
-// tool-connection.schemas.ts) as a TYPED literal, so the compiler holds
+// (`ConnectToolBodySchema`, NexusGPT/nexus `packages/types/src/api/public/v1/
+// schemas/tool-connection.schemas.ts`) as a TYPED literal, so the compiler holds
 // the request to the contract: a field the union does not declare cannot be
 // added.
 //

@@ -27,7 +27,7 @@ export type JsonSchemaNode = {
 /**
  * A key whose schema accepts no JSON value at all — `z.never()`, or `z.undefined()`, which a
  * JSON body cannot carry — is a REFUSAL, not a field. The four retired level names
- * (`packages/types/src/schemas/ModelConfig/retired-effort-level-fields.ts`) are the case: each
+ * (NexusGPT/nexus `packages/types/src/schemas/ModelConfig/retired-effort-level-fields.ts`) are the case: each
  * parses only when absent and answers any value with a 400 naming `reasoningLevel`.
  *
  * The shared converter cannot say so on its own. With `unrepresentable: "any"`, `z.undefined()`

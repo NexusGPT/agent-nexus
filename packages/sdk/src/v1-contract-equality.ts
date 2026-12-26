@@ -2,7 +2,7 @@
  * The type machinery the v1 contract gates are built from.
  *
  * Every type under `types/` is a published npm contract, hand-written by reading
- * `packages/types/src/api/public/v1/schemas/`. Reading is not a gate: a field
+ * NexusGPT/nexus `packages/types/src/api/public/v1/schemas/`. Reading is not a gate: a field
  * renamed on the server side leaves this package compiling perfectly, shipping a
  * lie to every consumer, and nothing anywhere goes red. The `*.test.ts` files
  * that import these helpers are what make that impossible.

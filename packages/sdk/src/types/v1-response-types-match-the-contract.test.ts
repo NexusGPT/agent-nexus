@@ -60,14 +60,14 @@ import type { Equals, Expect, Received } from "../v1-contract-equality";
  *   `descriptor.ts` says to:
  *
  *   ```sh
- *   cd packages/types/src/api/public/v1/contract
+ *   cd packages/types/src/api/public/v1/contract   # in a NexusGPT/nexus checkout
  *   grep -ohE '^  [A-Za-z0-9_]+: \{' *.ts | wc -l   # descriptors
  *   grep -ohE '^    noResponse: \{'  *.ts | wc -l   # the declared-absence arm
  *   ```
  * - **A route with no SDK method.** Ledgered by
  *   `../resources/v1-routes-have-an-sdk-method.test.ts`, which owns that seam.
  * - **Whether the HANDLER agrees with the schema.** This compares the contract to
- *   this package. `apps/backend/src/public/v1/__tests__/` owns the other half,
+ *   this package. NexusGPT/nexus `apps/backend/src/public/v1/__tests__/` owns the other half,
  *   and a schema that is wrong about its own handler is wrong here too, silently.
  * - **Any zod refinement.** `.uuid()`, `.min()`, a regex and a length are all
  *   `string` after inference. The production counter

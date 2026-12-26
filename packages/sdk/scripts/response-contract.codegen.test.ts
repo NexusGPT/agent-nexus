@@ -53,7 +53,7 @@ const GENERATED = "../src/response-contract.generated.ts";
  *
  * - **A schema that is wrong.** It compares the manifest to the SCHEMAS, so a
  *   `Response` that never described what the handler sends projects faithfully
- *   and passes here. `apps/backend/src/__governance__/v1-response-contracts-match-the-handler.spec.ts`
+ *   and passes here. NexusGPT/nexus `apps/backend/src/__governance__/v1-response-contracts-match-the-handler.spec.ts`
  *   is the instrument for that half.
  * - **The routes publishing no response schema.** They are in the manifest as
  *   `undeclared`, which makes them countable and keeps them out of a silent

@@ -261,7 +261,7 @@ import type {
  * the server validates its own responses against.
  *
  * Every type under `types/` is a published npm contract, and every one of them
- * was written by reading `packages/types/src/api/public/v1/schemas/`. Reading is
+ * was written by reading NexusGPT/nexus `packages/types/src/api/public/v1/schemas/`. Reading is
  * not a gate. A field renamed on the server side leaves this package compiling
  * perfectly, shipping a lie to every consumer, and nothing anywhere goes red.
  * That is the failure this file exists to make impossible.
@@ -550,30 +550,13 @@ export type V1ContractAssertions = [
   // calls an unreachable channel — no error, no `undefined`, the value is typed
   // out of existence.
   //
-  // ⚠️ IT DID NOT CATCH THE DIVERGENCE THAT MOTIVATED IT, BECAUSE THERE IS NONE
-  // ON THIS BRANCH. `MEMORY` is added to the Prisma enum by an unmerged cluster
-  // (#4584); at `origin/staging` both sides hold the same five members. That is
-  // the point of landing the gate first rather than the member: when that
-  // cluster merges, THIS line is what reds, and it reds on the merge commit
-  // rather than on the member's own PR.
-  //
-  // ONE PAIR, BOTH DIRECTIONS OF TRAFFIC. `AgentToolConfigType` types the
-  // response (`AgentToolConfig.type`) AND both write bodies
-  // (`CreateAgentToolBody.type`, `UpdateAgentToolBody.type`), and the contract
-  // spells all three with this same schema object, so one assertion covers all
-  // three slots. `Received` rather than `Sent` because a bare `z.enum` has no
-  // transform and no default — the two are the same type — and the response is
-  // the slot where an omission is unrecoverable.
-  //
-  // 🔑 THE SETS HAVE NOW SEPARATED, AND THE PAIR ABOVE PREDICTED IT EXACTLY. `MEMORY`
-  // reached `origin/staging` with `WritableAgentToolConfigTypeSchema =
-  // AgentToolConfigTypeSchema.exclude([...])`, so from that commit this line describes
-  // the RESPONSE alone and a second pair is owed for the write bodies. Both are below.
-  //
-  // ⚠️ THE PREDICTION SAID THIS LINE WOULD STAY GREEN AND IT WENT RED, WHICH IS THE
-  // GATE WORKING RATHER THAN A SURPRISE: the SDK's hand-written `AgentToolConfigType`
-  // still held five members while the schema had grown a sixth. Green would have meant
-  // the copy had drifted with nothing noticing — that is the whole thing this pins.
+  // ONE PAIR PER DIRECTION OF TRAFFIC. `AgentToolConfigType` types the response
+  // (`AgentToolConfig.type`). `Received` rather than `Sent` because a bare `z.enum` has no
+  // transform and no default — the two are the same type — and the response is the slot
+  // where an omission is unrecoverable. The write bodies take
+  // `WritableAgentToolConfigTypeSchema = AgentToolConfigTypeSchema.exclude(
+  // AGENT_TOOL_CONFIG_TYPES_NOT_WRITABLE_VIA_V1)`, a narrower set, so they are the second
+  // pair below.
   Expect<Equals<AgentToolConfigType, Received<typeof AgentToolConfigTypeSchema>>>,
 
   // 🔴 THE WRITE HALF, AND IT IS A SEPARATE ASSERTION BECAUSE IT IS A SEPARATE CLAIM.

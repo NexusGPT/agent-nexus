@@ -9,7 +9,7 @@
  *
  * `role-coverage-help-is-true.test.ts` pins WHERE this appears. What it SAYS is
  * pinned by
- * `apps/backend/src/__governance__/role-coverage-inputs-are-documented.spec.ts`,
+ * NexusGPT/nexus `apps/backend/src/__governance__/role-coverage-inputs-are-documented.spec.ts`,
  * which reads the inputs off the use case and names this folder when they move.
  */
 export const JOB_MODEL_PRICES_THE_TASKS = `

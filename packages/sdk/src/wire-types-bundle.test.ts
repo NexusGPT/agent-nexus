@@ -91,11 +91,11 @@ const IMPORTS_NEXUS_TYPES = /\b(?:from|import|require)\s*\(?\s*["']@nexus\/types
  *
  * The matcher above is the package name and only the package name, so it reads
  * `import … from "../../types/src/api/public/v1/response-shape"` as no load at
- * all. That is not a hypothetical spelling — `scripts/response-contract.project.ts`
- * uses exactly it, deliberately, and is unreachable by DIRECTORY rather than by
- * anything this file matches. Move that file under `src/` and the matcher above
- * stays silent while Zod and the generated Prisma enums reach the bundle, which
- * is the one outcome every assertion here exists to prevent.
+ * all. That spelling needs a `packages/types` beside this package, the NexusGPT/nexus
+ * layout; this repository has no such directory, so the arm matches nothing here and
+ * holds only against one being added. With one, a relative load from `src/` would
+ * keep the matcher above silent while Zod and the generated Prisma enums reach the
+ * bundle, which is the one outcome every assertion here exists to prevent.
  *
  * ## Why both spellings and not a widened regex
  *
@@ -158,7 +158,7 @@ function relativeLoadsOfNexusTypes(file: string, code: string): string[] {
  * This is a claim about SOURCE. `UNPUBLISHABLE` also happens to match the
  * `exclude` list in `tsconfig.build.json`, and nothing keeps those two in step —
  * a third suffix added here leaves this spec green while the declaration build
- * emits a `.d.ts` naming `@nexus/types`. `packages/config/scripts/assert-published-imports.mjs`,
+ * emits a `.d.ts` naming `@nexus/types`. `@nexusgpt/config`'s `scripts/assert-published-imports.mjs`,
  * wired into the `build` script, covers the emitted output directly, so adding a
  * suffix here needs no matching edit anywhere: the build says whether the
  * published declarations still resolve.

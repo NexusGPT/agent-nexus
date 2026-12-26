@@ -14,7 +14,7 @@ export const REDUNDANT_PREFIXES = ["/api/public/v1", "/public/v1", "/api/v1", "/
  *
  * ⚠️ THE ANSWER IS SAFE BECAUSE NO v1 ROUTE BEGINS WITH ANY OF THESE SEGMENTS.
  * Derived, not assumed: every descriptor path in
- * `packages/types/src/api/public/v1/contract/` begins `/public/v1/`, and the
+ * NexusGPT/nexus `packages/types/src/api/public/v1/contract/` begins `/public/v1/`, and the
  * segment that follows is a resource name — none of the 304 is `api`, `public`
  * or `v1`. So `/api/...` and `/v1/...` cannot be a real path relative to the
  * prefix, and refusing them costs no legitimate call. A route that ever adds

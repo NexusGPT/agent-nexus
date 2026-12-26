@@ -47,8 +47,8 @@
  * exists to refuse.
  *
  * ⚠️ WHAT THIS CANNOT DO. The `Cannot <VERB> <path>` half of the sentence is an
- * English sentence owned by `apps/backend`, and `packages/cli` is mirrored to a
- * public repository on its own, so nothing here may reach across to assert it. It
+ * English sentence owned by NexusGPT/nexus `apps/backend`, a repository this one
+ * cannot read, so nothing here may reach across to assert it. It
  * was measured 2026-10-07 against the deployed staging API — `GET
  * /api/public/v1/mcp-servers` answering 404 with that body, a never-registered
  * control path answering the same shape, and two live paths answering 401 instead

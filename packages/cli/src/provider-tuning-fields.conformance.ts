@@ -55,7 +55,7 @@ import {
  *    none" false, and {@link tuningFieldsTheOverrideSchemaSupplies} is what reds.
  *
  * 🚨 IT CANNOT CHECK THE PROSE AROUND THOSE NAMES. "NOT inherited from the task"
- *    is `mergeModelConfig`'s behaviour, which lives in `apps/backend` and is not
+ *    is `mergeModelConfig`'s behaviour, which lives in NexusGPT/nexus `apps/backend` and is not
  *    expressible in any schema — so no arm here can tell a correct sentence from
  *    a reworded wrong one. What it can do is refuse a published list of names
  *    that disagrees with the contract, which is the half that has actually

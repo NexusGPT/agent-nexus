@@ -249,7 +249,7 @@ describe("every shipped condition-operator table agrees with CONDITION_OPERATORS
           disagreements.length === 0
             ? ""
             : `${document.label} disagrees with CONDITION_OPERATORS_BY_FIELD_TYPE ` +
-                `(packages/types/src/shared/domain/tools/condition-compatibility.ts).\n` +
+                `(NexusGPT/nexus packages/types/src/shared/domain/tools/condition-compatibility.ts).\n` +
                 `An operator used outside its row is not refused — it answers the same value ` +
                 `on every run, and the branch takes one path for ever.\n` +
                 `To fix: ${document.remedy}.\n` +

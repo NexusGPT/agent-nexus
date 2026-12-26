@@ -64,7 +64,7 @@ export type CapSetBodyKey = (typeof CAP_SET_FLAGS)[number]["body"];
  * 🔴 EMPTY, AND EMPTY IS THE ONLY STATE THAT NEEDS NO JUSTIFICATION. Every
  * override column the view prints is writable from `set`, and every column the
  * PATCH contract accepts — `SetVibeOrgConsumptionCapBodySchema` in
- * `packages/types/src/api/domains/admin/zadmin-vibe-consumption-cap.ts` declares
+ * NexusGPT/nexus `packages/types/src/api/domains/admin/zadmin-vibe-consumption-cap.ts` declares
  * all FOUR — has a flag in {@link CAP_SET_FLAGS}. So there is nothing an operator
  * can read from this CLI and not write through it.
  *

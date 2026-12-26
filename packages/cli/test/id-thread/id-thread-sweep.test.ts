@@ -54,7 +54,7 @@ import { typeStrippedScriptArgv } from "../../src/type-stripped-script";
  * says the block was executed.
  *
  * This is not vitest-specific. jest's `expect` throws identically, so the same
- * shielding holds in `apps/backend`.
+ * shielding holds in a jest suite.
  *
  * ── MEASURED ON THIS FILE, READING WHAT THE `→` LINES NAME ──────────────────
  *
@@ -84,7 +84,7 @@ import { typeStrippedScriptArgv } from "../../src/type-stripped-script";
  * `scheduleSweep` below owns where and when those sweeps run.
  *
  * `expect.soft` was the cheaper candidate and is refused: it does not exist
- * under jest, so the shape would not transfer to `apps/backend`; it does not
+ * under jest, so the shape would not transfer to a jest suite; it does not
  * survive a non-assertion throw — `counts()` below throws when there is no
  * summary line — and its arms still collapse into one `it` result.
  *

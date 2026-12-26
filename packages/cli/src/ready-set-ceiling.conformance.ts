@@ -11,7 +11,7 @@ import { ReadySetQuerySchema } from "@nexus/types/public-api-v1";
  * The obvious repair — import the server's `READY_SET_MAX_LIMIT` — is not
  * available, and the reasons are three separate walls rather than one:
  *
- *   1. That constant lives in `apps/backend/src/tracks/domain/value-objects/
+ *   1. That constant lives in NexusGPT/nexus `apps/backend/src/tracks/domain/value-objects/
  *      ready-set-limit.ts`. It is not published anywhere, and this package
  *      cannot depend on an app. The FRONTEND hit the identical wall and wrote it
  *      down at `track-dependency-graph-state.ts` — "which the frontend cannot

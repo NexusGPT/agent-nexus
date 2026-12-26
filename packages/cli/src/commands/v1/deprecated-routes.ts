@@ -8,16 +8,16 @@ import type { V1RouteCommand } from "./route-command";
  *
  * Deprecation is not in the contract the generator reads: it lives on the
  * backend controller, as the RFC 9745 `Deprecation` and RFC 8594 `Sunset`
- * headers a handler answers. Teaching `scripts/generate-v1-commands.ts` to read
- * controllers would pull `apps/backend`'s governance parsers into this package's
- * typecheck, so the set is declared here — the same choice
+ * headers a handler answers. The controllers are in NexusGPT/nexus, which
+ * `scripts/generate-v1-commands.ts` cannot read, so the set is declared here — the
+ * same choice
  * `src/commands/version.ts` makes for the hand-written `nexus version` tree.
  *
- * The direction that matters is enforced, not trusted:
+ * The direction that matters is enforced, not trusted: NexusGPT/nexus
  * `scripts/_lib/generated-docs-deprecation-disclosure.ts` reads the controllers'
- * OWN headers and reds any generated help screen that cites a deprecated route
- * without saying so. A route that becomes deprecated and is missing here is
- * therefore a red on the next run, never a silent omission. The opposite
+ * OWN headers and reds any page of the pinned CLI release that cites a deprecated
+ * route without saying so. A route that becomes deprecated and is missing here is
+ * therefore a red there once that release is pinned, never a silent omission. The opposite
  * direction — an entry left behind after a route is removed — names a
  * descriptor no generated table carries any more, and announces nothing.
  *

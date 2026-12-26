@@ -43,7 +43,7 @@ import { NexusClient } from "../client";
  * path, the verb, and that the file survives the append — all at once, and
  * without a second copy of the mapping to keep in step.
  *
- * @see packages/types/src/api/public/v1/multipart-spec.ts — the `multipart`
+ * @see NexusGPT/nexus `packages/types/src/api/public/v1/multipart-spec.ts` — the `multipart`
  * block, and why it carries the field name and nothing else.
  */
 

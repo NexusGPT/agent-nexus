@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   MAIN_ACTIVITY_WINDOW,
+  RELEASE_COMMIT_SUBJECT,
   RELEASE_STALENESS_TOLERANCE_HOURS,
   releaseDeadline,
   resolveReleaseDeadline
@@ -201,5 +202,21 @@ describe("resolving the release from the monorepo", () => {
   });
 });
 
-// That `release-version.yml` writes RELEASE_COMMIT_SUBJECT is read off the parsed
-// workflow by `scripts/__tests__/changeset-config.spec.ts`.
+// `resolveReleaseDeadline` finds the release by its commit subject, so the workflow that cuts
+// the release must commit under exactly RELEASE_COMMIT_SUBJECT. Read off the workflow's own
+// `git commit` lines, never its PR title or prose, which carry the same words.
+describe("release-version.yml commits the release under RELEASE_COMMIT_SUBJECT", () => {
+  it("names that subject on every `git commit` it runs", () => {
+    const workflow = fs.readFileSync(
+      path.join(
+        path.dirname(fileURLToPath(import.meta.url)),
+        "../../../../.github/workflows/release-version.yml"
+      ),
+      "utf8"
+    );
+    const subjects = [...workflow.matchAll(/^\s*git commit\b.*?\s-m\s+"([^"]*)"/gm)].map(
+      (m) => m[1]
+    );
+    expect(subjects).toEqual([RELEASE_COMMIT_SUBJECT]);
+  });
+});

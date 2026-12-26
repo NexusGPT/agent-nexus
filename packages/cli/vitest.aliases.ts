@@ -27,16 +27,14 @@ import { fileURLToPath } from "node:url";
  * consulted, and changes nothing about what is published.
  *
  * DERIVED, NOT LISTED. `sourceAliasesFor` (`@nexusgpt/config/lib/source-aliases.cjs`) reads
- * the table off every `workspace:` dependency's `exports` — `@agent-nexus/sdk`,
- * `@nexus/types` and `@nexusgpt/vibe-app-vendoring` — through the derivation the backend's
- * jest resolver aliases from, so a new subpath is aliased the moment it is exported.
+ * the table off every `workspace:` dependency's `exports` — `@agent-nexus/sdk` and
+ * `@nexusgpt/vibe-app-vendoring`; `@nexus/types` installs from the registry and is not one —
+ * so a new subpath is aliased the moment it is exported.
  * `src/workspace-imports-stay-aliased.test.ts` holds every workspace specifier this package
- * imports to that same derivation. Two more readers take the table as it is:
- * `scripts/test-runner/gate-specs-source-aliases.ts` rebases it for `Gate specs`, and
- * `scripts/v1-contract-projection.ts` checks its contract import against it.
+ * imports to that same derivation.
  *
  * WHY THIS SITS AT THE PACKAGE ROOT, NOT IN `src/`. The mirror gate
- * (`packages/config/lib/mirror-manifests.mjs`, `classifyStrippedImports`) audits every non-test file
+ * (`scripts/no-install/config/lib/mirror-manifests.mjs`, `classifyStrippedImports`) audits every non-test file
  * under `src/` that `published-inputs.json` does not list inert, and this module imports
  * `@nexusgpt/config`, a devDependency the public mirror strips. Here it is outside the bundle's
  * tree and outside that gate's walk, as `packages/sdk/vitest.aliases.ts` is. `package.json`'s `files` ships `dist` only, and

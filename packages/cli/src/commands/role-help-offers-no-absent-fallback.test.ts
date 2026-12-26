@@ -119,10 +119,10 @@ describe("nexus role — no help offers a fallback the system does not hold", ()
     expect(
       shared,
       "An organization can now state a working-year term. `nexus role`'s " +
-        "working-year copy says it cannot, and so do " +
+        "working-year copy says it cannot, and so do NexusGPT/nexus " +
         "`apps/backend/src/roles/domain/entities/role-working-year.entity.ts` and the " +
         "`PUT /public/v1/roles/:roleId/working-year` description in " +
-        "`packages/types/src/api/public/v1/contract/roles.ts`. Correct all three in " +
+        "`packages/types/src/api/public/v1/contract/roles.ts` there. Correct all three in " +
         "this PR, then widen this gate deliberately."
     ).toEqual([]);
   });

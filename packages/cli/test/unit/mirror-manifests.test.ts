@@ -14,9 +14,10 @@
  * applied there.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 
 import { readPublishedPackages } from "@nexusgpt/config/lib/published-packages.mjs";
+import { stripComments } from "@nexusgpt/config/lib/strip-comments.mjs";
 import { eachOrRefuse, emptyTableIsExpected } from "@nexusgpt/types-testing/each-or-refuse";
 import { parseWorkflow } from "@nexusgpt/types-testing/workflow-steps";
 import { describe, expect, it } from "vitest";
@@ -66,6 +67,18 @@ type Manifest = {
 
 const mirroredDirs = readMirroredPackageDirs(WORKFLOW_PATH);
 const mirroredRootPaths = readMirroredRootPaths(WORKFLOW_PATH);
+
+/**
+ * Every module a declared root path loads by a RELATIVE specifier, as the mirror path it would
+ * need. The copy step carries only the paths MIRROR_ROOT_PATHS names, so a relative import it
+ * omits is a MODULE_NOT_FOUND in the mirror's build. Comments are stripped first, so a specifier
+ * quoted in prose is not an edge.
+ */
+function relativeImportsOf(entry: string): string[] {
+  const code = stripComments(readFileSync(mirroredRootSource(entry), "utf8"));
+  const specifiers = code.matchAll(/\b(?:from|import)\s*\(?\s*["'](\.\.?\/[^"']+)["']/g);
+  return [...specifiers].map((m) => posix.normalize(posix.join(posix.dirname(entry), m[1] ?? "")));
+}
 // SUPPORT packages are in the mirror's workspace too, so a `workspace:*` naming one resolves
 // there and must be neither stripped nor fatal. Leaving them out would model a mirror that is
 // not the one the sync builds.
@@ -202,6 +215,14 @@ describe("MIRROR_ROOT_PATHS is readable, and the reader can fail", () => {
     expect(mirroredRootPaths).toContain("packages/config/scripts/assert-declarations.mjs");
     expect(mirroredRootPaths).toContain("packages/config/scripts/assert-published-imports.mjs");
   });
+
+  // The floor under the import arm below: it asserts an EMPTY difference, which a reader that
+  // found no import at all would satisfy.
+  it("reads the relative imports of a declared root path", () => {
+    expect(relativeImportsOf("packages/config/scripts/assert-published-imports.mjs")).toContain(
+      "packages/config/lib/is-entrypoint.mjs"
+    );
+  });
 });
 
 describe("the publish-time reach deriver fires in every direction", () => {
@@ -317,6 +338,10 @@ describe.each(
     const target = mirroredRootSource(p);
     expect(existsSync(target), target).toBe(true);
     expect(statSync(target).isFile()).toBe(true);
+  });
+
+  it("names every module it imports by a relative path", () => {
+    expect(relativeImportsOf(p).filter((q) => !mirroredRootPaths.includes(q))).toEqual([]);
   });
 });
 

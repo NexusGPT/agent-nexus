@@ -52,7 +52,7 @@ export const LEAF_RESIDUE: readonly LeafResidueEntry[] = [
     because:
       "🚨 THE `evidence` ABOVE IS READ FROM THE HANDLER, NOT FROM A SWEEP RUN, which is a " +
       "deviation from this file's header and is stated rather than hidden. It is the verbatim " +
-      "`NotFoundException` message in " +
+      "`NotFoundException` message in NexusGPT/nexus " +
       "`apps/backend/src/documents/application/use-cases/shared/resolve-document-signed-url.ts`, " +
       "which both `getPreviewUrl` and `getDownloadUrl` route through: `if (!document.storageUrl) " +
       "throw new NotFoundException(...)`. " +

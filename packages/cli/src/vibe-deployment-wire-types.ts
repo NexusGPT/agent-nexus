@@ -3,7 +3,7 @@
  * them off `GET /api/vibe/apps/:appId/deployments[/:deploymentId]`, the deploy
  * trigger, the rollback and deploy-state.
  *
- * Mirrors `packages/types/src/api/domains/vibe/schemas/deployments.schemas.ts`,
+ * Mirrors NexusGPT/nexus `packages/types/src/api/domains/vibe/schemas/deployments.schemas.ts`,
  * re-declared for the reason `vibe-wire-types.ts` gives: the CLI ships
  * standalone and `@nexus/types` is not a runtime dependency. It is its own
  * module for the reason `vibe-domain-wire-types.ts` is: `vibe-wire-types.ts`

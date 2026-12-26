@@ -61,7 +61,7 @@ Notes:
  * track's OPEN agents, and it is the value the banner's own "another agent is
  * working on this" line prints — so pasting a name out of the banner now works.
  * The placeholder is deliberately NOT renamed: it is read off this node into
- * `packages/types/src/shared/domain/tracks/track-banner-commands.generated.ts`
+ * NexusGPT/nexus `packages/types/src/shared/domain/tracks/track-banner-commands.generated.ts`
  * and printed inside every banner, and a rename would regenerate that plus three
  * other generated artefacts and red
  * `tracks-claim-help-names-the-agent-verb.test.ts`'s control — for a flag whose

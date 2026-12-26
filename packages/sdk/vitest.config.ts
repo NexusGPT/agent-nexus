@@ -12,10 +12,10 @@ export default defineConfig({
     alias: anchoredAliasEntries(WORKSPACE_SOURCE_ALIASES, __dirname)
   },
   test: {
-    // Literal, not imported: this package is mirrored to NexusGPT/agent-nexus, which
-    // carries no packages/config/test-runner/. The spec
-    // test-runners-start-without-sparkplug.spec.ts pins it to `V8_WORKAROUND_FLAGS`
-    // in packages/config/test-runner/v8-workaround.mjs.
+    // Literal, not imported: this package is copied to NexusGPT/agent-nexus, which
+    // strips `@nexusgpt/config`. `packages/cli/test/unit/test-runners-start-without-
+    // sparkplug.test.ts` pins it to `V8_WORKAROUND_FLAGS` in `@nexusgpt/config`'s
+    // `test-runner/v8-workaround.mjs`.
     poolOptions: { forks: { execArgv: ["--no-sparkplug"] } },
     environment: "node",
     include: ["src/**/*.test.ts", "scripts/**/*.test.ts"]

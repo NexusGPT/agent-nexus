@@ -8,7 +8,7 @@
  * ── WHY THIS INDEX DECLARES NOTHING ─────────────────────────────────────────
  *
  * 🔴 `import/no-cycle` IS ARMED ON THIS PACKAGE — from
- * `packages/config/lint/oxlint/workspace-files.json`, which the root `.oxlintrc.json`
+ * `@nexusgpt/config`'s `lint/oxlint/workspace-files.json`, which the root `.oxlintrc.json`
  * extends: oxlint walks UP from a package with no config of its own to that root
  * config, and `import/` appears nowhere in the root file itself. It
  * is a `warn` and this package lints at `--max-warnings 0`, so one warning is a

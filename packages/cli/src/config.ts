@@ -6,7 +6,7 @@
  * ── WHY THIS INDEX DECLARES NOTHING ─────────────────────────────────────────
  *
  * 🔴 `import/no-cycle` IS ARMED ON THIS PACKAGE — from
- * `packages/config/lint/oxlint/workspace-files.json`, which the root `.oxlintrc.json`
+ * `@nexusgpt/config`'s `lint/oxlint/workspace-files.json`, which the root `.oxlintrc.json`
  * extends, so grepping the root config for `import/` finds nothing and reads as
  * "no import rules exist". A re-export index that declares a shared value and whose
  * leaves then import it back costs ONE WARNING PER LEAF, against a package cap

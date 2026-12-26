@@ -59,7 +59,7 @@ export const SRC_DIR = dirname(fileURLToPath(import.meta.url));
  * template's TEXT is blanked.
  *
  * Both halves are {@link blankCommentsAndLiterals} from
- * `packages/config/lib/strip-comments.mjs`, the repository's one walk, which tracks
+ * `@nexusgpt/config`'s `lib/strip-comments.mjs`, the one walk this repository uses, which tracks
  * comment, string, template and pattern state one character at a time. A
  * pattern pass cannot do this. Deleting from `//` to end of line eats the rest
  * of any string holding one. A backtick pair matched by pattern pairs a backtick

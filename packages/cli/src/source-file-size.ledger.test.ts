@@ -36,8 +36,8 @@ import { listFilesRecursively } from "./util/list-files-recursively";
  * EVERY READER REACHES FOR FIRST. oxlint accepts JSONC and that config carries
  * `//` comment lines, so `require` — strict JSON — throws `Unexpected token '/'`
  * before a single glob is printed. `ts.parseConfigFileTextToJson` is the JSONC
- * reader this repository already uses for oxlint configs
- * (`scripts/__tests__/support/oxlint-config.ts`), and `typescript` is a root
+ * reader this package already uses for oxlint configs ({@link ARMED_MAX_LINES}
+ * and `test/unit/root-config-fences-fire.test.ts`), and `typescript` is a root
  * devDependency, so the command above needs nothing a checkout does not have.
  *
  * ⚠️ A COMMAND IN A COMMENT IS A CLAIM NOTHING EXECUTES, WHICH IS WHY THE READ IS

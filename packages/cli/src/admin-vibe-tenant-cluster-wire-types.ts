@@ -43,7 +43,7 @@ export type VibeTenantClusterDisableOutcome =
 /**
  * Discriminated outcome of an operator-triggered force-converge. Mirrors
  * `AdminVibeTenantClusterForceConvergeOutcomeSchema` in
- * `packages/types/src/api/domains/admin/zadmin-vibe-tenant-cluster-operator-repair.ts` — see
+ * NexusGPT/nexus `packages/types/src/api/domains/admin/zadmin-vibe-tenant-cluster-operator-repair.ts` — see
  * that file for what each variant means. `forced` is the only variant where a
  * converge will actually run, and its `from` is the status the row was read at —
  * HEALTHY, a ROLLING cluster's UPDATING, or DEGRADED re-stamped — optional

@@ -454,11 +454,11 @@ describe("a 429 is honoured through the client", () => {
   });
 
   eachOrRefuse(["POST", "PATCH"] as const, "non-idempotent methods").forEach((method) => {
-    it(`still NEVER replays a ${method} on 502 — that outcome is ambiguous`, async () => {
+    it(`still NEVER replays a ${method} no server remembers on 502 — that outcome is ambiguous`, async () => {
       const h = harness([{ status: 502 }, { status: 200 }]);
 
       await expect(
-        h.http.request(method, "/tracks", { body: { name: "x" } })
+        h.http.request(method, "/no-such-route", { body: { name: "x" } })
       ).rejects.toMatchObject({ status: 502 });
       expect({ calls: h.calls, waits: h.waits }).toEqual({ calls: [method], waits: [] });
     });

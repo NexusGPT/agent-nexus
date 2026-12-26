@@ -7,6 +7,8 @@ import type { ToolCredentialStatus } from "./tool-connection";
 
 export type CredentialSource = "oauth_connection" | "api_key_connection" | "tool_credential";
 export type CredentialStatus = "CONNECTED" | "EXPIRING_SOON" | "NEEDS_REAUTH" | "DISCONNECTED";
+/** Who may use a credential: anyone the organization's permissions allow, or its owner only. */
+export type CredentialSharing = "SHARED" | "PERSONAL";
 export type CredentialSortField = "name" | "service" | "status" | "createdAt";
 
 // ============================================================================
@@ -34,6 +36,7 @@ export interface Credential {
   accountIdentifier: string | null;
   status: CredentialStatus;
   failureReason: string | null;
+  sharing: CredentialSharing;
   createdAt: string;
   updatedAt: string | null;
   lastUsedAt: string | null;
@@ -69,6 +72,13 @@ export interface Credential {
    * This field is one entity's id or null.
    */
   oauthConnectionId?: string | null;
+  /**
+   * The app slug (`slack`, `google_sheets`) of the external tool a `tool_credential` is scoped
+   * to, or null for every other source and for a tool with no slug. Match an app's credentials
+   * on this and not on `service`, which is a label. `credentials.connect` takes the same value
+   * as its `service`.
+   */
+  appSlug?: string | null;
 }
 
 // ============================================================================

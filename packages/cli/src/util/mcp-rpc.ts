@@ -46,8 +46,8 @@
  * a `nexus mcp` failure produces the same `{"error":{…}}` document with the same
  * `code` as every other command.
  *
- * POST is not in the SDK's idempotent set, so nothing here is ever replayed —
- * a retried `tools/call` would run the tool twice.
+ * `POST /mcp` remembers no `Idempotency-Key`, so nothing here is ever replayed
+ * after an ambiguous failure — a retried `tools/call` would run the tool twice.
  */
 
 export { createBridgeForwarder } from "./mcp-rpc.bridge";

@@ -71,6 +71,7 @@ const OAUTH_ROW: Credential = {
   accountIdentifier: "support@company.com",
   status: "CONNECTED",
   failureReason: null,
+  sharing: "SHARED",
   createdAt: "2026-03-15T10:30:00.000Z",
   updatedAt: "2026-04-01T08:00:00.000Z",
   lastUsedAt: "2026-04-14T12:00:00.000Z",

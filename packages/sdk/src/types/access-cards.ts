@@ -135,6 +135,8 @@ export interface ActionDefinition {
   name: string;
   description: string;
   componentType?: "action" | "source";
+  /** The provider's reference page for the action; absent where the source names none. */
+  docsUrl?: string;
   /** What running the action does to the account: reads it, changes it, or destroys data in it. */
   effect?: "reads" | "changes" | "destroys";
   /** The consent the account must hold for the action to run, one entry per scope group. */

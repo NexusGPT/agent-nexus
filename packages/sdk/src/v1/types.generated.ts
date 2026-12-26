@@ -386,6 +386,7 @@ export type AccessCardAvailableActionsResponse = {
     name: string;
     description: string;
     componentType?: "action" | "source" | undefined;
+    docsUrl?: string | undefined;
     effect?: "reads" | "changes" | "destroys" | undefined;
     scopeGroups?: {
       readonly scopeGroup: string;
@@ -2979,6 +2980,7 @@ export type CredentialListResponse = {
   accountIdentifier: string | null;
   status: "CONNECTED" | "EXPIRING_SOON" | "NEEDS_REAUTH" | "DISCONNECTED";
   failureReason: string | null;
+  sharing: "SHARED" | "PERSONAL";
   createdAt: string;
   updatedAt: string | null;
   lastUsedAt: string | null;
@@ -2995,6 +2997,7 @@ export type CredentialListResponse = {
   serviceImageUrl?: string | null | undefined;
   toolId?: string | null | undefined;
   oauthConnectionId?: string | null | undefined;
+  appSlug?: string | null | undefined;
 }[];
 
 /** `CredentialList` — one element of the page. */
@@ -3007,6 +3010,7 @@ export type CredentialListItem = {
   accountIdentifier: string | null;
   status: "CONNECTED" | "EXPIRING_SOON" | "NEEDS_REAUTH" | "DISCONNECTED";
   failureReason: string | null;
+  sharing: "SHARED" | "PERSONAL";
   createdAt: string;
   updatedAt: string | null;
   lastUsedAt: string | null;
@@ -3023,6 +3027,7 @@ export type CredentialListItem = {
   serviceImageUrl?: string | null | undefined;
   toolId?: string | null | undefined;
   oauthConnectionId?: string | null | undefined;
+  appSlug?: string | null | undefined;
 };
 
 /** `CredentialConnect` — request body. */

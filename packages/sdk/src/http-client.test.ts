@@ -509,7 +509,7 @@ describe("retrying a transient failure", () => {
     async (method) => {
       const { http, calls } = retryClient([502, 200]);
 
-      await expect(http.request(method, "/tracks", { body: { t: "hi" } })).rejects.toMatchObject({
+      await expect(http.request(method, "/no-such-route", { body: { t: "hi" } })).rejects.toMatchObject({
         status: 502
       });
       expect(calls).toEqual([method]);

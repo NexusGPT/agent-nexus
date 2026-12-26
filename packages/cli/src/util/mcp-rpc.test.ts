@@ -176,7 +176,7 @@ describe("the MCP transport speaks the CLI's own credential resolution", () => {
   });
 
   it("does not replay a failed tools/call", async () => {
-    // POST is outside the SDK's idempotent set, so a 502 is surfaced rather than
+    // `POST /mcp` remembers no `Idempotency-Key`, so a 502 is surfaced rather than
     // retried. A replayed tool call runs the tool twice.
     const calls = captureFetch({ status: 502, body: JSON.stringify({ message: "bad gateway" }) });
 

@@ -133,9 +133,10 @@ states. A GET, PUT or DELETE is also sent again after a 502, 503, 504 or a dropp
 connection.
 
 A POST or PATCH is sent again after one of those only when the server can tell it
-is the same write. For the routes that support it (creating and updating agents,
-workflows and deployments, buying a phone number, the emulator's messages and more),
-the client puts one `Idempotency-Key` on the call and reuses it for every attempt.
+is the same write. Almost every POST and PATCH with a JSON body supports it: the
+client puts one `Idempotency-Key` on the call and reuses it for every attempt. The
+ones that do not are sent once: file uploads, streams, and calls that answer with a
+secret, change nothing, or carry other calls.
 Before it sends the write again it asks the server, through `GET /me`, whether it
 remembers keys for that route. An older server says no, and the error is yours to
 handle.

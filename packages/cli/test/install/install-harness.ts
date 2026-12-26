@@ -36,7 +36,7 @@ import { getGlobalInstallCommand, type PackageManager } from "../../src/util/pac
  * the loop is held, so that file was two thirds of the way to ending the whole
  * run with every test passed and no file named.
  * `packages/types-testing/src/event-loop-stall-guard.ts` carries the mechanism, and
- * `scripts/__tests__/cli-tests-run-no-new-sync-child-process.spec.ts` refuses a
+ * `packages/cli/test/unit/sync-child-process.ledger.test.ts` refuses a
  * new synchronous child process in this package's tests.
  */
 

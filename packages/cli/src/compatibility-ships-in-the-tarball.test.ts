@@ -109,7 +109,7 @@ interface Packed {
  * ONE 35,835 ms stretch on the Endurance — and vitest's worker RPC rejects any
  * call left unanswered past 60s, ending the run with every test passed and no
  * file named. `packages/types-testing/src/event-loop-stall-guard.ts` carries the
- * mechanism, and `scripts/__tests__/cli-tests-run-no-new-sync-child-process.spec.ts`
+ * mechanism, and `packages/cli/test/unit/sync-child-process.ledger.test.ts`
  * refuses a new synchronous child process in this package's tests.
  */
 function packedPaths(): Promise<Packed> {

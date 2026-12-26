@@ -19,7 +19,7 @@ import { shellCodeLine } from "./shell-code-line.testkit";
  * IT CANNOT BE IMPORTED FROM HERE. The public mirror ships every file under
  * `packages/cli/src/` and strips `@nexusgpt/types-testing` from the mirrored manifest, so an
  * import of it from this file is a bundle the mirror cannot build —
- * `mirror-manifests.spec.ts` refuses it by name.
+ * `test/unit/mirror-manifests.test.ts` refuses it by name.
  *
  * So the predicate is restated, and `shell-code.testkit.test.ts` holds it EQUAL
  * to the shared one over every line of the scripts these pins read. A drift

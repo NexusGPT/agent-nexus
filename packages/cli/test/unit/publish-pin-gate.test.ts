@@ -309,7 +309,7 @@ describe("the controls that must stay green", () => {
 
 // The workflow half — the gate step's guard, invocation and token, the job outputs and
 // both guarded steps' `if:` — is read off the parsed workflow by
-// `scripts/__tests__/mirror-publish-pin-guard-holds-on-each-step.spec.ts`.
+// `packages/cli/test/unit/publish-pin-guard-holds-on-each-step.test.ts`.
 
 describe("a gate that cannot measure must not report success", () => {
   it("refuses with NO_TOKEN when there is no credential", async () => {

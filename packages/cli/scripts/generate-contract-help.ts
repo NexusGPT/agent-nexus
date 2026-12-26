@@ -67,7 +67,7 @@ function outputPath(namespace: string): string {
  *   html-template.contract.generated.ts  ->  `html-template.ts`   (no such file)
  *   task-eval.contract.generated.ts      ->  `task-eval.ts`       (no such file)
  *
- * Both are committed artifacts held BYTE-FOR-BYTE by `generated-drift.mjs`, so
+ * Both are committed artifacts held BYTE-FOR-BYTE by pr-checks' `generated` job, so
  * the dead name could not be corrected in the artifact — only here, in what the
  * renderer is handed.
  *
@@ -100,7 +100,7 @@ function resolveWriterModule(namespace: string): string {
         }\n\n` +
         `A committed artifact pointing at a file nobody can open is the defect this ` +
         `resolution exists to prevent, and it is held byte-for-byte by\n` +
-        `scripts/generated-drift.mjs, so it cannot be corrected in the artifact.\n\n` +
+        `the generated job of pr-checks.yml, so it cannot be corrected in the artifact.\n\n` +
         `Fix it one of two ways, then re-run:\n` +
         `  1. The module was RENAMED -> update WRITER_MODULE_OVERRIDES to its new name.\n` +
         `  2. This namespace's command module is simply not named after it -> add an\n` +
@@ -278,7 +278,7 @@ function refusalMessage(namespace: string, complaints: readonly string[]): strin
  *
  * The verification needs the declarations, which live on the flags, which means
  * importing the command modules — and those import the generated modules this
- * script writes. `scripts/generated-drift.mjs` DELETES a target's outputs before
+ * script writes. pr-checks.yml's `generated` job DELETES those outputs before
  * re-running its generator, precisely so a generator that silently does nothing
  * leaves deletions rather than comparing files against themselves. With those
  * imports at the top of this file, that deletion makes the script fail to LOAD,

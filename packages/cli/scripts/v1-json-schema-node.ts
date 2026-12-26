@@ -68,7 +68,7 @@ export type JsonSchemaNode = {
  *       Upgrade trigger: any zod minor or major bump. A bump that stops honouring
  *       the copy is loud, not silent: `ScoreRecord` projects no fields again,
  *       `gen:contract-help` throws in `contract-binding.offer.ts`, and
- *       `scripts/generated-drift.mjs` reds on the regenerated files.
+ *       pr-checks.yml's `generated` job reds on the regenerated files.
  */
 export function convert(schema: z.ZodType): JsonSchemaNode {
   const generated = z.toJSONSchema(schema, {

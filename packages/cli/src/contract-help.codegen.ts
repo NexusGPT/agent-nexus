@@ -102,16 +102,16 @@ export function renderGeneratedModule(
     enums.length > 0 ? `import type { ContractEnum } from "../contract-binding";\n` : "";
 
   return `// GENERATED FILE — DO NOT EDIT BY HAND.
-// Source: packages/types/src/api/public/v1/contract/, via z.toJSONSchema.
+// Source: the v1 contract in @nexus/types (@nexusgpt/types), via z.toJSONSchema.
 // Regenerate: pnpm --filter @agent-nexus/cli run gen:contract-help
 //
 // NOTHING UNDER \`src/\` RE-DERIVES THIS. That needs Zod, which the published
 // binary does not depend on, so \`commands/contract-help.test.ts\` checks the
 // flags against this data and says so in its own header — it cannot tell you
-// the data is current. \`scripts/generated-drift.mjs\` is what does: it
-// regenerates and requires a byte-exact match, at review time in the
-// \`Generated config\` job of pr-checks.yml and again on every push to
-// staging/main.
+// the data is current. The \`generated\` job of pr-checks.yml is what does: it
+// deletes and regenerates every contract module and requires a byte-exact
+// match, on every pull request and again on every push to
+// main.
 //
 // 🚨 THIS FILE IS ONE OF TWO OPINIONS, NEVER THE AUTHORITY. Where the CLI offers
 // fewer values than the contract lists, the reason is declared at the flag itself and printed in --help;

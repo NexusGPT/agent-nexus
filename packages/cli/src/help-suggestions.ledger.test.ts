@@ -441,8 +441,8 @@ describe("the ledger stays a ledger", () => {
   /**
    * `help-suggestions.ledger.ts` must pull in NO OTHER MODULE, for the reason
    * `contract-help.ledger.ts` gives: a ledger that names a command file drags
-   * in that file's generated contract module, and `scripts/generated-drift.mjs`
-   * runs the generators against a tree it has just WIPED. The ledger then fails
+   * in that file's generated contract module, and pr-checks.yml's `generated`
+   * job runs the generator against a tree it has just WIPED. The ledger then fails
    * to LOAD, and the generator that was supposed to rewrite that tree never
    * runs.
    *

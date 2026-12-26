@@ -25,7 +25,7 @@ import { buildNamespace, GENERATED_NAMESPACES } from "./contract-help.namespaces
  *     Not here. That needs Zod, `zod` is not resolvable from `src/`, and
  *     `packages/cli` publishes standalone with `commander` as its only runtime
  *     dependency. `scripts/generate-contract-help.ts` re-derives and
- *     `scripts/generated-drift.mjs` fails CI when the committed copy differs.
+ *     pr-checks.yml's `generated` job fails CI when the committed copy differs.
  *
  *   · DO THE FLAGS AGREE WITH THE GENERATED DATA?
  *     Here. Both sides are plain TypeScript in `src/`, and the question needs no

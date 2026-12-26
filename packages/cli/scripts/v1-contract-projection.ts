@@ -49,7 +49,7 @@ import { z } from "zod";
  * The split that falls out is the right one, and it is also cheaper:
  *
  *   · IS THE GENERATED FILE CURRENT WITH THE CONTRACT? → the generator, re-run by
- *     `scripts/generated-drift.mjs`, which needs Zod and has it here.
+ *     the `generated` job of pr-checks.yml, which needs Zod and has it here.
  *   · DO THE FLAGS AGREE WITH THE GENERATED FILE? → `contract-help.test.ts`,
  *     which compares the live commander tree against the committed data and needs
  *     no Zod at all.

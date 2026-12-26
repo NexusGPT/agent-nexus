@@ -17,7 +17,7 @@
  *
  * That is invisible in ordinary use, because the output is committed and always
  * on disk. It is fatal to the one check that exists to prove the output is
- * current: `scripts/generated-drift.mjs` DELETES a target's committed files
+ * current: pr-checks.yml's `generated` job DELETES the committed files
  * before re-running its generator, precisely so a generator that silently does
  * nothing leaves deletions rather than comparing files against themselves. With
  * the ledger carrying registrars, that deletion made the generator fail to LOAD:

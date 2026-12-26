@@ -539,7 +539,7 @@ export type V1ContractAssertions = [
   // `AgentToolConfigTypeSchema` in the v1 contract (gated against Prisma by
   // `prisma-enum-parity.test.ts`, which pairs `<X>Schema` to Prisma `<X>` by
   // NAME), the CLI's committed `agent-tool.contract.generated.ts` (generated,
-  // and `Generated config` step 5 diffs it) — and this package's hand-written
+  // and pr-checks.yml's `generated` job diffs it) — and this package's hand-written
   // union, which had no gate at all.
   //
   // This line is the fifth link. Without it the chain Prisma → contract → CLI
@@ -1118,7 +1118,7 @@ const UNGATED_WITH_REASON: ReadonlyArray<readonly [string, string]> = [
 // one Prisma enum is spelled, and the only one with no gate — the other four
 // (the Prisma enum, the backend `Record` over it, the v1 contract enum via
 // `prisma-enum-parity.test.ts`, the CLI's generated contract help via
-// `Generated config` step 5) were already chained. This package fell off the end
+// pr-checks.yml's `generated` job) were already chained. This package fell off the end
 // of that chain. Not found by a drift: the five `Tool*` routes that carry this
 // enum are ledgered in `V1_RESPONSE_DRIFT` for `config: unknown`, and a ledger
 // row buys silence on the WHOLE ROUTE, so every other field in those DTOs —

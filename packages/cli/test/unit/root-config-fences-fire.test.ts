@@ -34,7 +34,7 @@ import { dirname, join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-import { runChild } from "./child-process-async";
+import { spawnAsync } from "./support/child-process-async";
 
 const REPO_ROOT = join(__dirname, "..", "..", "..", "..");
 const CWD = "packages/cli";
@@ -124,7 +124,7 @@ async function lintPlanted(
     );
     for (const [path, source] of Object.entries(PLANTED))
       await writeFile(join(mirror, CWD, path), source);
-    const run = await runChild(
+    const run = await spawnAsync(
       process.execPath,
       [OXLINT_BIN, "--format", "json", ...(await lintArgs())],
       {
@@ -134,7 +134,7 @@ async function lintPlanted(
     // Exit 1 is a reported error, which is the answer here; anything else is a run that never
     // linted, and an empty report off it would read as a fence that does not fire.
     if (run.status !== 0 && run.status !== 1)
-      throw new Error(`oxlint exit ${run.status}: ${run.stderr}`);
+      throw new Error(`oxlint exit ${String(run.status)}: ${run.stderr}`);
     const report = JSON.parse(run.stdout) as {
       number_of_files: number;
       diagnostics: { code?: string; filename: string; message: string }[];

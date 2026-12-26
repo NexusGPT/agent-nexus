@@ -312,7 +312,7 @@ function fromScan(
  * Seeding is deliberately NOT done here. This job authenticates with a
  * READ-ONLY key so a gate cannot mutate the environment it measures.
  * `scripts/seed-sweep-fixtures.sh` is the write-scoped tool for it: `cli-e2e.yml`
- * runs it on schedule, push, workflow_run and workflow_dispatch with that
+ * runs it on schedule, push and workflow_dispatch with that
  * workflow's write-scoped key, and it checks every producer this file's `--plan`
  * names. This function's job is to make the case for that, not to make the writes.
  */

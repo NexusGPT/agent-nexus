@@ -5,7 +5,7 @@
  * `sync-child-process.ledger.test.ts` refuses a file these maps do not name and a row a file
  * outgrows. A row its file drops below is legal and silent; raising one, or adding one, admits a
  * new blocking spawn and is the move the gate exists to refuse — await an async spawn instead
- * (`runChild` in `child-process-async.ts`).
+ * (`spawnAsync` in `support/child-process-async.ts`).
  */
 
 /** A ledger row whose block is the subject's own contract, not debt. */

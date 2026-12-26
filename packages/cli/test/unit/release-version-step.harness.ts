@@ -8,7 +8,7 @@ import {
 } from "@nexusgpt/types-testing/throwaway-git-repo";
 import { parseWorkflow, workflowSteps } from "@nexusgpt/types-testing/workflow-steps";
 
-import { type ChildRun, runChild } from "./child-process-async";
+import { type ChildResult, spawnAsync } from "./support/child-process-async";
 
 /**
  * `release-version.yml`'s "Apply the pending changesets on the release branch" step, run as
@@ -16,7 +16,7 @@ import { type ChildRun, runChild } from "./child-process-async";
  * `origin` is a local bare repository, with only `pnpm` stubbed. `git` is real, so the commit
  * and the force-push the step makes are the evidence, not a model of them.
  *
- * Every child process here is awaited, through `child-process-async.ts`.
+ * Every child process here is awaited, through `support/child-process-async.ts`.
  */
 
 const REPO_ROOT = join(__dirname, "..", "..", "..", "..");
@@ -58,7 +58,7 @@ const gitEnv = (extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv =>
 const manifest = (version: string): string =>
   `${JSON.stringify({ name: "@agent-nexus/cli", version })}\n`;
 
-export interface ApplyOutcome extends ChildRun {
+export interface ApplyOutcome extends ChildResult {
   /** Every `pnpm` argument line the step ran, in order. */
   readonly calls: string[];
   /** The release branch on `origin` after the step, or null when nothing was pushed. */
@@ -91,8 +91,8 @@ export async function runApplyStep({
   for (const dir of [work, bin, temp, join(work, "packages", "cli", "src")]) {
     mkdirSync(dir, { recursive: true });
   }
-  const git = async (cwd: string, ...args: string[]): Promise<ChildRun> => {
-    const result = await runChild("git", args, { cwd, env: gitEnv() });
+  const git = async (cwd: string, ...args: string[]): Promise<ChildResult> => {
+    const result = await spawnAsync("git", args, { cwd, env: gitEnv() });
     if (result.status !== 0) throw new Error(`git ${args.join(" ")}: ${result.stderr}`);
     return result;
   };
@@ -131,7 +131,7 @@ export async function runApplyStep({
   writeFileSync(calls, "");
 
   const { step } = applyStep();
-  const result = await runChild("bash", ["-c", step.run ?? ""], {
+  const result = await spawnAsync("bash", ["-c", step.run ?? ""], {
     cwd: work,
     env: gitEnv({
       ...jobEnv(),
@@ -142,7 +142,7 @@ export async function runApplyStep({
   });
 
   const branch = `refs/heads/${jobEnv().BRANCH ?? ""}`;
-  const exists = await runChild(
+  const exists = await spawnAsync(
     "git",
     ["--git-dir", origin, "rev-parse", "--verify", "-q", branch],
     {
@@ -153,7 +153,7 @@ export async function runApplyStep({
   let pushed: ApplyOutcome["pushed"] = null;
   if (exists.status === 0) {
     const show = (path: string) =>
-      runChild("git", ["--git-dir", origin, "show", `${branch}:${path}`], {
+      spawnAsync("git", ["--git-dir", origin, "show", `${branch}:${path}`], {
         cwd: root,
         env: gitEnv()
       });

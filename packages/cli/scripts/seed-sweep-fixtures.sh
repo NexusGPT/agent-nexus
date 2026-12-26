@@ -28,7 +28,7 @@
 # ⚠️ IT IS RUN BY CI, IN A DIFFERENT JOB, AND KNOWING WHICH ONE IS THE WHOLE
 # POINT OF THIS PARAGRAPH. `cli-e2e.yml`'s `CLI: E2E flows` runs it as step
 # "Reseed sweep fixtures if empty — maintenance, never on a PR", on
-# schedule/push/workflow_run/workflow_dispatch, with that job's write-scoped
+# schedule/push/workflow_dispatch, with that job's write-scoped
 # NEXUS_E2E_API_KEY. That step never runs on `pull_request`, so a PR exercises
 # this script only through the specs that drive it against a stub `nexus`.
 # A non-zero exit here REDS A CI JOB. It is not a script

@@ -101,27 +101,26 @@ NEXUS_E2E_ALLOW_DEFAULT=1 ./packages/cli/test/e2e/01-hello-agent.sh
 
 `.github/workflows/cli-e2e.yml` runs the flows on:
 
-- PRs touching `packages/cli/**`, `packages/sdk/**`, or
-  `packages/types/src/api/public/**`
-- `push` of those same paths to `staging` or `main` — without it, "green on
-  staging" meant "nothing ran", since a PR run tests `refs/pull/N/merge` and
-  that ref dies with the PR
-- `workflow_run` after `Porter Backend Staging` completes — these flows run
-  against the live host, so a deploy changes the system under test
+- `push` to `main` touching `packages/cli/**`, `packages/sdk/**` or the
+  workflow itself — what re-tests the trunk after a merge
 - manual `workflow_dispatch`
-- a 6-hourly cron against staging, now a BACKSTOP rather than the primary
-  environment signal (staging data, an expiring credential, a third party)
+- a 6-hourly cron against staging — the backstop for drift with no commit behind
+  it (a backend deploy, staging data, an expiring credential, a third party)
 
-**`STRICT_RAG` is armed on every one of those except `pull_request`.** PR runs
-fire on `synchronize` — every push to every open PR on these paths — against one
-shared staging org, so they contend for the same RAG ingestion pipeline and miss
-the 60s window most often when several are in flight. A red no author's diff
-caused, on the surface a human is watching, is how a check gets ignored. On the
-other triggers the run rate is bounded (one per deploy, per trunk merge, per six
-hours) and `CLI: E2E flows` is not a required context, so the red blocks nobody
-and lands in Actions history as the environmental signal it is. The workflow uses
-a negative condition rather than a list of trigger names, so a trigger added
-later is armed rather than silently unasserted.
+Never on a pull request: the flows write to a live, shared staging org.
+
+**`STRICT_RAG` is armed on every event except `pull_request`.** A pull-request
+trigger's rate would scale with PR activity, so its runs would contend for one
+shared RAG ingestion pipeline and miss the 60s window most often when several are
+in flight. `CLI: E2E flows` is not a required context, so a red blocks nobody and
+lands in Actions history as an environmental signal. The workflow uses a negative
+condition rather than a list of trigger names, so a trigger added later is armed
+rather than silently unasserted.
+
+When a run fails, `scripts/cli-e2e-classify-failure.sh` says whether the
+repository or the environment changed: it compares this run's tree with the last
+green run's, and the backend commit `/api/version` named before this run's flows
+with the one the last green run recorded before its own.
 
 All three flow steps share one gate: `!cancelled() && steps.auth.outcome == 'success'`.
 Auth/build/install failure short-circuits to one error rather than three

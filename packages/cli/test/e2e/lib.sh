@@ -91,22 +91,20 @@ _diagnostic_dump_body() {
 # 🚨 THE DUMP IS THE ONLY PLACE A THIRD-PARTY OUTAGE IS CAPTURED, AND UNTIL NOW IT
 # REACHED THE LOG AND NOTHING ELSE.
 #
-# `scripts/cli-e2e-classify-failure.sh` decides WHY a red happened, and every input
-# it had was run METADATA — tree shas, the /api/version bracket, the deploy run
-# history — plus one single-token enum from Flow C. None of those has a value
-# meaning "an upstream dependency answered 5xx", so a changed tree with no deploy
-# lands on `REPO` and tells the reader to bisect. Measured on run 36699621919
-# (2026-09-30): ZeroEntropy was returning 503, the verdict was REPO, and the
-# instruction was to bisect nine days of commits against 9f9f6d8137.
+# `scripts/cli-e2e-classify-failure.sh` decides WHY a red happened. Its other
+# inputs are run METADATA — tree shas, the /api/version reads — plus one
+# single-token enum from Flow C, and none of those has a value meaning "an upstream
+# dependency answered 5xx". Without this file a changed tree with no deploy lands on
+# `REPO` and tells the reader to bisect over a vendor outage.
 #
-# The evidence was already on disk at that moment. `collection query`'s `--json`
-# output — a registered dump — held the CLI's own error envelope:
+# The evidence is on disk when that happens. `collection query`'s `--json` output —
+# a registered dump — holds the CLI's own error envelope:
 #
 #   {"error":{"message":"API error (503): Zero Entropy API error: ...","code":"HTTP_503"}}
 #
 # So this writes the dump to a file as well as to stderr, and the classifier reads
 # that file. The JUDGEMENT deliberately does not live here: it lives in the
-# classifier, which `scripts/__tests__/cli-e2e-classify-upstream.spec.ts` can
+# classifier, which `packages/cli/test/unit/cli-e2e-classify-upstream.test.ts` can
 # drive end to end without a runner, a network or an outage. This half is a copy,
 # so there is nothing here to get subtly wrong.
 #
@@ -142,26 +140,24 @@ dump_diagnostics() {
 #     overrides for genuinely-intended prod runs.
 #
 # 🚨 PRODUCTION SERVES MORE THAN ONE HOSTNAME, IN MORE THAN ONE REGION, so this is
-# a LIST and a single string here is a hole. Every environment in
-# `deployment/config.yml` that runs with `node_env: production` — the EU backend
-# AND the US one — declares a `domain` plus any `extra_domains`, and `porter
-# apply` unions that list into the ingress, so a host that has ever been attached
-# keeps answering. A guard naming only some of them lets a run resolving to any
-# of the others straight through, and this suite CREATES `nexus_e2e_*` agents,
-# deployments and collections in whatever tenant it reaches.
+# a LIST and a single string here is a hole. Every production environment of the
+# platform's deployment config — the EU backend AND the US one — declares a domain
+# plus any extra domains, and a host that has ever been attached keeps answering.
+# A guard naming only some of them lets a run resolving to any of the others
+# straight through, and this suite CREATES `nexus_e2e_*` agents, deployments and
+# collections in whatever tenant it reaches.
 #
 # So the list is never typed here. It is `production-api-hosts.txt` beside this
-# file, generated from that config by `scripts/print-production-api-hosts.mjs` —
-# the same list the reaper (`scripts/cli-e2e-reap-orphans.mjs`) reads — and
-# `scripts/__tests__/cli-e2e-production-guards.spec.ts` reds the moment the two differ, so
-# the copy cannot lag a new region or host.
+# file — the same list the reaper (`scripts/cli-e2e-reap-orphans.mjs`) reads — and
+# `packages/cli/test/unit/cli-e2e-production-guards.test.ts` runs both guards against
+# every host on it AND every host in the SDK's region table, so a region the SDK
+# knows and the list lacks reds.
 #
-# 🚨 IT IS A FILE IN THIS DIRECTORY, NOT A CALL TO THAT SCRIPT, because this suite
-# also runs in the public mirror (NexusGPT/agent-nexus), which holds `packages/`
-# and neither `scripts/` nor `deployment/config.yml`. Reaching out of the package
-# here fails every flow there before it tests anything, while this repository's own
-# run stays green; that spec runs a copy of this directory alone to catch it. A
-# missing or empty list REFUSES the run.
+# 🚨 IT IS A FILE IN THIS DIRECTORY because this suite also runs in the public
+# mirror (NexusGPT/agent-nexus), which holds `packages/` alone. Reaching out of the
+# package here fails every flow there before it tests anything, while this
+# repository's own run stays green; that test runs a copy of this directory alone
+# to catch it. A missing or empty list REFUSES the run.
 #
 # ⚠️ WIDENING THIS TO THE REGISTRABLE DOMAIN IS NOT THE FIX AND IS WORSE THAN
 # THE HOLE. The match below is a SUBSTRING test, and `api-staging.gpt.nexus`

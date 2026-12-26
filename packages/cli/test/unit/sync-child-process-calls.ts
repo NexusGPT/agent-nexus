@@ -12,7 +12,7 @@ const { declarationOf, sameFileScope, testCallsReaching } = sameFileReach(ts);
  * `execFileSync`, `execSync` and `spawnSync` hold the worker's event loop for the
  * child's whole life, and the worker answers vitest's RPC on that loop, so a long one
  * ends the run `Timeout calling "onTaskUpdate"` with every test passed and no file
- * named. `child-process-async.ts` is the awaited alternative.
+ * named. `support/child-process-async.ts` is the awaited alternative.
  *
  * ── What counts ────────────────────────────────────────────────────────────
  *

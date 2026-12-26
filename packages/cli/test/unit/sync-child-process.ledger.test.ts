@@ -73,7 +73,7 @@ const GATE = shrinkOnlyLedger<Finding>({
   ceiling: SYNC_CHILD_PROCESS_DEBT_CEILING + SYNC_CHILD_PROCESS_BY_DESIGN_CEILING,
   remedy:
     "A test now blocks its worker's event loop on a child process. Await it instead — " +
-    "`runChild` in packages/cli/test/unit/child-process-async.ts.",
+    "`spawnAsync` in packages/cli/test/unit/support/child-process-async.ts.",
   drainProofControl: {
     name: "test-side files under packages/: specs, test kits, and files under a package's test/",
     keys: files,

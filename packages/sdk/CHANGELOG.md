@@ -1,5 +1,10 @@
 # @agent-nexus/sdk
 
+## 6.17.0
+### Minor Changes
+
+- 025eed4: The client now retries 200 API writes by itself after a 502, 503, 504 or a dropped connection, up from 24: almost every POST and PATCH with a JSON body. Each call carries one `Idempotency-Key` for all its attempts, and a write is repeated only after `GET /me` says the server remembers keys for that route. File uploads, streams, and calls that answer with a secret, change nothing or carry other calls are still sent once. `Credential` gains `sharing` and `appSlug`, and an access card's `ActionDefinition` gains `docsUrl`.
+
 ## 6.16.0
 ### Minor Changes
 

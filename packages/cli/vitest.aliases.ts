@@ -8,11 +8,10 @@ import { fileURLToPath } from "node:url";
  * WHY THIS FILE EXISTS. A vitest suite consuming a workspace package resolves it
  * through that package's `exports` map. `@agent-nexus/sdk`'s map has three
  * conditions — `types`, `import`, `require` — and every one of them points at
- * `./dist/`. `turbo.json` declares `build` and `typecheck` with
- * `dependsOn: ["^build"]`, so those two orders the SDK build first; it declares
- * NO `test` task at all, and `packages/cli` has no `pretest`. So nothing orders
- * that build before the tests, and the suite's green is only ever as fresh as
- * the last build anyone happened to run.
+ * `./dist/`. `packages/cli`'s `test` script runs vitest directly, with no
+ * `pretest` and no task runner in front of it, so nothing orders the SDK build
+ * before the tests, and the suite's green is only ever as fresh as the last
+ * build anyone happened to run.
  *
  * An ABSENT `dist` fails loudly. A STALE one goes green against a contract that
  * no longer exists — measured on this package before this file existed: a symbol

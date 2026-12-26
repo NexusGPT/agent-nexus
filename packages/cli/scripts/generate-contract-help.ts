@@ -138,7 +138,8 @@ function leaves(command: Command, prefix: readonly string[]): { path: string; cm
  * precedence would have got both.
  *
  * A refusal is resolved by a human, exactly two ways:
- *   · THE CONTRACT IS WRONG → fix `packages/types`, then regenerate. This is the
+ *   · THE CONTRACT IS WRONG → fix NexusGPT/nexus `packages/types`, install the
+ *     `@nexus/types` release that carries it, then regenerate. This is the
  *     real fix, because the SDK and the MCP catalog read the same schema and are
  *     being told the same thing; a CLI-side declaration leaves them misinformed.
  *     It is what happened here — `DeploymentTypeSchema` now derives from the

@@ -21,7 +21,7 @@ import { describe, expect, it } from "vitest";
 describe("the event-loop stall guard is installed, and yielding, in this worker", () => {
   it("left its marker here, with the bound it enforces", () => {
     // 20000 ms is a third of vitest's 60000 ms RPC timeout, and 5000 a quarter of
-    // that; `packages/types-testing/src/event-loop-stall-budget.ts` derives both and its
+    // that; `@nexusgpt/types-testing/event-loop-stall-budget` derives both and its
     // own spec pins them to the installed vitest.
     expect(Reflect.get(globalThis, STALL_GUARD_INSTALLED)).toEqual({
       boundCpuMs: 20_000,

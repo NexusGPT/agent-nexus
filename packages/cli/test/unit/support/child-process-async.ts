@@ -26,6 +26,8 @@ export interface ChildOptions {
   readonly env?: NodeJS.ProcessEnv;
   /** Kill the child when this aborts. Defaults to the current test's own signal. */
   readonly signal?: AbortSignal;
+  /** Stream the child's stdout and stderr to this process's; the result then carries neither. */
+  readonly inheritOutput?: boolean;
 }
 
 /** What `spawnSync` returns with `encoding: "utf8"`. */
@@ -47,17 +49,18 @@ export function spawnAsync(
   args: readonly string[],
   options: ChildOptions = {}
 ): Promise<ChildResult> {
+  const output = options.inheritOutput === true ? "inherit" : "pipe";
   return new Promise((resolve) => {
     const child = spawn(command, args, {
       cwd: options.cwd,
       env: options.env,
       signal: options.signal ?? getCurrentTest()?.context.signal,
-      stdio: ["ignore", "pipe", "pipe"]
+      stdio: ["ignore", output, output]
     });
     let stdout = "";
     let stderr = "";
-    child.stdout.setEncoding("utf8").on("data", (chunk: string) => (stdout += chunk));
-    child.stderr.setEncoding("utf8").on("data", (chunk: string) => (stderr += chunk));
+    child.stdout?.setEncoding("utf8").on("data", (chunk: string) => (stdout += chunk));
+    child.stderr?.setEncoding("utf8").on("data", (chunk: string) => (stderr += chunk));
     let failed: Error | undefined;
     // An abort is not a failed start: `spawn` reports it as an `AbortError` and
     // kills the child, whose `close` then carries the real signal.

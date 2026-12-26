@@ -28,7 +28,7 @@ import { ROLE_NAMESPACE_GAP_SUBJECTS } from "./role/body-shapes/role-namespace-g
  * list typed into this file would be a third copy — the exact shape that
  * produced the defect.
  *
- * ⚠️ WHAT THIS CANNOT SEE. Both sides descend from `packages/types`, so this is
+ * ⚠️ WHAT THIS CANNOT SEE. Both sides descend from `@nexus/types`, so this is
  * a reconciliation across two RENDERINGS of one contract rather than across two
  * independent facts. It catches a field the help omits and a field the help
  * invents. It cannot catch a field that leaves the contract and stays correct in

@@ -10,9 +10,9 @@ import type { DocCommand } from "./docs-page.model.types";
  * says which command reaches which route; `--help` has the rest.
  *
  * A row whose route is deprecated says so IN the row. This page cites every route
- * it lists, and `scripts/verify-docs-deprecations.ts` refuses a page that cites a
- * deprecated route in silence — so the disclosure sits beside the citation rather
- * than in a banner a reader of one row never scrolls to.
+ * it lists, and NexusGPT/nexus `scripts/verify-docs-deprecations.ts` refuses a page
+ * that cites a deprecated route in silence — so the disclosure sits beside the
+ * citation rather than in a banner a reader of one row never scrolls to.
  */
 export function renderRouteIndex(commands: readonly DocCommand[]): string[] {
   const groups = new Map<string, string[]>();

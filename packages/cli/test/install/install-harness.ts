@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   cpSync,
@@ -13,7 +12,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { getCurrentTest } from "vitest/suite";
+
 import { getGlobalInstallCommand, type PackageManager } from "../../src/util/package-manager";
+import { type ChildResult, execFileAsync, spawnAsync } from "../unit/support/child-process-async";
 
 /**
  * The mechanics of packing, installing and running the REAL artifact.
@@ -35,9 +37,10 @@ import { getGlobalInstallCommand, type PackageManager } from "../../src/util/pac
  * RPC rejects a call left unanswered past 60s and a reply cannot be read while
  * the loop is held, so that file was two thirds of the way to ending the whole
  * run with every test passed and no file named.
- * `packages/types-testing/src/event-loop-stall-guard.ts` carries the mechanism, and
- * `packages/cli/test/unit/sync-child-process.ledger.test.ts` refuses a
- * new synchronous child process in this package's tests.
+ * `@nexusgpt/types-testing/event-loop-stall-guard` carries the mechanism,
+ * `test/unit/support/child-process-async.ts` is the one awaited spawn, and
+ * `test/unit/sync-child-process.ledger.test.ts` refuses a new synchronous child
+ * process in this package's tests.
  */
 
 const HARNESS_DIR = dirname(fileURLToPath(import.meta.url));
@@ -74,61 +77,14 @@ export const LONG_SUPERSEDED = "0.22.4";
 /** Long enough for a pack of an ~11 MB tree plus a global install, on a loaded box. */
 export const SLOW = 300_000;
 
-/** What a finished child printed, and how it ended. */
-export interface ChildResult {
-  /** The exit code, or `null` when a signal — the {@link SLOW} timeout included — ended it. */
-  readonly status: number | null;
-  readonly stdout: string;
-  readonly stderr: string;
-}
-
 /**
- * Run `command` to completion WITHOUT holding the event loop.
- *
- * A failure to START rejects, naming the command, rather than reading as a
- * non-zero status — the two call for different repairs.
+ * The kill signal for a child started here. Inside a test, `undefined`, so
+ * `spawnAsync` binds the test's own signal and the test's budget is the child's.
+ * A hook has no test signal, so a child a `beforeAll` starts (the build, the
+ * pack, the shared install) is killed at {@link SLOW} instead.
  */
-export function runChild(
-  command: string,
-  args: readonly string[],
-  options: { cwd?: string; env?: NodeJS.ProcessEnv; inheritOutput?: boolean } = {}
-): Promise<ChildResult> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(command, args, {
-      cwd: options.cwd,
-      env: options.env,
-      timeout: SLOW,
-      stdio: [
-        "ignore",
-        options.inheritOutput === true ? "inherit" : "pipe",
-        options.inheritOutput === true ? "inherit" : "pipe"
-      ]
-    });
-    let stdout = "";
-    let stderr = "";
-    child.stdout?.setEncoding("utf8");
-    child.stderr?.setEncoding("utf8");
-    child.stdout?.on("data", (chunk: string) => (stdout += chunk));
-    child.stderr?.on("data", (chunk: string) => (stderr += chunk));
-    child.on("error", (error) => reject(new Error(`could not start ${command}: ${error.message}`)));
-    // `close`, not `exit`: `exit` can fire before the pipes have flushed.
-    child.on("close", (status) => resolve({ status, stdout, stderr }));
-  });
-}
-
-/** {@link runChild}, refusing a non-zero exit the way `execFileSync` threw on one. */
-async function runChildOrThrow(
-  command: string,
-  args: readonly string[],
-  options: { cwd?: string; inheritOutput?: boolean } = {}
-): Promise<string> {
-  const result = await runChild(command, args, options);
-  if (result.status !== 0) {
-    throw new Error(
-      `${command} ${args.join(" ")} exited ${String(result.status)}. stderr:\n${result.stderr}`
-    );
-  }
-  return result.stdout;
+function budget(): AbortSignal | undefined {
+  return getCurrentTest() === undefined ? AbortSignal.timeout(SLOW) : undefined;
 }
 
 /**
@@ -205,7 +161,9 @@ export async function pack(
   into: string
 ): Promise<{ tarball: string; manifest: PackManifest }> {
   // stderr is npm's notices; only stdout carries the JSON.
-  const stdout = await runChildOrThrow("npm", ["pack", "--json", "--pack-destination", into, from]);
+  const stdout = await execFileAsync("npm", ["pack", "--json", "--pack-destination", into, from], {
+    signal: budget()
+  });
   const [manifest] = JSON.parse(stdout) as PackManifest[];
   if (manifest === undefined) {
     throw new Error(`npm pack --json returned no manifest. Raw output: ${stdout}`);
@@ -302,7 +260,9 @@ export async function installGlobally(
   manager: PackageManager = "npm"
 ): Promise<{ status: number | null; stderr: string; command: string }> {
   const command = shippedInstallCommand(tarball, prefix, manager);
-  const result = await runChild("sh", ["-c", command]);
+  const result = await spawnAsync("sh", ["-c", command], { signal: budget() });
+  // A shell that cannot start is a harness fault, never an install verdict.
+  if (result.error !== undefined) throw result.error;
   return { status: result.status, stderr: result.stderr, command };
 }
 
@@ -322,19 +282,15 @@ export async function runInstalled(
   home: string,
   args: string[]
 ): Promise<ChildResult> {
-  try {
-    return await runChild(installedBinary(prefix), args, { env: sealedEnv(home) });
-  } catch (error) {
-    // A binary that is not there is a RESULT here, not a harness fault: the
-    // negative control installs a tarball whose `bin` names a missing file and
-    // asserts exactly this. `spawnSync` reported it as a null status, and so
-    // does this, with the reason in `stderr`.
-    return {
-      status: null,
-      stdout: "",
-      stderr: error instanceof Error ? error.message : String(error)
-    };
-  }
+  const result = await spawnAsync(installedBinary(prefix), args, {
+    env: sealedEnv(home),
+    signal: budget()
+  });
+  // A binary that is not there is a RESULT here, not a harness fault: the
+  // negative control installs a tarball whose `bin` names a missing file and
+  // asserts exactly this — a null status, with the reason in `stderr`.
+  if (result.error !== undefined) return { ...result, stderr: result.error.message };
+  return result;
 }
 
 /**
@@ -423,5 +379,9 @@ export function stageAtVersion(version: string): string {
  */
 export async function ensureBuilt(): Promise<void> {
   if (existsSync(join(PACKAGE_ROOT, "dist", "index.js"))) return;
-  await runChildOrThrow("pnpm", ["run", "build"], { cwd: PACKAGE_ROOT, inheritOutput: true });
+  await execFileAsync("pnpm", ["run", "build"], {
+    cwd: PACKAGE_ROOT,
+    inheritOutput: true,
+    signal: budget()
+  });
 }

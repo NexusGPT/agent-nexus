@@ -51,8 +51,8 @@ import { registerMcpServerSyncCommand } from "./mcp-server/sync.command";
  *
  * Four verbs, four inputs, four printers, and nothing shared between them but the
  * client. The registration ORDER below is the published order — commander emits
- * `--help` in it and `content/docs/cli/commands/mcp-server.mdx` is generated from the
- * tree — so it reads as a sequence an operator actually performs: see what is
+ * `--help` in it and NexusGPT/nexus `content/docs/cli/commands/mcp-server.mdx` is
+ * generated from the tree — so it reads as a sequence an operator actually performs: see what is
  * connected, read one, refresh it, then dial a tool on it.
  */
 export function registerMcpServerCommands(program: Command): void {

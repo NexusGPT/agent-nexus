@@ -57,8 +57,8 @@
  * inside a template is reported as an import. Comments and quoted strings it does
  * skip correctly, which is why the control arm below passed under it for as long as
  * its fixture held only those two. `moduleLoadsIn`'s own header carries the second
- * defect — a method named `require` read as a load, 17 of them in `apps/vibe-provisioner`
- * — and the measurement of what this reader costs.
+ * defect — a method named `require` read as a load — and the measurement of what
+ * this reader costs.
  *
  * Measured on typescript 6.0.3: this package's 156 scanned files leak NOTHING through
  * either scanner — in BOTH directions, so the swap changes no verdict here. The one

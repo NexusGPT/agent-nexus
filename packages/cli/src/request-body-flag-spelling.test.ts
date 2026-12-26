@@ -26,7 +26,7 @@ import { buildRootProgram } from "./root-program";
  * a help page that told them the flag was universal outside `ticket`.
  *
  * The same claim had been copied into `util/body-satisfies-required.ts` and into
- * `content/docs/cli/troubleshooting.mdx`. One fact, three hand-maintained
+ * NexusGPT/nexus `content/docs/cli/troubleshooting.mdx`. One fact, three hand-maintained
  * copies, all three wrong — which is the argument for deriving it here rather
  * than for correcting it three times and hoping.
  *

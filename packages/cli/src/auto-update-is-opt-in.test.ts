@@ -30,10 +30,11 @@ import { ROOT_EPILOGUE } from "./root-help-epilogue";
  *
  * These cases derive the option declarations from `index.ts` itself and assert
  * the RESULTING VALUE, so the guarantee is about behaviour rather than about
- * the presence of a line. *
- * The docs site's half — no authored page under `content/docs/cli/` may say
- * self-update is on by default — lives in NexusGPT/nexus, which owns those pages:
- * its `cli-docs-say-self-update-is-opt-in.spec.ts`.
+ * the presence of a line.
+ *
+ * The docs site's half — no authored page under NexusGPT/nexus `content/docs/cli/`
+ * may say self-update is on by default — is that repository's
+ * `apps/backend/src/__governance__/cli-docs-say-self-update-is-opt-in.spec.ts`.
  */
 
 const SRC_DIR = dirname(fileURLToPath(import.meta.url));

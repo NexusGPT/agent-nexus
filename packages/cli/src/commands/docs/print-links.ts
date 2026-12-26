@@ -16,15 +16,15 @@ export function printDocsLinks(globals: OptionValues): void {
   // ══════════════════════════════════════════════════════════════════════
   // 🚨 `docs/cli`, NOT `docs/api-reference/cli/overview` — THAT SLUG 404s.
   // ══════════════════════════════════════════════════════════════════════
-  // `content/docs/navigation.json` declares three tabs — `user-manual`,
-  // `cli` and `api-reference` — and the CLI pages live under `content/docs/cli/`.
-  // `content/docs/api-reference/cli/` has never existed, so the link this
-  // command printed resolved to nothing:
+  // NexusGPT/nexus `content/docs/navigation.json` declares three tabs —
+  // `user-manual`, `cli` and `api-reference` — and the CLI pages live under
+  // its `content/docs/cli/`. There is no `content/docs/api-reference/cli/`, so
+  // a link into it resolves to nothing:
   //
   //   GET /api/docs/page/api-reference/cli/overview  ->  404
   //   GET /api/docs/page/cli                         ->  200
   //
-  // Measured against production 2026-08-21. Nothing catches a bad slug here:
+  // Nothing catches a bad slug here:
   // these are strings this command prints, so no gate reads them and the
   // dashboard host answers 200 for every path anyway.
   const cliReferenceUrl = `${docsUrl}/cli`;

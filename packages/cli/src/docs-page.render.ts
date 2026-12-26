@@ -30,15 +30,9 @@
  * truth. The page's job here is to refuse to be the place the disagreement goes
  * quiet.
  *
- * 🔴 `GENERATED_MARKER` IS DECLARED HERE AND MUST STAY DECLARED HERE, not
- * re-exported from a sibling. `generated-artifacts.spec.ts` in the backend
- * reads THIS path and regexes the declaration out of it rather than
- * transcribing the value — its own words: "a transcribed marker goes vacuous
- * silently", because a rule that stops matching any page turns every
- * projection into an authored file with no stated reason.
- * `scripts/verify-docs-api-urls.ts` names this file as the marker's emitter for
- * the same reason. A re-export satisfies the typechecker and leaves both of
- * them reading a file with no declaration in it.
+ * `GENERATED_MARKER` is declared beside the renderer that writes it, and reaches
+ * NexusGPT/nexus as the docs artifact's `generatedMarker` (`docs-artifacts.ts`),
+ * so the pages and the marker that identifies them come from one declaration.
  */
 
 import { AUTHORED_FRONTMATTER } from "./docs-page.frontmatter";

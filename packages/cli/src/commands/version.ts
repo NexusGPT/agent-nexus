@@ -19,16 +19,16 @@ export function registerVersionCommands(program: Command): void {
   // NexusGPT/nexus `apps/backend/src/public/v1/v1-agent-versions.controller.ts` applies
   // `@DeprecatedForPromptVariants()` — `applyDecorators(Header("Deprecation", …),
   // Header("Sunset", …))` — to all seven of its handlers, which resolve to four
-  // distinct served paths. `content/docs/cli/commands/version.mdx` is a projection
-  // of this tree, and it cited one of those paths while never saying the word:
-  // the citation is UNPREFIXED (`/public/v1/...`), so it is outside
-  // `scripts/verify-docs-deprecations.ts`'s population, and the page is
-  // `generated: true`, so it is exempt from `scripts/verify-docs-api-urls.ts`'s
+  // distinct served paths. NexusGPT/nexus `content/docs/cli/commands/version.mdx`
+  // is a projection of this tree and cites one of those paths UNPREFIXED
+  // (`/public/v1/...`), so it is outside that repository's
+  // `scripts/verify-docs-deprecations.ts` population, and the page is
+  // `generated: true`, so it is exempt from its `scripts/verify-docs-api-urls.ts`
   // route-path rule. Both exemptions are correct and neither gate reaches it, so
-  // the repair belongs in the generator — which is this file.
-  // `scripts/_lib/generated-docs-deprecation-disclosure.ts` is the gate that
-  // reads the controller's OWN headers and refuses a silent citation, so this
-  // declaration cannot be deleted or go stale without a red.
+  // the disclosure belongs in the generator — which is this file. NexusGPT/nexus
+  // `scripts/_lib/generated-docs-deprecation-disclosure.ts` reads the controller's
+  // OWN headers and refuses a page in the pinned CLI release that cites a
+  // deprecated route in silence, so a release without this declaration reds there.
   //
   // `beforeAll` rather than `after`: measured on commander 13.1.0, it reaches
   // this namespace AND every leaf under it from ONE registration and does not

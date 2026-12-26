@@ -162,7 +162,7 @@ describe("every declared exit category is reachable, and produces its own number
  *
  * So the walk is done once and both derivations are memoised, which bounds the
  * hold by the size of `src/` read ONCE rather than by names × files × passes —
- * the product that grows. `packages/types-testing/src/event-loop-stall-guard.ts`, wired
+ * the product that grows. `@nexusgpt/types-testing/event-loop-stall-guard`, wired
  * into `vitest.config.ts`, turns the loop between cases and refuses a single case
  * that holds it too long.
  */

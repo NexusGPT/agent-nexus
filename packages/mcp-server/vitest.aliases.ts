@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
  *
  * WHY THIS FILE EXISTS. `@agent-nexus/sdk` is a `workspace:*` devDependency,
  * bundled into the bridge for its region table, and every condition of its
- * `exports` map points at `./dist/`. `turbo.json` declares no `test` task, so
+ * `exports` map points at `./dist/`. The `test` script runs vitest directly, so
  * nothing orders an SDK build before this suite: an ABSENT `dist` fails loudly,
  * a STALE one goes green against a table that no longer exists. The alias is
  * local to this package's test run and changes nothing that is built or

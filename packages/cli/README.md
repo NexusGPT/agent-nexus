@@ -821,9 +821,9 @@ Place in your project root. The CLI walks up the directory tree to find it. Cons
 
 ## Development
 
-### The hermetic sweep
+### Where the sweep runs
 
-No job in this repository runs the sweep on a pull request: `.github/workflows/pr-checks.yml` has none, and main's required contexts carry none. Branch protection lives on GitHub and no file here can see it, so ask it rather than any prose (admin only — the default `GITHUB_TOKEN` cannot read protection):
+No workflow in this repository runs `scripts/sweep.sh`: `.github/workflows/` has no sweep job, and main's required contexts carry none. Branch protection lives on GitHub and no file here can see it, so ask it rather than any prose (admin only — the default `GITHUB_TOKEN` cannot read protection):
 
 ```bash
 gh api repos/NexusGPT/nexus-sdk/branches/main/protection --jq .required_status_checks.contexts
@@ -831,17 +831,7 @@ gh api repos/NexusGPT/nexus-sdk/branches/main/protection --jq .required_status_c
 
 A sweep job that is to gate belongs in `pr-checks.yml` behind a job-level `if:`, which reports `skipped`; a workflow-level `paths:` filter makes a skipped workflow report **no context at all**, and protection then waits forever for a check that never arrives.
 
-The sweep:
-
-1. Builds the CLI from PR sources (not npm)
-2. Builds one OpenAPI document from the public v1 and vibe contracts (NexusGPT/nexus `scripts/cli-contract-document.ts`, which this repository does not have, so `run.sh` exits 10 here) and serves it with Prism, a mock that answers each request with a response its schema allows and refuses with 422 any request the contract does not allow
-3. Logs in against that mock with a placeholder key under a throwaway `HOME`, and invokes `scripts/sweep.sh --profile ci --strict`
-4. Runs the id-threaded sweep (`scripts/id-thread-sweep.ts`) against the same mock: every read that needs an id is fed one its list command returned, so a list response whose id type the read route refuses fails by leaf
-5. Fails on any FAIL or WARN in either
-
-`scripts/hermetic-sweep/run.sh` is all five steps; run it from `packages/cli` after `pnpm build`. It calls no live service: a check on a pull request or in the merge queue must be a function of the change alone, which a run against the deployed staging API is not — another session's webhook runs there turn unrelated pull requests red.
-
-**The live sweep still runs, on a schedule.** `.github/workflows/cli-sweep-live.yml` sweeps the deployed staging API every six hours, with the id-threaded sweep, under the `NEXUS_STAGING_API_KEY` secret, and files an incident issue when it fails. It is never a required context and never runs on a pull request. The two sections below — declared skips and pending-deploy routes — are about that live run.
+The sweep runs by hand against a logged-in profile ([Local sweep](#local-sweep)). `scripts/id-thread-sweep.ts` is its id-threaded companion: every read that needs an id is fed one its list command returned, so a list response whose id type the read route refuses fails by leaf.
 
 ### A SKIP is a coverage loss, and it has to be declared
 
@@ -899,7 +889,7 @@ You can run the same sweep locally against any profile:
 # Default profile, text output
 bash packages/cli/scripts/sweep.sh
 
-# Named profile, strict mode (mirrors CI exactly)
+# Named profile, strict mode (WARN counts as FAIL)
 bash packages/cli/scripts/sweep.sh --profile prod --strict
 
 # Machine-readable output (used by the /pinguin Claude skill)

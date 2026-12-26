@@ -22,7 +22,7 @@ vi.mock("../client", async (importOriginal) => ({
 import { registerWorkspaceCommands } from "./workspace";
 // RETARGETED, not re-exported: `workspace-push.ts` is now the registrar alone,
 // and `workspace.ts`'s header states why no `export { … } from` shim stands in
-// for a moved path here — the ledger-assertion scan in `packages/types` does not
+// for a moved path here — `@nexusgpt/types-testing/ledger-assertion-scan` does not
 // follow that clause, so a shim would count as a module it could not open.
 import { packEntries } from "./workspace/push/pack-entries";
 import { PACK_MAX_BYTES, PACK_MAX_FILES } from "./workspace/push/pack-limits";

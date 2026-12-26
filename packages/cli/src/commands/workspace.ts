@@ -30,8 +30,8 @@ import { registerWorkspaceUnmountCommand } from "./workspace-unmount";
 // 🚨 THE ORDER OF THE CALLS BELOW IS THE ORDER `--help` PRINTS, so it is part
 // of the published surface rather than a style choice.
 //
-// Nothing is re-exported from here: the ledger-assertion scan in
-// `packages/types` does not follow an `export { … } from` clause, so a shim
+// Nothing is re-exported from here: `@nexusgpt/types-testing/ledger-assertion-scan`
+// does not follow an `export { … } from` clause, so a shim
 // would count as a module it could not open.
 //
 // 🔴 NEVER PUT A NEW FILE AT `commands/<name>.ts` FOR THIS NAMESPACE.

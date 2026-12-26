@@ -104,11 +104,11 @@ interface Packed {
  * Everything `npm publish` would put in the tarball, asked of npm rather than
  * inferred from `package.json`.
  *
- * 🚨 ASYNC, AND IT USED TO BE `execFileSync` AT MODULE SCOPE. `npm pack` held
+ * 🚨 ASYNC, NEVER `execFileSync` AT MODULE SCOPE. A synchronous `npm pack` holds
  * this worker's event loop for the whole child — an event-loop heartbeat read
  * ONE 35,835 ms stretch on the Endurance — and vitest's worker RPC rejects any
  * call left unanswered past 60s, ending the run with every test passed and no
- * file named. `packages/types-testing/src/event-loop-stall-guard.ts` carries the
+ * file named. `@nexusgpt/types-testing/event-loop-stall-guard` carries the
  * mechanism, and `packages/cli/test/unit/sync-child-process.ledger.test.ts`
  * refuses a new synchronous child process in this package's tests.
  */

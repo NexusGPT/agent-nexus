@@ -68,9 +68,9 @@ export const EXIT_VERIFICATION_NOT_YOURS = EXIT_CODES.unmeasured;
  * so nothing warned anyone.
  *
  * The rule that replaced it is the one above, and it has a written boundary:
- * `update`, `latest` and `up` are the three the published docs
- * (`content/docs/cli/installation.mdx`) already instruct people to type. Adding
- * a fourth means writing it down there first.
+ * `update`, `latest` and `up` are the three the published docs (NexusGPT/nexus
+ * `content/docs/cli/installation.mdx`) already instruct people to type. Adding a
+ * fourth means writing it down there first.
  *
  * They are `.alias()` calls on `upgrade` rather than separate commands, which is
  * this CLI's own idiom (`task-eval` → `eval`, `workspace unmount` → `umount`).

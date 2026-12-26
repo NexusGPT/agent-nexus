@@ -64,7 +64,7 @@ export { SLOTS } from "./contract-help.types";
  * ⚠️ `required` is the CONVERTER's reading of the contract, not a second
  * opinion. `z.toJSONSchema` decides it, and the live MCP catalog reads the same
  * converter, so the two agree by construction. Where the converter is wrong the
- * fix belongs in `packages/types` or in the converter, never here.
+ * fix belongs in NexusGPT/nexus `packages/types` or in the converter, never here.
  */
 export function renderHelpBlock(
   descriptor: ProjectedDescriptor,

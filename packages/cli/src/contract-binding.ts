@@ -49,9 +49,9 @@
  * build instead of a silent no-op, and the generator refuses outright when a
  * contract change invalidates a declaration.
  *
- * A declaration is also NOT the fix when the contract is wrong. It leaves the
- * SDK and the MCP catalog reading the same false schema. `SMS` was removed from
- * `packages/types` rather than papered over here, and that is the pattern.
+ * A declaration is also NOT the fix when the contract is wrong: it leaves the SDK
+ * and the MCP catalog reading the same false schema. A wrong contract is fixed in
+ * NexusGPT/nexus `packages/types`, never papered over here.
  *
  * ── 🔴 THIS FILE IS A RE-EXPORT INDEX AND DECLARES NOTHING ───────────────────
  *

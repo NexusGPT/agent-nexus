@@ -13,11 +13,8 @@ import type { GitHubReader } from "./upstream";
  *
  * Bounded from both sides by measurement. Above: 1.3.0's missing fix landed 19h20m
  * before its release merged, so anything at or past that would wave 1.3.0 through.
- * Below: the release is cut on `staging` as the first step of a promotion, so the
- * window covers the version PR's own checks (about 13 minutes, #6931, 2026-10-05)
- * plus the promotion's checks and its approval before `pr promote --land`
- * fast-forwards `main`. `release-version.yml` reads THIS value by text for its
- * hourly re-cut decision, so the name and the `= <n>;` spelling are load-bearing.
+ * Below: the window covers the release PR's own checks (about 13 minutes, #6931,
+ * 2026-10-05) and a re-cut when `main` moves under it before it merges.
  */
 export const RELEASE_STALENESS_TOLERANCE_HOURS = 6;
 
@@ -119,11 +116,10 @@ type Arrival =
 /**
  * When `main` FIRST held `release`, read off `main`'s own ref history.
  *
- * Never the pull request API: once promotions fast-forward `main` to a staging
- * sha, `GET /commits/<release>/pulls` names only the version PR into `staging`,
- * and `main`'s first-parent chain IS `staging`'s, so neither records the moment
- * `main` moved. The repository activity API does — every move of the ref with
- * its `after` sha and timestamp, newest first.
+ * Never the pull request API: a release commit can reach `main` by a merge, a
+ * fast-forward or a later re-cut, and only the ref's own history records the
+ * moment `main` moved. The repository activity API does — every move of the ref
+ * with its `after` sha and timestamp, newest first.
  *
  * Containment is monotone because `main` is never force-pushed: once a move
  * carries the release, every later one does. So the earliest carrying move is a
@@ -223,14 +219,13 @@ export type ReleaseDeadlineResult =
  * Find the CLI release that `ref` publishes, and from it the deadline.
  *
  * The release is the newest commit reachable from `ref` that wrote the CLI
- * changelog under {@link RELEASE_COMMIT_SUBJECT}. `release-version.yml` cuts it on
- * `staging`, and the version PR merges into `staging` WITH A MERGE COMMIT, which
+ * changelog under {@link RELEASE_COMMIT_SUBJECT}. `release-version.yml` cuts it
+ * from `main`, and the release PR merges into `main` WITH A MERGE COMMIT, which
  * keeps the release commit itself in history: GitHub's path history follows a
  * merge to the side that changed the file, so the search answers with the
  * release commit, whose committer date is when the workflow built it — the cut. A
  * squash would mint a new commit dated at the merge and move the cut later.
- * `main` then fast-forwards to a staging sha that contains it, and `main`'s own
- * ref history ({@link arrivalOnMain}) supplies `merged`.
+ * `main`'s own ref history ({@link arrivalOnMain}) supplies `merged`.
  *
  * Every failure here is UNKNOWN, never a default: a deadline guessed is a
  * deadline that can wave a stale bundle through.

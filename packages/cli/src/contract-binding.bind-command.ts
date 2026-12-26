@@ -30,9 +30,8 @@ import { emitDocument, isJsonMode } from "./output";
  * FULLY BUILT command, byte-identical whichever order produced them, so no
  * assertion of that shape can refuse an order. Measured on commander 13.1.0 —
  * the two orders differ in the rendering and in nothing else. A docs page is no
- * substitute either: `cli-docs-are-generated.test.ts` compares a committed page
- * against a fresh projection, so a wrong order reds it as snapshot DRIFT and
- * regenerating the page clears the red with the defect still in the tree.
+ * substitute either: the pages are re-rendered from the tree on every build, so a
+ * wrong order ships as a page that agrees with itself and nothing reds.
  *
  * Three things happen here, and the order decides all three:
  *   · the binding is recorded, so the gate can ask the question no flag can —

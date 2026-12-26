@@ -49,8 +49,9 @@ export class ProcessExitCalled extends Error {
    * A parameter property EMITS an assignment, so it is not erasable syntax, and
    * Node's strip-only mode refuses the whole module with
    * `ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX`. This module is on the runtime import
-   * graph of `scripts/generate-cli-docs.ts`, which `TYPE_STRIPPED_SCRIPTS` runs
-   * that way — so the parameter-property spelling made that script unrunnable.
+   * graph of the command tree, which `scripts/id-thread-sweep.ts` (one of
+   * `TYPE_STRIPPED_SCRIPTS`) loads that way — so a parameter property here makes
+   * that script unrunnable.
    */
   readonly code: number;
 

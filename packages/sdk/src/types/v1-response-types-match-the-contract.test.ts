@@ -4257,10 +4257,9 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * ⚠️ THE COST IS AN EDIT ON EVERY BRANCH THAT ADDS A ROUTE, AND IT IS SMALL
  * HERE FOR A MEASURED REASON — `GATED_ROUTES` is a hand-written literal, so
  * nothing but a deliberate edit moves it, and its membership changed in 1
- * commit in the 180 days to 2026-08-30. Contrast `GENERATED_PAGE_FLOOR` in
- * `packages/cli/src/cli-docs-are-generated.test.ts`, which counts files on disk
- * that grew by 52 in that same window: that one stays a floor, and the
- * difference between the two is churn, not taste.
+ * commit in the 180 days to 2026-08-30, so an exact count costs almost nothing.
+ * A population that churns — files on disk that grow every month — takes a floor
+ * instead; the difference between the two is churn, not taste.
  */
 const GATED_ROUTE_COUNT = 548;
 

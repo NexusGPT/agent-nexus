@@ -914,7 +914,7 @@ bash packages/cli/scripts/sweep.sh --profile prod --json
 
 ### Release process
 
-🚨 **A release reaches npm only when a PROMOTION lands on `main`.** Your feature PR merging into `staging` publishes nothing. The release pull request `release-version.yml` opens into `staging` versions it, and the promotion that carries that version to `main` is what publishes. Waiting for a publish after your PR merges is waiting for a promotion.
+🚨 **A release reaches npm when its release pull request merges into `main`.** Your feature PR merging into `main` publishes nothing by itself: it adds a changeset, and `release-version.yml` turns the pending changesets into one release pull request into `main`. That pull request merging is what publishes. Waiting for a publish after your PR merges is waiting for the release pull request's checks.
 
 **1 — Declare the release inside your PR.** Add a changeset. Never touch the `version` field:
 
@@ -924,19 +924,17 @@ pnpm changeset      # pick @agent-nexus/cli, pick a bump, write one summary line
 
 That writes `.changeset/<two-random-words>.md`, which you commit alongside your code. A new file per PR is exactly why two concurrent releases cannot conflict.
 
-🚨 **A hand-edited `version` value is REFUSED, and reaching for it is the most common way to get this wrong.** `version-bump-gate.yml` runs `scripts/check-release-intent.mjs` on every PR that touches `packages/{cli,sdk,mcp-server}`, and a hand-edited version fails it with `version was hand-edited`. Editing that line does not ship faster: when a changeset is already pending for the same package it ships the change TWICE, and when the gate catches it the PR is simply red. The only version value you may write by hand is the initial `X.Y.Z` of a package your PR CREATES. A `src/**` change that deliberately releases nothing takes the `no-version-bump` label instead.
+🚨 **Never hand-edit a `version` value.** When a changeset is already pending for the same package it ships the change TWICE. The only version value you may write by hand is the initial `X.Y.Z` of a package your PR CREATES.
 
 Full changeset rules, including what happens when you name the wrong package: [`.changeset/README.md`](../../.changeset/README.md).
 
-**2 — `release-version.yml` opens the release pull request into `staging`.** A promotion begins by dispatching it on `staging` (`gh workflow run release-version.yml --repo NexusGPT/nexus --ref staging`). It runs `changeset version` on the fixed branch `release/version-packages`, cut from `staging`'s tip, force-pushes that branch, and opens or updates one PR into `staging` titled `chore(release): version packages`, with auto-merge armed as a merge commit. Until it merges, `staging` keeps its changesets, so every failed run is re-runnable.
+**2 — `release-version.yml` opens the release pull request into `main`.** It runs on every push to `main` while a changeset is pending (and on `workflow_dispatch`). It runs `changeset version` on the fixed branch `release/version-packages`, cut from `main`'s tip, advances the CLI surface baseline in the same commit, force-pushes that branch, and opens or updates one PR into `main` titled `chore(release): version packages`, with auto-merge armed as a merge commit. Until it merges, `main` keeps its changesets, so every failed run is re-runnable.
 
-**3 — The release pull request merges into `staging`** once its required checks pass.
+**3 — The release pull request merges into `main`** once its required checks pass. This is the step that publishes.
 
-**4 — A promotion carries it to `main`.** A person approves the promotion pull request, and `main` is fast-forwarded to that exact `staging` commit. This is the step that publishes.
+**4 — `mirror-public-packages.yml` syncs and tags.** The release merge is pushed by the NexusGPT Release Bot App, so `on: push` workflows fire. It copies the mirrored packages into the PUBLIC repository `NexusGPT/agent-nexus` and pushes `<package>-v<version>` whenever that tag is absent from the mirror. The tag step ensures by absence rather than by diff, so re-running it is safe and repairs a sync that died between commit and tag.
 
-**5 — `mirror-public-packages.yml` syncs and tags.** `main` moving is a push by a real account, so `on: push` workflows fire. It copies the mirrored packages into the PUBLIC repository `NexusGPT/agent-nexus` and pushes `<package>-v<version>` whenever that tag is absent from the mirror. The tag step ensures by absence rather than by diff, so re-running it is safe and repairs a sync that died between commit and tag.
-
-**6 — The mirror publishes with provenance.** The tag triggers `release-cli.yml` IN `NexusGPT/agent-nexus`, which builds and runs `pnpm pack && npm publish ./*.tgz --access public --provenance` under an OIDC trusted publisher — no `NPM_TOKEN`. Two things in that job look like omissions and are load-bearing:
+**5 — The mirror publishes with provenance.** The tag triggers `release-cli.yml` IN `NexusGPT/agent-nexus`, which builds and runs `pnpm pack && npm publish ./*.tgz --access public --provenance` under an OIDC trusted publisher — no `NPM_TOKEN`. Two things in that job look like omissions and are load-bearing:
 
 - It sets no `registry-url` on `setup-node`. That input writes `//registry.npmjs.org/:_authToken=…` into `~/.npmrc`, which makes npm prefer classic-token auth and defeats OIDC.
 - It packs and then calls `npm`, rather than `pnpm publish`. pnpm 10 does not forward `--provenance`.
@@ -953,7 +951,7 @@ grep 'MIRROR_PACKAGES:' .github/workflows/mirror-public-packages.yml
 find .changeset -maxdepth 1 -name '*.md' ! -name 'README.md' | sort
 ```
 
-**The trusted publisher is configured on the MIRROR, never on `NexusGPT/nexus`.** Trust binds one triple: repository `NexusGPT/agent-nexus`, the workflow file, and no environment. Drift in any of the three blocks the publish until trust is reconfigured from the [@agent-nexus/cli settings page](https://www.npmjs.com/package/@agent-nexus/cli/access). The published attestation records that same triple, so ask npm instead of a document:
+**The trusted publisher is configured on the MIRROR, never on this repository.** Trust binds one triple: repository `NexusGPT/agent-nexus`, the workflow file, and no environment. Drift in any of the three blocks the publish until trust is reconfigured from the [@agent-nexus/cli settings page](https://www.npmjs.com/package/@agent-nexus/cli/access). The published attestation records that same triple, so ask npm instead of a document:
 
 ```bash
 curl -s "https://registry.npmjs.org/-/npm/v1/attestations/@agent-nexus%2fcli@$(curl -s https://registry.npmjs.org/@agent-nexus/cli/latest | jq -r .version)" \
@@ -974,8 +972,8 @@ curl -s https://registry.npmjs.org/@agent-nexus/cli/latest \
 
 **When a publish does not happen, work the pipeline — do not publish from a laptop.** A token publish carries no provenance, breaks the trusted-publisher posture, and the daily audit reports it as a regression that `KNOWN_GAPS` must not excuse. Find the stage that stalled instead:
 
-- **No release PR into `staging`** → read the latest `release-version.yml` run. `count=0` means no changeset was ever declared; go back to step 1.
-- **Release PR merged, nothing on npm** → has a promotion carrying it landed on `main`? If so, read the `mirror-public-packages.yml` run for that push. Both remaining stages are idempotent and dispatchable: the mirror sync from this repository, and `release-cli.yml` in `NexusGPT/agent-nexus` with the existing `cli-v<version>` tag as its input.
+- **No release PR into `main`** → read the latest `release-version.yml` run. `count=0` means no changeset was ever declared; go back to step 1.
+- **Release PR merged, nothing on npm** → read the `mirror-public-packages.yml` run for that push. Both remaining stages are idempotent and dispatchable: the mirror sync from this repository, and `release-cli.yml` in `NexusGPT/agent-nexus` with the existing `cli-v<version>` tag as its input.
 
 ---
 

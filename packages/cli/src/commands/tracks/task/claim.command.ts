@@ -44,14 +44,15 @@ Notes:
  *
  * 🔴 THIS REGISTRATION IS THE SOURCE OF A GENERATED STRING, NOT JUST A COMMAND.
  * The collision banner every task read carries names a runnable command, and
- * that string is READ OFF THIS NODE by
- * `packages/cli/scripts/generate-track-banner-commands.ts` — the words come from
- * the parent chain, the placeholders from the argument and option declared here.
- * Nothing about the banner is typed by a person.
+ * that string is READ OFF THIS NODE: `invocationOf` (`src/command-invocation.ts`)
+ * builds it from the parent chain's words and the argument and mandatory option
+ * declared here, `dist/docs-artifacts.json` publishes it under `invocations`, and
+ * NexusGPT/nexus writes the banner from the release it pins. Nothing about the
+ * banner is typed by a person.
  *
  * So renaming `claim`, moving it under a different parent, or dropping `--agent`
- * BREAKS THE BUILD: the generator exits non-zero naming the action and
- * `track-banner-commands-name-a-real-command.test.ts` reds. That is the whole
+ * BREAKS A BUILD: `track-banner-commands-name-a-real-command.test.ts` reds here,
+ * and nexus's generator refuses, naming the action, once it pins the release. That is the whole
  * mechanism — a banner naming a command the CLI does not register is an
  * instruction that fails in the reader's hands.
  *

@@ -66,16 +66,10 @@
  *      legal one release after that.
  *   3. Write the `CHANGELOG.md` entry, and NAME THE PATH in it. The removal gate
  *      reads that entry, not only the version heading above it.
- *   4. Regenerate the documentation. A record puts a line on the leaf's rendered
- *      `--help`, and the generated pages EMBED that text — so `content/docs/cli`
- *      goes stale and `cli-docs-are-generated.test.ts` reds until you run it:
- *
- *          pnpm exec tsx packages/cli/scripts/generate-cli-docs.ts \
- *            --out content/docs/cli/commands
- *
- *      From the REPO ROOT. That `--out` is resolved against the working
- *      directory, and the wrong one writes pages into a tree nobody reads while
- *      reporting success.
+ *   4. Nothing to regenerate here. A record puts a line on the leaf's rendered
+ *      `--help`, the generated pages EMBED that text, and the build renders them
+ *      into `dist/docs-artifacts.json`; NexusGPT/nexus rewrites its docs pages
+ *      from that file when it bumps its pin (`pnpm generate:cli-docs`).
  *   5. Leave the command in place. This release announces; it does not remove.
  *
  * `src/cli-surface.generated.ts` does NOT move — the manifest records paths,

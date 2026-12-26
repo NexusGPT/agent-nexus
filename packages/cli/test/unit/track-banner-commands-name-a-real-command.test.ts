@@ -12,9 +12,10 @@ import { deriveCommandLeaves } from "../../src/command-universe";
  * copy for a reader to fall back on, and a rename that silently breaks it costs
  * the whole collision-avoidance mechanism on the one read that mattered.
  *
- * `generate-track-banner-commands.ts` refuses at GENERATION time. This file is
- * the other half: it refuses at BUILD time, so a committed map that stopped
- * matching the tree cannot pass CI merely because nobody re-ran the generator.
+ * NexusGPT/nexus writes the map from the `invocations` a release publishes, and
+ * refuses an action whose command that release does not ship. This file is the
+ * other half: it refuses HERE, at build time, so a rename that would strand the
+ * published map cannot reach a release.
  *
  * Both directions, plus a floor, in the shape `help-truth.test.ts` uses.
  *

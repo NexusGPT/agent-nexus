@@ -13,8 +13,8 @@
 // static imports, and `erasableSyntaxOnly` never reads it however strict it is.
 // A guarantee stated over "any module those scripts import" is false for exactly
 // that half of the graph, and it was false here: a parameter property in
-// `src/commands/json-one-document/drive-deps.ts` made
-// `scripts/generate-cli-docs.ts` unrunnable and survived two months, because the
+// `src/commands/json-one-document/drive-deps.ts` made a strip-run script that
+// reaches the command tree unrunnable, and it survived two months, because the
 // one gate that could have named the line could not see the file.
 //
 // `include` is therefore the directory that hop enumerates, and NOT `[]`;
@@ -57,7 +57,6 @@
   "exclude": ["src/commands/*.test.ts", "src/commands/*.conformance.ts"],
   "files": [
     "scripts/check-publish-pin.ts",
-    "scripts/generate-cli-docs.ts",
     "scripts/id-thread-sweep.ts"
   ]
 }

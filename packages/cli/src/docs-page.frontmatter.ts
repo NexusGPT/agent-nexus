@@ -41,8 +41,8 @@
  * into the mangled form forever. A declared table is reviewable in a diff and
  * cannot drift onto itself.
  *
- * A namespace missing from this table is a FAILURE, not a default — see
- * `cli-docs-are-generated.test.ts`. Adding a namespace to the CLI therefore
+ * A namespace missing from this table is a FAILURE, not a default: the renderer
+ * throws naming it, so no docs artifact builds. Adding a namespace to the CLI therefore
  * requires one line here, which is the cheapest possible prompt to choose an
  * icon and write a sentence.
  */

@@ -85,8 +85,8 @@
  * the tree the pages are projected from. Measured on this tree: the
  * `known-issues` footer, which landed the same way, is on 500 of 501 leaves in
  * the real program and on 0 of 501 in the docs projection — and on 0 of the 47
- * pages. `cli-docs-are-generated.test.ts` is green over that, because the page
- * and the projection agree with each other while both disagree with `--help`.
+ * pages. Nothing reds over that, because the page and the projection agree with
+ * each other while both disagree with `--help`.
  *
  * The one-line fix is `deriveCommandNodes()` calling `buildRootProgram()`, which
  * that module's own header already names as the intended end state. It is not

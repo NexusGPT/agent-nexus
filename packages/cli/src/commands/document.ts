@@ -79,11 +79,11 @@ answer to almost every "why does retrieval find nothing".
  * help-text decision, not a coverage one, and it belongs to whoever makes it.
  *
  * 🚨 THE CALL ORDER BELOW IS THE PUBLISHED ORDER AND IS NOT ALPHABETICAL.
- * Commander emits `--help` in registration order and
- * `content/docs/cli/commands/document.mdx` is generated from that tree, so
- * sorting these calls rewrites a published page and reds
- * `cli-docs-are-generated`. The imports above are sorted because lint wants
- * them sorted; the CALLS keep the original order.
+ * Commander emits `--help` in registration order and the `document` docs page
+ * is generated from that tree, so sorting these calls rewrites the published
+ * page: the page is rendered into `dist/docs-artifacts.json`, and NexusGPT/nexus
+ * regenerates its copy from each release it pins. The imports above are sorted because lint
+ * wants them sorted; the CALLS keep the original order.
  */
 export function registerDocumentCommands(program: Command): void {
   const document = program.command("document").description("Manage knowledge documents");

@@ -72,9 +72,7 @@ const PACKAGE_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
  * decides which side of the line it lands on.
  *
  * Node's module cache makes every later call cheap, so warming here is enough
- * for all four describes. `cli-docs-are-generated.test.ts` carries the same fix
- * for the same walk and says why: a gate that flakes is a gate somebody
- * switches off.
+ * for all four describes: a gate that flakes is a gate somebody switches off.
  */
 beforeAll(async () => {
   await classifyCommandUniverse();

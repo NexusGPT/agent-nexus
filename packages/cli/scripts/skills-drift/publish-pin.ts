@@ -26,7 +26,7 @@
  *
  * This gate used to demand that the pin BE upstream head at the instant the
  * mirror sync ran. That instant is minutes after `main` moves, and the pin reaches
- * the release through a PR to `staging`, the version PR and a promotion — a path
+ * the release through its own PR to `main` and then the release PR — a path
  * measured in hours to days. Upstream changes what an install
  * writes far faster than that: over 2026-09-22 → 10-06, 68 of 71 non-merge
  * upstream commits touched a file the bundle ships, and the chance that NOTHING
@@ -44,10 +44,7 @@
  *
  *     deadline = max(cut, merged − RELEASE_STALENESS_TOLERANCE_HOURS)
  *
- *   `cut`     when `release-version.yml` built the release commit on `staging` — it
- *             regenerates the bundle at upstream head in that same commit, so this
- *             half holds by construction unless the regeneration silently did not
- *             happen.
+ *   `cut`     when `release-version.yml` built the release commit from `main`'s tip.
  *   `merged`  when `main` first held the release commit, read off `main`'s own ref
  *             history (now, before it arrives). The tolerance is how long a
  *             release may sit after its cut before the content it misses counts as

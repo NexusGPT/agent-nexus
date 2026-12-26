@@ -16,7 +16,6 @@ import { Command } from "commander";
 import { discoverRootRegistrars } from "./command-universe";
 import { buildDocNamespaces } from "./docs-page.model";
 import { GENERATED_MARKER, renderNamespacePage } from "./docs-page.render";
-import { isKnownIssuesRouteLabel } from "./known-issues-route-label.conformance";
 import { allRouteIds } from "./util/route-id";
 
 /** The file name under `dist/`. Consumers resolve it next to the package's `package.json`. */
@@ -58,8 +57,11 @@ export interface DocsArtifacts {
 /**
  * Every command's route id, sorted and unique.
  *
- * @throws when the walk is implausibly small, or when an id is one the known-issues
- *   read end refuses, because no `route:` label could ever reach that command.
+ * Whether each id is one the known-issues read end accepts is judged by
+ * `known-issues-route-label.conformance.test.ts`, never here: this runs inside `pnpm build`,
+ * including the public mirror's, which cannot install the private `@nexus/types`.
+ *
+ * @throws when the walk is implausibly small.
  */
 export async function cliRouteIds(): Promise<string[]> {
   const program = new Command();
@@ -73,16 +75,6 @@ export async function cliRouteIds(): Promise<string[]> {
     throw new Error(
       `the tree walk produced ${routeIds.length} route id(s), below the floor of ` +
         `${MINIMUM_PLAUSIBLE_ROUTES}. That is a broken walk, not a small CLI.`
-    );
-  }
-
-  const unlabellable = routeIds.filter((id) => !isKnownIssuesRouteLabel(id));
-  if (unlabellable.length > 0) {
-    throw new Error(
-      `${unlabellable.length} command(s) have a route id the known-issues read end cannot ` +
-        `accept, so no \`route:\` label could ever reach them: ${unlabellable.join(", ")}. ` +
-        "Rename the command to dot-separated lowercase, or widen " +
-        "KnownIssuesForRouteParamsSchema in @nexus/types."
     );
   }
   return routeIds;

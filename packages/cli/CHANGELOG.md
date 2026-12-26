@@ -1,5 +1,10 @@
 # @agent-nexus/cli
 
+## 3.15.1
+### Patch Changes
+
+- d9de793: The build that writes `dist/docs-artifacts.json` no longer loads the private `@nexus/types`, so the public repository can build and publish the CLI. Whether every command's route id is one the known-issues read end accepts is now checked by a test on the pull request that adds the command, not during the build.
+
 ## 3.15.0
 ### Minor Changes
 

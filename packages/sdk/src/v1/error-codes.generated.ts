@@ -74,6 +74,8 @@ export const NEXUS_ERROR_CODES = {
   CODE_WORKSPACE_READ_ONLY: { status: 403, meaning: "A code workspace shows a git project. Push to that project to change its files." },
   /** 400 — A code workspace can only be attached in read mode. */
   CODE_WORKSPACE_READ_WRITE_NOT_ALLOWED: { status: 400, meaning: "A code workspace can only be attached in read mode." },
+  /** 409 — The collection holds documents the caller cannot access, so nothing was deleted. */
+  COLLECTION_HOLDS_DOCUMENTS_OUTSIDE_REACH: { status: 409, meaning: "The collection holds documents the caller cannot access, so nothing was deleted." },
   /** 422 — The comment filter matches too many conversations. Narrow it and retry. */
   COMMENT_FILTER_TOO_BROAD: { status: 422, meaning: "The comment filter matches too many conversations. Narrow it and retry." },
   /** 409 — Another reassignment of the sender finished first. Read it again, then retry. */
@@ -166,6 +168,20 @@ export const NEXUS_ERROR_CODES = {
   FOLDER_HOLDS_DOCUMENTS_OUTSIDE_REACH: { status: 409, meaning: "The folder holds documents the caller cannot access, so nothing was changed." },
   /** 403 — The caller may not do this, for the reason in the message. */
   FORBIDDEN: { status: 403, meaning: "The caller may not do this, for the reason in the message." },
+  /** 403 — The first request with this Idempotency-Key completed, and the API key's access has changed since, so its answer is not given back. Read the resource instead. */
+  IDEMPOTENCY_ACCESS_CHANGED: { status: 403, meaning: "The first request with this Idempotency-Key completed, and the API key's access has changed since, so its answer is not given back. Read the resource instead." },
+  /** 409 — The first request with this Idempotency-Key completed, and its answer was not kept: it was too large or carried a secret. `details.status` is the status it answered. Read the resource instead. */
+  IDEMPOTENCY_ANSWER_NOT_KEPT: { status: 409, meaning: "The first request with this Idempotency-Key completed, and its answer was not kept: it was too large or carried a secret. `details.status` is the status it answered. Read the resource instead." },
+  /** 400 — The Idempotency-Key header is not 1 to 128 characters of letters, digits, '.', '_', ':' and '-'. */
+  IDEMPOTENCY_KEY_INVALID: { status: 400, meaning: "The Idempotency-Key header is not 1 to 128 characters of letters, digits, '.', '_', ':' and '-'." },
+  /** 409 — No answer is recorded yet for the first request with this Idempotency-Key: it is still running, or its answer is still being recorded. Wait for Retry-After, then send the same request again. */
+  IDEMPOTENCY_KEY_IN_FLIGHT: { status: 409, meaning: "No answer is recorded yet for the first request with this Idempotency-Key: it is still running, or its answer is still being recorded. Wait for Retry-After, then send the same request again." },
+  /** 422 — This Idempotency-Key already names another request. Send a new key with a different route, query or body. */
+  IDEMPOTENCY_KEY_REUSED: { status: 422, meaning: "This Idempotency-Key already names another request. Send a new key with a different route, query or body." },
+  /** 409 — The first request with this Idempotency-Key left no recorded answer, so it may or may not have taken effect. Read the resource, then send a new key if the write is still needed. */
+  IDEMPOTENCY_OUTCOME_UNKNOWN: { status: 409, meaning: "The first request with this Idempotency-Key left no recorded answer, so it may or may not have taken effect. Read the resource, then send a new key if the write is still needed." },
+  /** 503 — The Idempotency-Key could not be recorded, so the request did not run. Send the same request again after Retry-After. */
+  IDEMPOTENCY_STORE_UNAVAILABLE: { status: 503, meaning: "The Idempotency-Key could not be recorded, so the request did not run. Send the same request again after Retry-After." },
   /** 409 — The proven identity already belongs to another customer. */
   IDENTITY_BELONGS_TO_ANOTHER_CUSTOMER: { status: 409, meaning: "The proven identity already belongs to another customer." },
   /** 403 — The API key lacks the scope this route requires. */

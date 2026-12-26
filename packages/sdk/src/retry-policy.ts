@@ -15,14 +15,13 @@
  * as idempotent: replaying one lands the caller in the same state as sending it
  * once, whether or not the first attempt reached the server.
  *
- * **POST and PATCH are absent on purpose and must stay absent.** A 502 from an
+ * **POST and PATCH are absent on purpose and must stay absent: their METHOD proves nothing.**
+ * One may still be sent again where the server remembers its idempotency key, which is
+ * `./idempotent-writes.ts`'s question and never this set's. A 502 from an
  * edge proxy cannot distinguish "no healthy upstream, the request was never
  * forwarded" from "the upstream applied it and the connection died before the
  * response came back". Replaying a POST on the second reading duplicates its
- * effect. `POST /emulator/:id/sessions/:id/messages` is the worked example: it
- * writes a message and starts an agent turn, so an automatic retry would post
- * the user's message twice and bill two model calls — strictly worse than
- * surfacing the error.
+ * effect: a second agent, or a second model call on the bill.
  *
  * See {@link isRetryableStatus} for the one status where the outcome is NOT
  * unknown, and where this set therefore does not apply.

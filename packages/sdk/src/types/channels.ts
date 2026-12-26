@@ -336,7 +336,8 @@ export interface GetTestSendStatusResponse {
 export interface UpdateDeploymentTemplateBody {
   name?: string;
   description?: string;
-  variables?: Record<string, DeploymentTemplateVariable>;
+  /** Merged by variable: one left out keeps its stored definition, `null` removes it. */
+  variables?: Record<string, DeploymentTemplateVariable | null>;
   enableMultiLanguage?: boolean;
   templateGroup?: DeploymentTemplateGroup;
   // Carousel-specific fields

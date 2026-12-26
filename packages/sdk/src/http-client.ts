@@ -7,6 +7,16 @@ import {
   NexusTimeoutError
 } from "./errors";
 import {
+  isKeyHeader,
+  isStillRunning,
+  isUnrecordedFailure,
+  type KeyedWrite,
+  keyWrite,
+  matchesWrite,
+  readIdempotentWrites,
+  type SentInit
+} from "./idempotent-writes";
+import {
   checkResponse,
   type CompiledManifest,
   compileManifest,
@@ -20,7 +30,8 @@ import {
   DEFAULT_RETRY_BASE_DELAY_MS,
   IDEMPOTENT_METHODS,
   isRetryableStatus,
-  parseRetryAfterMs
+  parseRetryAfterMs,
+  TOO_MANY_REQUESTS
 } from "./retry-policy";
 import { DEFAULT_REQUEST_TIMEOUT_MS } from "./timeouts";
 import type { PageResponse, PaginationMeta, PagingState, WirePaginationMeta } from "./types/common";
@@ -74,8 +85,9 @@ export interface HttpClientOptions {
    * How many times a transient failure may be replayed, on top of the first
    * attempt. Default {@link DEFAULT_MAX_RETRIES}; `0` disables retrying.
    *
-   * Only requests whose method is idempotent are ever replayed — see
-   * {@link IDEMPOTENT_METHODS}.
+   * Replayed: any request a rate limit turned away, a GET, PUT or DELETE that an edge failure
+   * left unanswered, and a POST or PATCH only where this server remembers its idempotency key —
+   * see `./idempotent-writes.ts`.
    */
   maxRetries?: number;
   /** Base backoff in milliseconds (default {@link DEFAULT_RETRY_BASE_DELAY_MS}). */
@@ -582,6 +594,8 @@ export class HttpClient {
   private readonly random: () => number;
   private readonly onResponseContract: ContractReporter | undefined;
   private readonly responseContract: RouteShapeManifest | undefined;
+  /** What the server said it remembers. See {@link HttpClient.serverRemembers}. */
+  private rememberedWrites: Promise<readonly string[] | undefined> | undefined;
   /**
    * Compiled manifests, keyed by the manifest object a caller handed in.
    *
@@ -832,16 +846,22 @@ export class HttpClient {
    *  - a **429**, for any method. The server states it refused the request, so
    *    nothing ran and nothing can be duplicated. Its `Retry-After` outranks our
    *    backoff.
-   *  - a **proxy 5xx** ({@link PROXY_STATUSES}), for idempotent methods only.
-   *    The outcome is ambiguous — the upstream may have applied it.
-   *  - a **dropped connection**, for idempotent methods only, for the same
-   *    reason. It arrives as a thrown {@link NexusConnectionError} rather than a
+   *  - a **proxy 5xx** ({@link PROXY_STATUSES}), for idempotent methods, and for
+   *    a write whose idempotency key this server remembers. The outcome is
+   *    ambiguous — the upstream may have applied it — and the key is what makes
+   *    asking again safe.
+   *  - a **dropped connection**, on the same terms and for the same reason. It
+   *    arrives as a thrown {@link NexusConnectionError} rather than a
    *    `Response`, which is why the decision cannot live at the call sites.
    *
    * A {@link NexusTimeoutError} is deliberately NOT retried even though it is a
    * subclass of the connection error. The caller stated a deadline; spending it
    * two more times over is not what they asked for, and unlike a 502 the server
    * may still be processing the request.
+   *
+   * A fourth answer is waited on rather than retried: `in-flight`, meaning the
+   * first attempt is still running on the server. Asking again cannot start a
+   * second one, so those waits spend the total-wait budget and no attempt.
    *
    * A discarded response has its body cancelled before the next attempt. Node
    * pins the connection in the undici pool until a body is consumed or
@@ -852,7 +872,7 @@ export class HttpClient {
   private async send(
     method: string,
     url: string,
-    init: RequestInit,
+    init: SentInit,
     timeoutMs: number
   ): Promise<SendOutcome> {
     // The attempt cap no longer depends on the method: a 429 is replayable for
@@ -861,9 +881,14 @@ export class HttpClient {
     // for a status, `IDEMPOTENT_METHODS` for a dropped connection.
     const maxAttempts = this.maxRetries + 1;
     const idempotent = IDEMPOTENT_METHODS.has(method.toUpperCase());
+    // Minted ONCE, ahead of the loop, so every attempt of this call carries the same key.
+    const write = maxAttempts > 1 ? this.keyedWrite(method, url, init) : undefined;
+    if (write !== undefined) init = write.init;
+    const replayable = async (): Promise<boolean> =>
+      idempotent || (write !== undefined && (await this.serverRemembers(write)));
     let budgetMs = this.maxTotalRetryWaitMs;
 
-    for (let n = 1; ; n++) {
+    for (let n = 1; ; ) {
       const isLast = n === maxAttempts;
       let status: number | undefined;
       let retryAfterMs: number | undefined;
@@ -877,11 +902,21 @@ export class HttpClient {
         // or a 429, neither of which carries the headers at all. One read per
         // attempt; the consumer decides what to do with a repeat.
         this.reportDeprecation(method, url, res);
-        if (isLast || !isRetryableStatus(res.status, method)) {
+        const stillRunning = write !== undefined && isStillRunning(res);
+        const again =
+          stillRunning ||
+          (!isLast &&
+            (write === undefined
+              ? isRetryableStatus(res.status, method)
+              : isUnrecordedFailure(res) &&
+                (res.status === TOO_MANY_REQUESTS || (await replayable()))));
+        if (!again) {
           return { res, attempts: n, refusal: undefined };
         }
         status = res.status;
         retryAfterMs = parseRetryAfterMs(res.headers.get("Retry-After"));
+        // Never shorter than a second: this wait spends no attempt, so only the budget ends it.
+        if (stillRunning) retryAfterMs = Math.max(retryAfterMs ?? 0, 1_000);
 
         const decision = decideRetry(n, retryAfterMs, budgetMs, this.retryBaseDelayMs, this.random);
         if (decision.kind === "exhausted") {
@@ -911,13 +946,14 @@ export class HttpClient {
           status
         });
         budgetMs -= decision.delayMs;
+        if (!stillRunning) n += 1;
         continue;
       } catch (err) {
         if (
           isLast ||
-          !idempotent ||
           err instanceof NexusTimeoutError ||
-          !(err instanceof NexusConnectionError)
+          !(err instanceof NexusConnectionError) ||
+          !(await replayable())
         ) {
           throw err;
         }
@@ -938,6 +974,59 @@ export class HttpClient {
         status: undefined
       });
       budgetMs -= decision.delayMs;
+      n += 1;
+    }
+  }
+
+  /**
+   * This request as a write that can be asked about again, or `undefined` when it is not one:
+   * the contract remembers no key there, or no API key is sent for the server to file it under.
+   */
+  private keyedWrite(method: string, url: string, init: SentInit): KeyedWrite | undefined {
+    if (init.headers["api-key"] === undefined) return undefined;
+    return keyWrite(method, this.pathOf(url), init);
+  }
+
+  /** A request URL as the contract spells it: no base, no version prefix, no query. */
+  private pathOf(url: string): string {
+    return url.slice(`${this.baseUrl}/api/public/v1`.length).replace(/[?#].*$/, "");
+  }
+
+  /**
+   * Whether THIS server remembers a key for this write, asked of the server itself.
+   *
+   * The package's own list says what the newest contract does, and the server may be older. One
+   * that ignores the header would run the write twice, so a write is sent again only on the
+   * server's word. Asked once per client, and only after a write went unanswered. No answer is a
+   * no, and is asked again next time.
+   */
+  private async serverRemembers(write: KeyedWrite): Promise<boolean> {
+    this.rememberedWrites ??= this.readRememberedWrites(write.init);
+    const remembered = await this.rememberedWrites;
+    if (remembered === undefined) {
+      this.rememberedWrites = undefined;
+      return false;
+    }
+    return matchesWrite(remembered, write.method, write.path);
+  }
+
+  private async readRememberedWrites(init: SentInit): Promise<readonly string[] | undefined> {
+    try {
+      const headers = Object.fromEntries(
+        Object.entries(init.headers).filter(
+          ([name]) => !isKeyHeader(name) && name.toLowerCase() !== "content-type"
+        )
+      );
+      const { res } = await this.send(
+        "GET",
+        `${this.baseUrl}/api/public/v1/me`,
+        { method: "GET", headers },
+        this.timeout ?? DEFAULT_REQUEST_TIMEOUT_MS
+      );
+      const text = await readBody(res);
+      return res.ok ? readIdempotentWrites(JSON.parse(text)) : undefined;
+    } catch {
+      return undefined;
     }
   }
 
@@ -1002,7 +1091,7 @@ export class HttpClient {
     // server saw as empty.
     const requestBody = opts.body === undefined ? undefined : serializeBody(opts.body, headers);
 
-    const fetchInit: RequestInit = {
+    const fetchInit: SentInit = {
       method,
       headers,
       ...(requestBody === undefined ? {} : { body: requestBody })
@@ -1081,7 +1170,7 @@ export class HttpClient {
       Accept: accept
     };
 
-    const fetchInit: RequestInit = { method, headers };
+    const fetchInit: SentInit = { method, headers };
 
     if (opts.body !== undefined) {
       const serialized = serializeBody(opts.body, headers);
@@ -1248,7 +1337,7 @@ export class HttpClient {
       Accept: "application/json"
     };
 
-    const fetchInit: RequestInit = { method, headers };
+    const fetchInit: SentInit = { method, headers };
 
     if (opts.body !== undefined) {
       const serialized = serializeBody(opts.body, headers);

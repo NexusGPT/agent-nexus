@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1295 aliases asserted — 1215 EQUAL to the inference, 80 ASSIGNABLE to it
+// 1296 aliases asserted — 1215 EQUAL to the inference, 81 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 23 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -988,6 +988,7 @@ export type AssertsSkillsUpdateCollectionPathVars = Expect<Equals<Shape<V1.Skill
 export type AssertsSkillsUpdateCollectionBody = Expect<Equals<Shape<V1.SkillsUpdateCollectionBody>, Shape<C["SkillsUpdateCollection"]["Body"]["_input"]>>>;
 export type AssertsSkillsUpdateCollectionResponse = Expect<Equals<Out<V1.SkillsUpdateCollectionResponse>, Out<C["SkillsUpdateCollection"]["Response"]["_output"]>>>;
 export type AssertsSkillsDeleteCollectionPathVars = Expect<Equals<Shape<V1.SkillsDeleteCollectionPathVars>, Shape<C["SkillsDeleteCollection"]["PathVars"]["_input"]>>>;
+export type AssertsSkillsDeleteCollectionParams = Expect<Assignable<Shape<V1.SkillsDeleteCollectionParams>, Shape<C["SkillsDeleteCollection"]["Params"]["_input"]>>>;
 export type AssertsSkillsDeleteCollectionResponse = Expect<Equals<Out<V1.SkillsDeleteCollectionResponse>, Out<C["SkillsDeleteCollection"]["Response"]["_output"]>>>;
 export type AssertsTicketCreateBody = Expect<Equals<Shape<V1.TicketCreateBody>, Shape<C["TicketCreate"]["Body"]["_input"]>>>;
 export type AssertsTicketCreateResponse = Expect<Equals<Out<V1.TicketCreateResponse>, Out<C["TicketCreate"]["Response"]["_output"]>>>;

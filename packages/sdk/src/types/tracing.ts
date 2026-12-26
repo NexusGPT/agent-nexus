@@ -143,7 +143,7 @@ export type CostBreakdownGroupBy =
   | "model"
   | "agent"
   | "workflow"
-  // FK-enforced attribution dimensions. "workflow" groups by workflow
+  // First-class attribution dimensions. "workflow" groups by workflow
   // definition; "workflowExecution" by a single run.
   | "deployment"
   | "customer"

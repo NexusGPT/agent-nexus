@@ -458,7 +458,7 @@ describe("a 429 is honoured through the client", () => {
       const h = harness([{ status: 502 }, { status: 200 }]);
 
       await expect(
-        h.http.request(method, "/agents", { body: { name: "x" } })
+        h.http.request(method, "/tracks", { body: { name: "x" } })
       ).rejects.toMatchObject({ status: 502 });
       expect({ calls: h.calls, waits: h.waits }).toEqual({ calls: [method], waits: [] });
     });

@@ -415,6 +415,8 @@ describe("the generated v1 client sends what the hand-written resources send —
     await g.skillsSearchMultipleCollections(probe());
     await h.deleteCollection("collectionId-1");
     await g.skillsDeleteCollection("collectionId-1");
+    await h.deleteCollection("collectionId-1", { deleteExclusiveDocuments: true });
+    await g.skillsDeleteCollection("collectionId-1", { deleteExclusiveDocuments: true });
     await h.getTask("taskId-1");
     await g.skillsGetTask("taskId-1");
     await h.updateCollection("collectionId-1", probe());
@@ -483,6 +485,7 @@ describe("the generated v1 client sends what the hand-written resources send —
       sentAs("POST", "/skills/collections/collectionId-1/query", '{"probe":1}'),
       sentAs("POST", "/skills/collections/search", '{"probe":1}'),
       sentAs("DELETE", "/skills/collections/collectionId-1", null),
+      sentAs("DELETE", "/skills/collections/collectionId-1?deleteExclusiveDocuments=true", null),
       sentAs("GET", "/skills/tasks/taskId-1", null),
       sentAs("PATCH", "/skills/collections/collectionId-1", '{"probe":1}'),
       sentAs("POST", "/skills/tasks", '{"probe":1}'),

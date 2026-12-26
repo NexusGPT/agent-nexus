@@ -51,6 +51,18 @@ describe("the docs artifacts the CLI publishes", () => {
     expect(routeIds).toEqual([...new Set(routeIds)].sort());
   });
 
+  it("carry the line that runs each command, keyed by its route id", async () => {
+    const { routeIds, invocations } = await buildDocsArtifacts();
+
+    expect(Object.keys(invocations)).toEqual(routeIds);
+    expect(invocations["tracks.task.claim"]).toBe("nexus tracks task claim <taskId> --agent <agentId>");
+    // MANDATORY options only: `--task <taskId>` takes a value and is optional, so it
+    // stays out, while the two `requiredOption`s ride along.
+    expect(invocations["tracks.diary.append"]).toBe(
+      "nexus tracks diary append <trackId> --kind <kind> --body-text <text>"
+    );
+  });
+
   it("survive the JSON file they are shipped as", async () => {
     const artifacts = await buildDocsArtifacts();
 

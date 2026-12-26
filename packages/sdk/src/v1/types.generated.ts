@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1318 aliases; 23 hold a part whose inferred type is not derivable from
+// 1319 aliases; 23 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -3975,13 +3975,13 @@ export type DeploymentUpdateEmbedConfigPathVars = AnalyticsReportListSlackChanne
 /** `DeploymentUpdateEmbedConfig` — request body. */
 export type DeploymentUpdateEmbedConfigBody = {
   displayName?: string | undefined;
-  localizedDisplayName?: { [key: string]: string } | undefined;
+  localizedDisplayName?: { [key: string]: string | null } | undefined;
   welcomeMessages?: string[] | undefined;
-  localizedWelcomeMessages?: { [key: string]: string[] } | undefined;
+  localizedWelcomeMessages?: { [key: string]: string[] | null } | undefined;
   defaultLanguage?: string | undefined;
   supportedLanguages?: string[] | undefined;
   suggestedMessages?: string[] | undefined;
-  localizedSuggestedMessages?: { [key: string]: string[] } | undefined;
+  localizedSuggestedMessages?: { [key: string]: string[] | null } | undefined;
   showTimestamp?: boolean | undefined;
   bubblePosition?: "bottom-right" | "bottom-left" | "top-right" | "top-left" | undefined;
   bubbleBorderRadius?: "none" | "sm" | "md" | "lg" | "full" | undefined;
@@ -4000,10 +4000,10 @@ export type DeploymentUpdateEmbedConfigBody = {
   uiUserMessageTextColor?: string | undefined;
   showHeader?: boolean | undefined;
   headerMessage?: string | undefined;
-  localizedHeaderMessage?: { [key: string]: string } | undefined;
+  localizedHeaderMessage?: { [key: string]: string | null } | undefined;
   showFooter?: boolean | undefined;
   footerMessage?: string | undefined;
-  localizedFooterMessage?: { [key: string]: string } | undefined;
+  localizedFooterMessage?: { [key: string]: string | null } | undefined;
   footerLinks?: {
     id: string;
     label: string;
@@ -4012,25 +4012,25 @@ export type DeploymentUpdateEmbedConfigBody = {
   localizedFooterLinks?: { [key: string]: { [key: string]: {
     label?: string | undefined;
     url?: string | undefined;
-  } } } | undefined;
+  } | null } | null } | undefined;
   chatInputPlaceholder?: string | undefined;
-  localizedChatInputPlaceholder?: { [key: string]: string } | undefined;
+  localizedChatInputPlaceholder?: { [key: string]: string | null } | undefined;
   landingScreenEnabled?: boolean | undefined;
   landingScreenWelcomeMessage?: string | undefined;
-  localizedLandingScreenWelcomeMessage?: { [key: string]: string } | undefined;
+  localizedLandingScreenWelcomeMessage?: { [key: string]: string | null } | undefined;
   landingScreenNewConversationLabel?: string | undefined;
-  localizedLandingScreenNewConversationLabel?: { [key: string]: string } | undefined;
+  localizedLandingScreenNewConversationLabel?: { [key: string]: string | null } | undefined;
   landingScreenNewConversationDescription?: string | undefined;
-  localizedLandingScreenNewConversationDescription?: { [key: string]: string } | undefined;
+  localizedLandingScreenNewConversationDescription?: { [key: string]: string | null } | undefined;
   landingScreenShowPastConversations?: boolean | undefined;
   landingScreenSingleActiveConversation?: boolean | undefined;
   landingScreenInactiveConversationThresholdHours?: number | undefined;
   landingScreenHidePastConversationsEnabled?: boolean | undefined;
   landingScreenHidePastConversationsAfterDays?: number | undefined;
   landingScreenPastConversationsTitle?: string | undefined;
-  localizedLandingScreenPastConversationsTitle?: { [key: string]: string } | undefined;
+  localizedLandingScreenPastConversationsTitle?: { [key: string]: string | null } | undefined;
   landingScreenChannelsTitle?: string | undefined;
-  localizedLandingScreenChannelsTitle?: { [key: string]: string } | undefined;
+  localizedLandingScreenChannelsTitle?: { [key: string]: string | null } | undefined;
   landingScreenActionButtons?: {
     id: string;
     label: string;
@@ -4053,10 +4053,10 @@ export type DeploymentUpdateEmbedConfigBody = {
     label?: string | undefined;
     description?: string | undefined;
     url?: string | undefined;
-  } } } | undefined;
+  } | null } | null } | undefined;
   landingScreenShowFooter?: boolean | undefined;
   landingScreenFooterMessage?: string | undefined;
-  localizedLandingScreenFooterMessage?: { [key: string]: string } | undefined;
+  localizedLandingScreenFooterMessage?: { [key: string]: string | null } | undefined;
   landingScreenFooterLinks?: {
     id: string;
     label: string;
@@ -4065,7 +4065,7 @@ export type DeploymentUpdateEmbedConfigBody = {
   localizedLandingScreenFooterLinks?: { [key: string]: { [key: string]: {
     label?: string | undefined;
     url?: string | undefined;
-  } } } | undefined;
+  } | null } | null } | undefined;
   identityVerificationEnabled?: boolean | undefined;
 };
 
@@ -4279,7 +4279,7 @@ export type DeploymentWhatsappTemplateUpdateBody = {
     displayName?: string | undefined;
     isBodyVariable?: boolean | undefined;
     cardIndex?: number | undefined;
-  } } | undefined;
+  } | null } | undefined;
   enableMultiLanguage?: boolean | undefined;
   templateGroup?: {
     baseName: string;
@@ -5897,6 +5897,7 @@ export type MeGetResponse = {
   userEmail: string | null;
   userName: string | null;
   role: string | null;
+  idempotentWrites?: string[] | undefined;
 };
 
 /** `MeListOrganizations` — response `data`. */
@@ -9849,8 +9850,20 @@ export type SkillsUpdateCollectionResponse = SkillsGetCollectionResponse;
 /** `SkillsDeleteCollection` — path parameters. */
 export type SkillsDeleteCollectionPathVars = SkillsGetCollectionPathVars;
 
+/** `SkillsDeleteCollection` — query parameters.
+ *
+ * Narrower than the contract's inference at `$.deleteExclusiveDocuments` (z.preprocess() — zod infers its input as unknown): the type it parses to.
+ */
+export type SkillsDeleteCollectionParams = {
+  deleteExclusiveDocuments?: boolean | "0" | "1" | "true" | "false" | undefined;
+};
+
 /** `SkillsDeleteCollection` — response `data`. */
-export type SkillsDeleteCollectionResponse = DocumentDeleteResponse;
+export type SkillsDeleteCollectionResponse = {
+  id: string;
+  deleted: true;
+  documentsLeftWithoutCollection: number;
+};
 
 /** `TicketCreate` — request body. */
 export type TicketCreateBody = {

@@ -27,7 +27,9 @@ export function registerCollectionCommands(program: Command): void {
     "after",
     `
 A collection is a named set of DOCUMENT LINKS. It stores no content of its own,
-so every write here changes which documents are reachable, never the documents.
+so a write here changes which documents are reachable and leaves the documents
+alone. One exception, and only when you ask for it: "delete" with
+--delete-exclusive-documents also deletes the documents no other collection holds.
 
 Three facts decide whether a call does what you think:
   • "search" matches document NAMES. "query" matches document CONTENT and is the

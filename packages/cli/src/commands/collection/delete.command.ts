@@ -12,18 +12,32 @@ export function registerCollectionDeleteCommand(collection: Command, program: Co
   const leaf = confirmable(collection.command("delete"))
     .description("Delete a collection")
     .argument("<id>", "Collection ID")
+    .option(
+      "--delete-exclusive-documents",
+      "Also delete the documents that belong only to this collection"
+    )
     .addHelpText(
       "after",
       `
 Examples:
   $ nexus collection delete 11111111-1111-4111-8111-111111111111
   $ nexus collection delete 11111111-1111-4111-8111-111111111111 --yes
+  $ nexus collection delete 11111111-1111-4111-8111-111111111111 --delete-exclusive-documents
 
 Notes:
-  THE DOCUMENTS SURVIVE. This deletes the collection and its document links.
-  Every document stays in the knowledge base, keeps its place in any other
-  collection, and is still listed by "nexus document list". Nothing here removes
-  a document — use "nexus document delete" for that.
+  THE DOCUMENTS SURVIVE unless you ask. This deletes the collection, its document
+  links, and the agent skills that search it. Every document stays in the
+  knowledge base, keeps its place in any other collection, and is still listed by
+  "nexus document list". The answer says how many are now in no collection.
+
+  THE DASHBOARD DOES THE OPPOSITE, on purpose: deleting a collection there always
+  deletes the documents that belong only to it, as the flag below does here.
+
+  --delete-exclusive-documents ALSO DELETES the documents that belong to this
+  collection and to no other; a shared document is kept. A folder goes only when
+  every document below it does, and stays otherwise. The key needs the
+  documents:delete scope. If you cannot access one of them, or one is still being
+  processed, the command is refused and nothing is deleted.
 
   --yes IS REQUIRED IN A SCRIPT. With no terminal to answer on, this REFUSES
   and exits non-zero rather than acting.`
@@ -32,10 +46,17 @@ Notes:
       try {
         const client = createClient(program.optsWithGlobals());
 
-        if (!(await confirmDestructive(`Delete collection ${id}?`, opts))) return;
+        const deleteExclusiveDocuments = opts.deleteExclusiveDocuments === true;
+        const question = deleteExclusiveDocuments
+          ? `Delete collection ${id} and every document that belongs only to it?`
+          : `Delete collection ${id}?`;
+        if (!(await confirmDestructive(question, opts))) return;
 
-        await client.skills.deleteCollection(id);
-        printSuccess("Collection deleted.", { id });
+        const { documentsLeftWithoutCollection } = await client.skills.deleteCollection(
+          id,
+          deleteExclusiveDocuments ? { deleteExclusiveDocuments } : undefined
+        );
+        printSuccess("Collection deleted.", { id, documentsLeftWithoutCollection });
       } catch (err) {
         process.exitCode = handleError(err);
       }

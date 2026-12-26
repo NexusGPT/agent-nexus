@@ -1,5 +1,16 @@
 # @agent-nexus/cli
 
+## 3.16.0
+### Minor Changes
+
+- a535c39: Deleting a collection keeps its documents, and can now take them on request. `DELETE /public/v1/skills/collections/:collectionId` accepts `deleteExclusiveDocuments` (default `false`): when true it also deletes the documents that belong to this collection and to no other (a folder only when every document below it does), an API key then needs `documents:delete` as well, and the request is refused with nothing deleted when one of them is outside the caller's reach or still being processed. The response gains `documentsLeftWithoutCollection`, the documents still in the knowledge base that the delete left in no collection. The SDK takes it as `client.skills.deleteCollection(id, { deleteExclusiveDocuments: true })` and the CLI as `nexus collection delete <id> --delete-exclusive-documents`.
+- bccbaaf: `dist/docs-artifacts.json` now carries `invocations`: the line that runs each command, keyed by its route id — the command words, its arguments, and its mandatory options with their placeholders. A consumer in another repository names a runnable command without reading the CLI's source.
+- a535c39: A partial update keeps the entries it does not name. `PATCH /public/v1/deployments/:deploymentId/embed-config` merges each `localized*` map by language, and the localized links and buttons by id inside a language. `PATCH /public/v1/deployments/:deploymentId/whatsapp-templates/:templateId` merges `variables` by variable. Before, sending one language or one variable deleted the others. `null` removes an entry: `UpdateEmbedConfigBody` and `UpdateDeploymentTemplateBody` accept it, as do `nexus deployment embed-config-update --body` and `nexus deployment template update --variables`.
+
+### Patch Changes
+
+- 0e66b47: `nexus collection --help` no longer says that no write touches a document: `delete --delete-exclusive-documents` does. `nexus collection delete --help` now states how the command differs from the dashboard, which always deletes the documents that belong only to the deleted collection.
+
 ## 3.15.1
 ### Patch Changes
 

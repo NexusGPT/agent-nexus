@@ -3,8 +3,8 @@
 // ============================================================================
 
 /**
- * The calling key's identity, returned by `client.me.get()`. Every field is
- * always present and may be `null`.
+ * The calling key's identity, returned by `client.me.get()`. Every identity
+ * field is always present and may be `null`.
  */
 export interface MeResponse {
   /**
@@ -22,6 +22,11 @@ export interface MeResponse {
   userName: string | null;
   /** The caller's role in the selected organization (e.g. `"org:admin"`), or `null`. */
   role: string | null;
+  /**
+   * The writes this server remembers an `Idempotency-Key` for, as
+   * `"POST /agents/:agentId/duplicate"`. Absent on a server that remembers none.
+   */
+  idempotentWrites?: string[] | undefined;
 }
 
 /** One organization the calling token can act on, from `client.me.organizations()`. */

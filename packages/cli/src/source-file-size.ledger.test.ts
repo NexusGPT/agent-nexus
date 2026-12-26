@@ -236,7 +236,7 @@ const LEDGER: Readonly<Record<string, number>> = {
   // tracing (+1) and tracks (+10) below: the generator records, per list route, the
   // key its rows are printed under, so the id-thread sweep reads a producer in the
   // shape it prints. One line per list route, so the size follows the contract.
-  "commands/collection.contract.generated.ts": 176,
+  "commands/collection.contract.generated.ts": 177,
   // GENERATED, RAISED +9: the live-call hang-up the namespace binds, one descriptor.
   // RAISED +12: `call create`'s `overrides.voicemail` — its three field rows and the
   // `action` enum the generator emits for them. The size follows the contract row for row.

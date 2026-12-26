@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.15.0 ───────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.16.0 ───────────────────────────────────────────────────
  *
  * 1220 promised paths — 1149 STABLE, 71 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.15.0",
+  version: "3.16.0",
   leaves: [
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
     { path: "access-card create", shape: "18251f2155ff", tier: "STABLE" },
@@ -201,7 +201,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "cloud-import sharepoint list-files", shape: "c253403ba79c", tier: "STABLE" },
     { path: "collection attach-documents", shape: "dada4edbd101", tier: "STABLE" },
     { path: "collection create", shape: "674e945b3f50", tier: "STABLE" },
-    { path: "collection delete", shape: "1130ce728d7f", tier: "STABLE" },
+    { path: "collection delete", shape: "a3f0277aa730", tier: "STABLE" },
     { path: "collection documents", shape: "8301bae390fd", tier: "STABLE" },
     { path: "collection get", shape: "ca7309624567", tier: "STABLE" },
     { path: "collection list", shape: "6b2e4d4dde12", tier: "STABLE" },
@@ -981,7 +981,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 skills create-collection", shape: "3cd8af53b56e", tier: "STABLE" },
     { path: "v1 skills create-document-template", shape: "482ecbe4f463", tier: "STABLE" },
     { path: "v1 skills create-task", shape: "7f909b00dc04", tier: "STABLE" },
-    { path: "v1 skills delete-collection", shape: "4f3c2c296a17", tier: "STABLE" },
+    { path: "v1 skills delete-collection", shape: "8b485152614f", tier: "STABLE" },
     { path: "v1 skills delete-document-template", shape: "063d322fedf5", tier: "STABLE" },
     { path: "v1 skills delete-task", shape: "7a7fbf78e934", tier: "STABLE" },
     { path: "v1 skills detach-task-collections", shape: "abbac13644fa", tier: "STABLE" },

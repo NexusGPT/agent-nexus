@@ -15,6 +15,7 @@ import type {
   CreateDocumentTemplateBody,
   CreateExternalToolBody,
   CreateTaskBody,
+  DeleteCollectionParams,
   DeleteCollectionResponse,
   DeleteDocumentTemplateResponse,
   DeleteExternalToolResponse,
@@ -879,12 +880,18 @@ export class SkillsResource extends BaseResource {
   }
 
   /**
-   * Delete a collection. Its documents are unlinked, not deleted.
+   * Delete a collection. Its documents are unlinked, not deleted, unless
+   * `deleteExclusiveDocuments` asks for those that belong to no other collection.
    *
    * @param collectionId - Collection UUID.
-   * @returns Confirmation carrying the deleted collection's id.
+   * @param params - `deleteExclusiveDocuments: true` also deletes the documents only this
+   *   collection holds. An API key then needs `documents:delete` too.
+   * @returns The deleted collection's id, and how many documents it left in no collection.
    */
-  async deleteCollection(collectionId: string): Promise<DeleteCollectionResponse> {
-    return this.v1.skillsDeleteCollection(collectionId);
+  async deleteCollection(
+    collectionId: string,
+    params?: DeleteCollectionParams
+  ): Promise<DeleteCollectionResponse> {
+    return this.v1.skillsDeleteCollection(collectionId, params);
   }
 }

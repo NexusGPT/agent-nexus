@@ -880,12 +880,24 @@ export interface CollectionStatistics {
   lastUpdatedAt: string | null;
 }
 
+/** Options for `client.skills.deleteCollection()`. */
+export interface DeleteCollectionParams {
+  /**
+   * Also delete the documents that belong to this collection and to no other. A folder
+   * goes only when every document below it does. Default: false, which keeps every
+   * document. An API key needs `documents:delete` for it.
+   */
+  deleteExclusiveDocuments?: boolean;
+}
+
 /** Response from `client.skills.deleteCollection()`. */
 export interface DeleteCollectionResponse {
   /** UUID of the deleted collection. */
   id: string;
   /** Always `true` on success. */
   deleted: true;
+  /** Documents still in the knowledge base that this delete left in no collection. */
+  documentsLeftWithoutCollection: number;
 }
 
 // ============================================================================

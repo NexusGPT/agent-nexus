@@ -47,6 +47,12 @@ Notes:
   therefore can never send back — a full-object PUT would erase it. An empty
   --body is a valid no-op.
 
+  A localized* MAP IS MERGED BY LANGUAGE. Send only the language that changes:
+  '{"localizedDisplayName":{"fr":"Assistant"}}' keeps every other one, and
+  '{"localizedDisplayName":{"fr":null}}' removes French. Localized links and
+  buttons are merged by id inside each language the same way. A list, such as
+  welcomeMessages or footerLinks, is replaced whole.
+
   EMBED DEPLOYMENTS ONLY — a 400 with code NOT_AN_EMBED_DEPLOYMENT otherwise,
   on this verb and on the read alike.`
     )

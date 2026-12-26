@@ -376,11 +376,39 @@ export interface UpdateDeploymentBody {
   apiKeyConnectionId?: string | null;
 }
 
+/** A `localized*` map as an update sends it: each entry replaces its own, and `null` removes it. */
+type EmbedLocalizedPatch<Entry> = Record<string, Entry | null>;
+
 /**
  * Request body for `client.deployments.updateEmbedConfig()`. A PATCH: every
  * field is optional and a field you omit keeps its stored value.
  *
- * Symmetric with {@link EmbedConfig} by construction, so a config you read can
- * be edited and sent straight back without a field being unwritable.
+ * A `localized*` map is merged by language, so sending one language keeps the
+ * others and `null` removes one. The localized links and buttons are merged by
+ * id inside each language in the same way.
+ *
+ * An {@link EmbedConfig} you read is a valid body, so it can be edited and sent
+ * straight back without a field being unwritable.
  */
-export type UpdateEmbedConfigBody = Partial<EmbedConfig>;
+export interface UpdateEmbedConfigBody
+  extends Partial<Omit<EmbedConfig, Extract<keyof EmbedConfig, `localized${string}`>>> {
+  localizedDisplayName?: EmbedLocalizedPatch<string>;
+  localizedWelcomeMessages?: EmbedLocalizedPatch<string[]>;
+  localizedSuggestedMessages?: EmbedLocalizedPatch<string[]>;
+  localizedHeaderMessage?: EmbedLocalizedPatch<string>;
+  localizedFooterMessage?: EmbedLocalizedPatch<string>;
+  localizedFooterLinks?: EmbedLocalizedPatch<EmbedLocalizedPatch<EmbedFooterLinkOverride>>;
+  localizedChatInputPlaceholder?: EmbedLocalizedPatch<string>;
+  localizedLandingScreenWelcomeMessage?: EmbedLocalizedPatch<string>;
+  localizedLandingScreenNewConversationLabel?: EmbedLocalizedPatch<string>;
+  localizedLandingScreenNewConversationDescription?: EmbedLocalizedPatch<string>;
+  localizedLandingScreenPastConversationsTitle?: EmbedLocalizedPatch<string>;
+  localizedLandingScreenChannelsTitle?: EmbedLocalizedPatch<string>;
+  localizedLandingScreenActionButtons?: EmbedLocalizedPatch<
+    EmbedLocalizedPatch<EmbedActionButtonOverride>
+  >;
+  localizedLandingScreenFooterMessage?: EmbedLocalizedPatch<string>;
+  localizedLandingScreenFooterLinks?: EmbedLocalizedPatch<
+    EmbedLocalizedPatch<EmbedFooterLinkOverride>
+  >;
+}

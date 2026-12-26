@@ -124,7 +124,30 @@ const client = new NexusClient({ apiKey: "nxs_...", timeout: LONG_RUNNING_TIMEOU
 
 A `NexusTimeoutError` means **this client** stopped waiting; the server may still
 be completing the request, so never retry a write on one without first checking
-whether the first attempt landed.
+whether the first attempt landed, unless you sent your own `Idempotency-Key`.
+
+### Retries, and writes that never run twice
+
+A request that a rate limit turned away is sent again after the wait the server
+states. A GET, PUT or DELETE is also sent again after a 502, 503, 504 or a dropped
+connection.
+
+A POST or PATCH is sent again after one of those only when the server can tell it
+is the same write. For the routes that support it (creating and updating agents,
+workflows and deployments, buying a phone number, the emulator's messages and more),
+the client puts one `Idempotency-Key` on the call and reuses it for every attempt.
+Before it sends the write again it asks the server, through `GET /me`, whether it
+remembers keys for that route. An older server says no, and the error is yours to
+handle.
+
+To retry a write from your own code, send your own key and use it again. The API
+gives back the first answer for 24 hours:
+
+```typescript
+const http = client.v1.withRequestOptions({ headers: { "Idempotency-Key": "order-4711" } });
+```
+
+In a web page the client mints no key, so send your own there.
 
 ### Pinning an API version
 

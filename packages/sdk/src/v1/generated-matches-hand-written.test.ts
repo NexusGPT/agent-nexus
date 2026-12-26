@@ -1420,7 +1420,10 @@ export type SkillsParity = [
   Expect<
     Equals<SkillsResource["searchMultipleCollections"], V1Skills["skillsSearchMultipleCollections"]>
   >,
-  Expect<Equals<SkillsResource["deleteCollection"], V1Skills["skillsDeleteCollection"]>>,
+  Expect<
+    Equals<Equals<SkillsResource["deleteCollection"], V1Skills["skillsDeleteCollection"]>, false>
+  >,
+  Expect<CallerSafe<SkillsResource["deleteCollection"], V1Skills["skillsDeleteCollection"]>>,
   Expect<Equals<SkillsResource["getTask"], V1Skills["skillsGetTask"]>>,
   Expect<
     Equals<Equals<SkillsResource["updateCollection"], V1Skills["skillsUpdateCollection"]>, false>

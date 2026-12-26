@@ -3098,8 +3098,8 @@ export class V1Skills extends V1Resource {
   /**
    * `DELETE /public/v1/skills/collections/:collectionId` — contract route `SkillsDeleteCollection`.
    */
-  async skillsDeleteCollection(collectionId: string): Promise<T.SkillsDeleteCollectionResponse> {
-    return this.http.request<T.SkillsDeleteCollectionResponse>("DELETE", `/skills/collections/${encodeURIComponent(collectionId)}`, this.with());
+  async skillsDeleteCollection(collectionId: string, params?: T.SkillsDeleteCollectionParams): Promise<T.SkillsDeleteCollectionResponse> {
+    return this.http.request<T.SkillsDeleteCollectionResponse>("DELETE", `/skills/collections/${encodeURIComponent(collectionId)}`, this.with({ query: toQuery(params) }));
   }
 }
 

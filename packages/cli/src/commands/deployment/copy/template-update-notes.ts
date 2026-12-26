@@ -15,12 +15,10 @@ Notes:
   switch; --template-group is the per-language map a standard template reads.
   Turning the switch on without a group leaves the template unable to resolve
   any language.
-  --template-group REPLACES the whole group, exactly as --variables replaces the
-  whole map. --carousel-template-group is the carousel sibling; the two are
-  mutually exclusive.
-  --variables REPLACES the whole map, it does not merge one key in. Read
-  "deployment template list 11111111-1111-4111-8111-111111111111 --json" and
-  send the complete map back.
+  --template-group REPLACES the whole group. --carousel-template-group is the
+  carousel sibling; the two are mutually exclusive.
+  --variables is MERGED BY VARIABLE. Name only the ones that change; one left
+  out keeps its stored definition. Send null to remove one: '{"3":null}'.
   A template id that is not attached to this deployment is a 404, not a
   silent create.
   Each setting has an ON flag and an OFF flag: --enable-multi-language /

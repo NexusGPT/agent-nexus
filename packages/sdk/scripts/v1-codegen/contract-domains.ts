@@ -28,6 +28,8 @@ export interface V1DescriptorView {
   noResponse?: { because: string };
   multipart?: { field: string; multiple: boolean };
   longRunning?: { because: string };
+  /** What the route does with an `Idempotency-Key`; absent, it remembers none. */
+  idempotencyKey?: "replayed" | "own";
 }
 
 /** One contract file. */
@@ -75,7 +77,7 @@ function toDescriptor(name: string, raw: unknown): V1DescriptorView | null {
     Body: asSchema(raw.Body, `${name}.Body`),
     Response: asSchema(raw.Response, `${name}.Response`)
   };
-  const { rawResponse, noResponse, multipart, longRunning } = raw;
+  const { rawResponse, noResponse, multipart, longRunning, idempotencyKey } = raw;
   if (isRecord(rawResponse) && Array.isArray(rawResponse.contentTypes)) {
     view.rawResponse = { contentTypes: rawResponse.contentTypes.map(String) };
   }
@@ -90,6 +92,12 @@ function toDescriptor(name: string, raw: unknown): V1DescriptorView | null {
       throw new Error(`${name}.longRunning is present and says no reason`);
     }
     view.longRunning = { because: longRunning.because };
+  }
+  if (idempotencyKey !== undefined) {
+    if (idempotencyKey !== "replayed" && idempotencyKey !== "own") {
+      throw new Error(`${name}.idempotencyKey is present and is no meaning this generator knows`);
+    }
+    view.idempotencyKey = idempotencyKey;
   }
   return view;
 }

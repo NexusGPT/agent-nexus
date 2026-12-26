@@ -429,9 +429,9 @@ describe("normalizePagingMeta", () => {
  * the longest-running call in the flow. The 502 body is not JSON, which is what
  * puts it at the edge proxy rather than in the application.
  *
- * The retry below covers that for idempotent calls. The call that actually
- * failed is a POST, and the cases here pin that it is NOT replayed — replaying
- * it would post a user's message twice.
+ * The retry below covers that for idempotent methods. A POST is replayed only where
+ * the server remembers its idempotency key, which `idempotent-writes.test.ts` covers;
+ * the cases here pin that any other is not.
  */
 
 /** A stub `fetch` that answers each call from a script and counts attempts. */
@@ -505,13 +505,13 @@ describe("retrying a transient failure", () => {
   );
 
   it.each(["POST", "PATCH"])(
-    "NEVER replays a %s, even on 502 — a replay can double-apply it",
+    "NEVER replays a %s the server remembers no key for, even on 502 — it could double-apply",
     async (method) => {
       const { http, calls } = retryClient([502, 200]);
 
-      await expect(
-        http.request(method, "/emulator/d/sessions/s/messages", { body: { t: "hi" } })
-      ).rejects.toMatchObject({ status: 502 });
+      await expect(http.request(method, "/tracks", { body: { t: "hi" } })).rejects.toMatchObject({
+        status: 502
+      });
       expect(calls).toEqual([method]);
     }
   );

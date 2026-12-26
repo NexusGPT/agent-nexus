@@ -66,7 +66,8 @@ export const SKILLS_DELETE_COLLECTION_CONTRACT = {
   method: "DELETE",
   route: "/public/v1/skills/collections/:collectionId",
   fields: [
-    { path: "PathVars.collectionId", slot: "PathVars", type: "string", required: true, depth: 0 }
+    { path: "PathVars.collectionId", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "Params.deleteExclusiveDocuments", slot: "Params", type: "boolean", required: false, depth: 0 }
   ]
 } as const satisfies ProjectedDescriptor;
 

@@ -823,15 +823,15 @@ Place in your project root. The CLI walks up the directory tree to find it. Cons
 
 ### Where the sweep runs
 
-No workflow in this repository runs `scripts/sweep.sh`: `.github/workflows/` has no sweep job, and main's required contexts carry none. Branch protection lives on GitHub and no file here can see it, so ask it rather than any prose (admin only — the default `GITHUB_TOKEN` cannot read protection):
+`.github/workflows/cli-sweep-live.yml` runs `scripts/sweep.sh --profile ci --strict` against the deployed staging API every six hours and on dispatch, never on a pull request: a pull-request check that calls a live service is judged by whatever else wrote to staging, not by the change. Both sweeps go through `scripts/with-staging-reachable.sh`, so a confirmed staging outage is waited out and a failure with staging up stays red. A red run opens one incident issue (`scripts/secret-delivery/notify-issue.sh`) and closes it on recovery; it blocks no merge.
+
+What gates a merge is branch protection, which lives on GitHub (admin only; the default `GITHUB_TOKEN` cannot read it):
 
 ```bash
 gh api repos/NexusGPT/nexus-sdk/branches/main/protection --jq .required_status_checks.contexts
 ```
 
-A sweep job that is to gate belongs in `pr-checks.yml` behind a job-level `if:`, which reports `skipped`; a workflow-level `paths:` filter makes a skipped workflow report **no context at all**, and protection then waits forever for a check that never arrives.
-
-The sweep runs by hand against a logged-in profile ([Local sweep](#local-sweep)). `scripts/id-thread-sweep.ts` is its id-threaded companion: every read that needs an id is fed one its list command returned, so a list response whose id type the read route refuses fails by leaf.
+The sweep also runs by hand against a logged-in profile ([Local sweep](#local-sweep)). `scripts/id-thread-sweep.ts` is its id-threaded companion: every read that needs an id is fed one its list command returned, so a list response whose id type the read route refuses fails by leaf.
 
 ### A SKIP is a coverage loss, and it has to be declared
 
@@ -849,16 +849,16 @@ The summary carries the denominator: `64 pass · 5/5 declared skip · 0 warn · 
 
 ⚠️ **A `safe-with-fixture` leaf that skips loses more than the others**, because its non-emptiness assertion is the strongest thing the sweep asserts and the skip path bypasses it entirely. Its report line says so rather than reading like every other skip.
 
-### A route this branch introduces is PENDING, and the acceptance retires itself
+### A route the CLI calls before it is deployed is PENDING, and the acceptance retires itself
 
-The sweep builds the CLI from the **pull request's** sources and runs it against the **deployed** staging API. Those are two different trees, so a branch that adds a CLI noun _and_ the route it calls is red from the moment it opens until it merges and deploys: the leaf is genuinely `safe`, the command is correct, and the environment has no such route. No code change clears it.
+The sweep builds the CLI from this repository's `main` and runs it against the **deployed** staging API. Those are two different trees, so a CLI noun whose route NexusGPT/nexus has not deployed yet is red until that route reaches staging: the leaf is genuinely `safe`, the command is correct, and the environment has no such route. No change here clears it.
 
 `SWEEP_ROUTES_PENDING_DEPLOY` in `src/sweep-routes-pending-deploy.ts` declares that, per leaf, bound to the exact path the deployed API says it cannot serve:
 
 ```ts
 "<noun> list": {
   route: "/api/public/v1/<noun>s",
-  cause: "GET /api/public/v1/<noun>s lands with this branch and is not deployed yet"
+  cause: "GET /api/public/v1/<noun>s is not deployed to staging yet"
 }
 ```
 
@@ -870,7 +870,7 @@ The route is written as the deployed API's own 404 spells it, `/api` prefix incl
 
 The summary carries the denominator here too: `59 pass · 5/5 declared skip · 0 warn · 0 fail · 1/1 pending deploy`.
 
-**The last bullet is the point, and it is where this differs from a declared SKIP.** A stale skip declaration is _reported_ and fails nothing, because an environment policy lifts by somebody else's hand at any time. A pending-deploy entry is about this branch's own undeployed diff: it expires exactly once, at a deploy the declaring lane performed, so its good news is a **FAIL** that names the one-line remedy.
+**The last bullet is the point, and it is where this differs from a declared SKIP.** A stale skip declaration is _reported_ and fails nothing, because an environment policy lifts by somebody else's hand at any time. A pending-deploy entry is about one route that is not deployed yet: it expires exactly once, at that route's deploy, so its good news is a **FAIL** that names the one-line remedy.
 
 **Why that matters rather than being a preference:** the alternative is a comment, and a comment has no arm. Park a leaf at `registration-only` behind prose naming the probe that would promote it, and the park outlives its own reason: the route deploys, the leaf stays unswept, and nothing anywhere goes red. The leaf's live coverage is gone permanently, because nothing is watching for the day it could come back. An entry in the pending-deploy table cannot do that — its good news is a **FAIL** that names the one-line remedy.
 

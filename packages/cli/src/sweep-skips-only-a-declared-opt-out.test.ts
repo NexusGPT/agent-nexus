@@ -360,8 +360,8 @@ describe("the sweep skips a declared feature opt-out, and nothing else", () => {
     // The matcher above answers "is this refusal environment policy". That is a
     // fact about the RESPONSE. Whether the resulting coverage loss is ACCEPTED is
     // a fact about this repository, and only `SWEEP_EXPECTED_SKIPS` carries it.
-    // Before this branch the two were the same answer, so a leaf going dark cost
-    // its whole coverage and moved one digit in a line nobody reads.
+    // Without this branch the two would be one answer, and a leaf going dark would cost
+    // its whole coverage while moving one digit in a line nobody reads.
     const branch = policyBranch();
 
     expect(branch).toMatch(/if\s+\[\[\s+"\$expected_skip"\s+!=\s+"true"\s+\]\]/);

@@ -152,7 +152,7 @@ fi
 # The route-absence matcher. GUARDED for the same reason and with the same shape:
 # `set -e` is deliberately off, so a missing file would leave
 # `is_route_not_deployed` undefined, every call would fail, and a leaf whose route
-# this branch has not deployed yet would read as a CLI regression — a red that
+# staging has not deployed yet would read as a CLI regression — a red that
 # says nothing about the CLI and that no code change can clear.
 #
 # ⚠️ The failure direction is the OPPOSITE of the one above and it is worse, which
@@ -163,7 +163,7 @@ fi
 # shellcheck source=./route-not-deployed.sh
 if ! . "$SCRIPT_DIR/route-not-deployed.sh"; then
   echo "FATAL: could not source $SCRIPT_DIR/route-not-deployed.sh" >&2
-  echo "Refusing to sweep without it — a route this branch has not deployed yet would" >&2
+  echo "Refusing to sweep without it — a route staging has not deployed yet would" >&2
   echo "read as a CLI regression, and the declaration that retires itself when the" >&2
   echo "route goes live would never fire at all." >&2
   exit 9
@@ -592,7 +592,7 @@ rm -f "$SKIPS_STDERR"
 # one TAB-separated `path<TAB>route<TAB>cause` line each. Emptiness is legitimate
 # — a branch that introduces no route declares nothing. A non-zero exit is NOT,
 # and the direction is worse than the skip list's: a failed derivation would make
-# every pending-deploy declaration vanish, so a leaf whose route this branch has
+# every pending-deploy declaration vanish, so a leaf whose route staging has
 # not deployed would go red as a CLI regression AND the stale arm that retires the
 # declaration would never run. The producer also REFUSES a malformed declaration
 # before a single leaf is executed, which is the other thing a non-zero means here.
@@ -601,7 +601,7 @@ PENDING_DEPLOY_RAW=$(run_universe --print-pending-deploy 2>"$PENDING_DEPLOY_STDE
 PENDING_DEPLOY_EXIT=$?
 if [[ $PENDING_DEPLOY_EXIT -ne 0 ]]; then
   echo "FATAL: could not derive the pending-deploy list." >&2
-  echo "Refusing to sweep without it — a route this branch has not deployed yet would" >&2
+  echo "Refusing to sweep without it — a route staging has not deployed yet would" >&2
   echo "read as a CLI regression, and a malformed declaration would be spliced into a" >&2
   echo "regular expression instead of being refused." >&2
   echo "  command : pnpm exec tsx scripts/command-universe.ts --print-pending-deploy" >&2
@@ -751,7 +751,7 @@ while IFS= read -r declared; do
 done <<< "$EXPECTED_SKIPS_RAW"
 
 # The DENOMINATOR for the pending-deploy count, for the identical reason. A bare
-# `1 pending deploy` cannot separate "the one absence this branch declared" from
+# `1 pending deploy` cannot separate "the one declared absence" from
 # "one of three declarations fired and two silently stopped applying" — and the
 # two that stopped applying are leaves whose routes have gone live, which is the
 # event the whole disposition exists to catch. Every PENDING above is declared by
@@ -864,7 +864,7 @@ fi
 # - default: FAIL count (real CLI/API regressions)
 # - --strict (CI): FAIL + WARN count (JSON contract violations promoted)
 # SKIP never contributes — environment-policy gaps are not regressions.
-# PENDING never contributes either — a route this branch has not deployed yet is
+# PENDING never contributes either — a route staging has not deployed yet is
 # not a regression, and the day it IS deployed the leaf turns up in the `0)` arm
 # as a FAIL naming the declaration to delete, so the acceptance cannot outlive
 # its reason.

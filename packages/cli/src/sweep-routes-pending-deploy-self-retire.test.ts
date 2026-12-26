@@ -377,7 +377,7 @@ describe("a declared pending-deploy route is accepted once, and retires itself",
       expect(rowFor(run, pendingLeaf)).toContain(pendingRoute);
 
       // 🚨 THE DENOMINATOR. A bare `1 pending deploy` cannot separate "the one
-      // absence this branch declared" from "one of three fired and two silently
+      // declared absence" from "one of three fired and two silently
       // stopped applying" — and the two that stopped are leaves whose routes have
       // gone live, which is the event the whole mechanism exists to catch.
       const ratio = /· (\d+)\/(\d+) pending deploy ·/.exec(summaryOf(run));

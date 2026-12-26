@@ -103,7 +103,7 @@ let declaredSkips: readonly string[] = [];
  *
  * The rig has to answer these the way the deployed API answers them, for exactly
  * the reason it already answers the declared skips that way: a leaf whose route
- * this branch has not deployed is PENDING in the environment and would be a STALE
+ * staging has not deployed is PENDING in the environment and would be a STALE
  * PENDING-DEPLOY FAIL against a stub that served it — so the `clean` baseline
  * below would carry a failure that is an artifact of the fixture, not of the
  * policy under test. `sweep-routes-pending-deploy-self-retire.test.ts` is where

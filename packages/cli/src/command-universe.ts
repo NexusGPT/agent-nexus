@@ -120,7 +120,7 @@ export { discoverRootRegistrars } from "./command-universe/registrar-discovery";
 export { SWEEP_EXPECTED_SKIPS } from "./command-universe/sweep-expected-skips";
 
 /**
- * The routes this branch introduces that the deployed API cannot serve yet.
+ * The routes the CLI calls that the deployed API cannot serve yet.
  *
  * RE-EXPORTED, and the module is `./sweep-routes-pending-deploy`. It moved out
  * because `scripts/id-thread-sweep.ts` needs this declaration and nothing else

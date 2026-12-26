@@ -116,7 +116,9 @@ export async function buildDocsArtifacts(): Promise<DocsArtifacts> {
     cliCommands()
   ]);
   if (namespaces.length === 0) {
-    throw new Error("the tree walk produced 0 namespaces. That is a broken walk, not an empty CLI.");
+    throw new Error(
+      "the tree walk produced 0 namespaces. That is a broken walk, not an empty CLI."
+    );
   }
 
   return {

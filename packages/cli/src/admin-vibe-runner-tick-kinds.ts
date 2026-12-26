@@ -20,8 +20,7 @@ import type { ListedDiscriminants, VibeUnlistedVariant } from "./vibe-unlisted-v
 
 /** A build-runner tick: a listed outcome, or the server's word for a newer one. */
 export type AdminVibeBuildRunnerTickReadResponse =
-  | AdminVibeBuildRunnerTickResponse
-  | VibeUnlistedVariant<"kind">;
+  AdminVibeBuildRunnerTickResponse | VibeUnlistedVariant<"kind">;
 
 export const BUILD_RUNNER_TICK_KINDS: ListedDiscriminants<
   AdminVibeBuildRunnerTickResponse,
@@ -39,8 +38,7 @@ export const BUILD_RUNNER_TICK_KINDS: ListedDiscriminants<
 
 /** A deployment-runner tick: a listed outcome, or the server's word for a newer one. */
 export type AdminVibeDeploymentRunnerTickReadResponse =
-  | AdminVibeDeploymentRunnerTickResponse
-  | VibeUnlistedVariant<"kind">;
+  AdminVibeDeploymentRunnerTickResponse | VibeUnlistedVariant<"kind">;
 
 export const DEPLOYMENT_RUNNER_TICK_KINDS: ListedDiscriminants<
   AdminVibeDeploymentRunnerTickResponse,

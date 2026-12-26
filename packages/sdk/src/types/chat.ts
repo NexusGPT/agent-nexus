@@ -184,12 +184,7 @@ export interface SendChatVisitor {
  * defect, not something to accommodate.
  */
 export type ChatStreamFinishReason =
-  | "stop"
-  | "length"
-  | "content-filter"
-  | "tool-calls"
-  | "error"
-  | "other";
+  "stop" | "length" | "content-filter" | "tool-calls" | "error" | "other";
 
 /** Provider-native data attached to a chunk, keyed by provider. */
 export type ChatStreamProviderMetadata = Record<string, Record<string, unknown>>;

@@ -20,7 +20,8 @@ const ENTRY = join(CLI_ROOT, "scripts/emit-docs-artifacts.ts");
 /** Assembled, so this file does not name the package it forbids. */
 const PRIVATE_TYPES = `@nexus${"/"}types`;
 
-const IMPORT = /^\s*(import|export)\s+(?!type\b)[^"';]*?\bfrom\s+["']([^"']+)["']|^\s*import\s+["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/gm;
+const IMPORT =
+  /^\s*(import|export)\s+(?!type\b)[^"';]*?\bfrom\s+["']([^"']+)["']|^\s*import\s+["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/gm;
 
 function resolveRelative(from: string, spec: string): string | null {
   const base = resolve(dirname(from), spec);

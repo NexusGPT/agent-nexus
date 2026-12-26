@@ -77,10 +77,7 @@ export interface AnalyticsOverview {
 
 /** The reporting windows the analytics routes accept. */
 export type AnalyticsTimePeriod =
-  | "last_7_days"
-  | "last_30_days"
-  | "last_90_days"
-  | "last_12_months";
+  "last_7_days" | "last_30_days" | "last_90_days" | "last_12_months";
 
 /** Query parameters accepted by `client.analytics.getOverview()` and `exportCsv()`. */
 export interface AnalyticsOverviewParams {

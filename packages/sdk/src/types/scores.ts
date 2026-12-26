@@ -37,12 +37,7 @@
 
 /** The kinds of entity a score can be attached to. */
 export type ScorableType =
-  | "MESSAGE"
-  | "CHAT"
-  | "GENERATION"
-  | "TRACE"
-  | "WORKFLOW_EXECUTION"
-  | "WORKFLOW_EXECUTION_NODE";
+  "MESSAGE" | "CHAT" | "GENERATION" | "TRACE" | "WORKFLOW_EXECUTION" | "WORKFLOW_EXECUTION_NODE";
 
 /**
  * What produced a score.
@@ -52,12 +47,7 @@ export type ScorableType =
  * such field.
  */
 export type ScoreEmitterType =
-  | "EVAL_JUDGE"
-  | "WORKFLOW_NODE"
-  | "CSAT"
-  | "SYSTEM_EVENT"
-  | "CUSTOM_KPI"
-  | "HUMAN";
+  "EVAL_JUDGE" | "WORKFLOW_NODE" | "CSAT" | "SYSTEM_EVENT" | "CUSTOM_KPI" | "HUMAN";
 
 /** Which of the three value shapes a score carries. */
 export type ScoreValueType = "NUMERIC" | "CATEGORICAL" | "BOOLEAN";

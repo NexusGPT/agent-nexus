@@ -11,9 +11,7 @@ export type RefreshOutcome = (typeof REFRESH_OUTCOMES)[number];
  * question, so nobody can stop it at one.
  */
 export type RefreshFailureReason =
-  | Exclude<FailureCause, "interrupted">
-  | "access-downgraded"
-  | "workspace-replaced";
+  Exclude<FailureCause, "interrupted"> | "access-downgraded" | "workspace-replaced";
 
 /** A refresh that failed always says why; one that succeeded has nothing to add. */
 export type RefreshRecord =

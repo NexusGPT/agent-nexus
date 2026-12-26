@@ -359,9 +359,8 @@ async function main(): Promise<void> {
   // Imported here, not at the top: both of these reach the files just written.
   // `contract-help.namespaces` is the registrar half of the ledger, and loading
   // it is what pulls in all 39 command modules.
-  const { GENERATED_NAMESPACES, buildNamespace } = await import(
-    "../src/commands/contract-help.namespaces"
-  );
+  const { GENERATED_NAMESPACES, buildNamespace } =
+    await import("../src/commands/contract-help.namespaces");
   const binding = await import("../src/contract-binding");
 
   const refusals = GENERATED_NAMESPACES.flatMap((entry) => {

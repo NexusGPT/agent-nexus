@@ -77,11 +77,7 @@ export type McpToolStatus = "PENDING_APPROVAL" | "APPROVED" | "CHANGED" | "REMOV
  * who does not want the text simply never approves it.
  */
 export type McpInstructionsApprovalState =
-  | "NONE"
-  | "PENDING_APPROVAL"
-  | "APPROVED"
-  | "CHANGED"
-  | "REMOVED";
+  "NONE" | "PENDING_APPROVAL" | "APPROVED" | "CHANGED" | "REMOVED";
 
 /** How many of this server's tools sit in each {@link McpToolStatus}. */
 export interface McpServerToolCounts {

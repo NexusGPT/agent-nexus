@@ -55,8 +55,5 @@
   },
   "include": ["src/commands/*.ts"],
   "exclude": ["src/commands/*.test.ts", "src/commands/*.conformance.ts"],
-  "files": [
-    "scripts/check-publish-pin.ts",
-    "scripts/id-thread-sweep.ts"
-  ]
+  "files": ["scripts/check-publish-pin.ts", "scripts/id-thread-sweep.ts"]
 }

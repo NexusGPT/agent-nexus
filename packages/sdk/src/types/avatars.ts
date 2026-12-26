@@ -38,8 +38,7 @@ export type AvatarSetup = "voice_relay_runway";
  * (`runway-preset`).
  */
 export type AvatarSelection =
-  | { type: "custom"; avatarId: string }
-  | { type: "runway-preset"; presetId: string };
+  { type: "custom"; avatarId: string } | { type: "runway-preset"; presetId: string };
 
 /**
  * The `avatarSettings` group of an `EMBED` or `API` deployment's settings.

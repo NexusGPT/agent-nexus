@@ -4,11 +4,7 @@ import type { FolderRef, WorkflowStatus, WorkflowTriggerType } from "./workflows
 
 /** What an AI task does — `AITask.category`, restated from the Postgres enum. */
 export type AgentTaskCategory =
-  | "GENERATION"
-  | "CLASSIFICATION"
-  | "EXTRACTION"
-  | "TRANSLATION"
-  | "SUMMARISATION";
+  "GENERATION" | "CLASSIFICATION" | "EXTRACTION" | "TRANSLATION" | "SUMMARISATION";
 
 /** `AITask.inputFormat`, restated from the Postgres enum. */
 export type AITaskInputFormat = "JSON" | "TEXT";
@@ -18,12 +14,7 @@ export type AITaskOutputFormat = "JSON" | "TEXT" | "TEMPLATE";
 
 /** An external tool's `status`, restated from the Postgres `ToolPublicationStatus` enum. */
 export type ToolPublicationStatus =
-  | "DRAFT"
-  | "IN_REVIEW"
-  | "PUBLISHED_ORG"
-  | "PUBLISHED"
-  | "ARCHIVED"
-  | "DISABLED";
+  "DRAFT" | "IN_REVIEW" | "PUBLISHED_ORG" | "PUBLISHED" | "ARCHIVED" | "DISABLED";
 
 /** `DocumentTemplate.type`, restated from the Postgres enum. */
 export type DocumentTemplateType =

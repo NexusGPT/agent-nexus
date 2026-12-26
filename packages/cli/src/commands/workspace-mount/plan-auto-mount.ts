@@ -26,11 +26,7 @@ import { rcloneReadiness } from "./rclone-readiness";
 
 /** Why `auto` did not mount direct. */
 type FallbackReason =
-  | DirectLocalBlock
-  | "list-unanswered"
-  | "code-workspace"
-  | "unsent-rclone-saves"
-  | "dependencies";
+  DirectLocalBlock | "list-unanswered" | "code-workspace" | "unsent-rclone-saves" | "dependencies";
 
 const FALLBACK_WHY = {
   "raw-api-key":

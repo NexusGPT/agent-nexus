@@ -190,12 +190,7 @@ export interface ConnectCredentialOAuthResult {
 
 /** `ToolCredentials.type`, restated from the Postgres enum. */
 export type ToolCredentialsType =
-  | "oauth"
-  | "user_oauth"
-  | "service_http"
-  | "user_http"
-  | "none"
-  | "pipedream";
+  "oauth" | "user_oauth" | "service_http" | "user_http" | "none" | "pipedream";
 
 /**
  * The credential exists as of this response.

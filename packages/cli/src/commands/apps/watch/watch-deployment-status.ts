@@ -26,11 +26,7 @@ export type WatchDeploymentStatus =
  * is never treated as a verdict.
  */
 export type WatchEdgeReachability =
-  | "ROUTED"
-  | "UNROUTED"
-  | "UNAVAILABLE"
-  | "NO_SUCH_APP"
-  | "UNKNOWN";
+  "ROUTED" | "UNROUTED" | "UNAVAILABLE" | "NO_SUCH_APP" | "UNKNOWN";
 
 /** Who may reach the deployed app — mirrors `VibeAppVisibility` in the schema. */
 export type WatchAppVisibility = "PRIVATE" | "PUBLIC";

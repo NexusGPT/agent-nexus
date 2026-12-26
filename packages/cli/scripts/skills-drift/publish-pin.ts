@@ -90,9 +90,7 @@ export type { MissingCommit } from "./compare-range";
 const SHA_PATTERN = /^[a-f0-9]{40}$/i;
 
 export type PublishPinState =
-  | "RELEASE_PIN_CURRENT"
-  | "RELEASE_PIN_BEHIND"
-  | "RELEASE_PIN_UNCHECKED";
+  "RELEASE_PIN_CURRENT" | "RELEASE_PIN_BEHIND" | "RELEASE_PIN_UNCHECKED";
 
 export const PUBLISH_PIN_EXIT_CODE: Record<PublishPinState, number> = {
   RELEASE_PIN_CURRENT: 0,

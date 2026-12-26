@@ -98,9 +98,11 @@ describe("the stdio bridge frames JSON-RPC the way an MCP host does", () => {
     // stdout belongs to the protocol: a reply to a message that carried no id is
     // an unmatched response, and one of those breaks the host's transport for
     // every request still in flight. The rule is the id, never the body.
-    const h = harness(
-      async (): Promise<JsonRpcResponse | null> => ({ jsonrpc: "2.0", id: null, result: {} })
-    );
+    const h = harness(async (): Promise<JsonRpcResponse | null> => ({
+      jsonrpc: "2.0",
+      id: null,
+      result: {}
+    }));
     h.input.end('{"jsonrpc":"2.0","method":"notifications/initialized"}\n');
     await h.done;
 

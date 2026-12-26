@@ -26,8 +26,7 @@ export type VibeTenantClusterRequestServerRollOutcome =
   | { kind: "not_found" };
 
 export type VibeTenantClusterRequestServerRollOutcomeRead =
-  | VibeTenantClusterRequestServerRollOutcome
-  | VibeUnlistedVariant<"kind">;
+  VibeTenantClusterRequestServerRollOutcome | VibeUnlistedVariant<"kind">;
 
 export const REQUEST_SERVER_ROLL_OUTCOME_KINDS: ListedDiscriminants<
   VibeTenantClusterRequestServerRollOutcome,

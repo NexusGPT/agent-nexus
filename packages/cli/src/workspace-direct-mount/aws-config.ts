@@ -19,8 +19,7 @@ type WrapperConfig = { readonly ok: true; readonly text: string; readonly renewC
 
 /** What each platform's writer returns: a wrapper exactly where the platform needs one. */
 type ConfigOn<P extends MountPlatform> =
-  | (P extends "win32" ? WrapperConfig : CommandLineConfig)
-  | Refused;
+  (P extends "win32" ? WrapperConfig : CommandLineConfig) | Refused;
 
 export type AwsConfigResult = ConfigOn<MountPlatform>;
 

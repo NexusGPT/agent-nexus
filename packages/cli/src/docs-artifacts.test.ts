@@ -55,7 +55,9 @@ describe("the docs artifacts the CLI publishes", () => {
     const { routeIds, invocations } = await buildDocsArtifacts();
 
     expect(Object.keys(invocations)).toEqual(routeIds);
-    expect(invocations["tracks.task.claim"]).toBe("nexus tracks task claim <taskId> --agent <agentId>");
+    expect(invocations["tracks.task.claim"]).toBe(
+      "nexus tracks task claim <taskId> --agent <agentId>"
+    );
     // MANDATORY options only: `--task <taskId>` takes a value and is optional, so it
     // stays out, while the two `requiredOption`s ride along.
     expect(invocations["tracks.diary.append"]).toBe(

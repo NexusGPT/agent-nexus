@@ -11,8 +11,7 @@ import { WINFSP_PIN, winFspMsiUrl } from "./winfsp-pin";
  * mounts again.
  */
 export type MsiVerdict =
-  | { readonly ok: true }
-  | { readonly ok: false; readonly message: string; readonly hint: string };
+  { readonly ok: true } | { readonly ok: false; readonly message: string; readonly hint: string };
 
 const RESTART =
   "WinFsp is installed and needs a restart before the first mount: restart Windows, then mount again.";

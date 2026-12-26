@@ -131,8 +131,7 @@ export interface CoverageIntegrity {
  * `kind`. `ratio` is a fraction (`0.1828`), never a percentage (`18.28`).
  */
 export type CoverageRatio =
-  | { kind: "not-modelled"; reason: CoverageNotModelledReason }
-  | { kind: "modelled"; ratio: number };
+  { kind: "not-modelled"; reason: CoverageNotModelledReason } | { kind: "modelled"; ratio: number };
 
 /**
  * One money term of one system.

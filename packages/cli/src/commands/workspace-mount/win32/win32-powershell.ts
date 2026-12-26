@@ -49,8 +49,7 @@ export function readPowerShell(script: string): string | null {
 
 /** What running a script for its effects came to: `ran: false` for PowerShell missing, refused or killed at the timeout, else its exit status. */
 export type PowerShellRun =
-  | { readonly ran: true; readonly status: number }
-  | { readonly ran: false };
+  { readonly ran: true; readonly status: number } | { readonly ran: false };
 
 /**
  * Run a script for its side effects, under `env`, with NO pipes: a process the

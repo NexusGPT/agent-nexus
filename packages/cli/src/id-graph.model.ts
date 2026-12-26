@@ -67,8 +67,9 @@ export interface ThreadableLeaf {
 /** A leaf that takes an id and CANNOT enter the population, with the reason. */
 export interface ExcludedLeaf {
   readonly path: string;
-  readonly why: /** No `bindCommand` call, so nothing proves it is a read. The largest bucket by far. */
-  | "unbound-no-provable-method"
+  readonly why:
+    /** No `bindCommand` call, so nothing proves it is a read. The largest bucket by far. */
+    | "unbound-no-provable-method"
     /** Bound, and the contract says it mutates. Refused by construction. */
     | "bound-but-mutates"
     /**

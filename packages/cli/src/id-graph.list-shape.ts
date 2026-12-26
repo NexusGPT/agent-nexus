@@ -31,8 +31,7 @@ import { JSON_SHAPES } from "./json-shape.generated";
  * default here would rebuild the defect this file exists to remove.
  */
 export type ListShapeVerdict =
-  | { readonly ok: true; readonly shape: ListShape }
-  | { readonly ok: false; readonly why: string };
+  { readonly ok: true; readonly shape: ListShape } | { readonly ok: false; readonly why: string };
 
 /**
  * The list shape of one producer leaf.

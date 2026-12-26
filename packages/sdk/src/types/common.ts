@@ -120,13 +120,7 @@ export type AgentStatus = "ACTIVE" | "DRAFT" | "PAUSED";
  * including `"ELEVENLABS"` and `"GROQ"`, the vendors of voice models.
  */
 export type ModelProvider =
-  | "OPEN_AI"
-  | "ANTHROPIC"
-  | "GOOGLE_AI"
-  | "KIMI"
-  | "JEV"
-  | "ELEVENLABS"
-  | "GROQ";
+  "OPEN_AI" | "ANTHROPIC" | "GOOGLE_AI" | "KIMI" | "JEV" | "ELEVENLABS" | "GROQ";
 
 /**
  * The providers a write may pick for a text call — `ModelProvider` without the voice vendors.
@@ -139,12 +133,7 @@ export type ThinkingDisplay = "summarized" | "omitted";
 
 /** Any value JSON can carry. */
 export type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
 /**
  * Model configuration as a READ returns it — `AgentDetail.modelConfig`. Its
@@ -223,8 +212,10 @@ export interface ModelConfigInput extends Omit<ModelConfig, "modelProvider"> {
  * falls back to may be left out, whole or in half, and the API names it from the default the
  * deployment offers. Without one both halves are required, and leaving one out is a 400.
  */
-export interface CreateModelConfigInput
-  extends Omit<ModelConfigInput, "modelName" | "modelProvider"> {
+export interface CreateModelConfigInput extends Omit<
+  ModelConfigInput,
+  "modelName" | "modelProvider"
+> {
   /** Model name. Required unless `customModelId` is set. */
   modelName?: string;
   /** Provider. Required unless `customModelId` is set. */

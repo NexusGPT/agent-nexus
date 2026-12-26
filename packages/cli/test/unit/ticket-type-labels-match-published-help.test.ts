@@ -77,7 +77,9 @@ function passageBetween(source: string, startAnchor: string, endAnchor: string):
 function reservedSentence(passage: string): string {
   const sentences = passage.split(/\.\s/).filter((sentence) => /reserved/i.test(sentence));
   if (sentences.length !== 1) {
-    throw new Error(`expected exactly one sentence naming the reserved list, found ${sentences.length}`);
+    throw new Error(
+      `expected exactly one sentence naming the reserved list, found ${sentences.length}`
+    );
   }
   return sentences[0];
 }

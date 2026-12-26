@@ -6,12 +6,7 @@ import type { JsonValue } from "./common";
 
 /** Lifecycle status of an evaluation session. */
 export type EvalSessionStatus =
-  | "DRAFT"
-  | "EXECUTING"
-  | "EXECUTED"
-  | "JUDGING"
-  | "COMPLETED"
-  | "FAILED";
+  "DRAFT" | "EXECUTING" | "EXECUTED" | "JUDGING" | "COMPLETED" | "FAILED";
 
 /** Per-row execution status inside an evaluation session. */
 export type EvalRowStatus = "PENDING" | "RUNNING" | "COMPLETED" | "FAILED";

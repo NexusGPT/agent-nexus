@@ -14,12 +14,7 @@ import { layoutForExplicitDir } from "./claude-target.explicit-dir-layout";
  * - "cwd"             — no marker found; fell back to the current directory
  */
 export type TargetReason =
-  | "explicit"
-  | "global"
-  | "detected-claude"
-  | "detected-md"
-  | "detected-git"
-  | "cwd";
+  "explicit" | "global" | "detected-claude" | "detected-md" | "detected-git" | "cwd";
 
 export interface ClaudeTarget {
   /** Directory where `<root>/.claude/skills` will be written. */

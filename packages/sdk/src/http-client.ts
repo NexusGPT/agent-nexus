@@ -888,7 +888,7 @@ export class HttpClient {
       idempotent || (write !== undefined && (await this.serverRemembers(write)));
     let budgetMs = this.maxTotalRetryWaitMs;
 
-    for (let n = 1; ; ) {
+    for (let n = 1; ;) {
       const isLast = n === maxAttempts;
       let status: number | undefined;
       let retryAfterMs: number | undefined;

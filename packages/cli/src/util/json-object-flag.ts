@@ -31,8 +31,7 @@ import { jsonParseFailure } from "./json-parse-failure";
 
 /** The parsed object, or the sentence explaining why it is not one. */
 export type JsonObjectFlag =
-  | { readonly object: Record<string, unknown> }
-  | { readonly reason: string };
+  { readonly object: Record<string, unknown> } | { readonly reason: string };
 
 /**
  * Parse a JSON-object flag value.

@@ -422,11 +422,13 @@ describe("workspace imports stay aliased to source", () => {
     ).toBe(WORKSPACE_DEPENDENCIES.length > 0);
   });
 
-  it.skipIf(WORKSPACE_DEPENDENCIES.length === 0).each(
-    WORKSPACE_DEPENDENCIES.length === 0
-      ? []
-      : eachOrRefuse(ALIASED_IMPORTS, "the aliased workspace specifiers this package imports")
-  )(
+  it
+    .skipIf(WORKSPACE_DEPENDENCIES.length === 0)
+    .each(
+      WORKSPACE_DEPENDENCIES.length === 0
+        ? []
+        : eachOrRefuse(ALIASED_IMPORTS, "the aliased workspace specifiers this package imports")
+    )(
     "%s resolves, at run time, to the module its alias names",
     async (specifier, source) => {
       // `import()` with a non-literal specifier still goes through vitest's resolver,

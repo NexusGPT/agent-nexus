@@ -196,7 +196,7 @@ function exitProducingFunctions(): readonly string[] {
 
   // Fixed point. Bounded by the number of functions in the package, so it
   // terminates even on a cycle — a name already in the set is never re-queued.
-  for (let grew = true; grew; ) {
+  for (let grew = true; grew;) {
     grew = false;
     for (const name of [...names]) {
       const body = bodyOf(name);

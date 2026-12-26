@@ -77,8 +77,7 @@ export type VibeTenantClusterCompleteTeardownOutcome =
 // ============================================================
 
 export type VibeTenantClusterProvisionOutcomeRead =
-  | VibeTenantClusterProvisionOutcome
-  | VibeUnlistedVariant<"kind">;
+  VibeTenantClusterProvisionOutcome | VibeUnlistedVariant<"kind">;
 
 export const PROVISION_OUTCOME_KINDS: ListedDiscriminants<
   VibeTenantClusterProvisionOutcome,
@@ -86,8 +85,7 @@ export const PROVISION_OUTCOME_KINDS: ListedDiscriminants<
 > = { provisioning: true, already_active: true };
 
 export type VibeTenantClusterDisableOutcomeRead =
-  | VibeTenantClusterDisableOutcome
-  | VibeUnlistedVariant<"kind">;
+  VibeTenantClusterDisableOutcome | VibeUnlistedVariant<"kind">;
 
 export const DISABLE_OUTCOME_KINDS: ListedDiscriminants<VibeTenantClusterDisableOutcome, "kind"> = {
   retained: true,
@@ -97,8 +95,7 @@ export const DISABLE_OUTCOME_KINDS: ListedDiscriminants<VibeTenantClusterDisable
 };
 
 export type VibeTenantClusterForceConvergeOutcomeRead =
-  | VibeTenantClusterForceConvergeOutcome
-  | VibeUnlistedVariant<"kind">;
+  VibeTenantClusterForceConvergeOutcome | VibeUnlistedVariant<"kind">;
 
 export const FORCE_CONVERGE_OUTCOME_KINDS: ListedDiscriminants<
   VibeTenantClusterForceConvergeOutcome,
@@ -112,8 +109,7 @@ export const FORCE_CONVERGE_OUTCOME_KINDS: ListedDiscriminants<
 };
 
 export type VibeTenantClusterCompleteTeardownOutcomeRead =
-  | VibeTenantClusterCompleteTeardownOutcome
-  | VibeUnlistedVariant<"kind">;
+  VibeTenantClusterCompleteTeardownOutcome | VibeUnlistedVariant<"kind">;
 
 export const COMPLETE_TEARDOWN_OUTCOME_KINDS: ListedDiscriminants<
   VibeTenantClusterCompleteTeardownOutcome,

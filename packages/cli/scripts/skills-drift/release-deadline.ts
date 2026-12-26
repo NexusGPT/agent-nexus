@@ -212,8 +212,7 @@ async function arrivalOnMain(read: GitHubReader, release: string): Promise<Arriv
 }
 
 export type ReleaseDeadlineResult =
-  | { kind: "ok"; deadline: ReleaseDeadline }
-  | { kind: "unknown"; code: string; message: string };
+  { kind: "ok"; deadline: ReleaseDeadline } | { kind: "unknown"; code: string; message: string };
 
 /**
  * Find the CLI release that `ref` publishes, and from it the deadline.

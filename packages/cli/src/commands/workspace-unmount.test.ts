@@ -1537,8 +1537,7 @@ describe("nexus workspace unmount — nothing kills what it cannot prove is ours
     const call = vi
       .mocked(execFileSync)
       .mock.calls.find(([command]) => command === "ps") as unknown as
-      | [string, string[], { env: NodeJS.ProcessEnv }]
-      | undefined;
+      [string, string[], { env: NodeJS.ProcessEnv }] | undefined;
     return call?.[2].env.LC_ALL;
   }
 

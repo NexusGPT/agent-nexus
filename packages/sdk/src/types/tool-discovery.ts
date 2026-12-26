@@ -27,13 +27,7 @@ export interface MarketplaceToolItem {
 /** Query parameters for `client.tools.search()`. */
 /** The integration kinds `client.tools.search()` filters on; the server refuses any other value. */
 export type MarketplaceToolType =
-  | "WEBHOOK"
-  | "API"
-  | "MANIFEST"
-  | "CUSTOM_MANIFEST"
-  | "APIFY"
-  | "PIPEDREAM"
-  | "MCP";
+  "WEBHOOK" | "API" | "MANIFEST" | "CUSTOM_MANIFEST" | "APIFY" | "PIPEDREAM" | "MCP";
 
 export interface SearchMarketplaceToolsParams {
   /** Free-text search query (e.g. "gmail", "send email"). */

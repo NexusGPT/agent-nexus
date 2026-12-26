@@ -65,11 +65,7 @@ export type VibeCardProjection = "HANDLE" | "SENTINEL" | "AMBIENT" | "LEASED_TOK
  * detail behind `--json`.
  */
 export type VibeCardBindingStatus =
-  | "ACTIVE"
-  | "PENDING_APPROVAL"
-  | "PAUSED"
-  | "REVOKED"
-  | "EXPIRED";
+  "ACTIVE" | "PENDING_APPROVAL" | "PAUSED" | "REVOKED" | "EXPIRED";
 
 /**
  * One access card imported into one app's environment under one NAME.

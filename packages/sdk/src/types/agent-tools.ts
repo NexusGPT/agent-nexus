@@ -56,12 +56,7 @@ export interface AgentToolConfig {
 
 /** A JSON value a tool parameter may hold. */
 export type ToolParameterValue =
-  | string
-  | number
-  | boolean
-  | null
-  | unknown[]
-  | Record<string, unknown>;
+  string | number | boolean | null | unknown[] | Record<string, unknown>;
 
 /**
  * How one tool parameter gets its value: fixed (`manual`), filled by the agent

@@ -21,13 +21,7 @@ export type WorkflowExecutionTrigger =
 
 /** One node's state — `WorkflowExecutionNode.status`, the Postgres `NodeState` enum. */
 export type NodeState =
-  | "PENDING"
-  | "READY"
-  | "RUNNING"
-  | "COMPLETED"
-  | "SKIPPED"
-  | "WAITING"
-  | "ERROR";
+  "PENDING" | "READY" | "RUNNING" | "COMPLETED" | "SKIPPED" | "WAITING" | "ERROR";
 
 /**
  * What an execution row actually IS (NEX-3178).
@@ -204,10 +198,7 @@ export interface ExecutionPollResponse {
  * - `cancelled` — the run was cancelled and no further pass was spawned.
  */
 export type DoWhileTerminationReason =
-  | "condition_not_met"
-  | "max_iterations_reached"
-  | "condition_error"
-  | "cancelled";
+  "condition_not_met" | "max_iterations_reached" | "condition_error" | "cancelled";
 
 /** Response from `client.workflowExecutions.getNodeResult()`. */
 export interface ExecutionNodeResult {

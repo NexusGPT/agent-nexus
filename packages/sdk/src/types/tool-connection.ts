@@ -63,9 +63,7 @@ export interface ConnectToolHttpResponse {
  * `HandshakeStatusResponseSchema` (`packages/types/src/api/public/v1/schemas/tool-connection.schemas.ts`).
  */
 export type HandshakeErrorCode =
-  | "ORG_HAS_NO_MEMBERS"
-  | "PIPEDREAM_TOOL_NOT_IN_MARKETPLACE"
-  | "PIPEDREAM_INVALID_ACCOUNT";
+  "ORG_HAS_NO_MEMBERS" | "PIPEDREAM_TOOL_NOT_IN_MARKETPLACE" | "PIPEDREAM_INVALID_ACCOUNT";
 
 /** Status of an OAuth handshake polling request. */
 export interface HandshakeStatusResponse {

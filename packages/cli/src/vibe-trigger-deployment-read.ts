@@ -16,8 +16,7 @@ import type { TriggerDeploymentResponse } from "./vibe-wire-types";
 
 /** A deploy trigger's answer: a listed status, or the server's word for a newer one. */
 export type TriggerDeploymentReadResponse =
-  | TriggerDeploymentResponse
-  | VibeUnlistedVariant<"status">;
+  TriggerDeploymentResponse | VibeUnlistedVariant<"status">;
 
 export const TRIGGER_DEPLOYMENT_STATUSES: ListedDiscriminants<TriggerDeploymentResponse, "status"> =
   { created: true, reused: true, confirmation_required: true };

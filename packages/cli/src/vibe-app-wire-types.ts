@@ -48,11 +48,7 @@ export type VibeAppVisibility = "PRIVATE" | "PUBLIC";
 
 /** What the tenant's edge last said about the app's public host. Mirrors `VibeAppEdgeReachability`. */
 export type VibeAppEdgeReachability =
-  | "ROUTED"
-  | "UNROUTED"
-  | "UNAVAILABLE"
-  | "NO_SUCH_APP"
-  | "UNKNOWN";
+  "ROUTED" | "UNROUTED" | "UNAVAILABLE" | "NO_SUCH_APP" | "UNKNOWN";
 
 /**
  * A Vibe app, mirroring `VibeAppSchema` in

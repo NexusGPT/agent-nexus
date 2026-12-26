@@ -29,12 +29,7 @@ import type { MountPlatform } from "./mount-platform";
 export type AwsConfigRefusal = {
   readonly field: "execPath" | "entry" | "renewCmd";
   readonly because:
-    | "double-quote"
-    | "newline"
-    | "comment-start"
-    | "shell-special"
-    | "percent"
-    | "cmd-special";
+    "double-quote" | "newline" | "comment-start" | "shell-special" | "percent" | "cmd-special";
 };
 
 type Because = AwsConfigRefusal["because"];

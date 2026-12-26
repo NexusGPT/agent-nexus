@@ -13,8 +13,7 @@
 
 /** The parsed map, or the sentence explaining which pair is malformed. */
 export type CredentialPairs =
-  | { readonly credentials: Record<string, string> }
-  | { readonly reason: string };
+  { readonly credentials: Record<string, string> } | { readonly reason: string };
 
 /**
  * @param pairs - Every `--credential` value, in the order typed.

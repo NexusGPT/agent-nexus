@@ -10,8 +10,7 @@ import type { VibeLogPipelineHealthDto } from "../../../vibe-wire-types";
  * lines that did arrive.
  */
 export type LogPipelineJudgement =
-  | { kind: "trusted"; note: string | null }
-  | { kind: "untrusted"; message: string; hint: string };
+  { kind: "trusted"; note: string | null } | { kind: "untrusted"; message: string; hint: string };
 
 const HINT =
   "An empty or short result here does not mean the app printed nothing. The tenant's " +

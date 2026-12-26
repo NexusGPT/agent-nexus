@@ -20,8 +20,7 @@ export function isStartScript(args: readonly string[] | undefined): boolean {
 
 /** What the start leaves behind, as a case stages it: the lines rclone wrote, and either its pid or the code it ended with. */
 export type StartLeft = { readonly log: readonly string[] } & (
-  | { readonly pid: number }
-  | { readonly exited: number }
+  { readonly pid: number } | { readonly exited: number }
 );
 
 /** Leave what a PowerShell that ran the start would: the log, created anew, and the result, one line. */

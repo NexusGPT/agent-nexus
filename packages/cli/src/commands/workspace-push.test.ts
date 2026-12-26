@@ -96,8 +96,7 @@ async function sentFiles(
   callIndex = 0
 ): Promise<{ path: string; text: string; fileName?: string }[]> {
   const files = uploadBatch.mock.calls[callIndex]?.[1] as
-    | { path: string; file: Blob; fileName?: string }[]
-    | undefined;
+    { path: string; file: Blob; fileName?: string }[] | undefined;
   if (!files) throw new Error(`uploadBatch call ${callIndex} was not made`);
   return Promise.all(
     files.map(async (entry) => ({

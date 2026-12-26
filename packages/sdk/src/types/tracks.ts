@@ -695,14 +695,7 @@ export interface ListTrackAgentsResponse {
 }
 
 export type TrackDiaryKind =
-  | "PROGRESS"
-  | "FINDING"
-  | "DECISION"
-  | "PROOF"
-  | "BLOCKER"
-  | "QUESTION"
-  | "KILLED"
-  | "NOTE";
+  "PROGRESS" | "FINDING" | "DECISION" | "PROOF" | "BLOCKER" | "QUESTION" | "KILLED" | "NOTE";
 
 export interface TrackDiaryEntry {
   id: string;

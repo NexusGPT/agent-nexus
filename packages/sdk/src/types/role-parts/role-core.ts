@@ -69,11 +69,7 @@ import type { RoleCollectionGrant } from "./role-grants";
  * value you read out of a database yourself.
  */
 export type RoleResourceType =
-  | "agent"
-  | "workflow"
-  | "deployment"
-  | "ai_task"
-  | "document_template";
+  "agent" | "workflow" | "deployment" | "ai_task" | "document_template";
 
 /**
  * A user's standing inside a Role, as stored on a membership row.

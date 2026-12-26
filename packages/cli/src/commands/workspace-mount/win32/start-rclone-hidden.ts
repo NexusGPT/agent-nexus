@@ -58,9 +58,7 @@ export const START_SCRIPT =
 
 /** What the script wrote: rclone's pid, the code it ended with inside the window, or why it did not start. */
 export type StartResult =
-  | { readonly pid: number }
-  | { readonly exited: number }
-  | { readonly failed: string };
+  { readonly pid: number } | { readonly exited: number } | { readonly failed: string };
 
 /** `pid 5588`, `exited 2` or `failed <reason>`, one line; anything else is null. */
 export function parseStartResult(text: string): StartResult | null {

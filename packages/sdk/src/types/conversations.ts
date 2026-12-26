@@ -40,10 +40,7 @@ export type ToolType =
   | "DOCUMENT_TEMPLATE"
   | "MEMORY";
 export type ConversationTicketStatus =
-  | "SUBMITTED"
-  | "IN_PROGRESS"
-  | "WAITING_ON_CUSTOMER"
-  | "RESOLVED";
+  "SUBMITTED" | "IN_PROGRESS" | "WAITING_ON_CUSTOMER" | "RESOLVED";
 export type ConversationResponseHandling = "AUTO" | "ON_APPROVAL" | "MANUAL";
 export type MessageRole = "USER" | "AGENT" | "SYSTEM";
 /**
@@ -69,12 +66,7 @@ export type MessageSenderType = "CUSTOMER" | "AI_AGENT" | "HUMAN_AGENT" | "SYSTE
  * enumerating types if you want the conversation as the human experienced it.
  */
 export type MessageType =
-  | "USER_MESSAGE"
-  | "REPLY"
-  | "TOOL_CALL"
-  | "TOOL_RESULT"
-  | "SYSTEM"
-  | "INTERNAL";
+  "USER_MESSAGE" | "REPLY" | "TOOL_CALL" | "TOOL_RESULT" | "SYSTEM" | "INTERNAL";
 
 // ============================================================================
 // Response types
@@ -196,12 +188,7 @@ export interface ConversationSummary {
 }
 
 export type SatisfactionFramework =
-  | "THUMBS"
-  | "LEGACY_5_STAR"
-  | "NPS"
-  | "CSAT"
-  | "AI_PASSIVE"
-  | "CUSTOM";
+  "THUMBS" | "LEGACY_5_STAR" | "NPS" | "CSAT" | "AI_PASSIVE" | "CUSTOM";
 export type SatisfactionSource = "CUSTOMER_PROMPTED" | "AI_PASSIVE" | "LEGACY";
 
 export interface SatisfactionScore {

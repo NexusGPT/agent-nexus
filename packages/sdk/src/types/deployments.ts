@@ -390,8 +390,9 @@ type EmbedLocalizedPatch<Entry> = Record<string, Entry | null>;
  * An {@link EmbedConfig} you read is a valid body, so it can be edited and sent
  * straight back without a field being unwritable.
  */
-export interface UpdateEmbedConfigBody
-  extends Partial<Omit<EmbedConfig, Extract<keyof EmbedConfig, `localized${string}`>>> {
+export interface UpdateEmbedConfigBody extends Partial<
+  Omit<EmbedConfig, Extract<keyof EmbedConfig, `localized${string}`>>
+> {
   localizedDisplayName?: EmbedLocalizedPatch<string>;
   localizedWelcomeMessages?: EmbedLocalizedPatch<string[]>;
   localizedSuggestedMessages?: EmbedLocalizedPatch<string[]>;

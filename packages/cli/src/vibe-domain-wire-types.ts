@@ -71,8 +71,7 @@ export type VibeAppDomainDnsInstructionsDto =
 
 /** The instructions as read: a listed status, or the server's word for a newer one. */
 export type VibeAppDomainDnsInstructionsRead =
-  | VibeAppDomainDnsInstructionsDto
-  | VibeUnlistedVariant<"status">;
+  VibeAppDomainDnsInstructionsDto | VibeUnlistedVariant<"status">;
 
 export const VIBE_APP_DOMAIN_DNS_INSTRUCTION_STATUSES: ListedDiscriminants<
   VibeAppDomainDnsInstructionsDto,

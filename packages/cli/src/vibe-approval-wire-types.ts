@@ -21,11 +21,7 @@
 import type { VibeUnlistedValue } from "./vibe-deploy-state-vocabulary";
 
 export type VibeApprovalRequestStatus =
-  | "PENDING"
-  | "APPROVED"
-  | "REJECTED"
-  | "EXPIRED"
-  | "WITHDRAWN";
+  "PENDING" | "APPROVED" | "REJECTED" | "EXPIRED" | "WITHDRAWN";
 export type VibeApprovalDecisionKind = "APPROVE" | "REJECT";
 
 export interface VibeApprovalRequestDto {

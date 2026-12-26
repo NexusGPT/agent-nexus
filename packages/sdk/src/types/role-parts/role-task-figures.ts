@@ -60,11 +60,7 @@ export type RoleTaskState = "AUTOMATED" | "PROPOSED" | "PEOPLE";
 
 /** The money figures of a task, by the name of their field. */
 export type RoleTaskMoneyFigure =
-  | "costSaved"
-  | "costProposed"
-  | "revenue"
-  | "peopleCost"
-  | "toolCost";
+  "costSaved" | "costProposed" | "revenue" | "peopleCost" | "toolCost";
 
 /** One system a task is assigned to, and what it is on this Role. */
 export interface RoleTaskSystem {
@@ -143,9 +139,7 @@ export interface RoleTasksTotals {
   toolCost: number | null;
   /** The money totals that leave a stated part of some task out. */
   incomplete: readonly (
-    | RoleTaskMoneyFigure
-    | "cumulativeImpact"
-    | "cumulativeImpactWithProposals"
+    RoleTaskMoneyFigure | "cumulativeImpact" | "cumulativeImpactWithProposals"
   )[];
 }
 

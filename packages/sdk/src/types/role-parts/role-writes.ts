@@ -14,14 +14,7 @@ import type { RoleCollectionGrant, RoleWorkspaceGrant } from "./role-grants";
 
 /** How a job type's arithmetic works. Fixes its default cost and hours expressions. */
 export type RoleJobTypeBasis =
-  | "SALARY"
-  | "HOURLY"
-  | "SEAT"
-  | "DAY"
-  | "UNIT"
-  | "FIXED"
-  | "CREDIT"
-  | "CUSTOM";
+  "SALARY" | "HOURLY" | "SEAT" | "DAY" | "UNIT" | "FIXED" | "CREDIT" | "CUSTOM";
 
 /** Which Scope-tab heading a job type subtotals under. */
 export type RoleJobTypeGroup = "PEOPLE" | "PARTNERS" | "PLATFORM" | "CREDITS";
@@ -170,8 +163,7 @@ export interface RoleCreationRequest {
  * A second pending request from the same caller is a 409, not a second row.
  */
 export type CreateRoleResult =
-  | { status: "created"; role: Role }
-  | { status: "pending"; request: RoleCreationRequest };
+  { status: "created"; role: Role } | { status: "pending"; request: RoleCreationRequest };
 
 /**
  * Request body for `client.roles.update()`. At least one field is required — an
@@ -284,8 +276,7 @@ export interface RoleDeletionRequest {
  * move what matters.
  */
 export type DeleteRoleResult =
-  | { status: "deleted" }
-  | { status: "pending"; request: RoleDeletionRequest };
+  { status: "deleted" } | { status: "pending"; request: RoleDeletionRequest };
 
 /**
  * Request body for `client.roles.attachSystem()`.

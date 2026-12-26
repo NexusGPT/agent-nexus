@@ -28,10 +28,7 @@ import type { RoleCreationRequest, RoleDeletionRequest } from "./role-writes";
  * - `listed_surfaces` — the named surfaces only.
  */
 export type RolePermissionSetResourceReach =
-  | "capability_only"
-  | "no_surface"
-  | "every_surface"
-  | "listed_surfaces";
+  "capability_only" | "no_surface" | "every_surface" | "listed_surfaces";
 
 /**
  * Request body for `client.roles.createPermissionSet()`.
@@ -186,11 +183,7 @@ export interface ReviewRoleManagementRequestBody {
 
 /** A Role-management action a governance policy can gate. */
 export type RoleManagementAction =
-  | "CREATE_ROLE"
-  | "DELETE_ROLE"
-  | "MANAGE_MEMBERS"
-  | "MANAGE_GROUP_GRANTS"
-  | "MANAGE_RESOURCES";
+  "CREATE_ROLE" | "DELETE_ROLE" | "MANAGE_MEMBERS" | "MANAGE_GROUP_GRANTS" | "MANAGE_RESOURCES";
 
 /**
  * One action's governance settings.

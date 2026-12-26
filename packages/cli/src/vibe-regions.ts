@@ -22,12 +22,10 @@
  * are AWS opt-in regions, not enabled on the account, so a tenant provisioned
  * into either hard-fails at provision time.
  *
- * A COPY, BUT NOT A FREE ONE. `packages/types/src/shared/domain/vibe/allowed-regions.test.ts`
- * reads this declaration from source and asserts it equals the canonical list,
- * so the two cannot drift. Edit it there first; this file follows. That gate
- * lives in `@nexus/types` rather than here because `packages/cli` is not one of
- * the packages CI runs vitest for — a spec added here would execute in zero
- * jobs while the PR read green.
+ * A COPY, BUT NOT A FREE ONE. `test/unit/vibe-regions-match-the-platform.test.ts`
+ * reads this declaration from source and asserts it equals the published
+ * `@nexus/types` list, so the two cannot drift. The canonical list changes in
+ * NexusGPT/nexus first; this file follows once that `@nexus/types` is pinned here.
  */
 export const VIBE_ALLOWED_REGIONS = [
   "eu-west-1", // Ireland

@@ -1,5 +1,10 @@
 # @agent-nexus/cli
 
+## 3.16.1
+### Patch Changes
+
+- e634942: Build against the `@nexus/types` release that ships the API's contract document. Pull requests now run the CLI sweep against a mock of that contract, so a command that sends a request the API refuses, or misreads its response, fails before it is released. No command changes.
+
 ## 3.16.0
 ### Minor Changes
 

@@ -288,7 +288,10 @@ const gate = shrinkOnlyLedger({
   // threaded id would strip every tool from a tenant's agent on every sweep.
   // 360 -> 362: `task collection attach` and `detach <task-id>` (POST, DELETE), bound and
   // `bound-but-mutates`: each writes the task's collections, so the sweep never drives it.
-  ceiling: 362,
+  // 362 -> 364: `access-card approve-request` and `decline-request <id> <request-id>` (POST),
+  // bound and `bound-but-mutates`: approving shares a tenant's card with another member, and
+  // either one decides the request for good, so the sweep never drives them.
+  ceiling: 364,
   remedy:
     "Add a `bindCommand(...)` call to the leaf so its HTTP method is provable, or declare it " +
     "in `id-graph.leaf-residue.ts` with the refusal verbatim. Regenerating the ledger " +

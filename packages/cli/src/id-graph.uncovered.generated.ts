@@ -25,6 +25,8 @@
 
 /** `[leaf path, why it cannot be reached]`, sorted by path. */
 export const ID_GRAPH_UNCOVERED: readonly (readonly [string, string])[] = [
+  ["access-card approve-request", "bound-but-mutates"],
+  ["access-card decline-request", "bound-but-mutates"],
   ["access-card delete", "unbound-no-provable-method"],
   ["access-card duplicate", "bound-but-mutates"],
   ["access-card get", "unbound-no-provable-method"],

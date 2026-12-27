@@ -120,6 +120,33 @@ export interface DeleteAccessCardResponse {
 }
 
 // ============================================================================
+// Hold requests
+// ============================================================================
+
+/** Where a request to hold an access card stands. Only a `PENDING` one can be approved or declined. */
+export type AccessCardRequestStatus = "PENDING" | "APPROVED" | "DECLINED" | "WITHDRAWN";
+
+/** A member's request to hold an access card, as the card's owner reviews it. */
+export interface AccessCardRequest {
+  id: string;
+  accessCardId: string;
+  /** The member asking to hold the card. */
+  requestedByUserId: string;
+  status: AccessCardRequestStatus;
+  /** What the requester wrote when asking; null when they wrote nothing. */
+  note: string | null;
+  /** Who approved or declined it; null until someone has. */
+  reviewedByUserId: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+}
+
+export interface ListAccessCardRequestsParams {
+  /** Narrow to the requests in this state; omitted, every request on the card is listed. */
+  status?: AccessCardRequestStatus;
+}
+
+// ============================================================================
 // Available Actions
 // ============================================================================
 

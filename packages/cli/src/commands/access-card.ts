@@ -1,12 +1,15 @@
 import { Command } from "commander";
 
+import { registerAccessCardApproveRequestCommand } from "./access-card/approve-request.command";
 import { registerAccessCardAvailableActionsCommand } from "./access-card/available-actions.command";
 import { registerAccessCardCreateCommand } from "./access-card/create.command";
+import { registerAccessCardDeclineRequestCommand } from "./access-card/decline-request.command";
 import { registerAccessCardDeleteCommand } from "./access-card/delete.command";
 import { registerAccessCardDuplicateCommand } from "./access-card/duplicate.command";
 import { registerAccessCardGetCommand } from "./access-card/get.command";
 import { registerAccessCardListCommand } from "./access-card/list.command";
 import { registerAccessCardListAllCommand } from "./access-card/list-all.command";
+import { registerAccessCardListRequestsCommand } from "./access-card/list-requests.command";
 import { registerAccessCardUpdateCommand } from "./access-card/update.command";
 
 export function registerAccessCardCommands(program: Command): void {
@@ -31,8 +34,8 @@ narrowing of something that already works.`
   // REGISTRATION ORDER IS THE ORDER `--help` LISTS THEM, so it is part of the
   // published surface rather than a detail of this file.
   //
-  // list-all, create, update AND duplicate ARE CONTRACT-BOUND. The other four reads and the
-  // delete have no v1 contract descriptor, so those files call no `bindCommand`
+  // list-all, create, update, duplicate AND the three hold-request verbs ARE
+  // CONTRACT-BOUND. The other reads and the delete have no v1 contract descriptor, so those files call no `bindCommand`
   // and each says so in its own header — the claim lives here because it is a
   // statement about the SET, not about one verb.
   registerAccessCardListCommand(accessCard, program);
@@ -43,4 +46,7 @@ narrowing of something that already works.`
   registerAccessCardDuplicateCommand(accessCard, program);
   registerAccessCardDeleteCommand(accessCard, program);
   registerAccessCardAvailableActionsCommand(accessCard, program);
+  registerAccessCardListRequestsCommand(accessCard, program);
+  registerAccessCardApproveRequestCommand(accessCard, program);
+  registerAccessCardDeclineRequestCommand(accessCard, program);
 }

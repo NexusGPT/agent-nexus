@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1296 aliases asserted — 1215 EQUAL to the inference, 81 ASSIGNABLE to it
+// 1303 aliases asserted — 1221 EQUAL to the inference, 82 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 23 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -102,6 +102,13 @@ export type AssertsAccessCardDeletePathVars = Expect<Equals<Shape<V1.AccessCardD
 export type AssertsAccessCardDeleteResponse = Expect<Equals<Out<V1.AccessCardDeleteResponse>, Out<C["AccessCardDelete"]["Response"]["_output"]>>>;
 export type AssertsAccessCardAvailableActionsParams = Expect<Equals<Shape<V1.AccessCardAvailableActionsParams>, Shape<C["AccessCardAvailableActions"]["Params"]["_input"]>>>;
 export type AssertsAccessCardAvailableActionsResponse = Expect<Equals<Out<V1.AccessCardAvailableActionsResponse>, Out<C["AccessCardAvailableActions"]["Response"]["_output"]>>>;
+export type AssertsAccessCardRequestListPathVars = Expect<Equals<Shape<V1.AccessCardRequestListPathVars>, Shape<C["AccessCardRequestList"]["PathVars"]["_input"]>>>;
+export type AssertsAccessCardRequestListParams = Expect<Assignable<Shape<V1.AccessCardRequestListParams>, Shape<C["AccessCardRequestList"]["Params"]["_input"]>>>;
+export type AssertsAccessCardRequestListResponse = Expect<Equals<Out<V1.AccessCardRequestListResponse>, Out<C["AccessCardRequestList"]["Response"]["_output"]>>>;
+export type AssertsAccessCardRequestApprovePathVars = Expect<Equals<Shape<V1.AccessCardRequestApprovePathVars>, Shape<C["AccessCardRequestApprove"]["PathVars"]["_input"]>>>;
+export type AssertsAccessCardRequestApproveResponse = Expect<Equals<Out<V1.AccessCardRequestApproveResponse>, Out<C["AccessCardRequestApprove"]["Response"]["_output"]>>>;
+export type AssertsAccessCardRequestDeclinePathVars = Expect<Equals<Shape<V1.AccessCardRequestDeclinePathVars>, Shape<C["AccessCardRequestDecline"]["PathVars"]["_input"]>>>;
+export type AssertsAccessCardRequestDeclineResponse = Expect<Equals<Out<V1.AccessCardRequestDeclineResponse>, Out<C["AccessCardRequestDecline"]["Response"]["_output"]>>>;
 export type AssertsAgentCollectionListPathVars = Expect<Equals<Shape<V1.AgentCollectionListPathVars>, Shape<C["AgentCollectionList"]["PathVars"]["_input"]>>>;
 export type AssertsAgentCollectionListResponse = Expect<Equals<Out<V1.AgentCollectionListResponse>, Out<C["AgentCollectionList"]["Response"]["_output"]>>>;
 export type AssertsAgentCollectionAttachPathVars = Expect<Equals<Shape<V1.AgentCollectionAttachPathVars>, Shape<C["AgentCollectionAttach"]["PathVars"]["_input"]>>>;

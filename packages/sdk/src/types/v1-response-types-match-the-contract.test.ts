@@ -760,6 +760,27 @@ export type V1ResponseAssertions = [
       MethodResult<NexusClient["credentials"]["cards"]["delete"]>
     >
   >,
+  // AccessCardRequestList  GET /public/v1/access-cards/:accessCardId/requests  ->  client.credentials.cards.listRequests()
+  Expect<
+    Equals<
+      ResponseOf<"AccessCardRequestList">,
+      MethodResult<NexusClient["credentials"]["cards"]["listRequests"]>
+    >
+  >,
+  // AccessCardRequestApprove  POST /public/v1/access-cards/:accessCardId/requests/:requestId/approve  ->  client.credentials.cards.approveRequest()
+  Expect<
+    Equals<
+      ResponseOf<"AccessCardRequestApprove">,
+      MethodResult<NexusClient["credentials"]["cards"]["approveRequest"]>
+    >
+  >,
+  // AccessCardRequestDecline  POST /public/v1/access-cards/:accessCardId/requests/:requestId/decline  ->  client.credentials.cards.declineRequest()
+  Expect<
+    Equals<
+      ResponseOf<"AccessCardRequestDecline">,
+      MethodResult<NexusClient["credentials"]["cards"]["declineRequest"]>
+    >
+  >,
   // AssetUpload  POST /public/v1/assets  ->  client.assets.upload()
   Expect<Equals<ResponseOf<"AssetUpload">, MethodResult<NexusClient["assets"]["upload"]>>>,
   // AssetGet  GET /public/v1/assets/:assetId  ->  client.assets.get()
@@ -3174,6 +3195,9 @@ const GATED_ROUTES = [
   "AccessCardUpdate",
   "AccessCardDuplicate",
   "AccessCardDelete",
+  "AccessCardRequestList",
+  "AccessCardRequestApprove",
+  "AccessCardRequestDecline",
   "AssetUpload",
   "AssetGet",
   "AssetDelete",
@@ -4261,7 +4285,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * A population that churns — files on disk that grow every month — takes a floor
  * instead; the difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 548;
+const GATED_ROUTE_COUNT = 551;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

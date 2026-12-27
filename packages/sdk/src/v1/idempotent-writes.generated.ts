@@ -50,6 +50,8 @@ export const IDEMPOTENT_WRITES: readonly string[] = [
   "PATCH /workflows/:workflowId/nodes/:nodeId/branches/:branchId",
   "PATCH /workspaces/:slug",
   "POST /access-cards/:accessCardId/duplicate",
+  "POST /access-cards/:accessCardId/requests/:requestId/approve",
+  "POST /access-cards/:accessCardId/requests/:requestId/decline",
   "POST /agent-memory-schemas",
   "POST /agent-memory-schemas/:memorySchemaId/activate",
   "POST /agent-memory-schemas/:memorySchemaId/deactivate",

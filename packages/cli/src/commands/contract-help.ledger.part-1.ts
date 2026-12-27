@@ -79,7 +79,15 @@ export const CONTRACT_HELP_LEDGER_PART_1 = [
   },
   {
     namespace: "access-card",
-    descriptors: ["AccessCardList", "AccessCardCreate", "AccessCardUpdate", "AccessCardDuplicate"]
+    descriptors: [
+      "AccessCardList",
+      "AccessCardCreate",
+      "AccessCardUpdate",
+      "AccessCardDuplicate",
+      "AccessCardRequestList",
+      "AccessCardRequestApprove",
+      "AccessCardRequestDecline"
+    ]
   },
   {
     namespace: "agent",

@@ -1,10 +1,12 @@
 import type {
   AccessCard,
+  AccessCardRequest,
   AccessCardWithCredential,
   AvailableActionsResponse,
   CreateAccessCardBody,
   DeleteAccessCardResponse,
   DuplicateAccessCardBody,
+  ListAccessCardRequestsParams,
   ListAccessCardsParams,
   UpdateAccessCardBody
 } from "../types/access-cards";
@@ -53,5 +55,33 @@ export class AccessCardsResource extends BaseResource {
 
   async availableActions(credentialId: string): Promise<AvailableActionsResponse> {
     return this.v1.accessCardAvailableActions({ credentialId });
+  }
+
+  /**
+   * The requests members made to hold this card, optionally narrowed to one `status`.
+   * Needs the `access_cards:read` scope.
+   */
+  async listRequests(
+    accessCardId: string,
+    params?: ListAccessCardRequestsParams
+  ): Promise<{ requests: AccessCardRequest[] }> {
+    return this.v1.accessCardRequestList(accessCardId, params);
+  }
+
+  /**
+   * Approve a pending hold request, which shares the card with the member who asked for it.
+   * Needs the `access_cards:write` scope. The client sends an `Idempotency-Key` on its own, so a
+   * retried approval is answered with the first one's result instead of being applied twice.
+   */
+  async approveRequest(accessCardId: string, requestId: string): Promise<AccessCardRequest> {
+    return this.v1.accessCardRequestApprove(accessCardId, requestId);
+  }
+
+  /**
+   * Decline a pending hold request; the card is not shared. Needs the `access_cards:write`
+   * scope, and is keyed for safe retry the same way as {@link approveRequest}.
+   */
+  async declineRequest(accessCardId: string, requestId: string): Promise<AccessCardRequest> {
+    return this.v1.accessCardRequestDecline(accessCardId, requestId);
   }
 }

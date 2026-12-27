@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1319 aliases; 23 hold a part whose inferred type is not derivable from
+// 1326 aliases; 23 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -400,6 +400,57 @@ export type AccessCardAvailableActionsResponse = {
     }[];
   }[];
 };
+
+/** `AccessCardRequestList` — path parameters. */
+export type AccessCardRequestListPathVars = {
+  accessCardId: string;
+};
+
+/** `AccessCardRequestList` — query parameters.
+ *
+ * Narrower than the contract's inference at `$.status` (z.preprocess() — zod infers its input as unknown): the type it parses to.
+ */
+export type AccessCardRequestListParams = {
+  status?: "PENDING" | "APPROVED" | "DECLINED" | "WITHDRAWN" | undefined;
+};
+
+/** `AccessCardRequestList` — response `data`. */
+export type AccessCardRequestListResponse = {
+  requests: {
+    id: string;
+    accessCardId: string;
+    requestedByUserId: string;
+    status: "PENDING" | "APPROVED" | "DECLINED" | "WITHDRAWN";
+    note: string | null;
+    reviewedByUserId: string | null;
+    reviewedAt: string | null;
+    createdAt: string;
+  }[];
+};
+
+/** `AccessCardRequestApprove` — path parameters. */
+export type AccessCardRequestApprovePathVars = {
+  accessCardId: string;
+  requestId: string;
+};
+
+/** `AccessCardRequestApprove` — response `data`. */
+export type AccessCardRequestApproveResponse = {
+  id: string;
+  accessCardId: string;
+  requestedByUserId: string;
+  status: "PENDING" | "APPROVED" | "DECLINED" | "WITHDRAWN";
+  note: string | null;
+  reviewedByUserId: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+};
+
+/** `AccessCardRequestDecline` — path parameters. */
+export type AccessCardRequestDeclinePathVars = AccessCardRequestApprovePathVars;
+
+/** `AccessCardRequestDecline` — response `data`. */
+export type AccessCardRequestDeclineResponse = AccessCardRequestApproveResponse;
 
 /** `AgentCollectionList` — path parameters. */
 export type AgentCollectionListPathVars = {

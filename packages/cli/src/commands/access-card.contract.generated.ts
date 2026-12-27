@@ -40,6 +40,16 @@ export const ACCESS_CARD_CREATE__BODY_VARIABLES_ITEM_CONSTRAINT_FORMAT = {
   ]
 } as const satisfies ContractEnum;
 
+export const ACCESS_CARD_REQUEST_LIST__PARAMS_STATUS = {
+  path: "AccessCardRequestList.Params.status",
+  contractValues: [
+    "PENDING",
+    "APPROVED",
+    "DECLINED",
+    "WITHDRAWN"
+  ]
+} as const satisfies ContractEnum;
+
 export const ACCESS_CARD_UPDATE__BODY_VARIABLES_ITEM_TYPE = {
   path: "AccessCardUpdate.Body.variables[].type",
   contractValues: [
@@ -103,6 +113,37 @@ export const ACCESS_CARD_LIST_CONTRACT = {
   responseListKey: "accessCards",
   fields: [
     { path: "Params.toolId", slot: "Params", type: "string", required: false, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const ACCESS_CARD_REQUEST_APPROVE_CONTRACT = {
+  name: "AccessCardRequestApprove",
+  method: "POST",
+  route: "/public/v1/access-cards/:accessCardId/requests/:requestId/approve",
+  fields: [
+    { path: "PathVars.accessCardId", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "PathVars.requestId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const ACCESS_CARD_REQUEST_DECLINE_CONTRACT = {
+  name: "AccessCardRequestDecline",
+  method: "POST",
+  route: "/public/v1/access-cards/:accessCardId/requests/:requestId/decline",
+  fields: [
+    { path: "PathVars.accessCardId", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "PathVars.requestId", slot: "PathVars", type: "string", required: true, depth: 0 }
+  ]
+} as const satisfies ProjectedDescriptor;
+
+export const ACCESS_CARD_REQUEST_LIST_CONTRACT = {
+  name: "AccessCardRequestList",
+  method: "GET",
+  route: "/public/v1/access-cards/:accessCardId/requests",
+  responseListKey: "requests",
+  fields: [
+    { path: "PathVars.accessCardId", slot: "PathVars", type: "string", required: true, depth: 0 },
+    { path: "Params.status", slot: "Params", type: "string", required: false, depth: 0, enumValues: ["PENDING", "APPROVED", "DECLINED", "WITHDRAWN"] }
   ]
 } as const satisfies ProjectedDescriptor;
 

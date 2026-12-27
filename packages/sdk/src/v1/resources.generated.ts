@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 580 routes across 71 contract files,
+// One method per Public API v1 route, 583 routes across 71 contract files,
 // generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -67,6 +67,27 @@ export class V1AccessCards extends V1Resource {
    */
   async accessCardAvailableActions(params: T.AccessCardAvailableActionsParams): Promise<T.AccessCardAvailableActionsResponse> {
     return this.http.request<T.AccessCardAvailableActionsResponse>("GET", "/access-cards/available-actions", this.with({ query: toQuery(params) }));
+  }
+
+  /**
+   * `GET /public/v1/access-cards/:accessCardId/requests` — contract route `AccessCardRequestList`.
+   */
+  async accessCardRequestList(accessCardId: string, params?: T.AccessCardRequestListParams): Promise<T.AccessCardRequestListResponse> {
+    return this.http.request<T.AccessCardRequestListResponse>("GET", `/access-cards/${encodeURIComponent(accessCardId)}/requests`, this.with({ query: toQuery(params) }));
+  }
+
+  /**
+   * `POST /public/v1/access-cards/:accessCardId/requests/:requestId/approve` — contract route `AccessCardRequestApprove`.
+   */
+  async accessCardRequestApprove(accessCardId: string, requestId: string): Promise<T.AccessCardRequestApproveResponse> {
+    return this.http.request<T.AccessCardRequestApproveResponse>("POST", `/access-cards/${encodeURIComponent(accessCardId)}/requests/${encodeURIComponent(requestId)}/approve`, this.with());
+  }
+
+  /**
+   * `POST /public/v1/access-cards/:accessCardId/requests/:requestId/decline` — contract route `AccessCardRequestDecline`.
+   */
+  async accessCardRequestDecline(accessCardId: string, requestId: string): Promise<T.AccessCardRequestDeclineResponse> {
+    return this.http.request<T.AccessCardRequestDeclineResponse>("POST", `/access-cards/${encodeURIComponent(accessCardId)}/requests/${encodeURIComponent(requestId)}/decline`, this.with());
   }
 }
 
@@ -4368,7 +4389,7 @@ export class V1Workspaces extends V1Resource {
  * regeneration, with its request and response types, and no hand-written step.
  */
 export class V1Api {
-  /** 8 route(s) from `contract/access-cards.ts`. */
+  /** 11 route(s) from `contract/access-cards.ts`. */
   readonly accessCards: V1AccessCards;
   /** 3 route(s) from `contract/agent-collections.ts`. */
   readonly agentCollections: V1AgentCollections;

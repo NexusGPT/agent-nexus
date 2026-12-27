@@ -777,10 +777,10 @@ describe("a producer re-read that comes back unreadable", () => {
  *
  * ── HOW A CASE LANDS AT A CHOSEN `provisioned` ──────────────────────────────
  *
- * 38 executable leaves. `tracks list` feeds 10 of them, `agent list` 6,
+ * 39 executable leaves. `tracks list` feeds 10 of them, `agent list` 6,
  * `collection list` 3, `analytics report list` 2, `execution list` 2,
  * `document list` 2, `external-tool list` 2, `channel connection list` 1,
- * `mcp-server list` 1, `workflow list` 1.
+ * `mcp-server list` 1, `workflow list` 1, `access-card list-all` 1.
  * `FAKE_EMPTY_PRODUCERS` empties named
  * producers only, so the arithmetic is exact and the boundary is reachable from
  * both sides. Every case asserts the number it landed on rather than only the
@@ -788,11 +788,11 @@ describe("a producer re-read that comes back unreadable", () => {
  * new figure, instead of sliding one of them past the boundary in silence.
  */
 
-/** 38 - (10 + 6 + 3 + 2 + 2 + 2 + 2 + 1) = 10, EXACTLY the floor, which must pass. */
+/** 39 - (10 + 6 + 3 + 2 + 2 + 2 + 2 + 1 + 1) = 10, EXACTLY the floor, which must pass. */
 const AT_FLOOR_PRODUCERS =
   "tracks list,agent list,collection list,analytics report list,execution list,document list," +
-  "channel connection list,external-tool list";
-/** 38 - (10 + 6 + 3 + 2 + 2 + 2 + 2 + 1 + 1) = 9, under the floor, which must not. */
+  "channel connection list,external-tool list,access-card list-all";
+/** 39 - (10 + 6 + 3 + 2 + 2 + 2 + 2 + 1 + 1 + 1) = 9, under the floor, which must not. */
 const BELOW_FLOOR_PRODUCERS = `${AT_FLOOR_PRODUCERS},mcp-server list`;
 
 describe("the provisioned floor", () => {
@@ -813,7 +813,7 @@ describe("the provisioned floor", () => {
     }, READ_STORED);
 
     it("reports the provisioned population it landed on", () => {
-      expect(provisioned).toEqual({ provisioned: 9, executable: 38, floor: 10 });
+      expect(provisioned).toEqual({ provisioned: 9, executable: 39, floor: 10 });
     });
 
     // Neither of the other two non-zero rungs applies, so 8 is the only code
@@ -827,8 +827,8 @@ describe("the provisioned floor", () => {
       expect(summary.failed).toBe(0);
     });
 
-    it("counts 29 no-id skips", () => {
-      expect(summary.noId).toBe(29);
+    it("counts 30 no-id skips", () => {
+      expect(summary.noId).toBe(30);
     });
 
     it("exits 8", () => {
@@ -865,7 +865,7 @@ describe("the provisioned floor", () => {
     });
 
     it("reports the provisioned population it landed on", () => {
-      expect(provisioned).toEqual({ provisioned: 10, executable: 38, floor: 10 });
+      expect(provisioned).toEqual({ provisioned: 10, executable: 39, floor: 10 });
     });
 
     it("fails nothing", () => {
@@ -878,9 +878,9 @@ describe("the provisioned floor", () => {
   });
 
   describe("on the concurrent-delete race, however many rows it takes", () => {
-    // 🔴 THE SELECTIVITY CASE. 29 leaves are SKIPPED_ID_VANISHED, so only 9 are
-    // reached — UNDER the floor of 10 — and every one of those 29 HAD a
-    // fixture, so provisioned is still the full 38 and the run passes. A floor
+    // 🔴 THE SELECTIVITY CASE. 30 leaves are SKIPPED_ID_VANISHED, so only 9 are
+    // reached — UNDER the floor of 10 — and every one of those 30 HAD a
+    // fixture, so provisioned is still the full 39 and the run passes. A floor
     // keyed on `reached` exits 8 here and calls a race a coverage outage.
     let run: Run;
     let summary: ReturnType<typeof counts>;
@@ -899,8 +899,8 @@ describe("the provisioned floor", () => {
       summary = counts(run.stdout);
     }, READ_STORED);
 
-    it("counts 29 rows as vanished", () => {
-      expect(summary.vanished).toBe(29);
+    it("counts 30 rows as vanished", () => {
+      expect(summary.vanished).toBe(30);
     });
 
     it("counts none of them as a no-id skip", () => {
@@ -929,7 +929,7 @@ describe("the provisioned floor", () => {
     });
 
     it("keeps the FULL provisioned population, because a vanished row HAD a fixture", () => {
-      expect(provisionedOf(run.stdout).provisioned).toBe(38);
+      expect(provisionedOf(run.stdout).provisioned).toBe(39);
     });
 
     it("exits 0", () => {
@@ -956,7 +956,7 @@ describe("the provisioned floor", () => {
     });
 
     it("reports the provisioned population it landed on", () => {
-      expect(provisionedOf(run.stdout).provisioned).toBe(28);
+      expect(provisionedOf(run.stdout).provisioned).toBe(29);
     });
 
     it("keeps NOTHING EXISTED TO TEST WITH", () => {

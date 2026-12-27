@@ -213,7 +213,13 @@ const LEDGER: Readonly<Record<string, number>> = {
   // RAISED +2: `ticket bug-report` and its `nexus v1 tickets` route leaf.
   // RAISED +6: `task collection list`, `attach` and `detach`, and their three `nexus v1 skills`
   // route leaves.
-  "cli-surface.generated.ts": 1300,
+  // RAISED +6: `access-card list-requests`, `approve-request` and `decline-request`, and their
+  // three `nexus v1 access-cards` route leaves.
+  "cli-surface.generated.ts": 1306,
+  // GENERATED from the v1 contract, so a split would be undone by the next generation and
+  // the size follows the contract row for row. Crossed the line when it began binding the
+  // three hold-request routes (`list-requests`, `approve-request`, `decline-request`).
+  "commands/access-card.contract.generated.ts": 172,
   // GENERATED from the v1 contract, which carries `reasoningLevel` and the stored-only
   // `none` on every level field. Splitting is not available: the size is a function of
   // the contract it mirrors, and the next generation would undo the split. A SIZE
@@ -295,7 +301,8 @@ const LEDGER: Readonly<Record<string, number>> = {
   // upload-icon` and `remove-icon`, bound writes.
   // RAISED +1: `agent-tool delete-all`, bound-but-mutates.
   // RAISED +2: `task collection attach` and `detach`, bound-but-mutates.
-  "id-graph.uncovered.generated.ts": 390,
+  // RAISED +2: `access-card approve-request` and `decline-request`, bound-but-mutates.
+  "id-graph.uncovered.generated.ts": 392,
   // GENERATED, RAISED +15: one JSON-shape row per new hand-written leaf. RAISED +6:
   // the six hand-written folder `upload-icon` / `remove-icon` leaves. RAISED +1:
   // `conversation live-calls`. RAISED +1: `conversation hang-up`. RAISED +2: `auth
@@ -307,7 +314,8 @@ const LEDGER: Readonly<Record<string, number>> = {
   // RAISED +3: `workflow usage`, `task usage` and `external-tool usage`.
   // RAISED +1: `agent-tool delete-all`. RAISED +1: `agent-skill first-party`.
   // RAISED +1: `ticket bug-report`. RAISED +1: `task collection list`.
-  "json-shape.generated.ts": 541,
+  // RAISED +3: `access-card list-requests`, `approve-request` and `decline-request`.
+  "json-shape.generated.ts": 544,
   "probe-barrier.ts": 666
 };
 
@@ -325,7 +333,7 @@ const LEDGER: Readonly<Record<string, number>> = {
  * explicit decision this gate exists to buy. Draining rows lowers it in the same
  * change and passes in silence.
  */
-const LEDGER_CEILING = 23;
+const LEDGER_CEILING = 24;
 
 /** The directory this spec lives in, which IS `packages/cli/src`. */
 const SRC_ROOT = dirname(fileURLToPath(import.meta.url));

@@ -12,13 +12,13 @@ import type { SurfaceLeaf } from "./cli-surface.model";
  *
  * ── THE TREE TODAY ──────────────────────────────────────────────────────────
  *
- * 1397 command nodes; 1220 invocable leaves; 61 top-level commands — 61 visible, 0 hidden.
+ * 1403 command nodes; 1226 invocable leaves; 61 top-level commands — 61 visible, 0 hidden.
  * Leaves with no root-program binding: none.
  *
- *   tier         1149 STABLE, 71 UNSTABLE
- *   disposition  28 never-execute, 1118 registration-only, 69 safe, 5 safe-with-fixture
+ *   tier         1155 STABLE, 71 UNSTABLE
+ *   disposition  28 never-execute, 1124 registration-only, 69 safe, 5 safe-with-fixture
  *   --yes        136 destructive — 136 confirmable
- *   --json       517 answered, 703 abstain
+ *   --json       520 answered, 706 abstain
  *
  * ── THE TIER IS ABOUT THE PATH AND THE REQUIRED POSITIONALS ─────────────────
  *
@@ -63,13 +63,16 @@ import type { SurfaceLeaf } from "./cli-surface.model";
  *   --no-auto-update
  */
 export const CLI_SURFACE: readonly SurfaceLeaf[] = [
+  { path: "access-card approve-request", tier: "STABLE", module: "access-card.ts", disposition: "registration-only", args: ["<id>", "<request-id>"], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "record", shape: "cffd85c190fb" },
   { path: "access-card available-actions", tier: "STABLE", module: "access-card.ts", disposition: "registration-only", args: [], flags: ["!--credential-id <id>"], aliases: [], hidden: false, confirm: null, json: "list", shape: "05036a35dcc1" },
   { path: "access-card create", tier: "STABLE", module: "access-card.ts", disposition: "registration-only", args: [], flags: ["--credential-id <id>", "--name <name>", "--description <text>", "--color <color>", "--data <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "record", shape: "18251f2155ff" },
+  { path: "access-card decline-request", tier: "STABLE", module: "access-card.ts", disposition: "registration-only", args: ["<id>", "<request-id>"], flags: ["--print-contract"], aliases: [], hidden: false, confirm: null, json: "record", shape: "52a2e601924d" },
   { path: "access-card delete", tier: "STABLE", module: "access-card.ts", disposition: "registration-only", args: ["<id>"], flags: ["--yes"], aliases: [], hidden: false, confirm: "confirmable", json: "success", shape: "f2f2833ff79a" },
   { path: "access-card duplicate", tier: "STABLE", module: "access-card.ts", disposition: "registration-only", args: ["<id>"], flags: ["--name <name>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "record", shape: "e0782d409350" },
   { path: "access-card get", tier: "STABLE", module: "access-card.ts", disposition: "registration-only", args: ["<id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "record", shape: "bca3e447b5de" },
   { path: "access-card list", tier: "STABLE", module: "access-card.ts", disposition: "registration-only", args: [], flags: ["!--credential-id <id>"], aliases: [], hidden: false, confirm: null, json: "list", shape: "15a70c590fd4" },
   { path: "access-card list-all", tier: "STABLE", module: "access-card.ts", disposition: "safe", args: [], flags: ["--tool-id <id>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "envelope", shape: "283056c0014a" },
+  { path: "access-card list-requests", tier: "STABLE", module: "access-card.ts", disposition: "registration-only", args: ["<id>"], flags: ["--status <status> {PENDING|APPROVED|DECLINED|WITHDRAWN}", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "list", shape: "846077002dc6" },
   { path: "access-card update", tier: "STABLE", module: "access-card.ts", disposition: "registration-only", args: ["<id>"], flags: ["--name <name>", "--description <text>", "--color <color>", "--data <json>", "--print-contract"], aliases: [], hidden: false, confirm: null, json: "record", shape: "73815ef702b8" },
   { path: "admin vibe-build-job claim", tier: "UNSTABLE", module: "admin.ts", disposition: "registration-only", args: ["<id>"], flags: ["!--org <orgId>", "!--logs-ref <s3Key>"], aliases: [], hidden: false, confirm: null, json: "record", shape: "28f370995665" },
   { path: "admin vibe-build-job fail", tier: "UNSTABLE", module: "admin.ts", disposition: "registration-only", args: ["<id>"], flags: ["!--org <orgId>", "!--duration-ms <n>", "!--error-reason <text>", "--logs-ref <s3Key>"], aliases: [], hidden: false, confirm: null, json: "record", shape: "c2650c6a7430" },
@@ -646,6 +649,9 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "v1 access-cards get", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<access-card-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "d0e437a097e0" },
   { path: "v1 access-cards list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["--tool-id <value>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "942d8696c146" },
   { path: "v1 access-cards list-by-credential", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<credential-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "b01d126e5951" },
+  { path: "v1 access-cards request-approve", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<access-card-id>", "<request-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "f92ae8deccc0" },
+  { path: "v1 access-cards request-decline", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<access-card-id>", "<request-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "aab9c36f3aa2" },
+  { path: "v1 access-cards request-list", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<access-card-id>"], flags: ["--status <value> {PENDING|APPROVED|DECLINED|WITHDRAWN}"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "53699434d5e7" },
   { path: "v1 access-cards update", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<access-card-id>"], flags: ["--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "b63789d37bea" },
   { path: "v1 agent-collections attach", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<agent-id>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "f69efba58f10" },
   { path: "v1 agent-collections detach", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<agent-id>"], flags: ["--yes", "!--body <json>"], aliases: [], hidden: false, confirm: "confirmable", json: "(abstains)", shape: "22090098741a" },

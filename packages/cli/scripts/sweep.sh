@@ -4,15 +4,18 @@
 # Two roles:
 #   1. Underlay for the /pinguin skill — produces structured results so the
 #      agent loop can focus on interpretation.
-#   2. Gate — `--strict` promotes WARN to FAIL so the JSON contract is treated
-#      as load-bearing. No workflow in this repository runs it; README.md,
-#      "Where the sweep runs", says how to ask what gates.
+#   2. Gate — `scripts/hermetic-sweep/run.sh`, the `cli-sweep` job of
+#      .github/workflows/pr-checks.yml, runs it against a mock of the API
+#      contract on every pull request, and .github/workflows/cli-sweep-live.yml
+#      runs it against the deployed staging API on a schedule. `--strict`
+#      promotes WARN to FAIL so the JSON contract is treated as load-bearing.
+#      Whether a context GATES is not asserted here; see "Does this gate?" below.
 #
 # Usage:
 #   ./sweep.sh                       # text output, default profile
 #   ./sweep.sh --profile prod        # explicit profile
 #   ./sweep.sh --json                # machine-readable output (for /pinguin)
-#   ./sweep.sh --strict              # WARN counts as FAIL
+#   ./sweep.sh --strict              # WARN counts as FAIL (used by CI)
 #   ./sweep.sh --check-drift         # derive every command from the commander
 #                                    # tree and diff it against the declared
 #                                    # classification. Standalone — does not
@@ -66,11 +69,10 @@
 # that would promote it: the route starts answering, nothing anywhere goes red,
 # and the leaf's live coverage is gone with nobody watching for its return.
 #
-# 🚨 DOES THIS GATE? NOT IN THIS REPOSITORY. No job in pr-checks.yml runs this
-# script, and main's required contexts carry no sweep. Branch protection lives on
-# GitHub and no file here can see it, so a sentence claiming the context is
-# required goes wrong SILENTLY the moment it is armed or disarmed. Ask the live
-# system (admin only — the default GITHUB_TOKEN cannot read protection):
+# 🚨 DOES THIS GATE? NOT ASSERTED HERE. Branch protection lives on GitHub and no
+# file here can see it, so a sentence claiming the context is required goes wrong
+# SILENTLY the moment it is armed or disarmed. Ask the live system (admin only —
+# the default GITHUB_TOKEN cannot read protection):
 #
 #   gh api repos/NexusGPT/nexus-sdk/branches/main/protection --jq .required_status_checks.contexts
 #
@@ -480,8 +482,14 @@ if [[ -z "$BINARY_VERSION" ]]; then
   exit 3
 fi
 
-NPM_LATEST=$(curl -fsSL https://registry.npmjs.org/@agent-nexus/cli/latest 2>/dev/null \
-  | python3 -c "import json,sys;print(json.load(sys.stdin)['version'])" 2>/dev/null || echo "?")
+# The registry is a live service, so the hermetic run (`scripts/hermetic-sweep/run.sh`) skips the
+# comparison it only decorates the header with.
+if [[ "${NEXUS_SWEEP_HERMETIC:-}" == "1" ]]; then
+  NPM_LATEST="?"
+else
+  NPM_LATEST=$(curl -fsSL https://registry.npmjs.org/@agent-nexus/cli/latest 2>/dev/null \
+    | python3 -c "import json,sys;print(json.load(sys.stdin)['version'])" 2>/dev/null || echo "?")
+fi
 
 DRIFT_NOTE=""
 if [[ "$BINARY_VERSION" != "$NPM_LATEST" && "$NPM_LATEST" != "?" ]]; then

@@ -823,6 +823,16 @@ Place in your project root. The CLI walks up the directory tree to find it. Cons
 
 ### Where the sweep runs
 
+On every pull request and on `main`, the `CLI: Sweep` job of `.github/workflows/pr-checks.yml` runs `scripts/hermetic-sweep/run.sh`. It:
+
+1. Builds the CLI from this commit (not npm)
+2. Serves `cli-contract.openapi.json` from the pinned `@nexus/types` with Prism, a mock that answers each request with a response its schema allows and refuses with 422 any request the contract does not allow. NexusGPT/nexus generates that document from its public v1 and vibe contracts and ships it in `@nexus/types`, so bumping `@nexus/types` in `package.json` is how the sweep moves to a newer API.
+3. Logs in against that mock with a placeholder key under a throwaway `HOME`, and runs `scripts/sweep.sh --profile ci --strict`
+4. Runs the id-threaded sweep (`scripts/id-thread-sweep.ts`) against the same mock
+5. Fails on any FAIL or WARN in either
+
+Run it from `packages/cli` after `pnpm build` to reproduce the CI verdict exactly. It calls no live service, so its verdict is a function of the change alone.
+
 `.github/workflows/cli-sweep-live.yml` runs `scripts/sweep.sh --profile ci --strict` against the deployed staging API every six hours and on dispatch, never on a pull request: a pull-request check that calls a live service is judged by whatever else wrote to staging, not by the change. Both sweeps go through `scripts/with-staging-reachable.sh`, so a confirmed staging outage is waited out and a failure with staging up stays red. A red run opens one incident issue (`scripts/secret-delivery/notify-issue.sh`) and closes it on recovery; it blocks no merge.
 
 What gates a merge is branch protection, which lives on GitHub (admin only; the default `GITHUB_TOKEN` cannot read it):

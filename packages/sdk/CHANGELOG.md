@@ -1,5 +1,10 @@
 # @agent-nexus/sdk
 
+## 6.18.0
+### Minor Changes
+
+- 6f367d3: `client.credentials.cards` reviews requests to hold an access card: `listRequests(accessCardId, { status? })` lists them (`access_cards:read`), and `approveRequest(accessCardId, requestId)` and `declineRequest(accessCardId, requestId)` decide a pending one (`access_cards:write`). Approving shares the card with the member who asked. Both decisions are sent with an `Idempotency-Key`, so a retry after a timeout returns the first answer instead of deciding twice. The generated `client.v1.accessCards` gains `accessCardRequestList`, `accessCardRequestApprove` and `accessCardRequestDecline`, and the `@nexus/types` pin moves to the contract that declares the three routes.
+
 ## 6.17.0
 ### Minor Changes
 

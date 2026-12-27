@@ -1,5 +1,10 @@
 # @agent-nexus/cli
 
+## 3.17.0
+### Minor Changes
+
+- bebc286: `nexus access-card list-requests <id> [--status PENDING|APPROVED|DECLINED|WITHDRAWN]`, `nexus access-card approve-request <id> <request-id>` and `nexus access-card decline-request <id> <request-id>` review requests to hold an access card. Approving shares the card with the member who asked; only a pending request can be decided. `nexus v1 access-cards` gains `request-list`, `request-approve` and `request-decline`.
+
 ## 3.16.1
 ### Patch Changes
 

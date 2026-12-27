@@ -12,21 +12,24 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.16.1 ───────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.17.0 ───────────────────────────────────────────────────
  *
- * 1220 promised paths — 1149 STABLE, 71 UNSTABLE.
+ * 1226 promised paths — 1155 STABLE, 71 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.16.1",
+  version: "3.17.0",
   leaves: [
+    { path: "access-card approve-request", shape: "cffd85c190fb", tier: "STABLE" },
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
     { path: "access-card create", shape: "18251f2155ff", tier: "STABLE" },
+    { path: "access-card decline-request", shape: "52a2e601924d", tier: "STABLE" },
     { path: "access-card delete", shape: "f2f2833ff79a", tier: "STABLE" },
     { path: "access-card duplicate", shape: "e0782d409350", tier: "STABLE" },
     { path: "access-card get", shape: "bca3e447b5de", tier: "STABLE" },
     { path: "access-card list", shape: "15a70c590fd4", tier: "STABLE" },
     { path: "access-card list-all", shape: "283056c0014a", tier: "STABLE" },
+    { path: "access-card list-requests", shape: "846077002dc6", tier: "STABLE" },
     { path: "access-card update", shape: "73815ef702b8", tier: "STABLE" },
     { path: "admin vibe-build-job claim", shape: "28f370995665", tier: "UNSTABLE" },
     { path: "admin vibe-build-job fail", shape: "c2650c6a7430", tier: "UNSTABLE" },
@@ -603,6 +606,9 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "v1 access-cards get", shape: "d0e437a097e0", tier: "STABLE" },
     { path: "v1 access-cards list", shape: "942d8696c146", tier: "STABLE" },
     { path: "v1 access-cards list-by-credential", shape: "b01d126e5951", tier: "STABLE" },
+    { path: "v1 access-cards request-approve", shape: "f92ae8deccc0", tier: "STABLE" },
+    { path: "v1 access-cards request-decline", shape: "aab9c36f3aa2", tier: "STABLE" },
+    { path: "v1 access-cards request-list", shape: "53699434d5e7", tier: "STABLE" },
     { path: "v1 access-cards update", shape: "b63789d37bea", tier: "STABLE" },
     { path: "v1 agent-collections attach", shape: "f69efba58f10", tier: "STABLE" },
     { path: "v1 agent-collections detach", shape: "22090098741a", tier: "STABLE" },

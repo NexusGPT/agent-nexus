@@ -1,5 +1,10 @@
 # @agent-nexus/cli
 
+## 3.17.1
+### Patch Changes
+
+- 79efcfc: `nexus agent-skill add-preset` counts the agent's skills before it attaches any. A set that would take the agent over 20 is refused with both figures and nothing is attached; before, the first presets landed and the server refused the rest. A preset that is already attached never counts, with or without `--replace`.
+
 ## 3.17.0
 ### Minor Changes
 

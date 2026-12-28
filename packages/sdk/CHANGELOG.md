@@ -1,5 +1,10 @@
 # @agent-nexus/sdk
 
+## 6.18.1
+### Patch Changes
+
+- 79efcfc: `requestRaw` now reports an `unchecked` verdict to `onResponseContract` when its response arrives, like the other reads that carry nothing to check. The documentation of `request<T>` says that `T` is the contract's claim and not a runtime check.
+
 ## 6.18.0
 ### Minor Changes
 

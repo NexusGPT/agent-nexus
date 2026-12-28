@@ -1,5 +1,19 @@
 # @agent-nexus/cli
 
+## 3.18.0
+### Minor Changes
+
+- 77a60e3: A raw call says when its answer could not be checked
+  
+  `nexus api` and `nexus v1` print one line on stderr when the route they call has no published
+  answer shape: the CLI does not know the route, or the API does not describe what it returns. The
+  answer is printed unchanged, and a run says it once. Typed commands stay quiet, and so does an
+  answer that held nothing to check (a 204, an empty body, a stream).
+  `NEXUS_CONTRACT_WARNINGS=off` silences it.
+  
+  In the SDK, a report with `state: "unchecked"` now carries `uncheckedBy`: `"route"` when the route
+  has no published shape, `"read"` when this one answer held nothing to check.
+
 ## 3.17.1
 ### Patch Changes
 

@@ -312,6 +312,7 @@ describe("requestRaw", () => {
       route: null,
       method: "GET",
       path: "/analytics/export",
+      uncheckedBy: "read",
       reason: "the route returns raw text, so there is no envelope to check"
     });
   });

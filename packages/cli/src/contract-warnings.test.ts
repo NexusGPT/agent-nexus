@@ -27,6 +27,16 @@ const MISMATCH: ContractReport = {
   issueCount: 1
 };
 
+/** A read nothing was checked in, for a reason of its route or of that one answer. */
+const unchecked = (uncheckedBy: "route" | "read"): ContractReport => ({
+  state: "unchecked",
+  route: "DocumentGet",
+  method: "GET",
+  path: "/documents/abc",
+  uncheckedBy,
+  reason: "the route publishes no shape"
+});
+
 let stderr: string[];
 
 beforeEach(() => {
@@ -112,22 +122,13 @@ describe("what the user does NOT see", () => {
     expect(out()).toBe("");
   });
 
-  it("says nothing for an UNCHECKED read", () => {
-    // `unchecked` is a fact about the CONTRACT, not about this run — a large
-    // minority of v1 routes publish no response schema at all. Printing it
-    // would put a line on almost every command and teach the reader to stop
-    // looking. The count lives in the generated manifest's header, which is
-    // asserted against the shipped entries; this package cannot reach it, so
-    // restating it here only bought a number that rotted (it read 113 against
-    // a true 104).
-    createContractReporter({})?.({
-      ...MISMATCH,
-      state: "unchecked",
-      issues: undefined,
-      reason: "the route publishes no response schema"
-    });
-    expect(out()).toBe("");
-  });
+  it.each(["route", "read"] as const)(
+    "says nothing on a typed command for an answer left unchecked by its %s",
+    (uncheckedBy) => {
+      createContractReporter({})?.(unchecked(uncheckedBy));
+      expect(out()).toBe("");
+    }
+  );
 
   it("says the same thing only ONCE, however many rows carry it", () => {
     // A drifted field is drifted in every element of a list. Fifty identical
@@ -150,5 +151,30 @@ describe("what the user does NOT see", () => {
 
     expect(out()).toContain("size:");
     expect(out()).toContain("name:");
+  });
+});
+
+describe("a raw call, which chose its own route", () => {
+  const raw = () => createContractReporter({}, { sayUnpublishedRoutes: true });
+
+  it("says that a route with no published shape was not checked, and why", () => {
+    raw()?.(unchecked("route"));
+
+    expect(out()).toContain("GET /documents/abc was not checked: the route publishes no shape");
+    expect(out()).toContain(`${CONTRACT_WARNINGS_ENV}=off`);
+  });
+
+  it("says nothing for a 204, an empty body or a stream", () => {
+    raw()?.(unchecked("read"));
+    expect(out()).toBe("");
+  });
+
+  it("says it once in a run, whatever the routes, and still reports a mismatch after it", () => {
+    raw()?.(unchecked("route"));
+    raw()?.({ ...unchecked("route"), path: "/documents/def", route: null });
+    raw()?.(MISMATCH);
+
+    expect(out().match(/was not checked/g)).toHaveLength(1);
+    expect(out()).toContain("a shape the API does not publish");
   });
 });

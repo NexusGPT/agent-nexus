@@ -81,6 +81,14 @@ export interface ContractReport {
   readonly path: string;
   /** Why nothing was checked. Present only when `state` is `"unchecked"`. */
   readonly reason?: string;
+  /**
+   * What left the read unchecked. Present only when `state` is `"unchecked"`.
+   *
+   * `"route"`: this route has no published answer shape, on this call and on every other.
+   * `"read"`: this one read could not be checked, such as a 204, a stream, or a client
+   * given no contract.
+   */
+  readonly uncheckedBy?: "route" | "read";
   /** Capped at {@link MAX_ISSUES}. Present only when `state` is `"mismatch"`. */
   readonly issues?: readonly ContractIssue[];
   /** How many issues were found before the cap. */
@@ -349,6 +357,7 @@ export function checkResponse(
       ...base,
       state: "unchecked",
       route: null,
+      uncheckedBy: "route",
       reason: "no route in the published v1 contract matches this method and path"
     };
   }
@@ -360,6 +369,7 @@ export function checkResponse(
       ...base,
       state: "unchecked",
       route: route.name,
+      uncheckedBy: "route",
       reason:
         shape.why === "rawResponse"
           ? "the route writes a raw response, so there is no envelope to describe"
@@ -368,7 +378,13 @@ export function checkResponse(
   }
 
   if (shape.kind === "opaque") {
-    return { ...base, state: "unchecked", route: route.name, reason: shape.why };
+    return {
+      ...base,
+      state: "unchecked",
+      route: route.name,
+      uncheckedBy: "route",
+      reason: shape.why
+    };
   }
 
   const issues: ContractIssue[] = [];

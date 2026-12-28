@@ -729,7 +729,14 @@ export class HttpClient {
     const report = this.onResponseContract;
     if (!report) return;
     try {
-      report({ state: "unchecked", route: null, method: method.toUpperCase(), path, reason });
+      report({
+        state: "unchecked",
+        route: null,
+        method: method.toUpperCase(),
+        path,
+        uncheckedBy: "read",
+        reason
+      });
     } catch {
       // See `reportContract`.
     }

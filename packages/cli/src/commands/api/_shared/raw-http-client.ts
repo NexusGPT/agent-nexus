@@ -50,7 +50,7 @@ export function createRawHttpClient(globals: OptionValues): HttpClient {
     // --timeout <ms> was replaced by it (NEX-2760) so the flag cannot
     // mean two different units depending on where it sits in argv.
     timeout: timeoutSecondsToMs(globals.timeout),
-    onResponseContract: createContractReporter(),
+    onResponseContract: createContractReporter(process.env, { sayUnpublishedRoutes: true }),
     // `nexus api <path>` is the ONE door that reaches a route this CLI has
     // no typed command for, so it is the likeliest door onto a deprecated
     // one — leaving it unwired would make the warning reach everything

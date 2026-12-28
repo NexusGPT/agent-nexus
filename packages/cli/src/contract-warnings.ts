@@ -32,10 +32,15 @@ import { printWarning } from "./output";
  *
  * ## What it deliberately does not say
  *
- * Only a MISMATCH. The SDK also reports `unchecked` — a route publishing no
- * response schema, a 204, an empty body, a stream — and those are facts about
- * the CONTRACT, not about this run. Printing them would put a line on almost
- * every command and teach the reader to stop looking.
+ * A read that held nothing to check — a 204, an empty body, a stream — is never
+ * mentioned, and a typed command never mentions a route with no published shape:
+ * about one route in five has none, so the line would sit on commands that work
+ * and teach the reader to stop looking.
+ *
+ * A RAW call does mention it (`sayUnpublishedRoutes`), once per run. There the
+ * caller chose the route and reads the answer unassisted, and a route this CLI
+ * does not know, or knows and cannot describe, is one that may change or go away
+ * without this CLI noticing.
  */
 
 /**
@@ -61,6 +66,9 @@ const OFF = "off";
  */
 const alreadyReported = new Set<string>();
 
+/** The one entry every route with no published shape shares. A mismatch's key holds a space. */
+const UNPUBLISHED_ROUTE = "unpublished-route";
+
 /** Clears the dedupe memory. For tests; the CLI is one command per process. */
 export function resetContractWarnings(): void {
   alreadyReported.clear();
@@ -79,12 +87,13 @@ export function contractWarningsEnabled(env: NodeJS.ProcessEnv = process.env): b
  * the warnings off also switches off the work behind them.
  */
 export function createContractReporter(
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = process.env,
+  { sayUnpublishedRoutes = false }: { readonly sayUnpublishedRoutes?: boolean } = {}
 ): ((report: ContractReport) => void) | undefined {
   if (!contractWarningsEnabled(env)) return undefined;
 
   return (report) => {
-    // `unchecked` is a statement about the contract, not about this run.
+    if (sayUnpublishedRoutes && report.uncheckedBy === "route") warnUnpublishedRoute(report);
     if (report.state !== "mismatch") return;
 
     const issues = report.issues ?? [];
@@ -102,4 +111,16 @@ export function createContractReporter(
       `Silence these warnings with ${CONTRACT_WARNINGS_ENV}=${OFF}`
     );
   };
+}
+
+/** Said for the first such route of a run only: the second would tell the reader nothing new. */
+function warnUnpublishedRoute(report: ContractReport): void {
+  if (alreadyReported.has(UNPUBLISHED_ROUTE)) return;
+  alreadyReported.add(UNPUBLISHED_ROUTE);
+
+  printWarning(
+    `the answer of ${report.method} ${report.path} was not checked: ${report.reason}`,
+    `It is printed unchanged. Its shape can change without a warning here.`,
+    `Silence these warnings with ${CONTRACT_WARNINGS_ENV}=${OFF}`
+  );
 }

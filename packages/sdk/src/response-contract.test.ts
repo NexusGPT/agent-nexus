@@ -191,6 +191,7 @@ describe("a payload nothing checked says so, and never says it passed", () => {
     ({ method, path }) => {
       const report = check(method, path, { anything: true });
       expect(report.state).toBe("unchecked");
+      expect(report.uncheckedBy).toBe("route");
       expect(report.reason).toBeTruthy();
     }
   );
@@ -380,7 +381,7 @@ describe("the client hands back what the server sent, whatever the verdict", () 
 
     await client.request("DELETE", "/agents/abc");
 
-    expect(reports[0]).toMatchObject({ state: "unchecked" });
+    expect(reports[0]).toMatchObject({ state: "unchecked", uncheckedBy: "read" });
     expect(reports[0].reason).toContain("204");
   });
 });

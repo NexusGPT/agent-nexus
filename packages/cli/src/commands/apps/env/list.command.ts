@@ -11,6 +11,7 @@ export function registerAppsEnvListCommand(env: Command, program: Command): Comm
   const leaf = env
     .command("list <appId>")
     .description("List an app's environment (all scopes), ordered by scope then name")
+    .option("--reveal", "Print the variables' full values instead of a mask")
     .addHelpText(
       "after",
       `
@@ -21,9 +22,13 @@ Source column says what backs each row:
   card      An access card imported into this app's environment. READ-ONLY
             here — see below.
 
-Values are plaintext — secrets do NOT belong there (a separate secret-ref
-surface lands with the Vault wiring). Long values are truncated in the
-table; use --json for the full value.
+A variable's value is MASKED, in the table and in --json alike: a mask and the
+value's length. Pass --reveal to print the values; the table cuts a long one
+short, so read a whole value with --reveal --json. With --json a warning on
+stderr says when "value" holds a mask.
+
+Variables are stored as plaintext, so a secret does not belong in one. Add it
+in the console instead, on the app's environment, as a "Secret (Vault)".
 
 A card row's value is a handle (nxc_…), not a secret: it is an address the
 app resolves through the broker, which re-authorizes the app on every call.
@@ -41,6 +46,7 @@ table has no card rows, which is not the same as an app having no cards.
 Examples:
   $ nexus apps env list 11111111-2222-4333-8444-555555555555
   $ nexus apps env list 11111111-2222-4333-8444-555555555555 --json | jq '.envVars[].name'
+  $ nexus apps env list 11111111-2222-4333-8444-555555555555 --reveal --json | jq '.envVars[] | {name, value}'
   $ nexus apps env list 11111111-2222-4333-8444-555555555555 --json | jq '.cardBindings[] | select(.status != "ACTIVE")'
 
 Notes:
@@ -54,14 +60,14 @@ Notes:
   buried in the middle. Which scope a deployment actually reads is on
   "nexus apps env set".`
     )
-    .action(async (appId: string) => {
+    .action(async (appId: string, cmdOpts: { reveal?: boolean }) => {
       try {
         const opts = resolveTenantOpts(program);
         const data = await tenantRequest<ListEnvVarsResponse>(opts, {
           method: "GET",
           path: `/api/vibe/apps/${encodeURIComponent(appId)}/env`
         });
-        printEnvVarList(data);
+        printEnvVarList(data, { reveal: cmdOpts.reveal === true });
       } catch (err) {
         process.exitCode = handleError(err);
       }

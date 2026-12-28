@@ -22,9 +22,12 @@ overwritten. NAME must be SCREAMING_SNAKE_CASE (A-Z, 0-9, underscore).
 The value is everything after the first '=', so it may itself contain
 '=' and may be empty (NAME= sets an empty value).
 
+The answer shows the stored value masked, with its length. Read it back with
+"nexus apps env list <appId> --reveal".
+
 Notes:
   ⚠️ THE SCOPE IS PART OF THE KEY, SO THE SAME NAME CAN EXIST TWICE AND NEITHER
-  ROW OVERWRITES THE OTHER. Setting DATABASE_URL at ALL and again at PROD leaves
+  ROW OVERWRITES THE OTHER. Setting PUBLIC_URL at ALL and again at PROD leaves
   two rows, both stored, and "env list" prints both without marking which one
   wins.
   WHAT THE RUNNING APP READS IS ALL UNION PROD, WITH PROD WINNING ON A NAME
@@ -38,7 +41,7 @@ Notes:
 
 Examples:
   $ nexus apps env set 11111111-2222-4333-8444-555555555555 LOG_LEVEL=debug
-  $ nexus apps env set 11111111-2222-4333-8444-555555555555 DATABASE_URL=postgres://… --scope PROD
+  $ nexus apps env set 11111111-2222-4333-8444-555555555555 PUBLIC_URL=https://example.com --scope PROD
   $ nexus apps env set 11111111-2222-4333-8444-555555555555 FEATURE_OFF=
 `
     )

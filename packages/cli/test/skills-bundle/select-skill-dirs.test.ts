@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   BUNDLED_SKILL_PREFIX,
   classifySkillsRoot,
+  EXTRA_SKILL_DIRS,
   formatSkillDirReport,
   NON_SKILL_DIRS,
+  PLUGIN_DIRS,
   type SelectionIo,
   selectSkillDirs,
   SHARED_DIR,
@@ -34,10 +36,10 @@ import {
  * bracket the defect, read from the GitHub contents API:
  *
  *   d28e9180e301d351608b3e2bc87d667a23db39fd  21 entries, nothing skipped
- *   bc52b93c42b6d9cda80746e5ef43856984d96c57  24 entries, `plain` skipped
+ *   bc52b93c42b6d9cda80746e5ef43856984d96c57  24 entries, `plain` arrived
  *
- * So "quiet" is a tree that really was quiet, rather than a shape constructed
- * to make the quiet branch run.
+ * `plain` is declared now, so the firing case is the second tree plus one name
+ * nobody declared.
  */
 
 const dir = (name: string): SkillsRootEntry => ({ name, isDirectory: () => true });
@@ -96,6 +98,12 @@ const UPSTREAM_BC52B93 = [
   "shared"
 ].map(dir);
 
+const UNDECLARED = "a-name-nobody-declared";
+const PLUGIN = "cue-chat-clean";
+
+/** The later tree on the day upstream adds a directory this repository has not judged. */
+const WITH_AN_UNDECLARED_DIR = [...UPSTREAM_BC52B93, dir(UNDECLARED), dir(PLUGIN)];
+
 function recordingIo(): SelectionIo & { logs: string[]; warns: string[] } {
   const logs: string[] = [];
   const warns: string[] = [];
@@ -108,16 +116,18 @@ function recordingIo(): SelectionIo & { logs: string[]; warns: string[] } {
 }
 
 describe("classifySkillsRoot", () => {
-  it("names `plain` as skipped on the real upstream tree that gained it", () => {
-    const selection = classifySkillsRoot(UPSTREAM_BC52B93);
+  it("ships `plain`, and names only the directory nobody declared as skipped", () => {
+    const selection = classifySkillsRoot(WITH_AN_UNDECLARED_DIR);
 
     // The names, not a count. A count is what `Found N skill directories`
     // already was, and it is what could not report this.
-    expect(selection.skipped).toEqual(["plain"]);
+    expect(selection.skipped).toEqual([UNDECLARED]);
+    expect(selection.plugins).toEqual([PLUGIN]);
     expect(selection.consumedElsewhere).toEqual([SHARED_DIR]);
     expect(selection.missingDeclared).toEqual([]);
-    expect(selection.bundled).toHaveLength(22);
-    expect(selection.bundled).not.toContain("plain");
+    expect(selection.bundled).toHaveLength(23);
+    expect(selection.bundled).toContain("plain");
+    expect(selection.bundled).not.toContain(PLUGIN);
     expect(selection.bundled).not.toContain(SHARED_DIR);
   });
 
@@ -141,20 +151,21 @@ describe("classifySkillsRoot", () => {
   });
 
   it("never bundles a non-directory entry, and still names it", () => {
-    const selection = classifySkillsRoot([dir("nexus-analytics"), file("README.md"), dir("plain")]);
+    const selection = classifySkillsRoot([dir("nexus-analytics"), file("README.md"), dir("beta")]);
 
     expect(selection.bundled).toEqual(["nexus-analytics"]);
     expect(selection.nonDirectories).toEqual(["README.md"]);
-    expect(selection.skipped).toEqual(["plain"]);
+    expect(selection.skipped).toEqual(["beta"]);
   });
 
   it("accounts for every entry handed in — nothing falls off the end", () => {
-    const names = [...UPSTREAM_BC52B93.map((e) => e.name), "README.md"];
-    const selection = classifySkillsRoot([...UPSTREAM_BC52B93, file("README.md")]);
+    const names = [...WITH_AN_UNDECLARED_DIR.map((e) => e.name), "README.md"];
+    const selection = classifySkillsRoot([...WITH_AN_UNDECLARED_DIR, file("README.md")]);
 
     const accounted = [
       ...selection.bundled,
       ...selection.consumedElsewhere,
+      ...selection.plugins,
       ...selection.skipped,
       ...selection.nonDirectories
     ].sort();
@@ -177,10 +188,10 @@ describe("classifySkillsRoot", () => {
 
 describe("formatSkillDirReport", () => {
   it("puts the skipped names on the WARN channel, with the name in the text", () => {
-    const report = formatSkillDirReport(classifySkillsRoot(UPSTREAM_BC52B93));
+    const report = formatSkillDirReport(classifySkillsRoot(WITH_AN_UNDECLARED_DIR));
 
     expect(report.warn).toHaveLength(1);
-    expect(report.warn[0]).toContain("skills/plain/");
+    expect(report.warn[0]).toContain(`skills/${UNDECLARED}/`);
     expect(report.warn[0]).toContain("SKIPPED 1 top-level directory");
     // The quiet line must NOT also be present — two contradictory verdicts in
     // one run is how a reader learns to skim past both.
@@ -205,6 +216,15 @@ describe("formatSkillDirReport", () => {
     expect(line).toContain(NON_SKILL_DIRS[SHARED_DIR]);
   });
 
+  it("says a plugin is one, and never that something else consumes it", () => {
+    const report = formatSkillDirReport(classifySkillsRoot(WITH_AN_UNDECLARED_DIR));
+
+    expect(report.log.find((l) => l.includes("plugins, not skills"))).toContain(
+      PLUGIN_DIRS[PLUGIN]
+    );
+    expect(report.log.find((l) => l.includes("consumed elsewhere"))).not.toContain(PLUGIN);
+  });
+
   it("warns separately when a declared directory is absent upstream", () => {
     const report = formatSkillDirReport(classifySkillsRoot([dir("nexus-analytics")]));
 
@@ -218,11 +238,13 @@ describe("formatSkillDirReport", () => {
       bundled: [],
       consumedElsewhere: [],
       missingDeclared: [],
+      plugins: [],
       skipped: [],
       nonDirectories: []
     });
 
     expect(report.log.filter((l) => l.includes("consumed elsewhere: none"))).toHaveLength(1);
+    expect(report.log.filter((l) => l.includes("plugins, not skills: none"))).toHaveLength(1);
     expect(report.log.filter((l) => l.includes("non-directory entries"))).toHaveLength(1);
     expect(report.log.filter((l) => l.includes("SKIPPED NOTHING"))).toHaveLength(1);
   });
@@ -234,11 +256,11 @@ describe("selectSkillDirs", () => {
     // call site that can obtain `skillDirs` and skip the warning. Delete the
     // emit and this reds.
     const io = recordingIo();
-    const bundled = selectSkillDirs(UPSTREAM_BC52B93, io);
+    const bundled = selectSkillDirs(WITH_AN_UNDECLARED_DIR, io);
 
-    expect(bundled).toHaveLength(22);
+    expect(bundled).toHaveLength(23);
     expect(io.warns).toHaveLength(1);
-    expect(io.warns[0]).toContain("skills/plain/");
+    expect(io.warns[0]).toContain(`skills/${UNDECLARED}/`);
     expect(io.logs.length).toBeGreaterThan(0);
   });
 
@@ -251,12 +273,12 @@ describe("selectSkillDirs", () => {
     expect(io.logs.filter((l) => l.includes("SKIPPED NOTHING"))).toHaveLength(1);
   });
 
-  it("returns exactly the prefixed directories, in sorted order", () => {
+  it("returns the prefixed directories and the declared extra ones, in sorted order", () => {
     const io = recordingIo();
 
     expect(selectSkillDirs(UPSTREAM_BC52B93, io)).toEqual(
       UPSTREAM_BC52B93.map((e) => e.name)
-        .filter((n) => n.startsWith(BUNDLED_SKILL_PREFIX))
+        .filter((n) => n.startsWith(BUNDLED_SKILL_PREFIX) || EXTRA_SKILL_DIRS.includes(n))
         .sort()
     );
   });

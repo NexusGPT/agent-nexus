@@ -53,7 +53,9 @@ import { formatSkillDirReport } from "./select-skill-dirs.report";
 export { classifySkillsRoot } from "./select-skill-dirs.classify";
 export {
   BUNDLED_SKILL_PREFIX,
+  EXTRA_SKILL_DIRS,
   NON_SKILL_DIRS,
+  PLUGIN_DIRS,
   type SelectionIo,
   SHARED_DIR,
   type SkillDirSelection,

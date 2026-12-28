@@ -17,12 +17,14 @@ function corpusOf(files: Record<string, string>) {
 }
 
 describe("buildCorpusFromFiles", () => {
-  it("selects nexus-* skills, collects shared/, hooks/, agents/ and the two root files", () => {
+  it("selects nexus-* and declared skills, collects shared/, hooks/, agents/ and root files", () => {
     const corpus = corpusOf({
       "skills/nexus-b/SKILL.md": "---\nname: b\n---\n# B\n\nThe b skill.\n",
       "skills/nexus-a/SKILL.md": "# A\n\nThe a skill.",
       "skills/shared/api-client.ts": "export {};\n",
-      "skills/plain/SKILL.md": "not bundled",
+      "skills/plain/SKILL.md": "# Plain\n\nThe plain skill.",
+      "skills/cue-chat-clean/hooks/feed.ts": "not a skill",
+      "skills/undeclared/SKILL.md": "not bundled",
       "hooks/guard.py": "#!/usr/bin/env python3\n",
       "agents/app-rig.md": "rig\n",
       "CLAUDE.md": "\n# Root\n\n",
@@ -32,7 +34,7 @@ describe("buildCorpusFromFiles", () => {
     });
 
     expect(corpus.commitSha).toBe(SHA);
-    expect(corpus.skillList).toEqual(["nexus-a", "nexus-b"]);
+    expect(corpus.skillList).toEqual(["nexus-a", "nexus-b", "plain"]);
     expect(corpus.skills["nexus-b"].description).toBe("The b skill.");
     expect(corpus.sharedFiles).toEqual([{ path: "api-client.ts", content: "export {};" }]);
     expect(corpus.hookFiles).toEqual([{ path: "guard.py", content: "#!/usr/bin/env python3" }]);
@@ -44,7 +46,12 @@ describe("buildCorpusFromFiles", () => {
   it("never reads a file that does not ship", () => {
     const read: string[] = [];
     buildCorpusFromFiles(SHA, {
-      paths: ["skills/nexus-a/SKILL.md", "skills/plain/logo.png", "tools/x.bin", "hooks/.DS_Store"],
+      paths: [
+        "skills/nexus-a/SKILL.md",
+        "skills/undeclared/logo.png",
+        "tools/x.bin",
+        "hooks/.DS_Store"
+      ],
       read: (path) => {
         read.push(path);
         return Buffer.from("# A", "utf-8");
@@ -187,9 +194,9 @@ describe("mayShip agrees with what the corpus reads", () => {
   });
 
   it("admits a skills directory the selection leaves out — the safe direction", () => {
-    // `skills/plain/` is not bundled today, but whether a directory is selected is
+    // `skills/undeclared/` is not bundled, but whether a directory is selected is
     // a property of the whole tree. Counting it is a refresh nobody needed;
     // skipping it could be a stale bundle published.
-    expect(mayShip("skills/plain/SKILL.md")).toBe(true);
+    expect(mayShip("skills/undeclared/SKILL.md")).toBe(true);
   });
 });

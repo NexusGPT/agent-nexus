@@ -1,6 +1,8 @@
 import {
   BUNDLED_SKILL_PREFIX,
+  EXTRA_SKILL_DIRS,
   NON_SKILL_DIRS,
+  PLUGIN_DIRS,
   type SkillDirSelection
 } from "./select-skill-dirs.declarations";
 
@@ -19,7 +21,7 @@ export function formatSkillDirReport(selection: SkillDirSelection): {
 } {
   const log: string[] = [
     `Found ${selection.bundled.length} skill directories under skills/ ` +
-      `(name starts with "${BUNDLED_SKILL_PREFIX}")`
+      `(name starts with "${BUNDLED_SKILL_PREFIX}", or is one of: ${EXTRA_SKILL_DIRS.join(", ")})`
   ];
   const warn: string[] = [];
 
@@ -28,6 +30,14 @@ export function formatSkillDirReport(selection: SkillDirSelection): {
       ? `  not bundled as skills but consumed elsewhere: none`
       : `  not bundled as skills but consumed elsewhere: ${selection.consumedElsewhere
           .map((name) => `skills/${name}/ (${NON_SKILL_DIRS[name]})`)
+          .join("; ")}`
+  );
+
+  log.push(
+    selection.plugins.length === 0
+      ? `  plugins, not skills: none`
+      : `  plugins, not skills: ${selection.plugins
+          .map((name) => `skills/${name}/ (${PLUGIN_DIRS[name]})`)
           .join("; ")}`
   );
 
@@ -42,7 +52,7 @@ export function formatSkillDirReport(selection: SkillDirSelection): {
   if (selection.skipped.length === 0) {
     log.push(
       `  SKIPPED NOTHING: every directory under skills/ is either bundled or declared ` +
-        `in NON_SKILL_DIRS.`
+        `as something else.`
     );
   } else {
     warn.push(
@@ -50,12 +60,11 @@ export function formatSkillDirReport(selection: SkillDirSelection): {
         `director${selection.skipped.length === 1 ? "y" : "ies"} under skills/ — ` +
         `bundled by nothing, installed for nobody:\n` +
         selection.skipped.map((name) => `      skills/${name}/`).join("\n") +
-        `\n    Not matched by the "${BUNDLED_SKILL_PREFIX}" prefix and not declared in ` +
-        `NON_SKILL_DIRS\n` +
+        `\n    Not matched by the "${BUNDLED_SKILL_PREFIX}" prefix and not declared\n` +
         `    (packages/cli/src/skills-corpus/select-skill-dirs.declarations.ts).\n` +
-        `    Decide: rename it upstream, declare it there with the reason it must not ship, ` +
-        `or widen\n` +
-        `    the selector. This warning is not the problem — it is the first time anyone ` +
+        `    Decide: ship it (EXTRA_SKILL_DIRS), or declare it there with the reason it does ` +
+        `not\n` +
+        `    ship. This warning is not the problem — it is the first time anyone ` +
         `has been told.`
     );
   }

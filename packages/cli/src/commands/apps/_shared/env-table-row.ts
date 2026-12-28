@@ -75,7 +75,7 @@ export function toEnvVarRow(envVar: VibeAppEnvVarDto): EnvTableRow {
     id: envVar.id,
     name: envVar.name,
     // Collapse newlines + truncate so a multiline or huge value never
-    // breaks the table. Full value is available via --json.
+    // breaks the table. The full value is in `--reveal --json`.
     value: truncate(envVar.value.replace(/\s+/g, " "), 48),
     source: "variable",
     card: "—",

@@ -16,14 +16,14 @@
  *
  * A prefix classifies by NAME, which means upstream changes this repository's
  * behaviour by choosing a name, with nobody here deciding anything.
- * `NON_SKILL_DIRS` classifies by an entry somebody wrote on purpose, and an
+ * The lists below classify by an entry somebody wrote on purpose, and an
  * undeclared name is REPORTED rather than absorbed. Same argument
  * `skills-bundle-drift.yml` makes in its own header about naming a directory
  * instead of a file: a rule that can fall behind its own contents in silence is
  * the rule that eventually does.
  */
 
-/** The prefix every bundled skill directory carries upstream. */
+/** The prefix a bundled skill directory carries upstream, `EXTRA_SKILL_DIRS` apart. */
 export const BUNDLED_SKILL_PREFIX = "nexus-";
 
 /**
@@ -34,26 +34,34 @@ export const BUNDLED_SKILL_PREFIX = "nexus-";
 export const SHARED_DIR = "shared";
 
 /**
- * Top-level directories under `skills/` that are deliberately NOT bundled as
- * skills, each with the reason it is not.
+ * Skills that ship under a name without the prefix, by decision.
  *
- * A name here is a decision. A name absent from here and absent from the
- * prefix is a QUESTION, and `selectSkillDirs` asks it on stderr rather than
- * answering it silently.
+ * `plain` is one: people type `/plain`, so the name is its interface and
+ * renaming it upstream to fit the prefix would break what it is for.
+ */
+export const EXTRA_SKILL_DIRS: readonly string[] = ["plain"];
+
+/**
+ * Top-level directories under `skills/` that the generator collects by another
+ * route than as a skill, each with that route.
  *
- * `skills/plain/` is deliberately NOT listed. Nothing establishes why it should
- * or should not ship — upstream's own exclusion mechanism (the `EXCLUDES` list
- * in `skills/shared/scripts/mirror-sync.sh`, which withholds `cue-retro` and
- * `hook-development` from the mirror) was NOT applied to it, so it reached the
- * mirror on purpose while reaching no user of this CLI by accident. Inventing a
- * reason to silence the warning would put this file back in the business the
- * prefix was already in: deciding by default. It stays reported until somebody
- * decides.
+ * A name here, in `EXTRA_SKILL_DIRS` or in `PLUGIN_DIRS` is a decision. A name in
+ * none of them and without the prefix is a QUESTION, and `selectSkillDirs` asks
+ * it on stderr rather than answering it silently.
  */
 export const NON_SKILL_DIRS: Readonly<Record<string, string>> = {
   [SHARED_DIR]:
     "collected separately into SHARED_FILES by the generator, and installed alongside " +
     "the skills rather than as one of them"
+};
+
+/**
+ * Directories under `skills/` that hold a plugin rather than a skill, each with
+ * what it is. The generator reads nothing from them, so unlike a name in
+ * `NON_SKILL_DIRS` one that is gone upstream is not worth a warning.
+ */
+export const PLUGIN_DIRS: Readonly<Record<string, string>> = {
+  "cue-chat-clean": "an interface plugin with no SKILL.md, so there is no skill in it to install"
 };
 
 /** The shape of a `fs.readdirSync(dir, { withFileTypes: true })` entry, narrowed to what is read. */
@@ -69,6 +77,8 @@ export interface SkillDirSelection {
   readonly consumedElsewhere: string[];
   /** Names declared in `NON_SKILL_DIRS` that are ABSENT upstream, sorted. */
   readonly missingDeclared: string[];
+  /** Directories present upstream and declared in `PLUGIN_DIRS`, sorted. */
+  readonly plugins: string[];
   /** Directories present upstream, not bundled and not declared — these reach nobody. */
   readonly skipped: string[];
   /** Non-directory entries at the top level of `skills/`, sorted. Never bundled. */

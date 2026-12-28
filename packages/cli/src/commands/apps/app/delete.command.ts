@@ -29,7 +29,7 @@ PROJECT. "apps env" is a sibling namespace, so it is easy to assume its rows
 survive alongside the code; they do not. Every plaintext var and every imported
 access card on this app becomes unreachable the moment it is deleted, and
 re-creating an app with the same name does not bring them back. Copy them out
-first — "nexus apps env list <appId> --json" — if you might rebuild this app.
+first — "nexus apps env list <appId> --reveal --json" — if you might rebuild this app.
 
 Examples:
   $ nexus apps delete 11111111-2222-4333-8444-555555555555

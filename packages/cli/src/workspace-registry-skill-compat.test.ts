@@ -228,7 +228,7 @@ function runContractCheck(args: string[]): { code: number; stdout: string; stder
   });
   // FAIL CLOSED. A missing interpreter is not a pass: skipping here would retire the
   // whole property on any runner that happens not to carry python3, and the skip would
-  // read as green. The runner image installs it (deployment/ci-runner/Dockerfile) and
+  // read as green. The runner image installs it (NexusGPT/nexus-infra deployment/ci-runner/Dockerfile) and
   // ubuntu-latest carries it, so an absence here is a real regression to surface.
   if (run.error || run.status === null) {
     throw new Error(

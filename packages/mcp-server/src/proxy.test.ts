@@ -49,6 +49,8 @@ function startServer(
   const requests: CapturedRequest[] = [];
   const server = http.createServer((req, res) => {
     let raw = "";
+    // One decoder for the whole body: a character can be split across two chunks.
+    req.setEncoding("utf8");
     req.on("data", (chunk) => (raw += chunk));
     req.on("end", () => {
       const body = raw ? JSON.parse(raw) : null;

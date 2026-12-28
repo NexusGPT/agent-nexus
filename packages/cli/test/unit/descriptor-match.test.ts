@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { eachOrRefuse } from "@nexusgpt/types-testing/each-or-refuse";
 import { beforeAll, test } from "vitest";
 
-import { resolveCommandRoutes, type RouteResolution } from "./help-truth-rules";
-import { descriptorFor, descriptorIndex, sdkRouteIndex } from "./help-truth-scan";
+import { descriptorFor, descriptorIndex } from "./help-truth/descriptors";
+import { resolveCommandRoutes, type RouteResolution } from "./help-truth/resolve-routes";
+import { sdkRouteIndex } from "./sdk-route-index";
 
 /**
  * A TRAILING INTERPOLATION IS NOT PART OF THE PATH (NEX-3927).

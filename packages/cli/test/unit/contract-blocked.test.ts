@@ -14,7 +14,7 @@ import {
   censusNamespaces,
   renderAudit
 } from "./contract-blocked-audit";
-import { buildProgram } from "./help-truth-scan";
+import { buildProgram } from "./help-truth/build-program";
 
 /**
  * THE GATE OVER `BLOCKED_DESCRIPTORS` — a refusal must be true TODAY, not on the

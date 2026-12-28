@@ -11,7 +11,7 @@
  */
 /**
  * ⚠️ EVERY EXAMPLE INVOKES THIS VERB, AND A SIBLING'S IS NOT A HARMLESS EXTRA.
- * `help-truth-scan.ts`'s `invocationsIn` takes the argv after `nexus` and attributes it
+ * `invocationsIn` (`test/unit/help-truth/`) takes the argv after `nexus` and attributes it
  * to the command whose help it came from, so a `$ nexus mcp-server get …` line here is
  * judged as an invocation of `sync`. Every other leaf in this namespace shows only its
  * own verb, and `help-truth.ledger.ts` carries a ceiling of ZERO — so the pointer at

@@ -6,7 +6,8 @@ import {
   routeScopeIndex,
   runHelpClaimScan
 } from "./help-claims-scan";
-import { buildProgram, walkTree } from "./help-truth-scan";
+import { buildProgram } from "./help-truth/build-program";
+import { walkTree } from "./help-truth/walk-tree";
 
 /**
  * THE GATE OVER `help-claims-scan.ts`. Zero violations, and every floor met.

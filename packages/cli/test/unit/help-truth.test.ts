@@ -2,24 +2,21 @@ import assert from "node:assert/strict";
 
 import { beforeAll, test } from "vitest";
 
-import { deriveCommandNamespaces } from "../../src/command-universe";
+import { deriveCommandLeaves, deriveCommandNamespaces } from "../../src/command-universe";
 import {
   CLEAN_NAMESPACES,
   HELP_TRUTH_LEDGER,
   LEDGER_CEILING,
   NAMESPACE_TOTAL
 } from "./help-truth.ledger";
-import { deriveCommandLeaves, runHelpTruthScan, type ScanReport } from "./help-truth-rules";
-import {
-  buildProgram,
-  descriptorFor,
-  descriptorIndex,
-  exampleParser,
-  originCount,
-  sdkCallsIn,
-  sdkRouteIndex,
-  transportCallsIn
-} from "./help-truth-scan";
+import { buildProgram } from "./help-truth/build-program";
+import { sdkCallsIn, transportCallsIn } from "./help-truth/calls-in-source";
+import { descriptorFor, descriptorIndex } from "./help-truth/descriptors";
+import { exampleParser } from "./help-truth/parse-example";
+import { runHelpTruthScan } from "./help-truth/run-scan";
+import { type ScanReport } from "./help-truth/scan-report";
+import { originCount } from "./help-truth/walk-tree";
+import { sdkRouteIndex } from "./sdk-route-index";
 
 /**
  * THE `--help` TRUTH GATE — every namespace, every command, one shrink-only ledger.
@@ -132,7 +129,7 @@ test("COST: the scan records command origins for exactly ONE tree", () => {
       `the only one whose source lines are ever read. The tree examples are parsed against must\n` +
       `pass \`{ recordOrigins: false }\`: capturing a stack per command is most of a build, and\n` +
       `it changes no output at all.\n` +
-      `Look for a \`buildProgram()\` in help-truth-rules.ts that has lost its option.\n`
+      `Look for a \`buildProgram()\` in help-truth/ that has lost its option.\n`
   );
 });
 

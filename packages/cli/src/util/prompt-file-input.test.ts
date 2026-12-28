@@ -81,7 +81,7 @@ describe("resolvePromptInput — a value that does NOT claim to be a file is unt
     // Buffer or Uint8Array` on a string chunk. The throw escapes the promise,
     // so the arm does not fail — it TIMES OUT at 120s with the real error
     // surfacing separately as an unhandled rejection, which reads as a hang in
-    // the code rather than a defect in the fixture. `help-truth-scan.ts` feeds
+    // the code rather than a defect in the fixture. `help-truth/isolated-process.ts` feeds
     // its own stdin as `Readable.from([Buffer.from(stdin, "utf-8")])` for this
     // reason; that is the proven idiom in this package.
     Object.defineProperty(process, "stdin", {

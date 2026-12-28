@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 
 import { test } from "vitest";
 
-import { examplesIn, invocationsIn } from "./help-truth-scan";
+import { examplesIn } from "./help-truth/help-text";
+import { invocationsIn } from "./help-truth/invocations";
 
 /**
  * THE EXTRACTOR BEHIND THE `--help` EXAMPLE POPULATION (NEX-3714).

@@ -29,7 +29,7 @@ const resolvedBodies = new Map<string, Promise<Record<string, unknown>>>();
  * process — there is exactly one, and it is a scanner, not the CLI.
  *
  * 🚨 "ONE-SHOT PER PROCESS" IS TRUE OF THE BINARY AND FALSE OF THE GATE.
- * `help-truth-rules.ts` parses every `--help` example in the package in a single
+ * `help-truth/run-scan.ts` parses every `--help` example in the package in a single
  * node process, and the key for a piped body is the literal `"-"` for all of
  * them. Without this the FIRST example to resolve stdin answers for every later
  * one: `role create --body -` would be judged against the document

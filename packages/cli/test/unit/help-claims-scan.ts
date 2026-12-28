@@ -2,24 +2,20 @@
 // pattern always produces, or an index bounded by the `for` that produced it. A
 // widening `?? ""` would report a violation against the empty string instead of
 // crashing on an impossible index, which is the false finding this gate exists
-// to avoid. `help-truth-rules.ts` carries the same disable for the same reason.
+// to avoid.
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- see the note above */
 
 import { ALL_SCOPES, ZPublicApiV1 } from "@nexus/types/public-api-v1";
 
-import {
-  buildProgram,
-  camel,
-  type Descriptor,
-  descriptorFor,
-  descriptorIndex,
-  helpOf,
-  sdkCallsIn,
-  sdkRouteIndex,
-  sourceSlices,
-  type TreeNode,
-  walkTree
-} from "./help-truth-scan";
+import { buildProgram } from "./help-truth/build-program";
+import { sdkCallsIn } from "./help-truth/calls-in-source";
+import { type Descriptor, descriptorFor, descriptorIndex } from "./help-truth/descriptors";
+import { camel } from "./help-truth/flag-values";
+import { helpOf } from "./help-truth/help-text";
+import { sourceSlices } from "./help-truth/source-slices";
+import { type TreeNode, walkTree } from "./help-truth/walk-tree";
+import { yieldToEventLoop } from "./help-truth/yield-to-event-loop";
+import { sdkRouteIndex } from "./sdk-route-index";
 
 /**
  * THREE CLAIMS IN A `--help` THAT A MACHINE CAN SETTLE, AND NOTHING ELSE.
@@ -28,7 +24,7 @@ import {
  * WHY THIS FILE EXISTS AND WHAT IT DELIBERATELY CANNOT DO
  * ══════════════════════════════════════════════════════════════════════════════
  *
- * `help-truth-rules.ts` polices whether an EXAMPLE can be run: does commander
+ * `help-truth/run-scan.ts` polices whether an EXAMPLE can be run: does commander
  * accept it, does the route's schema accept the ids and body keys in it. It
  * never reads a sentence. So a `Notes:` block is free to describe behaviour the
  * code does not have, and one did: `tracks create` stated that a new track
@@ -91,7 +87,7 @@ import {
  *   {@link defaultFor}.
  * - Nothing here reads the SERVER. A help sentence that is honest about a
  *   product that is broken is out of reach of anything static, exactly as
- *   `help-truth-rules.ts` says of its own seven.
+ *   `help-truth/violation.ts` says of its own seven.
  */
 
 export interface ClaimViolation {
@@ -284,12 +280,6 @@ function representativeChar(description: string): string {
 // ─────────────────────────────────────────────────────────────────────────────
 // THE SCAN
 // ─────────────────────────────────────────────────────────────────────────────
-
-/** Hand the event loop back — the birpc reason `help-truth-rules.ts` records. */
-const yieldToEventLoop = (): Promise<void> =>
-  new Promise((resolve) => {
-    setImmediate(resolve);
-  });
 
 export async function runHelpClaimScan(): Promise<ClaimReport> {
   const base = buildProgram();

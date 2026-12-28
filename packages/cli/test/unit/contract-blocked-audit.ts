@@ -56,7 +56,7 @@
  * 🚨 ONE READ OF THE CONTRACT, NOT TWO
  * ══════════════════════════════════════════════════════════════════════════════
  *
- * `help-truth-scan.ts` builds its own descriptor index from the
+ * `help-truth/descriptors.ts` builds its own descriptor index from the
  * `@nexus/types/public-api-v1` SPECIFIER, whose `node` export condition points at
  * `dist/`. `scripts/v1-contract-projection.ts` reads the SOURCE by relative path,
  * deliberately, and its header records what mixing the two cost: a drift gate
@@ -85,16 +85,12 @@ import {
   UNCONTRACTED_NAMESPACES
 } from "../../src/commands/contract-help.namespaces";
 import { boundArgument, boundCommand, boundOption } from "../../src/contract-binding";
-import {
-  buildProgram,
-  type Descriptor,
-  descriptorFor,
-  sdkCallsIn,
-  sdkRouteIndex,
-  sourceSlices,
-  type TreeNode,
-  walkTree
-} from "./help-truth-scan";
+import { buildProgram } from "./help-truth/build-program";
+import { sdkCallsIn } from "./help-truth/calls-in-source";
+import { type Descriptor, descriptorFor } from "./help-truth/descriptors";
+import { sourceSlices } from "./help-truth/source-slices";
+import { type TreeNode, walkTree } from "./help-truth/walk-tree";
+import { sdkRouteIndex } from "./sdk-route-index";
 
 /** Every reason, so the census can print an empty bucket rather than omit it. */
 export const BLOCKED_REASONS = [

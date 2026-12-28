@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { eachOrRefuse } from "@nexusgpt/types-testing/each-or-refuse";
 import { beforeAll, test } from "vitest";
 
-import { buildProgram, parseExample, tokenize } from "./help-truth-scan";
+import { buildProgram } from "./help-truth/build-program";
+import { parseExample } from "./help-truth/parse-example";
+import { tokenize } from "./help-truth/tokenize";
 
 /**
  * FOUR FLAGS THAT WERE DECLARED OPTIONAL AND REFUSED WHEN ABSENT (NEX-3925).

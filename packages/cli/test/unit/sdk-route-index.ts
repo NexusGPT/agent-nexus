@@ -1,6 +1,6 @@
 // Every `!` below follows a regex match already tested for null, or an index
 // bounded by the loop above it. `noUncheckedIndexedAccess` types the read as
-// possibly undefined regardless; see the same note in `help-truth-scan.ts`.
+// possibly undefined regardless.
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- see the note above */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -11,8 +11,8 @@ import { delegateCallPattern, readDelegateFields } from "../../src/sdk-delegates
 /**
  * THE SDK HALF OF THE ROUTE JOIN: `client.<…>` call → the verb and path it sends.
  *
- * `help-truth-scan.ts` re-exports it, so consumers import it from there beside the
- * other half — the contract descriptor a route matches, `descriptorFor`.
+ * The other half, the contract descriptor a route matches, is `descriptorFor` in
+ * `help-truth/descriptors.ts`.
  */
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));

@@ -292,6 +292,29 @@ describe("requestRaw", () => {
       status: 403
     });
   });
+
+  it("tells the contract sink that nothing was checked, and only for a read that arrived", async () => {
+    const onResponseContract = vi.fn();
+    const clientAnswering = (status: number) =>
+      new HttpClient({
+        baseUrl: "https://api.nexusgpt.io",
+        apiKey: "nxs_test",
+        fetch: stubFetch(status, "id,name"),
+        onResponseContract
+      });
+
+    await clientAnswering(200).requestRaw("GET", "/analytics/export");
+    await expect(clientAnswering(403).requestRaw("GET", "/analytics/export")).rejects.toThrow();
+
+    expect(onResponseContract).toHaveBeenCalledOnce();
+    expect(onResponseContract).toHaveBeenCalledWith({
+      state: "unchecked",
+      route: null,
+      method: "GET",
+      path: "/analytics/export",
+      reason: "the route returns raw text, so there is no envelope to check"
+    });
+  });
 });
 
 /**

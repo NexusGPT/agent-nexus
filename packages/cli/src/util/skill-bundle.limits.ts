@@ -18,3 +18,11 @@ export const SKILL_ZIP_LIMITS = {
   /** `CodeInterpreterSkillsService.MAX_ZIP_PATH_LENGTH` */
   maxPathLength: 255
 } as const;
+
+/**
+ * How many skills one agent holds: `CodeInterpreterSkillsService.MAX_SKILLS_PER_EMPLOYEE`.
+ *
+ * A property of the agent, not of an archive, so only a command that knows what the
+ * agent already holds can check it.
+ */
+export const MAX_SKILLS_PER_AGENT = 20;

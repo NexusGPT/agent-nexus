@@ -1,5 +1,6 @@
 import { Command } from "commander";
 
+import { MAX_SKILLS_PER_AGENT } from "../util/skill-bundle.limits";
 import { registerAgentSkillAddPresetCommand } from "./agent-skill/add-preset.command";
 import { registerAgentSkillCreateCommand } from "./agent-skill/create.command";
 import { registerAgentSkillDeleteCommand } from "./agent-skill/delete.command";
@@ -96,10 +97,13 @@ FIVE LIMITS, AND THE CLI CHECKS THEM BEFORE UPLOADING SO THE FAILURE NAMES THE
 FILE:
   · 500 files per skill        · 2 MB per file
   · 20 MB uncompressed         · 5 MB for the packed .zip
-  · 20 skills per agent        · 255 characters per path
+  · 255 characters per path
 The same limits are enforced again server-side, where the refusal is one
 sentence about the archive with no path in it — so a --file .zip you packed
 yourself fails less usefully than the same tree passed as --dir.
+
+AN AGENT HOLDS AT MOST ${MAX_SKILLS_PER_AGENT} SKILLS. "add-preset" counts first and attaches
+nothing when the set does not fit; "create" is refused by the server.
 
 --dir DROPS SOME FILES SILENTLY AND THAT IS DELIBERATE: .git, node_modules,
 __pycache__, .DS_Store, __MACOSX and Thumbs.db never travel, and SYMLINKS ARE

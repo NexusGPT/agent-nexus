@@ -61,8 +61,9 @@ async function main(): Promise<void> {
       const child = spawn("npx", ["tsx", CLI, ...args], { env });
       let stdout = "";
       let stderr = "";
-      child.stdout.on("data", (d) => (stdout += d.toString()));
-      child.stderr.on("data", (d) => (stderr += d.toString()));
+      // One decoder per stream: a character split across two chunks stays whole.
+      child.stdout.setEncoding("utf8").on("data", (d: string) => (stdout += d));
+      child.stderr.setEncoding("utf8").on("data", (d: string) => (stderr += d));
       child.on("close", (code) => resolve({ stdout, stderr, code: code ?? -1 }));
       child.stdin.end(input ?? "");
     });

@@ -1056,6 +1056,11 @@ export class HttpClient {
   /**
    * Make a request and return the unwrapped `data` field.
    *
+   * `T` is what the contract says the route sends, and it is NOT checked here: a field
+   * the server left out arrives as `undefined` under a type that calls it required. To
+   * learn of one, pass `onResponseContract`. A parser at this door would do harm
+   * instead, because it would drop every field a newer server adds.
+   *
    * @param method - HTTP method (GET, POST, PATCH, DELETE).
    * @param path - API path relative to `/api/public/v1` (e.g. `"/agents"`).
    * @param opts - Optional body, query params, and headers.
@@ -1118,6 +1123,7 @@ export class HttpClient {
       throw annotate(toApiError(res.status, parsed), attempts, refusal);
     }
 
+    this.reportUnread(method, path, "the route returns raw text, so there is no envelope to check");
     return text;
   }
 

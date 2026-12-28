@@ -1,5 +1,19 @@
 # @agent-nexus/cli
 
+## 3.19.0
+### Minor Changes
+
+- e660659: `apps env` no longer prints values unless asked, and the `/plain` skill ships
+  
+  **Behaviour change for scripts.** `nexus apps env list` masks every variable's value, in the table
+  and in `--json` alike: `value` holds a mask and the value's length. A script that reads
+  `.envVars[].value` now passes `--reveal`. Every row, name, id and key is unchanged, and a `--json`
+  answer that holds masks says so on stderr. `nexus apps env set` masks the value it stored in its
+  answer too. An access card's handle stays visible, because it is an address and not a secret.
+  
+  `nexus skills install` now installs the `plain` skill, which re-explains the last answer in simple
+  words when you type `/plain`.
+
 ## 3.18.0
 ### Minor Changes
 

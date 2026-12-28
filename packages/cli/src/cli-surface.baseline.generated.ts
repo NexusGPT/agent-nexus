@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.18.0 ───────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.19.0 ───────────────────────────────────────────────────
  *
  * 1226 promised paths — 1155 STABLE, 71 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.18.0",
+  version: "3.19.0",
   leaves: [
     { path: "access-card approve-request", shape: "cffd85c190fb", tier: "STABLE" },
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
@@ -124,7 +124,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "apps domains remove", shape: "4a15ee7e63a5", tier: "UNSTABLE" },
     { path: "apps domains verify", shape: "1c0fd40d7530", tier: "UNSTABLE" },
     { path: "apps edge-token", shape: "e0a5dd7b45c6", tier: "UNSTABLE" },
-    { path: "apps env list", shape: "f2dec6d672ea", tier: "UNSTABLE" },
+    { path: "apps env list", shape: "09c5ad97f6a0", tier: "UNSTABLE" },
     { path: "apps env rm", shape: "d8a3e0325045", tier: "UNSTABLE" },
     { path: "apps env set", shape: "651729e8b3a2", tier: "UNSTABLE" },
     { path: "apps get", shape: "8eb0c45a7d5b", tier: "UNSTABLE" },

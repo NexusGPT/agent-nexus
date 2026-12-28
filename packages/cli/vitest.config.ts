@@ -31,20 +31,43 @@ import { WORKSPACE_SOURCE_ALIASES } from "./vitest.aliases";
 const MEASURED_WORKER_CAP = 7;
 
 /**
- * vitest's own run-mode default, `availableParallelism() - 1`, lowered to the cap — so a
- * machine with fewer cores is sized exactly as before, and only a wider one changes.
- *
- * Local to this package rather than `@nexusgpt/config/test-runner/worker-budget.mjs`'s `cap`,
- * because that module is in the toolchain unit, which leaves this repository for
- * NexusGPT/nexus-toolchain; a pool size this suite depends on must not move with it.
+ * The pod's CPU share, written by the fleet's runner pods as the whole cores of the runner
+ * container's CPU request. Same name and same reading as `@nexusgpt/config`'s
+ * `test-runner/worker-budget.mjs`, spelled here rather than imported because this package is
+ * copied to NexusGPT/agent-nexus, which strips `@nexusgpt/config`.
+ */
+const CPU_BUDGET_ENV = "NEXUS_CI_CPU_BUDGET";
+
+/**
+ * The pod's CPU budget when the runner names one, else vitest's own run-mode default
+ * (`availableParallelism() - 1`); either way lowered to the cap. A budget that is not a
+ * positive number refuses rather than falling back, so a broken runner value is seen.
  */
 function cappedForkCount(): number {
-  const cores = availableParallelism();
-  const workers = Math.min(MEASURED_WORKER_CAP, Math.max(cores - 1, 1));
+  const raw = process.env[CPU_BUDGET_ENV];
+  let workers: number;
+  let source: string;
+  if (raw !== undefined && raw.trim() !== "") {
+    const budget = Number(raw);
+    if (!Number.isFinite(budget) || budget <= 0)
+      throw new Error(
+        `${CPU_BUDGET_ENV}=${JSON.stringify(raw)} is not a positive CPU count. Fix the value, ` +
+          `or unset it to size the pool from availableParallelism().`
+      );
+    workers = Math.max(1, Math.floor(budget));
+    source = `${CPU_BUDGET_ENV}=${raw}`;
+  } else {
+    const cores = availableParallelism();
+    workers = Math.max(cores - 1, 1);
+    source = `availableParallelism()=${cores}, minus one for the main process`;
+  }
+  if (workers > MEASURED_WORKER_CAP) {
+    workers = MEASURED_WORKER_CAP;
+    source = `${source}, capped at ${MEASURED_WORKER_CAP}`;
+  }
   if (process.env.CI)
     process.stderr.write(
-      `[test-workers] ${workers} worker(s) — availableParallelism()=${cores}, minus one for ` +
-        `the main process, capped at ${MEASURED_WORKER_CAP} (packages/cli/vitest.config.ts)\n`
+      `[test-workers] ${workers} worker(s) — ${source} (packages/cli/vitest.config.ts)\n`
     );
   return workers;
 }

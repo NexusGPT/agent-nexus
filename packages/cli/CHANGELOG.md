@@ -1,5 +1,10 @@
 # @agent-nexus/cli
 
+## 3.21.0
+### Minor Changes
+
+- ee45926: A full `nexus skills update` (and `nexus claude-code install`) removes the files Nexus no longer ships, and the folders that leaves empty. Before, a dropped skill stayed on disk and left the install manifest, so nothing ever removed it. Naming a skill removes nothing, and neither does an install that fell back to the bundled skills. Without `--force`, a dropped file you edited is kept and named, as is a dropped hook while your `settings.json` differs from the shipped one. `--dry-run` lists the removals, and `--json` reports them as `removed`. Updating one skill no longer drops the other skills from the manifest.
+
 ## 3.20.0
 ### Minor Changes
 

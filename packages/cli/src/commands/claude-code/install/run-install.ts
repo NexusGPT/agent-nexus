@@ -3,8 +3,11 @@ import type { PlatformIo } from "../../../skills-corpus/platform";
 import type { ResolvedCorpus } from "../../../skills-corpus/resolve";
 import { type ClaudeTarget, resolveClaudeTarget } from "../../../util/claude-target";
 import { confirmOrAbort } from "../../../util/skills-install.confirm-or-abort";
+import { openInstallLedger } from "../../../util/skills-install.ledger";
 import type { SkillsInstallOpts } from "../_shared/skills-install.types";
 import { buildInstallPlan } from "./build-plan";
+import { droppedFilesFor, type DroppedFilesScope } from "./dropped-files";
+import { printPlannedRemovals } from "./print-dropped-paths";
 import { printDryRun } from "./print-dry-run";
 import { printHumanSummary } from "./print-human-summary";
 import { printJsonSummary } from "./print-json-summary";
@@ -48,11 +51,20 @@ export async function runSkillsInstallToTarget(
     if (selectedSlugs === undefined) return;
 
     const plan = buildInstallPlan(corpus, selectedSlugs, target, opts);
+    const isFullInstall = skillArgs.length === 0;
+    const scope: DroppedFilesScope = { plan, target, resolved, opts, isFullInstall };
 
-    if (!isJsonMode()) printInstallPlan(plan, target, resolved, io);
+    const toRemove = droppedFilesFor(scope, openInstallLedger(target.claudeDir)).toRemove.map(
+      (file) => file.fullPath
+    );
+
+    if (!isJsonMode()) {
+      printInstallPlan(plan, target, resolved, io);
+      printPlannedRemovals(toRemove);
+    }
 
     if (opts.dryRun) {
-      printDryRun(plan, target, resolved);
+      printDryRun(plan, target, resolved, toRemove);
       return;
     }
 
@@ -62,7 +74,7 @@ export async function runSkillsInstallToTarget(
       return;
     }
 
-    const out = writeInstallPlan(plan, target, corpus, resolved, opts, io);
+    const out = writeInstallPlan(scope, io);
 
     if (isJsonMode()) printJsonSummary(plan, out, target, resolved);
     else printHumanSummary(plan, out, target, corpus, resolved);

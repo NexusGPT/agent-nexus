@@ -36,7 +36,8 @@ export function printJsonSummary(
         created: out.created,
         updated: out.updated,
         skipped: out.skipped,
-        preserved: out.preservedPaths,
+        preserved: [...out.preservedPaths, ...out.keptDroppedPaths],
+        removed: out.removedPaths,
         corpus: corpusJson(resolved)
       },
       null,

@@ -105,6 +105,15 @@ export function openInstallLedger(claudeDir: string): InstallLedger {
   return { claudeDir: resolved, previous, next: {} };
 }
 
+export function carryOverUnsettledEntries(
+  ledger: InstallLedger,
+  settledKeys: ReadonlySet<string>
+): void {
+  for (const [key, checksum] of Object.entries(ledger.previous)) {
+    if (!settledKeys.has(key)) ledger.next[key] ??= checksum;
+  }
+}
+
 /** Persist what this install wrote. Best-effort: a manifest we cannot write must not fail an install. */
 export function commitInstallLedger(ledger: InstallLedger, corpus: InstalledCorpusRecord): void {
   const body: InstallManifestFile = {

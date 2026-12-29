@@ -8,10 +8,14 @@ import type { InstallPlan } from "./build-plan";
 export function printDryRun(
   plan: InstallPlan,
   target: ClaudeTarget,
-  resolved: ResolvedCorpus
+  resolved: ResolvedCorpus,
+  toRemove: readonly string[]
 ): void {
   if (!isJsonMode()) {
-    console.log(color.dim(`Dry run — ${plan.totalFiles} files would be written. No changes made.`));
+    const removals = toRemove.length > 0 ? ` and ${toRemove.length} removed` : "";
+    console.log(
+      color.dim(`Dry run — ${plan.totalFiles} files would be written${removals}. No changes made.`)
+    );
     return;
   }
   console.log(
@@ -32,6 +36,7 @@ export function printDryRun(
         directory: target.skillsDir,
         targetReason: target.reason,
         fileCount: plan.totalFiles,
+        removed: toRemove,
         corpus: corpusJson(resolved)
       },
       null,

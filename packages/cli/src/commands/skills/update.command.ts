@@ -70,6 +70,12 @@ Notes:
   record has no checksums, so its differing files are preserved as well — pass
   --force once to adopt them.
 
+  A FILE NEXUS STOPS SHIPPING IS REMOVED BY A FULL INSTALL, and by no other: naming
+  a skill removes nothing, and neither does an install that fell back to the
+  bundled skills. Only files recorded in .claude/.nexus-install-manifest.json are
+  candidates. One you edited, or a hook an unchanged settings.json may still run,
+  is kept and named until you pass --force. --dry-run lists what would go.
+
   WHERE THE SKILLS COME FROM. The latest skills corpus the platform serves, read
   with no API key: GET <base-url>/api/cli/skills/manifest, then the corpus it
   names, refused unless its bytes match the manifest's sha256. The skills

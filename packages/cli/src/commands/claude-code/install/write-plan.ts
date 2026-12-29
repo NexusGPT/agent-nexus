@@ -1,18 +1,19 @@
 import path from "node:path";
 
-import type { SkillsCorpus } from "../../../skills-corpus/corpus";
 import type { PlatformIo } from "../../../skills-corpus/platform";
-import type { ResolvedCorpus } from "../../../skills-corpus/resolve";
-import type { ClaudeTarget } from "../../../util/claude-target";
-import { commitInstallLedger, openInstallLedger } from "../../../util/skills-install.ledger";
+import {
+  carryOverUnsettledEntries,
+  commitInstallLedger,
+  openInstallLedger
+} from "../../../util/skills-install.ledger";
+import { removeDroppedFiles } from "../../../util/skills-install.remove-dropped-files";
 import {
   type ClaudeMdStatus,
   writeRootClaudeMd,
   writeRootSettingsJson
 } from "../../../util/skills-install.write-preservable-file";
 import { writeSkillFiles } from "../../../util/skills-install.write-skill-files";
-import type { SkillsInstallOpts } from "../_shared/skills-install.types";
-import type { InstallPlan } from "./build-plan";
+import { droppedFilesFor, type DroppedFilesScope } from "./dropped-files";
 
 /** What one install actually did to the disk. */
 export interface WriteOutcome {
@@ -21,6 +22,8 @@ export interface WriteOutcome {
   skipped: number;
   /** Files on disk, different from the bundle, that this CLI did not write. */
   preservedPaths: string[];
+  removedPaths: string[];
+  keptDroppedPaths: string[];
   claudeMdStatus: ClaudeMdStatus | null;
   settingsStatus: ClaudeMdStatus | null;
 }
@@ -32,14 +35,8 @@ export interface WriteOutcome {
  * this run writes, and is committed at the end — so a file written earlier in
  * this same run is recognised later in it.
  */
-export function writeInstallPlan(
-  plan: InstallPlan,
-  target: ClaudeTarget,
-  corpus: SkillsCorpus,
-  resolved: ResolvedCorpus,
-  opts: SkillsInstallOpts,
-  io: PlatformIo
-): WriteOutcome {
+export function writeInstallPlan(scope: DroppedFilesScope, io: PlatformIo): WriteOutcome {
+  const { plan, target, resolved, opts } = scope;
   const ledger = openInstallLedger(target.claudeDir);
   const writeOpts = { ledger, force: opts.force };
   const out: WriteOutcome = {
@@ -47,6 +44,8 @@ export function writeInstallPlan(
     updated: 0,
     skipped: 0,
     preservedPaths: [],
+    removedPaths: [],
+    keptDroppedPaths: [],
     claudeMdStatus: null,
     settingsStatus: null
   };
@@ -94,12 +93,19 @@ export function writeInstallPlan(
     out.preservedPaths.push(...agentsResult.preserved.map((p) => path.join(target.agentsDir, p)));
   }
 
+  const dropped = droppedFilesFor(scope, ledger);
+  const removal = removeDroppedFiles(dropped);
+  out.removedPaths.push(...removal.removed.map((file) => file.fullPath));
+  out.keptDroppedPaths.push(...dropped.kept.map((file) => file.fullPath));
+  carryOverUnsettledEntries(ledger, removal.settledKeys);
+
   commitInstallLedger(ledger, {
-    commitSha: corpus.commitSha,
+    commitSha: resolved.corpus.commitSha,
     source: resolved.source,
     cliVersion: io.cliVersion,
     installedAt: new Date().toISOString()
   });
+  if (removal.firstError !== null) throw removal.firstError;
 
   return out;
 }

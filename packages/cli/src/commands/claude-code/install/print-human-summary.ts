@@ -3,6 +3,7 @@ import type { SkillsCorpus } from "../../../skills-corpus/corpus";
 import type { ResolvedCorpus } from "../../../skills-corpus/resolve";
 import type { ClaudeTarget } from "../../../util/claude-target";
 import type { InstallPlan } from "./build-plan";
+import { printKeptDroppedPaths, printRemovedPaths } from "./print-dropped-paths";
 import { printPreservedPaths } from "./print-preserved-paths";
 import type { WriteOutcome } from "./write-plan";
 
@@ -40,6 +41,8 @@ export function printHumanSummary(
     console.log(color.dim(`  ${out.skipped} files already up to date`));
   }
   printPreservedPaths(out.preservedPaths);
+  printRemovedPaths(out.removedPaths);
+  printKeptDroppedPaths(out.keptDroppedPaths);
   printPreservableStatus("CLAUDE.md", out.claudeMdStatus, target.claudeMdPath);
   printPreservableStatus("settings.json", out.settingsStatus, target.settingsJsonPath);
   if (plan.settingsSkippedForGlobal) {

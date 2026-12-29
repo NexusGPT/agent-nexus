@@ -1,5 +1,10 @@
 # @agent-nexus/cli
 
+## 3.21.1
+### Patch Changes
+
+- 8dfeaca: `agent-tool update --help` says what `--config` does: a key left out keeps its stored value, and `parameters` is one key. It said the stored config was replaced whole, which stopped being true.
+
 ## 3.21.0
 ### Minor Changes
 

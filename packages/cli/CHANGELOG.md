@@ -1,5 +1,10 @@
 # @agent-nexus/cli
 
+## 3.20.0
+### Minor Changes
+
+- c1d1dcb: `execution follow`, `execution poll --watch` and `workflow test --follow` refuse an `--interval` that is no number of milliseconds (`fast`, `2s`), where they used to poll at the default without a word. `--interval 0` is the 500 ms floor the help announces, no longer the default.
+
 ## 3.19.0
 ### Minor Changes
 

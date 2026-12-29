@@ -451,7 +451,7 @@ export const HELP_SUGGESTIONS: readonly HelpSuggestion[] = [
   {
     id: "agent-tool-03",
     target: "agent-tool update",
-    summary: "give the read-modify-write one-liner for the wholesale --config replace.",
+    summary: "give the read-modify-write one-liner for changing one parameter of --config.",
     state: "placed",
     leaf: "agent-tool update",
     probe: "cfg=$(nexus agent-tool get"

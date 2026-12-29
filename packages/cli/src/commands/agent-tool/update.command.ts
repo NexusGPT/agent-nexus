@@ -19,11 +19,15 @@ Notes:
   SEND --type WHENEVER YOU SEND --config. Omitting it is a 400 — "Must include
   \`type\` when updating \`config\`" — because the config shape is validated against
   the type it belongs to.
-  --config REPLACES THE STORED CONFIG WHOLESALE. Keys you leave out are gone, so
-  read the current config and send it back complete:
+  --config KEEPS WHAT YOU LEAVE OUT. Each top-level key you send replaces that key
+  whole, and every other key stays as stored: --config '{"instructions":"..."}'
+  changes the instructions and nothing else. "parameters" is ONE key, so to change
+  one parameter read the config, edit it and send "parameters" complete:
     $ cfg=$(nexus agent-tool get 11111111-1111-4111-8111-111111111111 22222222-2222-4222-8222-222222222222 --json | jq -c '.config')
     # edit $cfg, then:
     $ nexus agent-tool update 11111111-1111-4111-8111-111111111111 22222222-2222-4222-8222-222222222222 --type WORKFLOW --config "$cfg"
+  CHANGING --type IS THE EXCEPTION: send the new type's config complete. What the
+  old config held is about another kind of tool.
   NEVER SEND agentInputSchema: null HERE. Send {} to fall back to the schema
   derived from config.parameters, or send the schema whole — those are the two
   supported ways to change it. The same flat-vs-wrapped rule as create applies.
@@ -45,13 +49,16 @@ export function registerAgentToolUpdateCommand(agentTool: Command, program: Comm
     .argument("<tool-id>", "Tool config ID")
     .option("--label <label>", "New label")
     // `--type` exists here because the API REQUIRES `type` alongside any `config`
-    // update (wholesale-replace semantics, validated against the type). Without
+    // update (the config is validated against the type). Without
     // this flag, `--config` on its own could only ever produce that 400, so the
     // flag the CLI already shipped was unusable except through --body.
     .addOption(
       enumOption("--type <type>", "Tool type (REQUIRED with --config)", TOOL_UPDATE__BODY_TYPE)
     )
-    .option("--config <json>", "Updated configuration as JSON (wholesale replace — send it whole)")
+    .option(
+      "--config <json>",
+      "Configuration keys to change, as JSON (keys left out keep their value)"
+    )
     .option("--fire-and-forget", "Trigger and end the turn — the agent never sees the result")
     .option("--no-fire-and-forget", "Wait for tool execution (default)")
     .option("--body <json>", "Request body as JSON, .json file, or '-' for stdin")

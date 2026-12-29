@@ -1,9 +1,9 @@
+import { describeCensus, takeCensus, VIBE_LOG_PIPELINE_STATUSES } from "@nexus/types";
 import { describe, expect, it, vi } from "vitest";
 
 import { judgeLogPipeline } from "../../src/commands/apps/logs/judge-log-pipeline";
 import { runAppLogsRead } from "../../src/commands/apps/logs/run-app-logs-read";
 import type { VibeLogPipelineHealthDto } from "../../src/vibe-wire-types";
-import { describeCensus, takeCensus, VIBE_LOG_PIPELINE_STATUSES } from "@nexus/types";
 
 /**
  * S4.3 — `nexus apps logs` never prints nothing with exit 0 on a broken pipeline.

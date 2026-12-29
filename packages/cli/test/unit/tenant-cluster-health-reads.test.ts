@@ -1,14 +1,13 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { describeCensus, takeCensus } from "@nexus/types";
 import {
   isTestFile,
   rawDegradedReads,
   READS_CLUSTER_STATUS
 } from "@nexusgpt/types-testing/vibe-cluster-health-reads";
 import { describe, expect, it } from "vitest";
-
-import { describeCensus, takeCensus } from "@nexus/types";
 
 /**
  * EVERY TENANT-FACING READ OF A CLUSTER'S STATUS IN THE CLI DECIDES ITS HEALTH THROUGH THE

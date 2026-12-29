@@ -84,7 +84,9 @@ beforeAll(async () => {
   // A control on the harness itself: if `buildProgram` ever stopped registering
   // these namespaces, every case below would "pass" by being refused as an
   // unknown command rather than as a missing flag.
-  const ok = await parse(CASES[0]!.with);
+  const [first] = CASES;
+  assert.ok(first, "no case is declared");
+  const ok = await parse(first.with);
   assert.equal(
     ok.kind,
     "ok",

@@ -4,6 +4,7 @@ import { createClient } from "../../client";
 import { handleError } from "../../errors";
 import { isJsonMode } from "../../output";
 import { reportRunRefusal } from "../../run-verdict";
+import { parsePollInterval } from "../../util/poll-interval";
 import { finishFollow, runFollow, shortTag } from "../../util/run-follow";
 
 // ONE LEAF IS DELIBERATELY UNBOUND:
@@ -22,7 +23,12 @@ export function registerExecutionFollowCommand(execution: Command, program: Comm
     .description("Follow a running execution, printing per-node progress as it happens")
     .argument("<id>", "Execution ID")
     // See `poll`: the default is rendered by commander.
-    .option("--interval <ms>", "Polling interval in milliseconds (floor 500)", "1500")
+    .option(
+      "--interval <ms>",
+      "Polling interval in milliseconds (floor 500)",
+      parsePollInterval,
+      1500
+    )
     .addHelpText(
       "after",
       `
@@ -53,7 +59,6 @@ Notes:
     .action(async (id: string, opts) => {
       try {
         const client = createClient(program.optsWithGlobals());
-        const interval = Math.max(500, parseInt(opts.interval, 10) || 1500);
 
         // Best-effort: derive the workflow id for the [wf …] prefix.
         let wfTag = shortTag(id);
@@ -65,7 +70,7 @@ Notes:
         }
 
         const finalStatus = await runFollow(client, id, {
-          interval,
+          interval: opts.interval,
           wfTag,
           json: isJsonMode()
         });

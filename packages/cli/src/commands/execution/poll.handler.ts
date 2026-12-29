@@ -21,7 +21,7 @@ const fields: RecordField<ExecutionPollResponse>[] = [
 export async function runPoll(
   program: Command,
   id: string | undefined,
-  opts: { token?: string; watch?: boolean; interval: string }
+  opts: { token?: string; watch?: boolean; interval: number }
 ): Promise<void> {
   try {
     // Resolve the poll target inside the guard itself. `id` is only
@@ -42,7 +42,6 @@ export async function runPoll(
     }
 
     const client = createClient(program.optsWithGlobals());
-    const interval = Math.max(500, parseInt(opts.interval, 10) || 2000);
 
     const doPoll = async () =>
       "token" in pollTarget
@@ -80,7 +79,7 @@ export async function runPoll(
         process.stdout.write("\n");
         break;
       }
-      await new Promise((resolve) => setTimeout(resolve, interval));
+      await new Promise((resolve) => setTimeout(resolve, opts.interval));
     }
 
     // 🚨 THE LOOP ABOVE STOPS AT COMPLETED, FAILED **OR** CANCELLED, AND

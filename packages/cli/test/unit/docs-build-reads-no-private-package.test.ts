@@ -37,8 +37,7 @@ function runtimeClosure(entry: string): { files: Set<string>; bare: Map<string, 
   const files = new Set<string>();
   const bare = new Map<string, string>();
   const queue = [entry];
-  while (queue.length > 0) {
-    const file = queue.pop()!;
+  for (let file = queue.pop(); file !== undefined; file = queue.pop()) {
     if (files.has(file)) continue;
     files.add(file);
     for (const m of readFileSync(file, "utf8").matchAll(IMPORT)) {

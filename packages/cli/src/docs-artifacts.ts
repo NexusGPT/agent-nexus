@@ -13,10 +13,10 @@
  */
 import { Command } from "commander";
 
+import { invocationOf } from "./command-invocation";
 import { discoverRootRegistrars } from "./command-universe";
 import { buildDocNamespaces } from "./docs-page.model";
 import { GENERATED_MARKER, renderNamespacePage } from "./docs-page.render";
-import { invocationOf } from "./command-invocation";
 import { routeIdOf } from "./util/route-id";
 
 /** The file name under `dist/`. Consumers resolve it next to the package's `package.json`. */

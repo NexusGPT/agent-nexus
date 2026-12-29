@@ -1,5 +1,6 @@
 import { Command } from "commander";
 
+import { parsePollInterval } from "../../util/poll-interval";
 import { collect } from "./_shared/collect";
 import { WORKFLOW_TEST_HELP } from "./copy/test-help";
 import { runWorkflowTest } from "./test.handler";
@@ -17,7 +18,12 @@ export function registerWorkflowTestCommand(workflow: Command, program: Command)
     )
     .option("--follow", "Stream per-node progress as the execution runs")
     .option("--stream", "Alias for --follow")
-    .option("--interval <ms>", "Follow polling interval in milliseconds (default: 1500)", "1500")
+    .option(
+      "--interval <ms>",
+      "Follow polling interval in milliseconds (floor 500)",
+      parsePollInterval,
+      1500
+    )
     .option(
       "--sample <n>",
       "Cap the --sample-node loop to at most N items for this test run (no workflow edit)"

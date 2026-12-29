@@ -1,12 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { describeCensus, takeCensus } from "@nexus/types";
 import { stripComments } from "@nexusgpt/config/lib/strip-comments.mjs";
 import { describe, expect, it } from "vitest";
 
 import { buildCloneArgs } from "../../src/commands/apps/git-local/build-clone-args";
 import { buildPullArgs } from "../../src/commands/apps/git-local/build-pull-args";
-import { describeCensus, takeCensus } from "@nexus/types";
 
 /**
  * Every CLI code path that gives git a credential stores it NOWHERE and never

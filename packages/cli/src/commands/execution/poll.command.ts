@@ -1,6 +1,7 @@
 import { Command } from "commander";
 
 import { bindCommand } from "../../contract-binding";
+import { parsePollInterval } from "../../util/poll-interval";
 import { WORKFLOW_EXECUTION_POLL_CONTRACT } from "../execution.contract.generated";
 import { EXECUTION_POLL_HELP } from "./copy/poll-help";
 import { runPoll } from "./poll.handler";
@@ -37,9 +38,13 @@ export function registerExecutionPollCommand(execution: Command, program: Comman
     .argument("[id]", "Execution ID")
     .option("--token <token>", "Poll by polling token instead of execution ID")
     .option("--watch", "Poll repeatedly until execution reaches a terminal status")
-    // Commander renders the default itself, so spelling it in the description
-    // printed "(default: 2000) (default: "2000")".
-    .option("--interval <ms>", "Polling interval in milliseconds (floor 500)", "2000")
+    // Commander renders the default itself, so the description does not spell it.
+    .option(
+      "--interval <ms>",
+      "Polling interval in milliseconds (floor 500)",
+      parsePollInterval,
+      2000
+    )
     .addHelpText("after", EXECUTION_POLL_HELP)
     .action(async (id: string | undefined, opts) => {
       await runPoll(program, id, opts);

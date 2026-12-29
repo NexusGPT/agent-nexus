@@ -18,7 +18,7 @@ interface WorkflowTestOptions {
   limitArray?: string[];
   follow?: boolean;
   stream?: boolean;
-  interval: string;
+  interval: number;
 }
 
 /** The body of `nexus workflow test`, lifted out so the registrar stays a registrar. */
@@ -56,9 +56,8 @@ export async function runWorkflowTest(
         ]);
         console.log();
       }
-      const interval = Math.max(500, parseInt(opts.interval, 10) || 1500);
       const finalStatus = await runFollow(client, executionId, {
-        interval,
+        interval: opts.interval,
         wfTag: shortTag(id),
         json: isJsonMode()
       });

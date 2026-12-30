@@ -1,5 +1,10 @@
 # @agent-nexus/cli
 
+## 3.21.3
+### Patch Changes
+
+- f827fcc: `apps deploy-state`, `apps deployments get` and the `admin vibe-build-job` verbs no longer print a build's `logsRef`: the `logs:` line, the `Logs` row and the `Logs ref` row are gone. The backend is about to stop sending that field, and a CLI that still read it would print `undefined` there. `--json` is unchanged: it is the server's answer, so it carries `logsRef` for as long as the backend sends it. A git project answered without `s3Prefix` and `hookSecretRef` prints as before. The pointers that called `apps deployments get` a build log are corrected: a failed `apps deploy --watch`, `apps logs --help` and `apps deployments get --help` now say that the command shows how the build ended, and that the build's output is read in the console, since no CLI command prints it.
+
 ## 3.21.2
 ### Patch Changes
 

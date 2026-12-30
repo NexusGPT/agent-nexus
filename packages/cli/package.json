@@ -1,6 +1,6 @@
 {
   "name": "@agent-nexus/cli",
-  "version": "3.21.2",
+  "version": "3.21.3",
   "description": "Official CLI for the Nexus AI agent platform.",
   "license": "MIT",
   "keywords": [

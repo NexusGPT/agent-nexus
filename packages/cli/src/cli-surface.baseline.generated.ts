@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.21.2 ───────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.21.3 ───────────────────────────────────────────────────
  *
  * 1226 promised paths — 1155 STABLE, 71 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.21.2",
+  version: "3.21.3",
   leaves: [
     { path: "access-card approve-request", shape: "cffd85c190fb", tier: "STABLE" },
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },

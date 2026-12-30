@@ -1,5 +1,10 @@
 # @agent-nexus/sdk
 
+## 6.19.2
+### Patch Changes
+
+- dacd91e: Doc comments only. `agentCollections.attach()` says what a link does on a call and in a text chat, and `skills.duplicateTask()` says that naming a model clears the provider tuning.
+
 ## 6.19.1
 ### Patch Changes
 

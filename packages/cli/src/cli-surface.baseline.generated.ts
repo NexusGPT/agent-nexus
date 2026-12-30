@@ -12,13 +12,13 @@ import type { SurfaceBaseline } from "./cli-surface.baseline.model";
  * rather than a convention. See `cli-surface.baseline.model.ts` for what each
  * field is for and for the one thing this file cannot defend against.
  *
- * ── THE SURFACE AT 3.21.1 ───────────────────────────────────────────────────
+ * ── THE SURFACE AT 3.21.2 ───────────────────────────────────────────────────
  *
  * 1226 promised paths — 1155 STABLE, 71 UNSTABLE.
  * 0 declared deprecations carried into this release.
  */
 export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
-  version: "3.21.1",
+  version: "3.21.2",
   leaves: [
     { path: "access-card approve-request", shape: "cffd85c190fb", tier: "STABLE" },
     { path: "access-card available-actions", shape: "05036a35dcc1", tier: "STABLE" },
@@ -70,7 +70,7 @@ export const CLI_SURFACE_BASELINE: SurfaceBaseline = {
     { path: "agent workspace attach", shape: "b0022b07fe00", tier: "STABLE" },
     { path: "agent workspace detach", shape: "7e4448a87aff", tier: "STABLE" },
     { path: "agent workspace list", shape: "914ecd61e0ac", tier: "STABLE" },
-    { path: "agent-collection attach", shape: "5f316dcc340c", tier: "STABLE" },
+    { path: "agent-collection attach", shape: "d566e1880d79", tier: "STABLE" },
     { path: "agent-collection detach", shape: "4a228fc8da41", tier: "STABLE" },
     { path: "agent-collection list", shape: "3ce5cf647daa", tier: "STABLE" },
     { path: "agent-skill add-preset", shape: "70267e6a832a", tier: "STABLE" },

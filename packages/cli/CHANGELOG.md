@@ -1,5 +1,10 @@
 # @agent-nexus/cli
 
+## 3.21.2
+### Patch Changes
+
+- dacd91e: Help text only. `agent-collection` says what a link does: on calls the agent can search the collection, while a text chat also needs a mention in the prompt or a COLLECTION tool. `task execute`, `task duplicate` and `task set-model` say that `task update` clears `reasoningLevel` only when `--model-provider` is sent. `task duplicate --help` says that `--body` refuses `reasoningLevel`. `agent-tool create --help` says that the agent calls a tool by the slug of its label.
+
 ## 3.21.1
 ### Patch Changes
 

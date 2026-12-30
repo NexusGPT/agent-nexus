@@ -1,5 +1,10 @@
 # @agent-nexus/mcp-server
 
+## 1.4.1
+### Patch Changes
+
+- 66602c0: The internal types dependency is now named by its published name, `@nexusgpt/types`, in source comments and build configuration. No API change.
+
 ## 1.4.0
 ### Minor Changes
 

@@ -16,12 +16,12 @@ export function registerAppsDeploymentsGetCommand(deployments: Command, program:
       `
 Notes:
 TWO RECORDS, NOT ONE. The deployment prints first and its build job second, and
-the build job is where Logs, Builder and Duration live. A deployment that never
+the build job is where Builder and Duration live. A deployment that never
 reached a build prints "No build job." instead of a second record.
 
-THIS IS THE BUILD LOG, and "apps logs" is the APPLICATION log. If you are
-looking for what the container printed after it started, that is the other
-command.
+The build's own output is not printed here, and no CLI command prints it: read
+it in the console, on this deployment. "apps logs" is the APPLICATION log —
+what the container printed after it started.
 
 Detected port answers the question that usually brings you here. It reads "not
 detected — using <default>" rather than a dash, because a dash would say

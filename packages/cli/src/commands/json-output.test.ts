@@ -162,6 +162,27 @@ describe("NEX-2176: --json output is a single parseable JSON document", () => {
     expect(parsed.gitRemoteUrl).toBe(GIT_PROJECT.gitRemoteUrl);
   });
 
+  /**
+   * `s3Prefix` and `hookSecretRef` are leaving the answer. `--json` is the
+   * untouched answer either way: both keys while the backend sends them, neither
+   * once it stops.
+   *
+   * Reds when the printer selects, drops or invents a field under `--json`.
+   */
+  it("apps git-project get --json is the untouched answer, with and without the leaving fields", async () => {
+    const { s3Prefix: _s3Prefix, hookSecretRef: _hookSecretRef, ...withoutLeaving } = GIT_PROJECT;
+
+    tenantRequest.mockResolvedValue({ gitProject: GIT_PROJECT });
+    expect(JSON.parse(await runJson(["apps", "git-project", "get", GIT_PROJECT.id]))).toEqual(
+      GIT_PROJECT
+    );
+
+    tenantRequest.mockResolvedValue({ gitProject: withoutLeaving });
+    expect(JSON.parse(await runJson(["apps", "git-project", "get", GIT_PROJECT.id]))).toEqual(
+      withoutLeaving
+    );
+  });
+
   it("apps git-project list --json emits one JSON object (no trailer, gitRemoteUrl retained)", async () => {
     tenantRequest.mockResolvedValue({ gitProjects: [GIT_PROJECT] });
 

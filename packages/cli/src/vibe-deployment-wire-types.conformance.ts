@@ -64,6 +64,25 @@ const _buildJob: Mirrors<
   "organizationId" | "updatedAt" | "step" | "steps" | "runningAt" | "finishedAt"
 > = AGREES;
 
+/**
+ * THE ANSWER WITHOUT `logsRef`. The field is leaving the build job's answer and
+ * the client goes first, so the mirror is held to BOTH shapes: `_buildJob` above
+ * against the contract that still sends the key, this one against the same
+ * contract with the key optional — what a backend ahead of this binary answers.
+ *
+ * Reds when `VibeBuildJobDto.logsRef` goes back to a required `string`: an answer
+ * that omits the key then no longer satisfies the mirror, and the third member
+ * of the tuple says the mirror narrows a shared field. When the contract drops
+ * the key outright, `_buildJob` reds instead and the mirror's field goes with it;
+ * this assertion then reds too, on a wire field the mirror omits, and goes as well.
+ */
+const _buildJobWithoutLogsRef: Mirrors<
+  "VibeBuildJobDto, answered without logsRef",
+  VibeBuildJobDto,
+  Omit<WireBuildJob, "logsRef"> & { logsRef?: string },
+  "organizationId" | "updatedAt" | "step" | "steps" | "runningAt" | "finishedAt"
+> = AGREES;
+
 const _deploymentDisplacer: Mirrors<
   "VibeDeploymentDisplacerDto",
   VibeDeploymentDisplacerDto,
@@ -98,6 +117,7 @@ const _buildJobStatuses: SameMembers<
 export const VIBE_DEPLOYMENT_WIRE_TYPES_CONFORM = [
   _deployment,
   _buildJob,
+  _buildJobWithoutLogsRef,
   _deploymentDisplacer,
   _deploymentStatuses,
   _buildJobStatuses

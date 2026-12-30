@@ -28,7 +28,7 @@ type VibeData<Op extends VibeEnvelopedOp> = Wire<
 
 /**
  * A FULL mirror, despite the "Subset of VibeGitProjectSchema" the declaration used to
- * carry: the wire shape has twelve fields and the CLI declares all twelve. The comment
+ * carry: the wire shape has thirteen fields and the CLI declares all thirteen. The comment
  * was wrong in the direction that costs — it invited a reader to assume a missing field
  * was a deliberate omission rather than drift, which is exactly the reasoning this file
  * exists to replace.
@@ -36,6 +36,26 @@ type VibeData<Op extends VibeEnvelopedOp> = Wire<
 type WireGitProject = VibeData<"GetGitProjectById">["gitProject"];
 
 const _gitProject: Mirrors<"VibeGitProjectDto", VibeGitProjectDto, WireGitProject> = AGREES;
+
+/**
+ * THE ANSWER WITHOUT `s3Prefix` AND `hookSecretRef`. Both are the empty string on
+ * every answer and are leaving it, and the client goes first: `_gitProject` above
+ * holds the mirror to the contract that still sends them, this one to the same
+ * contract with both optional — what a backend ahead of this binary answers.
+ *
+ * Reds when either field goes back to a required `string` in `VibeGitProjectDto`:
+ * an answer that omits it then no longer satisfies the mirror. When the contract
+ * drops a key outright, `_gitProject` reds and the mirror's field goes; this
+ * assertion then reds too, on a wire field the mirror omits, and goes as well.
+ */
+const _gitProjectWithoutLeavingFields: Mirrors<
+  "VibeGitProjectDto, answered without s3Prefix and hookSecretRef",
+  VibeGitProjectDto,
+  Omit<WireGitProject, "s3Prefix" | "hookSecretRef"> & {
+    s3Prefix?: string;
+    hookSecretRef?: string;
+  }
+> = AGREES;
 
 const _standaloneGitProject: Mirrors<
   "StandaloneVibeGitProjectResponse",
@@ -86,6 +106,7 @@ const _getGitProjectCredentials: Mirrors<
  */
 export const VIBE_GIT_PROJECT_WIRE_TYPES_CONFORM = [
   _gitProject,
+  _gitProjectWithoutLeavingFields,
   _standaloneGitProject,
   _appScopedGitProject,
   _gitProjectAlias,

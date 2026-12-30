@@ -98,7 +98,9 @@ export interface VibeBuildJobDto {
   status: string;
   /// Null until the executor reports which strategy it actually used.
   builder: string | null;
-  logsRef: string;
+  /// Leaving the answer, so nothing here reads or prints it: a backend ahead of
+  /// this binary omits the key. `--json` still passes it through while it is sent.
+  logsRef?: string;
   durationMs: number | null;
   errorReason: string | null;
   /// Why it failed, as the structured code the platform minted — the only field

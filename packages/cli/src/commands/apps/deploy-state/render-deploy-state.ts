@@ -90,8 +90,7 @@ export function renderDeployState(data: GetDeployStateResponse, nowMs: number): 
         paintReasonForStatus(
           data.buildJob.status,
           `  build ${data.buildJob.status}: ${data.buildJob.errorReason}`
-        ),
-        color.dim(`  logs: ${data.buildJob.logsRef === "" ? "—" : data.buildJob.logsRef}`)
+        )
       );
     }
   }

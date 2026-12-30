@@ -358,7 +358,58 @@ describe("renderDeployState — the whole answer", () => {
       NOW
     );
     expect(out).toContain("no lockfile found");
-    expect(out).toContain("s3://logs/job-1");
+    // The log key is leaving the answer, so it is no longer printed when sent.
+    expect(out).not.toContain("s3://logs/job-1");
+  });
+
+  /**
+   * `logsRef` is leaving the build job's answer and this binary ships first, so a
+   * backend ahead of it sends a failed build with no such key. The whole answer
+   * is held, line for line, and held equal to the one printed when the key IS
+   * sent.
+   *
+   * Reds when `renderDeployState` reads `buildJob.logsRef` again: the answer
+   * without the key gains a `  logs: undefined` line under the build's error, so
+   * it stops matching the lines below and stops matching the answer with it.
+   */
+  it("prints a failed build sent without logsRef whole, with no logs line", () => {
+    const failedBuild = {
+      id: "job-1",
+      vibeDeploymentId: "dep-1111",
+      status: "FAILED",
+      builder: "buildpack",
+      durationMs: 1200,
+      errorReason: "no lockfile found",
+      waiting: null,
+      createdAt: "2026-08-04T11:50:00.000Z"
+    };
+    const answer = (buildJob: GetDeployStateResponse["buildJob"]): string[] =>
+      render(
+        state({
+          deployment: { ...DEPLOYMENT, status: "FAILED", errorReason: "build failed" },
+          buildJob,
+          live: null,
+          served: null
+        }),
+        NOW
+      ).split("\n");
+    const row = (label: string, rest: string): string => `${label.padEnd(12)}  ${rest}`;
+
+    const without = answer(failedBuild);
+
+    expect(without).toEqual([
+      row("Outcome", "DEPLOYED — a deployment exists for this commit; read its status below"),
+      row("Commit", "a8a2ef7  refs/heads/main — resolved from the app's own deploy branch"),
+      row("Receipt", "a8a2ef7 is the head of refs/heads/main, last moved 2026-08-04 11:49:00Z"),
+      row("Deployment", "v4  FAILED  dep-1111"),
+      "  build failed",
+      "  build FAILED: no lockfile found",
+      row("Live", "nothing in the live slot — never deployed, or every version is down"),
+      row("Served", "not observed"),
+      "  The platform has never seen the edge answer with any build of this app.",
+      "  This is NOT a statement that nothing is being served — the probe needs a public URL it can reach, and an app it cannot reach is never proven at all."
+    ]);
+    expect(answer({ ...failedBuild, logsRef: "s3://logs/job-1" })).toEqual(without);
   });
 
   it("renders a null Live as 'nothing in the live slot', never as a served claim", () => {

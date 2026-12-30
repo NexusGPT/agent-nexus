@@ -28,8 +28,10 @@ export function registerAppsLogsCommand(apps: Command, program: Command): Comman
       "after",
       `
 Notes:
-Reads what the DEPLOYED app printed — application output, not build output. For
-a build log, use \`nexus apps deployments get <appId> <deploymentId>\`.
+Reads what the DEPLOYED app printed — application output, not build output. No
+CLI command prints a build's output: read it in the console, on the app's
+deployment. \`nexus apps deployments get <appId> <deploymentId>\` shows how the
+build ended: its status, its duration and the error it reported.
 
 Lines print oldest-first, so time runs down the screen and a --follow continues
 the same chronology.

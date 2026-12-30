@@ -26,7 +26,8 @@ Notes:
   --logs-ref is the LIVE stream key, and it is required and non-empty. The
   archived key is a different value and goes in later, on "succeed" or "fail".
   --org is the tenant scope and is sent in the body, not inferred from the id.
-  Answers with the whole job row, status included, so no read-back is needed.
+  Prints the job row it answers with, status included, so no read-back is
+  needed. --json is the whole row as the server answered it.
 `;
 
 /** Registers the verb on the `vibe-build-job` command group. */

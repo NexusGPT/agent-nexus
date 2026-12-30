@@ -54,7 +54,8 @@ export interface AdminVibeBuildJobResponse {
    * carries null here.
    */
   builder: string | null;
-  logsRef: string;
+  /** Leaving the answer, so nothing reads or prints it: a newer backend omits the key. */
+  logsRef?: string;
   durationMs: number | null;
   errorReason: string | null;
   createdAt: string;

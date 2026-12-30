@@ -17,8 +17,12 @@ export interface VibeGitProjectDto {
   name: string;
   description: string | null;
   defaultBranch: string;
-  s3Prefix: string;
-  hookSecretRef: string;
+  /**
+   * Both are the empty string on every answer and are leaving it, so nothing
+   * here reads or prints either: a backend ahead of this binary omits the keys.
+   */
+  s3Prefix?: string;
+  hookSecretRef?: string;
   /**
    * What the build executor clones — NEVER a push URL, so don't label it
    * "Git URL": a user's push remote comes from

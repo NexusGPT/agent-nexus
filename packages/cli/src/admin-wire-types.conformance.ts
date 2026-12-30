@@ -66,6 +66,22 @@ type WireBuildJob = Data<"AdminVibeBuildJob", "Claim">;
 const _buildJob: Mirrors<"AdminVibeBuildJobResponse", AdminVibeBuildJobResponse, WireBuildJob> =
   AGREES;
 
+/**
+ * THE ANSWER WITHOUT `logsRef`, which is leaving the row every transition returns.
+ * `_buildJob` holds the mirror to the contract that still sends the key; this
+ * holds it to the same contract with the key optional, so both shapes agree.
+ *
+ * Reds when `AdminVibeBuildJobResponse.logsRef` goes back to a required `string`:
+ * an answer that omits the key then no longer satisfies the mirror. When the
+ * contract drops the key outright, `_buildJob` reds and the mirror's field goes;
+ * this assertion then reds too, on a wire field the mirror omits, and goes as well.
+ */
+const _buildJobWithoutLogsRef: Mirrors<
+  "AdminVibeBuildJobResponse, answered without logsRef",
+  AdminVibeBuildJobResponse,
+  Omit<WireBuildJob, "logsRef"> & { logsRef?: string }
+> = AGREES;
+
 // ============================================================
 // Deployments
 // ============================================================
@@ -78,4 +94,4 @@ const _deployment: Mirrors<
 > = AGREES;
 // The module exists to be compiled. Exporting the bindings keeps `noUnusedLocals`
 // from deleting the gate by complaining about it.
-export { _buildJob, _deployment };
+export { _buildJob, _buildJobWithoutLogsRef, _deployment };

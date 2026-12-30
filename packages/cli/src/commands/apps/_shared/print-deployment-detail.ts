@@ -61,7 +61,6 @@ export function printDeploymentDetail(data: GetDeploymentResponse): void {
     { key: "status", label: "Status", format: (v) => colorizeStatus(String(v)) },
     { key: "builder", label: "Builder", format: (v) => (v === null ? "—" : String(v)) },
     { key: "durationMs", label: "Duration", format: (v) => (v === null ? "—" : `${String(v)}ms`) },
-    { key: "logsRef", label: "Logs", format: (v) => (v === "" ? "—" : String(v)) },
     { key: "errorReason", label: "Error", format: (v) => (v === null ? "—" : String(v)) }
   ]);
 }

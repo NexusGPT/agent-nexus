@@ -75,3 +75,59 @@ describe("printVibeGitProject — Build source", () => {
     expect(buildSource({ ...older, gitRemoteUrl: null })).toBe("—");
   });
 });
+
+/**
+ * `s3Prefix` and `hookSecretRef` are the empty string on every answer and are
+ * leaving it, and this binary ships before the backend stops sending them. The
+ * printer reads neither, so a project answered without them prints whole, and
+ * prints the same as one answered with them.
+ */
+describe("printVibeGitProject — a project answered without s3Prefix and hookSecretRef", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function printed(project: VibeGitProjectDto): string[] {
+    const chunks: string[] = [];
+    const logSpy = vi.spyOn(console, "log").mockImplementation((...args: unknown[]) => {
+      chunks.push(args.map((a) => String(a)).join(" "));
+    });
+    try {
+      printVibeGitProject(project);
+    } finally {
+      logSpy.mockRestore();
+    }
+    return plain(chunks.join("\n")).split("\n");
+  }
+
+  const { s3Prefix: _s3Prefix, hookSecretRef: _hookSecretRef, ...WITHOUT } = PROJECT;
+  const row = (label: string, value: string): string => `${label.padEnd(14)}  ${value}`;
+
+  /**
+   * Reds when the printer gains a row reading either field: the project answered
+   * without it prints a line these do not hold.
+   */
+  it("prints the whole project", () => {
+    expect(printed(WITHOUT)).toEqual([
+      row("Id", PROJECT.id),
+      row("Name", "billing"),
+      row("Default branch", "main"),
+      row("Status", "READY"),
+      row("Build source", "http://10.0.143.60:23000/vibe-platform/billing.git"),
+      row("Created", "2026-09-01 00:00:00Z"),
+      row("Updated", "2026-09-01 00:00:00Z"),
+      "",
+      `To push to this project, run: nexus apps git-credentials ${PROJECT.id}`
+    ]);
+  });
+
+  /**
+   * Holds the two answers to one output. It reds only for a reader whose own
+   * `format` tells an absent key from an empty string; a plain `printRecord` row
+   * renders `undefined` and `""` as the same empty cell, so for that reader the
+   * whole-output arm above is the one that reds.
+   */
+  it("prints the same project when the backend still sends both", () => {
+    expect(printed(PROJECT)).toEqual(printed(WITHOUT));
+  });
+});

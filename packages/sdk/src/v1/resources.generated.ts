@@ -2,7 +2,7 @@
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
 // One method per Public API v1 route, 583 routes across 71 contract files,
-// generated from the Zod contract in `@nexus/types` by `scripts/v1-codegen/`.
+// generated from the Zod contract in `@nexusgpt/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
 import type { HttpClient } from "../http-client";

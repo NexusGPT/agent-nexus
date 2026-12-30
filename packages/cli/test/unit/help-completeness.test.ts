@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
-import { DbEnum } from "@nexus/types/core";
-import { NodeType } from "@nexus/types/domain";
+import { DbEnum } from "@nexusgpt/types/core";
+import { NodeType } from "@nexusgpt/types/domain";
 import {
   AGENT_TOOL_CONFIG_TYPES_NOT_WRITABLE_VIA_V1,
   AgentToolConfigTypeSchema,
@@ -13,7 +13,7 @@ import {
   ListWorkflowsParamsSchema,
   UpdateAgentToolBodySchema,
   WritableAgentToolConfigTypeSchema
-} from "@nexus/types/public-api-v1";
+} from "@nexusgpt/types/public-api-v1";
 import { Command } from "commander";
 import { test } from "vitest";
 
@@ -54,7 +54,7 @@ import { registerWorkflowCommands } from "../../src/commands/workflow";
  *
  * ── Why this file lives in `test/unit/` and not beside the commands ──────────
  *
- * `wire-types-bundle.test.ts` forbids `@nexus/types` in ANY `src/` module that is
+ * `wire-types-bundle.test.ts` forbids `@nexusgpt/types` in ANY `src/` module that is
  * not a `.conformance.ts` gate: the package pulls Zod and the generated Prisma
  * enums, and the CLI publishes standalone. Reading the real contracts is the
  * whole point of this file, so it belongs outside `src/`. `vitest.config.ts`

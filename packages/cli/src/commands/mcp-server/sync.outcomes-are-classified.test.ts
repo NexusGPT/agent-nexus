@@ -27,7 +27,7 @@
  * refuses to claim anything, the other claims the thing true of every other member of
  * that family — and neither is a choice anybody made. So the totality arms read BOTH
  * published vocabularies at runtime, through the conformance module that is the only
- * file allowed to import `@nexus/types`, and require the hand-written tables to account
+ * file allowed to import `@nexusgpt/types`, and require the hand-written tables to account
  * for every member. A new one is then a red with a reviewer deciding.
  *
  * ⚠️ TOTALITY AND DISPOSITION ARE DIFFERENT CLAIMS AND NEITHER SUBSUMES THE OTHER.

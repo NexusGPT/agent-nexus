@@ -2,7 +2,7 @@ import { InvalidArgumentError } from "commander";
 
 /**
  * Canonical time-period enum values accepted by the analytics API.
- * Mirrors `TimePeriodSchema` in `@nexus/types`.
+ * Mirrors `TimePeriodSchema` in `@nexusgpt/types`.
  */
 export const TIME_PERIOD_VALUES = [
   "last_24_hours",

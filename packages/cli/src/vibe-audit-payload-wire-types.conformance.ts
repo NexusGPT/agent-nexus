@@ -6,7 +6,7 @@
  * Unreachable from `src/index.ts`, like every `*.conformance.ts`.
  */
 
-import type { VibeAuditEventListedReadPayload } from "@nexus/types";
+import type { VibeAuditEventListedReadPayload } from "@nexusgpt/types";
 
 import type {
   AuditPayloadApprovalDecision,

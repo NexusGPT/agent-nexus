@@ -1,6 +1,6 @@
 import "@nexusgpt/config/lib/public-api-v1-reads-source.cjs";
 
-import { V1_CONTRACT_DOMAINS, ZPublicApiV1 } from "@nexus/types/public-api-v1";
+import { V1_CONTRACT_DOMAINS, ZPublicApiV1 } from "@nexusgpt/types/public-api-v1";
 
 import type { ZodLike } from "./zod-to-ts";
 

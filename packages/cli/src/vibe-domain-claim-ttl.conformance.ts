@@ -4,7 +4,7 @@
  * `nexus apps domains add` prints this figure in a sentence, so it is the one
  * number in the domain surface a reader acts on away from the terminal — they
  * schedule a DNS change against it. The CLI cannot import the contract's
- * constant (the binary may not reach `@nexus/types`), so it holds a hand-written
+ * constant (the binary may not reach `@nexusgpt/types`), so it holds a hand-written
  * copy in `vibe-domain-wire-types.ts`, and this is what keeps that copy honest:
  * `pnpm typecheck` fails the day the contract's figure moves.
  *
@@ -30,12 +30,12 @@
  *
  * Compiled, never executed, unreachable from `src/index.ts`. The
  * `.conformance.ts` suffix is not decoration: this module imports
- * `@nexus/types`, and `wire-types-bundle.test.ts` admits that import ONLY into a
+ * `@nexusgpt/types`, and `wire-types-bundle.test.ts` admits that import ONLY into a
  * module carrying the suffix.
  */
 
 /** A TYPE namespace, so the contract's constant is read without importing a value. */
-import type * as NexusTypes from "@nexus/types";
+import type * as NexusTypes from "@nexusgpt/types";
 
 import type { VIBE_APP_DOMAIN_WIRE_PENDING_CLAIM_TTL_DAYS } from "./vibe-domain-wire-types";
 import { type SameLiteral } from "./vibe-wire-vocabulary.conformance";

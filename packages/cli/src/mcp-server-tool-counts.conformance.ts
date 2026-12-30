@@ -1,4 +1,4 @@
-import { McpServerToolCountsSchema } from "@nexus/types/public-api-v1";
+import { McpServerToolCountsSchema } from "@nexusgpt/types/public-api-v1";
 
 /**
  * THE TOOL-STATUS COUNTS `GET /public/v1/mcp-servers` ACTUALLY PUBLISHES.
@@ -22,7 +22,7 @@ import { McpServerToolCountsSchema } from "@nexus/types/public-api-v1";
  * `tsc --noEmit` exit 0 and the spec exit 1. So the arm that catches the real
  * case has to compare the headers against the PUBLISHED schema's own keys, at
  * runtime, and only this file may legally read them:
- * `wire-types-bundle.test.ts` forbids `@nexus/types` in EVERY file that is not a
+ * `wire-types-bundle.test.ts` forbids `@nexusgpt/types` in EVERY file that is not a
  * `*.conformance.ts` — reachable from the binary or not — because the package
  * pulls Zod and the generated Prisma enums, which is the +5MB the CLI's
  * standalone publishing model exists to avoid.
@@ -32,15 +32,15 @@ import { McpServerToolCountsSchema } from "@nexus/types/public-api-v1";
  * and same three walls, as `ready-set-ceiling.conformance.ts`.
  *
  * 🚨 A DEEPER SUBPATH DOES NOT AVOID THIS FILE. That gate's matcher is unbounded
- * in depth, so `@nexus/types/public-api-v1` and
- * `@nexus/types/schemas/Deployment/deploymentSettings/WhatsApp/__json.schema` are
+ * in depth, so `@nexusgpt/types/public-api-v1` and
+ * `@nexusgpt/types/schemas/Deployment/deploymentSettings/WhatsApp/__json.schema` are
  * caught alike, and a conformance module is the only place any of them is legal.
  * The +5MB the rule exists to keep out of the published bundle does not care
  * which spelling let it in, and neither does the gate.
  *
  * The test harness is the one thing that LOOKS like an exception and is not:
  * `@nexusgpt/types-testing` is a different package, depending on `zod` alone and
- * never on `@nexus/types`, so importing it from an ordinary spec ships nothing
+ * never on `@nexusgpt/types`, so importing it from an ordinary spec ships nothing
  * and needs no gate beside it.
  *
  * ── WHAT THIS PINS, AND WHAT IT HONESTLY CANNOT ─────────────────────────────

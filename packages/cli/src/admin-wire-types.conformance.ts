@@ -1,7 +1,7 @@
 /**
  * THE DRIFT GATE for `admin-wire-types.ts`.
  *
- * The CLI publishes standalone, so `@nexus/types` cannot be a runtime
+ * The CLI publishes standalone, so `@nexusgpt/types` cannot be a runtime
  * dependency and the Vibe ADMIN wire shapes are hand-declared — the same
  * constraint, and the same exposure, that `vibe-wire-types.conformance.ts`
  * closes for the tenant surface. Until this file existed the only thing asking
@@ -40,11 +40,11 @@
  * ── Why this file cannot reach the published binary ─────────────────────────
  *
  * `src/index.ts` cannot reach this module, so tsup's bundle graph never visits
- * it and the `@nexus/types` import below stays out of `dist/`.
+ * it and the `@nexusgpt/types` import below stays out of `dist/`.
  * `wire-types-bundle.test.ts` holds that as an assertion over EVERY module the
  * binary can reach, so it covers this file too without being told about it.
  */
-import type { TApi } from "@nexus/types";
+import type { TApi } from "@nexusgpt/types";
 
 import type { AdminVibeBuildJobResponse, AdminVibeDeploymentResponse } from "./admin-wire-types";
 import { AGREES, type Mirrors, type Wire } from "./wire-conformance.types";

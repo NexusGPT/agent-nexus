@@ -4,7 +4,7 @@
  *
  * Split out of `vibe-wire-types.ts` (which re-exports all of it, so no import
  * site moved) under the same rules that file states: re-declared rather than
- * imported, because `@nexus/types` is not a runtime dependency of the published
+ * imported, because `@nexusgpt/types` is not a runtime dependency of the published
  * CLI, and held to the real schemas by `vibe-wire-types.conformance.ts`.
  */
 

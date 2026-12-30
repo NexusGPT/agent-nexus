@@ -5,13 +5,13 @@
  * Same mechanism as `vibe-wire-types.conformance.ts`, whose header owns it in
  * full: each `const` is typed `true` only while the shapes agree, there is no
  * runtime behaviour, and `src/index.ts` cannot reach this module so the
- * `@nexus/types` import never reaches `dist/`. `VibeData` is RE-DECLARED rather
+ * `@nexusgpt/types` import never reaches `dist/`. `VibeData` is RE-DECLARED rather
  * than taken from the shared vocabulary for the reason that header gives — a
  * gate reaching the contract only through `vibe-wire-vocabulary.conformance.ts`
  * would carry this import unused, and the package has no warning budget for it.
  */
 
-import type { TApi } from "@nexus/types";
+import type { TApi } from "@nexusgpt/types";
 
 import type {
   VibeAppDto,

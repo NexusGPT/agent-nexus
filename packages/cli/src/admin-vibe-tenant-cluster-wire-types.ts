@@ -10,7 +10,7 @@
  *
  * Split out of `admin-wire-types.ts` — one module per admin surface, the same
  * shape the Vibe tenant gates already use. Hand-declared for the reason that
- * file gives: the CLI publishes standalone, so `@nexus/types` cannot be a
+ * file gives: the CLI publishes standalone, so `@nexusgpt/types` cannot be a
  * runtime dependency. Nothing about the shapes changed in the move, and the
  * conformance module beside this one is what fails `pnpm typecheck` when one
  * stops matching its `ZAdminVibe*` contract.

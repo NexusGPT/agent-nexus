@@ -109,7 +109,7 @@ ${skips.length ? skips.join("\n") : "//   (none)"}
 // ${contractRows.length} asserted ASSIGNABLE because the CONTRACT's static type is wider than what it parses:
 ${contractRows.length ? contractRows.join("\n") : "//   (none)"}
 
-import type { ZPublicApiV1 } from "@nexus/types/public-api-v1";
+import type { ZPublicApiV1 } from "@nexusgpt/types/public-api-v1";
 
 import type * as V1 from "../src/v1/types.generated";
 import type { Equals, Expect } from "../src/v1-contract-equality";

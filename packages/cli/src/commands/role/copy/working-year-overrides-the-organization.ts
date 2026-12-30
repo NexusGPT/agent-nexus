@@ -8,7 +8,7 @@
  * A Role's working year is the ORGANIZATION's weeks a year until the Role states
  * a calendar year of its own, and from then on it is the Role's — calendar weeks
  * minus paid leave, minus public holidays and sickness converted at five days to
- * the week. `resolveRoleWorkingYear` in `@nexus/types` is the one place that
+ * the week. `resolveRoleWorkingYear` in `@nexusgpt/types` is the one place that
  * choice is made, and the coverage read, the dashboard's job model and every
  * other reader of "weeks a year" go through it.
  *
@@ -20,7 +20,7 @@
  *   - a blank term is NOT STATED, never zero, and nothing stands in for it term
  *     by term. The organization holds a weeks-a-year TOTAL and none of the four
  *     terms, which `role-help-offers-no-absent-fallback.test.ts` derives from
- *     `@nexus/types` rather than trusting this sentence.
+ *     `@nexusgpt/types` rather than trusting this sentence.
  *
  * 🔑 IT NAMES NO COVERAGE FIGURE, ON PURPOSE. `nexus role working-year` is a
  * read and `role-coverage-word-has-one-meaning.test.ts` allows the word only

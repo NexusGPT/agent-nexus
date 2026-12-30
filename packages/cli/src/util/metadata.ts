@@ -16,7 +16,7 @@ export type DocumentMetadata = Record<string, string | string[]>;
  * that starts with `_` or is longer than 64 bytes, and one refused key fails the
  * whole write, so the CLI refuses it before the request leaves the machine.
  *
- * A copy of `DOCUMENT_METADATA_KEY_PATTERN` in `@nexus/types`, which the
+ * A copy of `DOCUMENT_METADATA_KEY_PATTERN` in `@nexusgpt/types`, which the
  * published CLI cannot import at runtime.
  * `metadata-key-rule-matches-the-contract.test.ts` pins the two pattern sources
  * and the two rule texts equal.

@@ -48,7 +48,7 @@ import { DASHBOARD_PATHS, type DashboardResource, dashboardUrlFor } from "./dash
  * ── WHY IT READS A PUBLISHED LIST AND NOT THE ROUTE TABLE ────────────────────
  *
  * The console ships from its own repository, so this package cannot read its
- * route table. The routes a linker may target are published in `@nexus/types`
+ * route table. The routes a linker may target are published in `@nexusgpt/types`
  * as `DASHBOARD_ROUTES` (read here through `dashboard-routes.conformance.ts`, the
  * one kind of module this package lets import it), and the console's own test requires its route table to
  * declare every one of them. The two halves meet at that list; neither reads the

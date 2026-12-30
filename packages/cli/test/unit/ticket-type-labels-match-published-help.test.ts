@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { TICKET_TYPE_LABELS } from "@nexus/types/public-api-v1";
+import { TICKET_TYPE_LABELS } from "@nexusgpt/types/public-api-v1";
 import { eachOrRefuse } from "@nexusgpt/types-testing/each-or-refuse";
 import { describe, expect, it } from "vitest";
 
@@ -12,11 +12,11 @@ import { describe, expect, it } from "vitest";
  * ## Why a check rather than an interpolation
  *
  * Deriving the list would be better and is not available on either surface. The CLI and
- * the SDK publish standalone, and `src/wire-types-bundle.test.ts` refuses `@nexus/types`
+ * the SDK publish standalone, and `src/wire-types-bundle.test.ts` refuses `@nexusgpt/types`
  * from any module the binary reaches — it drags Zod and the generated Prisma enums in. A
  * `*.conformance.ts` gate is compile-time only and cannot read a help string. What is left
  * is asserting the copies from a test, which is the one place in this package allowed to
- * import `@nexus/types` — that is why this lives under `test/` and not beside the code.
+ * import `@nexusgpt/types` — that is why this lives under `test/` and not beside the code.
  *
  * ## What went wrong without it
  *

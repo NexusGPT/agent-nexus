@@ -5,7 +5,7 @@
  *
  * Mirrors NexusGPT/nexus `packages/types/src/api/domains/vibe/schemas/deployments.schemas.ts`,
  * re-declared for the reason `vibe-wire-types.ts` gives: the CLI ships
- * standalone and `@nexus/types` is not a runtime dependency. It is its own
+ * standalone and `@nexusgpt/types` is not a runtime dependency. It is its own
  * module for the reason `vibe-domain-wire-types.ts` is: `vibe-wire-types.ts`
  * sits on the shrink-only size ledger, and the deployment shapes are one
  * cohesive surface that can live apart from it.

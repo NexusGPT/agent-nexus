@@ -7,11 +7,11 @@
  * ABSENT *or* BLANK, because every one of them is rendering to a terminal where
  * an empty cell says nothing.
  *
- * ── WHY THIS IS NOT IMPORTED FROM `@nexus/types` ──────────────────────────────
+ * ── WHY THIS IS NOT IMPORTED FROM `@nexusgpt/types` ──────────────────────────────
  *
- * `@nexus/types` owns `firstNonBlankOr` and `asNonBlankText`, and the CLI cannot
+ * `@nexusgpt/types` owns `firstNonBlankOr` and `asNonBlankText`, and the CLI cannot
  * reach them. It publishes as a standalone npm package with tsup's
- * `skipNodeModulesBundle: true`, and `@nexus/types` is a devDependency — so an
+ * `skipNodeModulesBundle: true`, and `@nexusgpt/types` is a devDependency — so an
  * import here would emit a literal CommonJS require for that package into
  * `dist/`, in a package whose `dependencies` do not contain it. It would
  * install fine and throw on first run.
@@ -26,11 +26,11 @@
  *
  * That is this package's standing rule, not a workaround for it.
  * `src/admin-wire-types.ts` states it for the same reason: "The CLI publishes as
- * a standalone npm package, so `@nexus/types` cannot be a runtime dependency: it
+ * a standalone npm package, so `@nexusgpt/types` cannot be a runtime dependency: it
  * pulls Zod and, transitively, the generated Prisma enums."
  *
  * 🚨 So do NOT "tidy" this away by importing the shared helper. The two copies
- * are allowed to exist; a runtime dependency on `@nexus/types` is not.
+ * are allowed to exist; a runtime dependency on `@nexusgpt/types` is not.
  */
 
 /** A value is PRESENT when it is a string with at least one non-whitespace character. */

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import type { DbEntity } from "@nexus/types";
+import type { DbEntity } from "@nexusgpt/types";
 import {
   CancelExecutionResponseSchema,
   CreateBranchBodySchema,
@@ -44,7 +44,7 @@ import {
   WorkflowUnpublishResponseSchema,
   WorkflowValidationReportResponseSchema,
   WorkflowWebhookSecretResponseSchema
-} from "@nexus/types/public-api-v1";
+} from "@nexusgpt/types/public-api-v1";
 import { describe, expect, it } from "vitest";
 
 import type { Equals, Expect, Received, Sent } from "../v1-contract-equality";
@@ -257,7 +257,7 @@ export type WorkflowStatusAssertion = Expect<Equals<WorkflowStatus, DbEntity.Wor
  *
  * ⚠️ It cannot see a category present in `NEXUS_API_CATEGORIES` but absent from
  * the union that annotates it, because that is a compile error in
- * `@nexus/types` and never reaches this package.
+ * `@nexusgpt/types` and never reaches this package.
  */
 export type NexusApiCategoryAssertion = Expect<
   Equals<
@@ -411,7 +411,7 @@ describe("workflow types match the v1 contract", () => {
   });
 
   it("resolved the real schemas, not an empty module", () => {
-    // Liveness. If `@nexus/types` stopped resolving, every type-level assertion
+    // Liveness. If `@nexusgpt/types` stopped resolving, every type-level assertion
     // above would silently compare against `any` — and `Equals` refuses `any`,
     // so `tsc` would go red rather than green. This is the cheaper signal, and
     // it fires in the test run rather than in the typecheck job.

@@ -3,7 +3,7 @@
  *
  * Split out of `vibe-wire-types.ts`, which re-exports every name below, so no
  * import site moved. Re-declared rather than imported for the reason that file
- * gives: the CLI ships standalone and `@nexus/types` is not a runtime
+ * gives: the CLI ships standalone and `@nexusgpt/types` is not a runtime
  * dependency. `vibe-edge-token-wire-types.conformance.ts` is the gate.
  */
 

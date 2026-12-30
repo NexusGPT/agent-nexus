@@ -7,7 +7,7 @@
  */
 
 /** A TYPE namespace, so the Prisma enum arrays are read without importing a value. */
-import type * as NexusTypes from "@nexus/types";
+import type * as NexusTypes from "@nexusgpt/types";
 
 import type {
   AddVibeAppDomainResponse,

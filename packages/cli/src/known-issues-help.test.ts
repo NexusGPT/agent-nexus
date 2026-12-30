@@ -63,7 +63,7 @@ function subcommand(root: Command, ...names: string[]): Command {
  * The server's own constraint on a route id, from
  * NexusGPT/nexus `packages/types/src/api/public/v1/schemas/known-issues.schemas.ts`.
  *
- * Copied rather than imported because `@nexus/types` is a devDependency here —
+ * Copied rather than imported because `@nexusgpt/types` is a devDependency here —
  * this CLI is published standalone and its runtime cannot reach that package.
  * The copy is load-bearing in one direction only: it proves every id this help
  * prints is one the server will ACCEPT. A drift would make it stricter or looser

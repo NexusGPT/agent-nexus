@@ -38,7 +38,7 @@
  *
  * The operators come from `wire-conformance.types.ts`, which every gate in this
  * package shares. That module imports NOTHING, which is what makes it safe to
- * take: no other gate's shapes and no `@nexus/types` enter this compilation with
+ * take: no other gate's shapes and no `@nexusgpt/types` enter this compilation with
  * it.
  *
  * Do not copy them back in here. A hand copy of an operator is checked by its
@@ -49,7 +49,7 @@
  * ── Why this file cannot reach the published binary ─────────────────────────
  *
  * `src/index.ts` cannot reach this module, so tsup's bundle graph never visits
- * it and the `@nexus/types` import below stays out of `dist/`.
+ * it and the `@nexusgpt/types` import below stays out of `dist/`.
  * `wire-types-bundle.test.ts` holds that as an assertion over EVERY module the
  * binary can reach, and it DISCOVERS `*.conformance.ts` rather than naming them,
  * so it covers this file without being told about it.
@@ -58,7 +58,7 @@
 import type {
   TToolHasAttachmentsDetails,
   TToolSpecBreakingChangeDetails
-} from "@nexus/types/public-api-v1";
+} from "@nexusgpt/types/public-api-v1";
 
 import type {
   ToolHasAttachmentsDetails,

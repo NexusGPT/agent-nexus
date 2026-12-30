@@ -18,7 +18,7 @@ import { setJsonMode } from "../output";
  * covers, and `--help` listing it would still look right.
  *
  * The contract half — that `{type, config}` parses and `{config}` alone does not —
- * lives in `test/unit/help-completeness.test.ts`, which may import `@nexus/types`;
+ * lives in `test/unit/help-completeness.test.ts`, which may import `@nexusgpt/types`;
  * `wire-types-bundle.test.ts` forbids that import in `src/`.
  */
 

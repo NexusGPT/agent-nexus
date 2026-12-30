@@ -370,7 +370,7 @@ describe("the deadline a message runs under", () => {
 });
 
 /**
- * The names above are the `mcp.name` of a route contract in `@nexus/types`. This
+ * The names above are the `mcp.name` of a route contract in `@nexusgpt/types`. This
  * package deliberately does not depend on that one — it is a transport bridge and
  * its dependency list is part of the point — so the link is held here instead: a
  * renamed tool makes the set silently stale, and a stale set means the 30 s→60 s

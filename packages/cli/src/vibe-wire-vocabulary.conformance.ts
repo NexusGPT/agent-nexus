@@ -8,11 +8,11 @@
  * to `TApi["Vibe"]`, and the two literal-union operators these gates need.
  *
  * The `.conformance.ts` suffix is not decoration: this module imports
- * `@nexus/types`, and `wire-types-bundle.test.ts` admits that import ONLY into a
+ * `@nexusgpt/types`, and `wire-types-bundle.test.ts` admits that import ONLY into a
  * module carrying the suffix. Nothing `src/index.ts` reaches imports it.
  */
 
-import type { TApi, UnlistedEnumValue } from "@nexus/types";
+import type { TApi, UnlistedEnumValue } from "@nexusgpt/types";
 
 import type { Wire } from "./wire-conformance.types";
 

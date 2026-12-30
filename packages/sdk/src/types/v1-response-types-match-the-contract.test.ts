@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { ZPublicApiV1 } from "@nexus/types/public-api-v1";
+import { ZPublicApiV1 } from "@nexusgpt/types/public-api-v1";
 import { describe, expect, it } from "vitest";
 
 import type { NexusClient } from "../client";
@@ -33,7 +33,7 @@ import type { Equals, Expect, Received } from "../v1-contract-equality";
  * `./types-match-the-v1-contract.test.ts` keys by SCHEMA NAME — it pairs an
  * exported `XSchema` with the hand-written `X`. That is the right key for a type
  * this package publishes, and it is the wrong key for this question: most of the
- * relevant schemas are not exported from `@nexus/types/public-api-v1` at all, and
+ * relevant schemas are not exported from `@nexusgpt/types/public-api-v1` at all, and
  * a route may wrap its schema at the DESCRIPTOR (`.nullable()`, `.array()`) so
  * the named export is only the inner half. This file keys by ROUTE and reads the
  * schema off the descriptor, which is what the caller actually receives.
@@ -3650,7 +3650,7 @@ const GATED_ROUTES = [
 const V1_RESPONSE_DRIFT: Record<string, string> = {
   // GET /public/v1/scores  ->  client.scores.list()
   ScoreList:
-    '`valueType`, `scorableType` and `emitterType` are `z.nativeEnum(DbEnum.X)` in the contract, so they resolve to TS STRING-ENUM MEMBER types (`DbEnum.ScoreValueType.NUMERIC`), and this package publishes with empty dependencies and may not import `@nexus/types` (see `types/chat.ts`). A hand-written literal union is assignable to a string enum but NOT type-node equal to it, so `Equals` is false however the union is spelled — measured directly: `Expect<Equals<"NUMERIC"|"CATEGORICAL"|"BOOLEAN", DbEnum.ScoreValueType>>` does not compile. NOT a transcription slip and not a narrower/wider mismatch: the SDK type describes exactly the right values. Fixing it means either the contract spelling these as `z.enum([...])` like `TicketType` (which IS gated on a hand-written union), or this package gaining a way to mirror an enum nominally — both contract decisions rather than type edits. `ScoreRecord` is unaffected and IS gated, because its response is `{ scoreId: string }` and carries no enum. NOT NARROWABLE, which is why it is the one ledger row with no entry in `V1_RESPONSE_DRIFT_NARROWED`: `valueType` is the DISCRIMINANT of a three-member union, so erasing it collapses the very structure the type exists to express, and the contract side is recorded `kind: "opaque"` in `response-contract.generated.ts` — a union at the top level has no single key set to align against. Narrowing this row would need the union modelled on both sides first, which is the same contract decision the paragraph above already names.',
+    '`valueType`, `scorableType` and `emitterType` are `z.nativeEnum(DbEnum.X)` in the contract, so they resolve to TS STRING-ENUM MEMBER types (`DbEnum.ScoreValueType.NUMERIC`), and this package publishes with empty dependencies and may not import `@nexusgpt/types` (see `types/chat.ts`). A hand-written literal union is assignable to a string enum but NOT type-node equal to it, so `Equals` is false however the union is spelled — measured directly: `Expect<Equals<"NUMERIC"|"CATEGORICAL"|"BOOLEAN", DbEnum.ScoreValueType>>` does not compile. NOT a transcription slip and not a narrower/wider mismatch: the SDK type describes exactly the right values. Fixing it means either the contract spelling these as `z.enum([...])` like `TicketType` (which IS gated on a hand-written union), or this package gaining a way to mirror an enum nominally — both contract decisions rather than type edits. `ScoreRecord` is unaffected and IS gated, because its response is `{ scoreId: string }` and carries no enum. NOT NARROWABLE, which is why it is the one ledger row with no entry in `V1_RESPONSE_DRIFT_NARROWED`: `valueType` is the DISCRIMINANT of a three-member union, so erasing it collapses the very structure the type exists to express, and the contract side is recorded `kind: "opaque"` in `response-contract.generated.ts` — a union at the top level has no single key set to align against. Narrowing this row would need the union modelled on both sides first, which is the same contract decision the paragraph above already names.',
   // GET /public/v1/agents/:agentId/tools  ->  client.agents.tools.list()
   ToolList:
     "`AgentToolConfig.config` is `unknown` here against a seven-key object in the contract (`toolId`, `workflowId`, `collectionId`, `action`, `toolCredentialId`, `instructions`, `parameters`). Opaque BY DESIGN — the shape varies by tool type and the SDK deliberately refuses to pick one. Typing it means modelling the per-type union first.",

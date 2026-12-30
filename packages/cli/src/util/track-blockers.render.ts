@@ -26,7 +26,7 @@ export { emptyHoldLine } from "./track-blockers.render.empty-line";
  * 🔴 HAND-COPIED, AND PINNED RATHER THAN IMPORTED. The server's own
  * `READY_SET_MAX_LIMIT` lives in NexusGPT/nexus `apps/backend` and is not published; the only
  * published form of this number is `.max(200)` inside `ReadySetQuerySchema`, and
- * `wire-types-bundle.test.ts` forbids importing `@nexus/types` anywhere the
+ * `wire-types-bundle.test.ts` forbids importing `@nexusgpt/types` anywhere the
  * binary could reach. So the pin lives in `ready-set-ceiling.conformance.ts` and
  * is asserted from BOTH sides by
  * `ready-set-ceiling-matches-the-contract.test.ts` — too high is a 400 on every

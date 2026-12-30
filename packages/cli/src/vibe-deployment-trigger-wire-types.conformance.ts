@@ -6,7 +6,7 @@
  * `vibe-wire-vocabulary.conformance.ts`.
  */
 
-import type { TApi } from "@nexus/types";
+import type { TApi } from "@nexusgpt/types";
 
 import type { TriggerDeploymentResponse } from "./vibe-deployment-trigger-wire-types";
 import type { VibeUnlistedVariant } from "./vibe-unlisted-variant";

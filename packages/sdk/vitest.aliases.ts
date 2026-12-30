@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
  * condition naming `./dist/` ahead of a `default` naming `./src/`, and vitest resolves
  * with the `node` condition, so a spec would read whatever that package last built
  * rather than its source. This table aliases each `workspace:` dependency to source.
- * This package has none today — `@nexus/types` installs from the registry as
- * `npm:@nexusgpt/types@…`, already built — so the table is empty, and it is where a
+ * This package has none today — `@nexusgpt/types` installs from the registry,
+ * already built — so the table is empty, and it is where a
  * future workspace dependency is aliased.
  *
  * WHY AN ALIAS RATHER THAN THE `exports` MAP. The map is the dependency's own and serves

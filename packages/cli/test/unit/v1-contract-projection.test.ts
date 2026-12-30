@@ -1,4 +1,4 @@
-import { BOOLEAN_QUERY_SPELLINGS } from "@nexus/types/public-api-v1";
+import { BOOLEAN_QUERY_SPELLINGS } from "@nexusgpt/types/public-api-v1";
 import { describe, expect, it } from "vitest";
 
 import { projectDescriptor } from "../../scripts/v1-contract-projection";

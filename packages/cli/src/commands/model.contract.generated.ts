@@ -1,5 +1,5 @@
 // GENERATED FILE — DO NOT EDIT BY HAND.
-// Source: the v1 contract in @nexus/types (@nexusgpt/types), via z.toJSONSchema.
+// Source: the v1 contract in @nexusgpt/types, via z.toJSONSchema.
 // Regenerate: pnpm --filter @agent-nexus/cli run gen:contract-help
 //
 // NOTHING UNDER `src/` RE-DERIVES THIS. That needs Zod, which the published

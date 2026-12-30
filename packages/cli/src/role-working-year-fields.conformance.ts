@@ -1,7 +1,7 @@
 import {
   OrganizationAutomationSettingsInputSchema,
   RoleWorkingYearInputSchema
-} from "@nexus/types/domain";
+} from "@nexusgpt/types/domain";
 
 /**
  * A ROLE'S WORKING YEAR AND AN ORGANIZATION'S WORKING-TIME MODEL HOLD DISJOINT
@@ -12,9 +12,9 @@ import {
  * ══════════════════════════════════════════════════════════════════════════════
  *
  * `wire-types-bundle.test.ts` allows exactly one kind of file to import
- * `@nexus/types`: a `*.conformance.ts`, none of which is reachable from
+ * `@nexusgpt/types`: a `*.conformance.ts`, none of which is reachable from
  * `src/index.ts`. The rule is deliberately stricter than reachability, because
- * `@nexus/types` pulls Zod and the generated Prisma enums and that is the +5MB
+ * `@nexusgpt/types` pulls Zod and the generated Prisma enums and that is the +5MB
  * the CLI's standalone publishing model exists to avoid. This module obeys that
  * rule rather than arguing with it: it is a drift gate's data, it imports the
  * real contracts, and the binary cannot reach it.

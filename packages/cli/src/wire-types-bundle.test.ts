@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 const SRC_DIR = dirname(fileURLToPath(import.meta.url));
 
 /**
- * The modules allowed to import `@nexus/types`, DISCOVERED rather than listed.
+ * The modules allowed to import `@nexusgpt/types`, DISCOVERED rather than listed.
  *
  * A drift gate must see the real contracts, so each `*.conformance.ts` imports
  * the types package; none of them is reachable from `src/index.ts`, which is
@@ -36,13 +36,13 @@ function sourceFiles(dir = SRC_DIR): string[] {
 }
 
 /**
- * A LOAD of `@nexus/types`, at ANY subpath depth and in every loader shape.
+ * A LOAD of `@nexusgpt/types`, at ANY subpath depth and in every loader shape.
  *
  * Two halves, and both are load-bearing.
  *
- * The SPECIFIER half is `@nexus/types` followed by `(?:\/[^"']*)?` and then the
+ * The SPECIFIER half is `@nexusgpt/types` followed by `(?:\/[^"']*)?` and then the
  * closing quote. Depth is unbounded on purpose: the package publishes subpaths
- * four segments deep (`@nexus/types/schemas/Deployment/deploymentSettings/
+ * four segments deep (`@nexusgpt/types/schemas/Deployment/deploymentSettings/
  * WhatsApp/__json.schema`), and a deep import drags in exactly the Zod and
  * generated Prisma enums a shallow one does. A matcher allowing ONE segment
  * reads every deeper import as compliant, which is a gate whose stated rule is
@@ -61,14 +61,15 @@ function sourceFiles(dir = SRC_DIR): string[] {
  * side-effect `import "..."`; it is the same prefix the sibling guard in this
  * directory already uses, so the two cannot disagree about what counts as a load.
  */
-const IMPORTS_NEXUS_TYPES = /\b(?:from|import|require)\s*\(?\s*["']@nexus\/types(?:\/[^"']*)?["']/;
+const IMPORTS_NEXUS_TYPES =
+  /\b(?:from|import|require)\s*\(?\s*["']@nexusgpt\/types(?:\/[^"']*)?["']/;
 
 /**
- * `@nexus/types` must not reach the published CLI.
+ * `@nexusgpt/types` must not reach the published CLI.
  *
  * The package is a devDependency, added so the conformance modules can compare
  * the CLI's hand-declared wire shapes against the real contracts. That is safe
- * only while nothing the binary can reach imports it: `@nexus/types` pulls Zod
+ * only while nothing the binary can reach imports it: `@nexusgpt/types` pulls Zod
  * and the generated Prisma enums, which is the +5MB the CLI's standalone
  * publishing model exists to avoid.
  *
@@ -86,8 +87,8 @@ const IMPORTS_NEXUS_TYPES = /\b(?:from|import|require)\s*\(?\s*["']@nexus\/types
  *
  * 🔴 A STATED SCOPE THE MATCHER DOES NOT HOLD IS THE FAILURE THIS GATE HAS
  * ALREADY HAD. The matcher allowed ONE path segment while the rule above said
- * "no file outside a conformance module", so `@nexus/types/public-api-v1` was
- * caught and `@nexus/types/testing/each-or-refuse` was not — and 20 test files
+ * "no file outside a conformance module", so `@nexusgpt/types/public-api-v1` was
+ * caught and `@nexusgpt/types/testing/each-or-refuse` was not — and 20 test files
  * under `src/` accumulated the deeper spelling, every one reading as compliant.
  * A deep import costs the same +5MB as a shallow one, so the hole was the whole
  * rule for anything two segments down. The matcher is unbounded in depth now,
@@ -95,7 +96,7 @@ const IMPORTS_NEXUS_TYPES = /\b(?:from|import|require)\s*\(?\s*["']@nexus\/types
  * narrower than its rule cannot report the difference, so the model gets arms
  * of its own rather than being trusted because the sweep over the tree is green.
  */
-describe("@nexus/types stays out of the published bundle", () => {
+describe("@nexusgpt/types stays out of the published bundle", () => {
   const files = sourceFiles();
   const conformance = files.filter((f) => f.endsWith(CONFORMANCE_SUFFIX));
   const wireTypes = files.filter((f) => f.endsWith(WIRE_TYPES_SUFFIX));
@@ -119,10 +120,10 @@ describe("@nexus/types stays out of the published bundle", () => {
    * would make this file an offender of its own gate. The same reason
    * `shims-gain-no-importers.spec.ts` assembles its old paths.
    */
-  const PKG = `@nexus${"/"}types`;
+  const PKG = `@nexusgpt${"/"}types`;
   /**
    * A DIFFERENT package that this one's name is a prefix of — the dev-only test
-   * harness, which depends on `zod` alone and never on `@nexus/types`, so
+   * harness, which depends on `zod` alone and never on `@nexusgpt/types`, so
    * importing it ships nothing. The closing quote in the matcher is the only
    * thing that separates the two, which is why it gets arms rather than trust.
    */
@@ -165,7 +166,7 @@ describe("@nexus/types stays out of the published bundle", () => {
   /**
    * Every hand-mirrored wire module has a gate, DERIVED rather than listed.
    *
-   * The suffix discovery above settles which modules MAY import `@nexus/types`.
+   * The suffix discovery above settles which modules MAY import `@nexusgpt/types`.
    * It says nothing about whether a gate still exists, so deleting one left this
    * suite green, typecheck quiet, and the drift check gone with no CI signal.
    *
@@ -215,8 +216,8 @@ describe("@nexus/types stays out of the published bundle", () => {
       dependencies?: Record<string, string>;
       devDependencies?: Record<string, string>;
     };
-    expect(Object.keys(pkg.dependencies ?? {})).not.toContain("@nexus/types");
-    expect(Object.keys(pkg.devDependencies ?? {})).toContain("@nexus/types");
+    expect(Object.keys(pkg.dependencies ?? {})).not.toContain("@nexusgpt/types");
+    expect(Object.keys(pkg.devDependencies ?? {})).toContain("@nexusgpt/types");
   });
 
   it("every conformance module still imports it, which is the point", () => {
@@ -227,7 +228,7 @@ describe("@nexus/types stays out of the published bundle", () => {
     // 🚨 THIS ARM IS WHAT MAKES A CONFORMANCE MODULE INDIVISIBLE, AND THE COST
     // LANDS ON THE 150-LINE `max-lines` CAP IN THE ROOT `.oxlintrc.json`.
     // Splitting a gate whose wire side comes through a shared vocabulary alias
-    // gives one half no direct `@nexus/types` import, so that half reds HERE —
+    // gives one half no direct `@nexusgpt/types` import, so that half reds HERE —
     // correctly, because its contract access would be transitive and this arm
     // exists to refuse exactly that. `vibe-domain-wire-types.conformance.ts` is
     // the file that hits both at once: it sits AT the cap and only its

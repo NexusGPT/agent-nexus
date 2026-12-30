@@ -210,7 +210,7 @@ export function renderResourcesModule(plan: V1Plan): string {
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
 // One method per Public API v1 route, ${routes} routes across ${plan.domains.length} contract files,
-// generated from the Zod contract in \`@nexus/types\` by \`scripts/v1-codegen/\`.
+// generated from the Zod contract in \`@nexusgpt/types\` by \`scripts/v1-codegen/\`.
 // \`scripts/v1-sdk.codegen.test.ts\` refuses a stale copy.
 
 ${imports.join("\n")}

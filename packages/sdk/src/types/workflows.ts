@@ -287,7 +287,7 @@ export interface UpdateNodeBody {
  * six nodes and six edges could go and the only way to find out was to `get()`
  * the workflow before and after (NEX-4047).
  *
- * Producer: `NodeDeleteResultSchema` in `@nexus/types/public-api-v1`.
+ * Producer: `NodeDeleteResultSchema` in `@nexusgpt/types/public-api-v1`.
  */
 export interface NodeDeleteResult {
   /** Every node removed, the requested one first, then its body in graph order. */

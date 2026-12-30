@@ -2,7 +2,7 @@
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
 // The error codes a Public API v1 route can answer with, rendered from
-// `V1_ERROR_CODES` in `@nexus/types/public-api-v1`.
+// `V1_ERROR_CODES` in `@nexusgpt/types/public-api-v1`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
 /**

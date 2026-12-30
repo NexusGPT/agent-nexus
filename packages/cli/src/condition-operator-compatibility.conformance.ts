@@ -1,22 +1,22 @@
-import { type WorkflowDisplayTypeValue } from "@nexus/types";
+import { type WorkflowDisplayTypeValue } from "@nexusgpt/types";
 import {
   CONDITION_OPERATORS,
   CONDITION_OPERATORS_BY_FIELD_TYPE,
   WorkflowDisplayType
-} from "@nexus/types/domain";
+} from "@nexusgpt/types/domain";
 
 /**
  * WHICH `field.type` VALUES EACH BRANCHING OPERATOR IS MEANINGFUL ON — read off
- * `@nexus/types`, never written down here.
+ * `@nexusgpt/types`, never written down here.
  *
  * ══════════════════════════════════════════════════════════════════════════════
  * WHY THIS IS A CONFORMANCE MODULE
  * ══════════════════════════════════════════════════════════════════════════════
  *
  * `wire-types-bundle.test.ts` allows exactly one kind of file to import
- * `@nexus/types`: a `*.conformance.ts`, none of which is reachable from
+ * `@nexusgpt/types`: a `*.conformance.ts`, none of which is reachable from
  * `src/index.ts`. The rule is deliberately stricter than reachability, because
- * `@nexus/types` pulls Zod and the generated Prisma enums and that is the +5MB
+ * `@nexusgpt/types` pulls Zod and the generated Prisma enums and that is the +5MB
  * the CLI's standalone publishing model exists to avoid. This module obeys that
  * rule: it is a drift gate's data, it imports the real contracts, and the binary
  * cannot reach it.

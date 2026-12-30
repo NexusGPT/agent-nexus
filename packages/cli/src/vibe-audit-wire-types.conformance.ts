@@ -5,14 +5,14 @@
  * printer asks about first.
  *
  * Unreachable from `src/index.ts`, like every `*.conformance.ts`, so its
- * `@nexus/types` import never reaches `dist/`.
+ * `@nexusgpt/types` import never reaches `dist/`.
  */
 
 import type {
   VibeAuditEventListedReadPayload,
   VibeAuditMalformedEventReadPayload,
   VibeAuditUnlistedEventReadPayload
-} from "@nexus/types";
+} from "@nexusgpt/types";
 
 import { VIBE_AUDIT_EVENT_TYPES } from "./vibe-audit-event-types.generated";
 import type { WireAuditPayload } from "./vibe-audit-payload-wire-types.conformance";

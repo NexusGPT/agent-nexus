@@ -3,7 +3,7 @@
  * written by `scripts/v1-contract-projection.ts` and read by the renderer, the
  * codegen and every `*.contract.generated.ts` module.
  *
- * Runtime-safe and dependency-free on purpose: no Zod, no `@nexus/types`, no
+ * Runtime-safe and dependency-free on purpose: no Zod, no `@nexusgpt/types`, no
  * filesystem. `contract-help.render.ts` is the public name for these types and
  * for the rendering beside them.
  */

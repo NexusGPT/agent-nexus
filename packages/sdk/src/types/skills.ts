@@ -39,7 +39,7 @@ export type DocumentTemplateStatus = "DRAFT" | "SAVED";
  * other name with a 400 that lists these three.
  *
  * Hand-mirrored from `RERANKER_MODELS` in the API's shared domain types, because
- * this package never imports `@nexus/types` at runtime.
+ * this package never imports `@nexusgpt/types` at runtime.
  */
 export type RerankerModel = "cohere-rerank-4-fast" | "bge-reranker-v2-m3" | "pinecone-rerank-v0";
 

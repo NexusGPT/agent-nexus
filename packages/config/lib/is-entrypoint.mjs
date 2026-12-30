@@ -24,11 +24,12 @@ import { fileURLToPath } from "node:url";
  * `scripts/__tests__/is-entrypoint.spec.ts` runs a real script through a
  * symlinked path to prove this one answers `true`.
  *
- * Reached by a relative import from `scripts/`, `.github/actions/`,
- * `deployment/ci-monitoring/` and `apps/backend/scripts/`. Two callers run from a
- * SPARSE checkout and a third is copied into the public package mirror, so those
- * checkouts and the mirror's root-path list each name this file explicitly; the
- * first spec above holds them to it.
+ * Reached by relative imports from this package's own `lib/`, `format/` and
+ * `scripts/`, and as `@nexusgpt/config/lib/is-entrypoint.mjs` from every repository
+ * that installs the package. Two workflows here run their caller from a SPARSE
+ * checkout — `pr-checks-supersede.yml` and `merge-batch-supersede.yml` — so each
+ * checkout names this file explicitly; the first spec above holds them to it. A
+ * consuming repository's own sparse jobs are that repository's to list.
  *
  * @param {string} importMetaUrl the caller's own `import.meta.url`
  * @param {string | undefined} [invokedPath] the path node was asked to run;

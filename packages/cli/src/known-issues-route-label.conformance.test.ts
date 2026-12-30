@@ -7,7 +7,7 @@ import { isKnownIssuesRouteLabel } from "./known-issues-route-label.conformance"
  * Every command's route id must be one the known-issues read end accepts, or no
  * `route:` label can ever reach that command. This is judged HERE, on the pull request
  * that adds the command, and never inside `pnpm build`: the public mirror builds the CLI
- * without the private `@nexus/types` this check reads.
+ * without the private `@nexusgpt/types` this check reads.
  */
 describe("every command can carry a known-issues route label", () => {
   it("the predicate refuses an id the read end rejects", () => {

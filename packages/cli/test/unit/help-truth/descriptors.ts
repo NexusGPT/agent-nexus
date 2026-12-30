@@ -3,7 +3,7 @@
 // EMPTY value, the exact false green this scanner exists to prevent.
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- see the note above */
 
-import { ZPublicApiV1 } from "@nexus/types/public-api-v1";
+import { ZPublicApiV1 } from "@nexusgpt/types/public-api-v1";
 
 export interface ZodLike {
   safeParse(value: unknown): { success: boolean; error?: unknown };

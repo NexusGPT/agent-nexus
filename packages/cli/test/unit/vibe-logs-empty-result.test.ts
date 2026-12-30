@@ -1,4 +1,4 @@
-import { describeCensus, takeCensus, VIBE_LOG_PIPELINE_STATUSES } from "@nexus/types";
+import { describeCensus, takeCensus, VIBE_LOG_PIPELINE_STATUSES } from "@nexusgpt/types";
 import { describe, expect, it, vi } from "vitest";
 
 import { judgeLogPipeline } from "../../src/commands/apps/logs/judge-log-pipeline";
@@ -9,7 +9,7 @@ import type { VibeLogPipelineHealthDto } from "../../src/vibe-wire-types";
  * S4.3 — `nexus apps logs` never prints nothing with exit 0 on a broken pipeline.
  *
  * Here rather than beside the judge because the census needs the SERVER's
- * status registry, and the published CLI may import `@nexus/types` only from
+ * status registry, and the published CLI may import `@nexusgpt/types` only from
  * its conformance modules (`src/wire-types-bundle.test.ts`). A spec under
  * `test/` is outside that rule.
  *

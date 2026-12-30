@@ -2,7 +2,7 @@
  * The wire shapes `admin.ts` receives from the Vibe admin endpoints.
  *
  * WHY THEY ARE HAND-DECLARED. The CLI publishes as a standalone npm package, so
- * `@nexus/types` cannot be a runtime dependency: it pulls Zod and, transitively,
+ * `@nexusgpt/types` cannot be a runtime dependency: it pulls Zod and, transitively,
  * the generated Prisma enums — the +5MB the type-only import rule exists to keep
  * out of a bundle. So these are copies of the `ZAdminVibe*` contracts under
  * NexusGPT/nexus `packages/types/src/api/domains/admin/`.
@@ -83,7 +83,7 @@ export interface AdminVibeDeploymentResponse {
 
 /**
  * Discriminated outcome — its LISTED arms. Mirrors `AdminVibeBuildRunnerTickOutcome`
- * in the @nexus/types schema + `DispatchNextVibeBuildJobOutcome` in the backend use
+ * in the @nexusgpt/types schema + `DispatchNextVibeBuildJobOutcome` in the backend use
  * case. A kind a newer backend added is read through `admin-vibe-runner-tick-kinds.ts`;
  * a kind listed here is exhaustive in `printTickRecord` via the never-narrowing check.
  */
@@ -125,7 +125,7 @@ export type AdminVibeBuildRunnerTickResponse =
 /**
  * Discriminated outcome — its LISTED arms; read through
  * `admin-vibe-runner-tick-kinds.ts`. Mirrors `AdminVibeDeploymentRunnerTickOutcome` in the
- * @nexus/types schema + `DispatchNextReadyVibeDeploymentOutcome` in the backend
+ * @nexusgpt/types schema + `DispatchNextReadyVibeDeploymentOutcome` in the backend
  * use case. No `race_lost` variant — the deployer has no claim step (the row is
  * already DEPLOYING when picked up).
  */

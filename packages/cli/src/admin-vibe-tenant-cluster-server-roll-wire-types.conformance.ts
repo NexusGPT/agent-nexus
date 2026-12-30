@@ -5,11 +5,11 @@
  *
  * `Data` is re-declared here rather than shared, for the reason
  * `admin-vibe-tenant-cluster-convergence.conformance.ts` gives: every
- * `.conformance.ts` must import `@nexus/types`, and a shared `Data` would leave
+ * `.conformance.ts` must import `@nexusgpt/types`, and a shared `Data` would leave
  * that import unused.
  */
 
-import type { TApi } from "@nexus/types";
+import type { TApi } from "@nexusgpt/types";
 
 import type { VibeTenantClusterRequestServerRollOutcome } from "./admin-vibe-tenant-cluster-server-roll-wire-types";
 import type { VibeUnlistedVariant } from "./vibe-unlisted-variant";

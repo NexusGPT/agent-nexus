@@ -4,21 +4,21 @@
 #   bash scripts/hermetic-sweep/run.sh          (from packages/cli, after `pnpm build`)
 #
 # A check that runs on a pull request calls no live service. Here the API is Prism
-# (`@stoplight/prism-cli`), serving `cli-contract.openapi.json` from the `@nexus/types` build this
+# (`@stoplight/prism-cli`), serving `cli-contract.openapi.json` from the `@nexusgpt/types` build this
 # package pins — the document NexusGPT/nexus generates from its own public v1 and vibe contracts and
 # ships in that package. Prism answers each request with a response its schema allows, and refuses
 # with 422 any request the contract does not allow, so the sweep proves two things: every swept
 # command sends a request the contract accepts, and reads the response the contract promises.
 #
 # The contract is the PINNED one, so a CLI change is judged against the API version it declares it
-# speaks. Moving to a newer API is a bump of `@nexus/types` in package.json, and this sweep judges
+# speaks. Moving to a newer API is a bump of `@nexusgpt/types` in package.json, and this sweep judges
 # that bump too.
 #
 # The live sweep, against the deployed staging API on a schedule, is
 # `.github/workflows/cli-sweep-live.yml`.
 #
 # Exit code: the leaf sweep's own (`sweep.sh --strict`), else the id-threaded sweep's, or
-#   10  the contract document could not be found in the installed `@nexus/types`
+#   10  the contract document could not be found in the installed `@nexusgpt/types`
 #   11  the mock did not come up within its deadline
 #   12  the fake login failed
 set -uo pipefail
@@ -36,8 +36,8 @@ trap cleanup EXIT
 cd "$CLI_DIR" || exit 10
 # Resolved the way Node resolves it from this package, so the file is the one the pinned version
 # exports, never a copy found by walking directories.
-if ! CONTRACT=$(node -p 'require.resolve("@nexus/types/cli-contract.openapi.json")' 2>"$WORK/resolve.log"); then
-  echo "FATAL: the installed @nexus/types exports no cli-contract.openapi.json; nothing was swept." >&2
+if ! CONTRACT=$(node -p 'require.resolve("@nexusgpt/types/cli-contract.openapi.json")' 2>"$WORK/resolve.log"); then
+  echo "FATAL: the installed @nexusgpt/types exports no cli-contract.openapi.json; nothing was swept." >&2
   cat "$WORK/resolve.log" >&2
   exit 10
 fi

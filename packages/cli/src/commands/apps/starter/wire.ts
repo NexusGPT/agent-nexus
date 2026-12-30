@@ -1,7 +1,7 @@
 /**
  * The app-starter route and the headers it echoes the resolved versions in.
  *
- * Declared here rather than imported from `@nexus/types`: the CLI is published
+ * Declared here rather than imported from `@nexusgpt/types`: the CLI is published
  * standalone and cannot reach that package at runtime.
  * `src/app-starter-wire.conformance.ts` is the compile-time gate that pins each
  * of these to the literal the contract declares, so a rename cannot silently

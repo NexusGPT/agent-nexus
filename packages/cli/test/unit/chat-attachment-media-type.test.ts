@@ -1,4 +1,4 @@
-import { CHAT_ATTACHMENT_MEDIA_TYPES } from "@nexus/types/domain";
+import { CHAT_ATTACHMENT_MEDIA_TYPES } from "@nexusgpt/types/domain";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -17,7 +17,7 @@ import {
  * server would have taken. One arm per block, so each mutation is scored by the
  * arm aimed at it.
  *
- * Under `test/` because `src/wire-types-bundle.test.ts` refuses `@nexus/types` in `src/`.
+ * Under `test/` because `src/wire-types-bundle.test.ts` refuses `@nexusgpt/types` in `src/`.
  */
 
 describe("chat attach declares exactly the route's media types", () => {

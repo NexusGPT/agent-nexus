@@ -1,4 +1,4 @@
-import { ZPublicApiV1 } from "@nexus/types/public-api-v1";
+import { ZPublicApiV1 } from "@nexusgpt/types/public-api-v1";
 import { eachOrRefuse } from "@nexusgpt/types-testing/each-or-refuse";
 import { describe, expect, it } from "vitest";
 
@@ -27,8 +27,8 @@ import { NexusClient } from "../client";
  * ## Why this lives in the SDK, given the zero-dependency rule
  *
  * `@agent-nexus/sdk` declares `"dependencies": {}` and that is not negotiable —
- * a consumer running `npm i` must not pull `@nexus/types` or zod. It says
- * nothing about DEV dependencies: `vitest` and `@nexus/types` are already both
+ * a consumer running `npm i` must not pull `@nexusgpt/types` or zod. It says
+ * nothing about DEV dependencies: `vitest` and `@nexusgpt/types` are already both
  * devDependencies, `src/types/types-match-the-v1-contract.test.ts` already
  * imports `ZPublicApiV1` from exactly this entry point, and neither reaches
  * `dist/` (tsup's entry graph is `src/index.ts`) nor the published tarball

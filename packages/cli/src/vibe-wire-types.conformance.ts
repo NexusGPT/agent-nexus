@@ -1,7 +1,7 @@
 /**
  * THE DRIFT GATE for the two shapes `vibe-wire-types.ts` itself declares.
  *
- * The CLI is published as a standalone npm package, so `@nexus/types` cannot be
+ * The CLI is published as a standalone npm package, so `@nexusgpt/types` cannot be
  * a runtime dependency and the Vibe wire shapes are hand-declared. That is safe
  * only while something FAILS when a declaration stops matching the contract it
  * copies. Until these gates existed, the only thing asking for lockstep was a
@@ -45,7 +45,7 @@
  * `vibe-wire-vocabulary.conformance.ts` exports an identical `VibeData`, and
  * taking it from there would be the obvious move. It is the wrong one, and the
  * reason is a gate rather than a preference: `wire-types-bundle.test.ts`
- * requires every `.conformance.ts` to import `@nexus/types`, so a gate whose
+ * requires every `.conformance.ts` to import `@nexusgpt/types`, so a gate whose
  * only reach to the contract went through the shared vocabulary would carry
  * that import UNUSED — one `unused-imports/no-unused-imports` warning per
  * module, against a package running `eslint . --max-warnings 9`. Binding `TApi`
@@ -55,21 +55,21 @@
  * of its own: the operators in `wire-conformance.types.ts`, and `Listed`,
  * `ListedArms`, `SameMembers`, `UnlistedArmAdmitted` and `VibeEnvelopedOp` in
  * the vocabulary. `VibeEnvelopedOp` is a KEY SET rather than a lookup, so
- * importing it drags no `@nexus/types` reach with it — and it is load-bearing:
+ * importing it drags no `@nexusgpt/types` reach with it — and it is load-bearing:
  * `DownloadAppStarter` declares no `Response`, and an unguarded lookup would
  * silently yield `never`, which satisfies every assertion in `Mirrors`.
  *
  * ── Why this file cannot reach the published binary ─────────────────────────
  *
  * `src/index.ts` cannot reach this module, so tsup's bundle graph never visits
- * it and the `@nexus/types` imports below (which pull Zod, and transitively the
+ * it and the `@nexusgpt/types` imports below (which pull Zod, and transitively the
  * generated Prisma enums) stay out of `dist/`. `wire-types-bundle.test.ts` holds
  * that property as an assertion rather than as this paragraph: it fails if any
- * module the binary CAN reach imports `@nexus/types`.
+ * module the binary CAN reach imports `@nexusgpt/types`.
  */
 
-import type { TApi } from "@nexus/types";
-import type { TApiPublicV1 } from "@nexus/types/public-api-v1";
+import type { TApi } from "@nexusgpt/types";
+import type { TApiPublicV1 } from "@nexusgpt/types/public-api-v1";
 
 import type { DeletedIdResponse, ExternalToolDetail } from "./vibe-wire-types";
 import type { VibeEnvelopedOp } from "./vibe-wire-vocabulary.conformance";

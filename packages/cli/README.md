@@ -826,7 +826,7 @@ Place in your project root. The CLI walks up the directory tree to find it. Cons
 On every pull request and on `main`, the `CLI: Sweep` job of `.github/workflows/pr-checks.yml` runs `scripts/hermetic-sweep/run.sh`. It:
 
 1. Builds the CLI from this commit (not npm)
-2. Serves `cli-contract.openapi.json` from the pinned `@nexus/types` with Prism, a mock that answers each request with a response its schema allows and refuses with 422 any request the contract does not allow. NexusGPT/nexus generates that document from its public v1 and vibe contracts and ships it in `@nexus/types`, so bumping `@nexus/types` in `package.json` is how the sweep moves to a newer API.
+2. Serves `cli-contract.openapi.json` from the pinned `@nexusgpt/types` with Prism, a mock that answers each request with a response its schema allows and refuses with 422 any request the contract does not allow. NexusGPT/nexus generates that document from its public v1 and vibe contracts and ships it in `@nexusgpt/types`, so bumping `@nexusgpt/types` in `package.json` is how the sweep moves to a newer API.
 3. Logs in against that mock with a placeholder key under a throwaway `HOME`, and runs `scripts/sweep.sh --profile ci --strict`
 4. Runs the id-threaded sweep (`scripts/id-thread-sweep.ts`) against the same mock
 5. Fails on any FAIL or WARN in either

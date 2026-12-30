@@ -18,7 +18,7 @@ import type { HttpClient, RequestOptions } from "@agent-nexus/sdk";
 import {
   V1_ROUTES_READING_THE_CHAT_SESSION_HEADER,
   ZPublicApiV1
-} from "@nexus/types/public-api-v1";
+} from "@nexusgpt/types/public-api-v1";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {

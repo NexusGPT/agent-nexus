@@ -2,11 +2,11 @@ import { defineConfig } from "tsup";
 
 /**
  * 🔴 THIS PACKAGE HAS NO RUNTIME DEPENDENCIES, AND THAT IS THE WHOLE REASON IT
- * EXISTS RATHER THAN LIVING IN `@nexus/types`.
+ * EXISTS RATHER THAN LIVING IN `@nexusgpt/types`.
  *
  * Both consumers need the same rewrites, but one of them is `@agent-nexus/cli`,
  * which is published standalone and bundles everything it imports
- * (`external: []` in its own tsup config). Importing `@nexus/types` there pulls
+ * (`external: []` in its own tsup config). Importing `@nexusgpt/types` there pulls
  * Zod and the generated Prisma enums into the published binary — the +5MB the
  * CLI's publishing model exists to avoid — and
  * `packages/cli/src/wire-types-bundle.test.ts` refuses that import outright, for

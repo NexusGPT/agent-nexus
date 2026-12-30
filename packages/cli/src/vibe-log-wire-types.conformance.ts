@@ -6,7 +6,7 @@
  * naming the field, the day one drifts. Unreachable from `src/index.ts`.
  */
 
-import type * as NexusTypes from "@nexus/types";
+import type * as NexusTypes from "@nexusgpt/types";
 
 import type {
   GetVibeAppLogsResponse,

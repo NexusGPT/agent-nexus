@@ -1,6 +1,6 @@
 import "@nexusgpt/config/lib/public-api-v1-reads-source.cjs";
 
-import { ZPublicApiV1 } from "@nexus/types/public-api-v1";
+import { ZPublicApiV1 } from "@nexusgpt/types/public-api-v1";
 import { z } from "zod";
 
 /**
@@ -10,7 +10,7 @@ import { z } from "zod";
  * ── Why this file is in `scripts/` and not in `src/` ────────────────────────
  *
  * It was in `src/` for one iteration, named `.conformance.ts` because
- * `wire-types-bundle.test.ts` allows `@nexus/types` under that suffix. That was
+ * `wire-types-bundle.test.ts` allows `@nexusgpt/types` under that suffix. That was
  * wrong twice over, and both faults were caught by gates already in this
  * package rather than by reading:
  *
@@ -41,7 +41,7 @@ import { z } from "zod";
  * `zod` is a devDependency of `packages/cli`, declared for this script. It never
  * reaches the published binary: `dependencies` is `commander` alone, and
  * `wire-types-bundle.test.ts` asserts that separation. It briefly was NOT
- * declared and resolved anyway, through the realpath of the `@nexus/types`
+ * declared and resolved anyway, through the realpath of the `@nexusgpt/types`
  * symlink — the generator ran while `require.resolve("zod")` from this directory
  * failed. Declare a dependency you import; a resolution that works only under
  * one runner is not one.
@@ -76,7 +76,7 @@ import { z } from "zod";
  * The data shapes live in the PURE module, not here.
  *
  * `contract-help.render.ts` is runtime-safe and reachable by anything; this
- * module is reachable by almost nothing, because it imports `@nexus/types`.
+ * module is reachable by almost nothing, because it imports `@nexusgpt/types`.
  * Declaring the types there and producing them here points the dependency the
  * safe way: a consumer of the shape never has to reach a module that pulls Zod
  * in order to name it.

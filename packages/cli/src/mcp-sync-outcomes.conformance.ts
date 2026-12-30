@@ -1,4 +1,4 @@
-import { DbEnum, MCP_SYNC_ERROR_CODES } from "@nexus/types";
+import { DbEnum, MCP_SYNC_ERROR_CODES } from "@nexusgpt/types";
 
 /**
  * THE TWO VOCABULARIES `mcp-server sync` READS ITS VERDICT OUT OF.
@@ -7,7 +7,7 @@ import { DbEnum, MCP_SYNC_ERROR_CODES } from "@nexus/types";
  * WHY THIS IS A CONFORMANCE MODULE AND NOT AN IMPORT IN THE SPEC
  * ══════════════════════════════════════════════════════════════════════════════
  *
- * `wire-types-bundle.test.ts` forbids `@nexus/types` in EVERY file under `src/` that is
+ * `wire-types-bundle.test.ts` forbids `@nexusgpt/types` in EVERY file under `src/` that is
  * not a `*.conformance.ts` — reachable from the published binary or not — because that
  * package pulls Zod and the generated Prisma enums, which is the +5MB the CLI's
  * standalone publishing model exists to avoid. So the vocabularies are read HERE and
@@ -36,11 +36,11 @@ import { DbEnum, MCP_SYNC_ERROR_CODES } from "@nexus/types";
  * NULL — a server nobody has dialled, or a non-FAILED outcome carrying no code — not a
  * member of a value set. `classifyMcpSyncAnswer` handles both nulls explicitly.
  *
- * ## 🔴 BOTH READS COME FROM THE BARE `@nexus/types`, AND THE SUBPATH IS NOT A STYLE
+ * ## 🔴 BOTH READS COME FROM THE BARE `@nexusgpt/types`, AND THE SUBPATH IS NOT A STYLE
  * ## CHOICE — IT BLINDS A GATE
  *
  * `MCP_SYNC_ERROR_CODES` lives in `shared/domain/mcp/mcp-sync-error-code.ts` and is
- * reachable two ways: `@nexus/types/domain`, and the bare `@nexus/types`, which
+ * reachable two ways: `@nexusgpt/types/domain`, and the bare `@nexusgpt/types`, which
  * re-exports it through three `export * from` hops. They are the same value.
  *
  * The bare specifier is the one a syntactic resolver can follow — `export * from` is

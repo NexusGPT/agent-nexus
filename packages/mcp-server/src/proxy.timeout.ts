@@ -25,7 +25,7 @@ export const LONG_RUNNING_TOOL_TIMEOUT_MS = 600_000;
  * run one, before the API can answer at all.
  *
  * Names are the `mcp.name` the route contracts declare in
- * `@nexus/types` — the bridge deliberately carries no dependency on that
+ * `@nexusgpt/types` — the bridge deliberately carries no dependency on that
  * package (it is a transport, and stays dependency-light), so
  * `proxy.test.ts` reads the contracts from source and fails if a name here
  * stops matching one there.

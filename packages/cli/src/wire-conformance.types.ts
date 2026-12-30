@@ -15,10 +15,10 @@
  *
  * 🔴 THIS MODULE IMPORTS NOTHING, AND THAT IS A CONSTRAINT RATHER THAN AN
  * ACCIDENT. A gate must be able to take these operators without dragging any
- * other gate's shapes — or `@nexus/types` — into its own compilation. One gate
+ * other gate's shapes — or `@nexusgpt/types` — into its own compilation. One gate
  * outside this file holds half of it: this module may not be named
  * `*.conformance.ts`, because `wire-types-bundle.test.ts` REQUIRES that suffix to
- * import `@nexus/types`. Nothing refuses an import here under its current name:
+ * import `@nexusgpt/types`. Nothing refuses an import here under its current name:
  * esbuild elides a types-only module, so `published-inputs.json` lists it inert and
  * the mirror's stripped-import audit (`classifyStrippedImports` in
  * `scripts/no-install/config/lib/mirror-manifests.mjs`) does not read it. Import-free is a

@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { VIBE_APP_BROKER_URL_ENV, VIBE_APP_ENROLLMENT_COUPON_ENV } from "@nexus/types";
+import { VIBE_APP_BROKER_URL_ENV, VIBE_APP_ENROLLMENT_COUPON_ENV } from "@nexusgpt/types";
 import { describe, expect, it } from "vitest";
 
 /**
  * THE VIBE SDK READS EXACTLY THE BROKER VARIABLES THE PLATFORM WRITES.
  *
  * The Vibe SDK reads `process.env` inside a customer's container; the platform writes the
- * same names into the app's environment from `@nexus/types`'s `container-port`. Nothing
+ * same names into the app's environment from `@nexusgpt/types`'s `container-port`. Nothing
  * type-checks one end against the other and nothing fails at build time, so a name that
  * differs by one character fails only at runtime, only inside a tenant, as an app that
  * cannot reach the broker at all.
@@ -19,7 +19,7 @@ import { describe, expect, it } from "vitest";
  *
  * It reads the SDK's source rather than importing it, which is also stricter: it catches a
  * rename a re-export would hide. It lives in the CLI's `test/` because that is where
- * `@nexus/types` may be imported — the SDK itself ships with no dependency at all.
+ * `@nexusgpt/types` may be imported — the SDK itself ships with no dependency at all.
  */
 const SDK_ENV = join(__dirname, "..", "..", "..", "vibe-sdk", "src", "env.ts");
 const SOURCE = readFileSync(SDK_ENV, "utf8");

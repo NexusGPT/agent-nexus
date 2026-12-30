@@ -3,7 +3,7 @@
  * access cards imported into it — as `nexus apps env …` reads them.
  *
  * Re-declared for the reason `vibe-wire-types.ts` gives: the CLI ships
- * standalone and `@nexus/types` is not a runtime dependency. Its own module
+ * standalone and `@nexusgpt/types` is not a runtime dependency. Its own module
  * because the environment is one cohesive surface and `vibe-wire-types.ts` sits
  * on the shrink-only size ledger; that file re-exports every name, so
  * `vibe-wire-types.conformance.ts` still holds each one to the contract.

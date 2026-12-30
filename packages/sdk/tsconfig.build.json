@@ -6,7 +6,7 @@
   // sets no `baseUrl`, so it compiles clean with nothing silenced.
   //
   // The exclusions are load-bearing on THIS package rather than cosmetic:
-  // `@nexus/types` is a devDependency and is never published, so a declaration
+  // `@nexusgpt/types` is a devDependency and is never published, so a declaration
   // that names it is unresolvable for anyone installing @agent-nexus/sdk from
   // npm. The only sources that reach it are the specs and
   // src/resources/v1-route-scan.conformance.ts, a spec helper nothing in the
@@ -14,7 +14,7 @@
   //
   // The excluded suffixes below happen to match `UNPUBLISHABLE` in
   // src/wire-types-bundle.test.ts, which is the standing guard that no
-  // publishable SOURCE imports `@nexus/types`. That agreement is a coincidence
+  // publishable SOURCE imports `@nexusgpt/types`. That agreement is a coincidence
   // and nothing keeps the two lists in step: add a third suffix there, put a
   // file with it in src/, and that spec passes while this program emits a
   // `.d.ts` naming a package the consumer cannot resolve.

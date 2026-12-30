@@ -1,4 +1,4 @@
-import { ReadySetQuerySchema } from "@nexus/types/public-api-v1";
+import { ReadySetQuerySchema } from "@nexusgpt/types/public-api-v1";
 
 /**
  * WHAT THE READY-SET CONTRACT WILL ACTUALLY ACCEPT AS A `limit`.
@@ -16,9 +16,9 @@ import { ReadySetQuerySchema } from "@nexus/types/public-api-v1";
  *      cannot depend on an app. The FRONTEND hit the identical wall and wrote it
  *      down at `track-dependency-graph-state.ts` — "which the frontend cannot
  *      import".
- *   2. `@nexus/types` exports no named constant for it either; the ceiling
+ *   2. `@nexusgpt/types` exports no named constant for it either; the ceiling
  *      exists there only as `.max(200)` inside {@link ReadySetQuerySchema}.
- *   3. `wire-types-bundle.test.ts` forbids `@nexus/types` in EVERY file that is
+ *   3. `wire-types-bundle.test.ts` forbids `@nexusgpt/types` in EVERY file that is
  *      not a `*.conformance.ts` — reachable from the binary or not — because the
  *      package pulls Zod and the generated Prisma enums, which is the +5MB the
  *      CLI's standalone publishing model exists to avoid.

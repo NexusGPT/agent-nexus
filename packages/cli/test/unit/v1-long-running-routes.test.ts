@@ -6,7 +6,7 @@
  * read, and this holds every leaf's request equal to it.
  */
 import { type HttpClient, LONG_RUNNING_TIMEOUT_MS, type RequestOptions } from "@agent-nexus/sdk";
-import { ZPublicApiV1 } from "@nexus/types/public-api-v1";
+import { ZPublicApiV1 } from "@nexusgpt/types/public-api-v1";
 import { describe, expect, it } from "vitest";
 
 import { V1_ROUTE_COMMANDS } from "../../src/commands/v1/generated/index.generated";

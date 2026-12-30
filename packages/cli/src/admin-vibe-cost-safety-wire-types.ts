@@ -5,7 +5,7 @@
  *
  * Split out of `admin-wire-types.ts` — one module per admin surface, the same
  * shape the Vibe tenant gates already use. Hand-declared for the reason that
- * file gives: the CLI publishes standalone, so `@nexus/types` cannot be a
+ * file gives: the CLI publishes standalone, so `@nexusgpt/types` cannot be a
  * runtime dependency. Nothing about the shapes changed in the move, and the
  * conformance module beside this one is what fails `pnpm typecheck` when one
  * stops matching its `ZAdminVibe*` contract.
@@ -30,7 +30,7 @@ export type CapPatchValue = number | null;
 /**
  * The cost-safety states — mirrors `$Enums.VibeOrgCostSafetyStatus`.
  *
- * Deliberately re-declared rather than imported from `@nexus/types`, which owns
+ * Deliberately re-declared rather than imported from `@nexusgpt/types`, which owns
  * the canonical list and bridges it straight off the generated Prisma enum
  * (`api/domains/admin/zadmin-vibe-cost-safety.ts`). Importing it would drag zod
  * and the generated Prisma enums into a CLI whose only runtime dependency is

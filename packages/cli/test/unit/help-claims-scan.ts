@@ -5,7 +5,7 @@
 // to avoid.
 /* eslint-disable @typescript-eslint/no-non-null-assertion -- see the note above */
 
-import { ALL_SCOPES, ZPublicApiV1 } from "@nexus/types/public-api-v1";
+import { ALL_SCOPES, ZPublicApiV1 } from "@nexusgpt/types/public-api-v1";
 
 import { buildProgram } from "./help-truth/build-program";
 import { sdkCallsIn } from "./help-truth/calls-in-source";

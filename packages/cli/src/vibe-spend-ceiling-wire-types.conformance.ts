@@ -6,12 +6,12 @@
  * unreachable from `src/index.ts`.
  *
  * `Data` is re-declared here rather than taken from `vibe-wire-vocabulary.conformance.ts`:
- * `wire-types-bundle.test.ts` requires every `.conformance.ts` to import `@nexus/types`,
+ * `wire-types-bundle.test.ts` requires every `.conformance.ts` to import `@nexusgpt/types`,
  * so a module reading the shared `VibeData` would carry that import unused, which
  * `unused-imports/no-unused-imports` reports and this package has no warning budget for.
  */
 
-import type { TApi } from "@nexus/types";
+import type { TApi } from "@nexusgpt/types";
 
 import type {
   ClearVibeSpendCeilingResponse,

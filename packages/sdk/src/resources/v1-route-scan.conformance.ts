@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { ZPublicApiV1 } from "@nexus/types/public-api-v1";
+import { ZPublicApiV1 } from "@nexusgpt/types/public-api-v1";
 
 /**
  * The v1 route table and the "does an SDK method call this route" matcher,
@@ -17,7 +17,7 @@ import { ZPublicApiV1 } from "@nexus/types/public-api-v1";
  *
  * ## Why `.conformance.ts` rather than a plain module
  *
- * This file imports `@nexus/types` and `node:fs`, and neither may reach the
+ * This file imports `@nexusgpt/types` and `node:fs`, and neither may reach the
  * published bundle. `wire-types-bundle.test.ts` matches unpublishable files by
  * SUFFIX — `.test.ts` and `.conformance.ts` — so this extension is what makes
  * the import legal rather than a comment promising nobody will import it from

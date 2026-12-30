@@ -1,7 +1,7 @@
 /**
  * THE DRIFT GATE for `commands/apps/_shared/vibe-cluster-wire.ts`.
  *
- * The CLI cannot import `@nexus/types` at runtime (it publishes standalone), so
+ * The CLI cannot import `@nexusgpt/types` at runtime (it publishes standalone), so
  * the tenant-cluster read is hand-declared. Without this gate the copy kept a
  * field the server stopped sending and printed it as a dash forever; with it, a
  * field added, removed or renamed upstream is a compile error here.
@@ -12,7 +12,7 @@
  * the response against the `GetCluster` envelope — two readings of one contract,
  * so a drift between the schema and the route that serves it reds here too.
  */
-import type * as NexusTypes from "@nexus/types";
+import type * as NexusTypes from "@nexusgpt/types";
 
 import type {
   GetVibeClusterResponse,

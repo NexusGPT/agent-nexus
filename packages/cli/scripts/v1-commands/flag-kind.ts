@@ -1,6 +1,6 @@
 /** The CLI flag a v1 query field becomes, read off the SDK's rendering of its request type. */
 
-import { BOOLEAN_QUERY_SPELLINGS } from "@nexus/types/public-api-v1";
+import { BOOLEAN_QUERY_SPELLINGS } from "@nexusgpt/types/public-api-v1";
 
 export type FlagKind =
   | { kind: "string" }

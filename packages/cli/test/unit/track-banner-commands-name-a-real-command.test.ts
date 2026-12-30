@@ -1,4 +1,4 @@
-import { renderTrackBanner, TRACK_BANNER_COMMANDS } from "@nexus/types/domain";
+import { renderTrackBanner, TRACK_BANNER_COMMANDS } from "@nexusgpt/types/domain";
 import { describe, expect, it } from "vitest";
 
 import { deriveCommandLeaves } from "../../src/command-universe";
@@ -25,7 +25,7 @@ import { deriveCommandLeaves } from "../../src/command-universe";
  * import from `src/` fails `tsc` with TS6059 while vitest runs it happily, which
  * is a green test and a red build.
  *
- * `@nexus/types` is imported BY NAME rather than by source path because
+ * `@nexusgpt/types` is imported BY NAME rather than by source path because
  * `vitest.config.ts` aliases that specifier to `../types/src/index.ts`. So this
  * gate reads the SOURCE of the generated map, not a `dist/` copy that could be
  * behind it — a drift test comparing the tree against a stale build of itself

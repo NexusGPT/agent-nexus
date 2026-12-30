@@ -10,11 +10,11 @@ import { AdminCliError } from "../../../util/admin-errors";
  * signed, so 2^31-1.
  *
  * Hand-declared rather than imported: this package publishes standalone and
- * `@nexus/types` cannot be a runtime dependency, which is the trade
+ * `@nexusgpt/types` cannot be a runtime dependency, which is the trade
  * `COST_SAFETY_STATUS_VALUES` documents in
  * `admin-vibe-cost-safety-wire-types.ts`. Like that copy, this one fails
  * before the HTTP call and names the bound in the refusal — it does not
- * enforce the policy. `SetVibeOrgConsumptionCapBodySchema` in `@nexus/types`
+ * enforce the policy. `SetVibeOrgConsumptionCapBodySchema` in `@nexusgpt/types`
  * is what enforces it, and refuses the same values with a 400.
  *
  * 🔴 NOTHING KEEPS THE TWO NUMBERS IN SYNC, AND NO `.conformance.ts` GATE IN

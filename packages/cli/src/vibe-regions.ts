@@ -1,10 +1,10 @@
 /**
  * The AWS regions a Vibe tenant cluster may be provisioned into.
  *
- * Deliberately re-declared rather than imported from `@nexus/types`, which owns
+ * Deliberately re-declared rather than imported from `@nexusgpt/types`, which owns
  * the canonical list (`shared/domain/vibe/allowed-regions.ts`). Not because a
  * workspace package is out of reach — `@agent-nexus/sdk` is one and is bundled
- * in — but because `@nexus/types` would drag zod and the generated Prisma enums
+ * in — but because `@nexusgpt/types` would drag zod and the generated Prisma enums
  * into a CLI whose only runtime dependency is `commander`. The backend's Zod
  * boundary rejects a bad region regardless: this copy exists to fail before the
  * HTTP call and to name the choices in `--help`, not to enforce the policy.
@@ -24,8 +24,8 @@
  *
  * A COPY, BUT NOT A FREE ONE. `test/unit/vibe-regions-match-the-platform.test.ts`
  * reads this declaration from source and asserts it equals the published
- * `@nexus/types` list, so the two cannot drift. The canonical list changes in
- * NexusGPT/nexus first; this file follows once that `@nexus/types` is pinned here.
+ * `@nexusgpt/types` list, so the two cannot drift. The canonical list changes in
+ * NexusGPT/nexus first; this file follows once that `@nexusgpt/types` is pinned here.
  */
 export const VIBE_ALLOWED_REGIONS = [
   "eu-west-1", // Ireland

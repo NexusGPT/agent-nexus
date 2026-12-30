@@ -24,7 +24,7 @@ import { stripComments } from "@nexusgpt/config/lib/strip-comments.mjs";
  *
  * NOT every scanner should use it. `src/wire-types-bundle.test.ts` deliberately
  * scans comments too, and the two guards fail in opposite directions: a false
- * positive there costs a reword, while a false NEGATIVE ships `@nexus/types`
+ * positive there costs a reword, while a false NEGATIVE ships `@nexusgpt/types`
  * inside the published CLI. Do not "harmonise" that one onto this helper.
  */
 export function stripTsComments(source: string): string {

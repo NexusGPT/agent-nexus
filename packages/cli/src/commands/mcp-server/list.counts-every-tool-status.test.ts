@@ -54,7 +54,7 @@ import { MCP_SERVER_LIST_TOOL_COUNT_COLUMNS } from "./list.command";
 /**
  * The published count names, read off the schema rather than restated — through
  * the conformance module, which is the only file allowed to import
- * `@nexus/types`. That module's header carries the three walls and what the pin
+ * `@nexusgpt/types`. That module's header carries the three walls and what the pin
  * cannot see.
  */
 const PUBLISHED_COUNT_KEYS = [...PUBLISHED_TOOL_COUNT_KEYS].sort();

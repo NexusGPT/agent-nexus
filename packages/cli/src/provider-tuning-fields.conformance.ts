@@ -3,7 +3,7 @@ import {
   DbEnum,
   PROVIDER_TUNING_FIELDS,
   RETIRED_EFFORT_LEVEL_FIELDS
-} from "@nexus/types";
+} from "@nexusgpt/types";
 
 /**
  * WHICH PROVIDER-TUNING FIELDS A MODEL OVERRIDE ACTUALLY HAS, AND WHETHER THE
@@ -17,7 +17,7 @@ import {
  * `commands/task/copy/execute-help.ts` and `commands/agent/create.help.ts` — and
  * one hand-written record keys on them, `commands/task/execute.command.ts`'s
  * `bodyOnly`. All three are prose and keys an operator reads, and all three sit
- * where the binary can reach them, so none of them may import `@nexus/types`:
+ * where the binary can reach them, so none of them may import `@nexusgpt/types`:
  * `wire-types-bundle.test.ts` forbids it in EVERY file that is not a
  * `*.conformance.ts`, reachable or not, because the package pulls Zod and the
  * generated Prisma enums — the +5MB the CLI's standalone publishing model exists

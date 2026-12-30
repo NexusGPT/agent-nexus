@@ -11,7 +11,7 @@ import path from "node:path";
  * A `Blob` built from bytes alone has an EMPTY type, and `FormData` sends such a
  * part as `application/octet-stream`. The chat-attachment route checks the
  * part's declared type against its allow-list — `CHAT_ATTACHMENT_MEDIA_TYPES` in
- * `@nexus/types/domain`, with `allowAllFileTypes` off on that route — and never consults the filename for
+ * `@nexusgpt/types/domain`, with `allowAllFileTypes` off on that route — and never consults the filename for
  * the check. So an untyped PDF comes back an `ERROR` row and nothing is stored.
  * A browser `File` carries its type; a CLI reading bytes off disk has to name it.
  *

@@ -54,13 +54,13 @@ import {
  * instead. A table has addressable cells, so it can be compared.
  *
  * The academy page carries the same table and is held to the same matrix in
- * NexusGPT/nexus, which owns `content/docs/**` and `@nexus/types`: its
+ * NexusGPT/nexus, which owns `content/docs/**` and `@nexusgpt/types`: its
  * `condition-operator-academy-table-agrees-with-the-matrix.spec.ts`. That half
  * cannot live here — the page is not in this repository.
  *
  * This file wakes on both ways the skill guide's table can go wrong: the skills
  * pin moves (`packages/cli/**`), or the matrix moves (a bump of the
- * `@nexus/types` pin, which is this package's own manifest).
+ * `@nexusgpt/types` pin, which is this package's own manifest).
  *
  * ── WHAT THIS CANNOT SEE ────────────────────────────────────────────────────
  *
@@ -78,7 +78,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 
 /**
  * The matrix arrives through a `*.conformance.ts` because `wire-types-bundle.test.ts`
- * lets nothing else in this package import `@nexus/types` — see that module's
+ * lets nothing else in this package import `@nexusgpt/types` — see that module's
  * header for why the rule is stricter than reachability.
  */
 function fieldTypesOffering(operator: string): readonly string[] {

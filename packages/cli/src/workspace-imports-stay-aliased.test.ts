@@ -33,7 +33,7 @@ const PKG = path.resolve(__dirname, "..");
  * dependency declares no `exports` at all — which is also true of a SUBPATH naming a
  * file that is not on disk, and of a package that is not installed here at all. Both
  * were reported `ok`. Measured in this package: `DIST_BUILT.size` 71, holding
- * `@nexus/types`, and both of those classes absent from it.
+ * `@nexusgpt/types`, and both of those classes absent from it.
  *
  * `require.resolve` IS the resolution, so there is no model of `exports` conditions,
  * `main`, `module` or the legacy subpath rule to get subtly wrong — and a specifier
@@ -106,7 +106,8 @@ const walk = (dir: string): string[] =>
     return isScannable(full) ? [full] : [];
   });
 
-const SPECIFIER = /(?:from|import)\s*\(?\s*["']((?:@nexus\/|@agent-nexus\/)[^"']*)["']/g;
+const SPECIFIER =
+  /(?:from|import)\s*\(?\s*["']((?:@nexus\/|@nexusgpt\/|@agent-nexus\/)[^"']*)["']/g;
 
 /**
  * Comments are removed before scanning, because PROSE ABOUT A SPECIFIER IS NOT
@@ -115,11 +116,11 @@ const SPECIFIER = /(?:from|import)\s*\(?\s*["']((?:@nexus\/|@agent-nexus\/)[^"']
  * this spec on its own documentation.
  *
  * ⚠️ This is the OPPOSITE of the right call for `src/wire-types-bundle.test.ts`,
- * which scans the same directory for `@nexus/types` and deliberately does NOT
+ * which scans the same directory for `@nexusgpt/types` and deliberately does NOT
  * strip comments. The two guards fail in opposite directions: a false positive
  * here demands an alias for a package that does not exist and breaks the build,
  * while a false positive there costs a reword and a false NEGATIVE ships
- * `@nexus/types` inside the published CLI. Do not "harmonise" them.
+ * `@nexusgpt/types` inside the published CLI. Do not "harmonise" them.
  */
 const scan = (): { files: string[]; specifiers: Map<string, string[]> } => {
   const files = [...walk(SRC), ...walk(TEST)];
@@ -175,12 +176,12 @@ describe("workspace imports stay aliased to source", () => {
     // together. Spelled whole rather than assembled, because `SPECIFIER` matches only a
     // quote preceded by `from` or `import` and an array element is neither.
     //
-    // `@nexus/types` is the REGISTRY package here (`npm:@nexusgpt/types@…`), so its
+    // `@nexusgpt/types` is a REGISTRY package here (a GitHub Packages range), so its
     // `dist/` is its publisher's build and the classifier must call it `published`;
     // the two `workspace:` dependencies are this repository's own builds.
     const expected: ReadonlyArray<readonly [string, UnaliasedResolution["kind"]]> = [
       ["@agent-nexus/sdk", "build"],
-      ["@nexus/types", "published"],
+      ["@nexusgpt/types", "published"],
       ["@nexusgpt/vibe-app-vendoring", "build"]
     ];
     expect(
@@ -272,7 +273,7 @@ describe("workspace imports stay aliased to source", () => {
     // exists to support; the mapped one would quietly list this file among the
     // SDK's importers, which it is not. The first breaks the suite, the second
     // only makes it lie — and a fixture that lies is the harder one to notice.
-    const unmapped = `@nexus/types${"/"}server`;
+    const unmapped = `@nexusgpt/types${"/"}server`;
     const mapped = `@agent-nexus${"/"}sdk`;
     const doc = `const a = 1; // see: import x from "${unmapped}"\nimport y from "${mapped}";`;
     expect(

@@ -23,12 +23,12 @@ import { ROLE_NAMESPACE_GAP_SUBJECTS } from "./role/body-shapes/role-namespace-g
  * that NOTHING read both the schema and the help.
  *
  * So the expectation is DERIVED from `role.contract.generated.ts`, which is
- * written by `scripts/generate-contract-help.ts` out of `@nexus/types` and is
+ * written by `scripts/generate-contract-help.ts` out of `@nexusgpt/types` and is
  * gated against its own generator by `generated trees match their generators`. A
  * list typed into this file would be a third copy — the exact shape that
  * produced the defect.
  *
- * ⚠️ WHAT THIS CANNOT SEE. Both sides descend from `@nexus/types`, so this is
+ * ⚠️ WHAT THIS CANNOT SEE. Both sides descend from `@nexusgpt/types`, so this is
  * a reconciliation across two RENDERINGS of one contract rather than across two
  * independent facts. It catches a field the help omits and a field the help
  * invents. It cannot catch a field that leaves the contract and stays correct in

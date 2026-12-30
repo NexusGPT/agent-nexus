@@ -12,7 +12,7 @@
  * executed, unreachable from `src/index.ts`.
  */
 
-import type * as NexusTypes from "@nexus/types";
+import type * as NexusTypes from "@nexusgpt/types";
 
 import type { VibeAppLogStreamEndReason, VibeAppLogStreamFrame } from "./vibe-log-wire-types";
 import { type SameMembers } from "./vibe-wire-vocabulary.conformance";

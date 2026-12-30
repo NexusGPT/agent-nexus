@@ -135,7 +135,7 @@ describe("the strip program covers what registrar-discovery.ts loads", () => {
 
   it("stays narrow: no spec or conformance file the discovery skips, and nothing broad", () => {
     // Inheriting `tsconfig.json`'s own include would pull every file under `src` — and,
-    // through their type imports, `@nexus/types`' enums — into a program that answers for
+    // through their type imports, `@nexusgpt/types`' enums — into a program that answers for
     // these scripts alone. `admin-wire-types.conformance.ts` is a src file nothing a
     // strip-run script imports reaches, so it is in the program only when `include` is wide.
     const broadOnly = inPackage("src/admin-wire-types.conformance.ts");

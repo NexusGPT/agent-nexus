@@ -2,7 +2,7 @@
  * The structured `details` payloads `external-tool.ts` reads off a 409.
  *
  * WHY THEY ARE HAND-DECLARED. The CLI publishes as a standalone npm package, so
- * `@nexus/types` cannot be a runtime dependency: it pulls Zod and, transitively,
+ * `@nexusgpt/types` cannot be a runtime dependency: it pulls Zod and, transitively,
  * the generated Prisma enums — the +5MB the type-only import rule exists to keep
  * out of a bundle. So these are copies of the canonical schemas in
  * NexusGPT/nexus `packages/types/src/api/public/v1/schemas/skills.schemas.ts`.

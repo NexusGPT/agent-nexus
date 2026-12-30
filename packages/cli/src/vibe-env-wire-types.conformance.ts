@@ -11,7 +11,7 @@ import type {
   VibeCardBindingStatusValue,
   VibeCardProjectionValue,
   VibeEnvVarScopeValue
-} from "@nexus/types";
+} from "@nexusgpt/types";
 
 import type {
   DeleteEnvVarResponse,

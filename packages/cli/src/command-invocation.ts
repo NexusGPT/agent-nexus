@@ -14,7 +14,7 @@ import type { Command } from "commander";
  * to paste wraps and gets ignored once every optional flag rides along.
  *
  * `docs-artifacts.json` ships one per route id, so a consumer in another repository
- * (the track banner in `@nexus/types`) names a runnable command without reading
+ * (the track banner in `@nexusgpt/types`) names a runnable command without reading
  * this package's source.
  */
 export function invocationOf(command: Command): string {

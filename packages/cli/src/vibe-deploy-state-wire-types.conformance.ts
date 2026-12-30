@@ -7,7 +7,7 @@
  * `vibe-wire-vocabulary.conformance.ts`.
  */
 
-import type { TApi } from "@nexus/types";
+import type { TApi } from "@nexusgpt/types";
 
 import type {
   GetDeployStateResponse,

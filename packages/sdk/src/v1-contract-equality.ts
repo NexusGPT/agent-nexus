@@ -68,7 +68,7 @@ export type Wire<T> = T extends Date
  *
  * 🚨 `A extends B && B extends A` passes for types that differ only in
  * OPTIONALITY, and it passes when either side is `any` — which would make every
- * assertion vacuous the moment `@nexus/types` stopped resolving. Measured on the
+ * assertion vacuous the moment `@nexusgpt/types` stopped resolving. Measured on the
  * workflow slice: deleting `WorkflowEdge.targetHandle`, a field the API sends,
  * leaves a mutual-assignability gate at exit 0 and takes this one to 2 errors.
  *

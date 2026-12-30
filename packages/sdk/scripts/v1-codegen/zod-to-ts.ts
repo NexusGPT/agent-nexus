@@ -14,7 +14,7 @@ import {
 /**
  * Render a Zod v4 schema as the TEXT of a standalone TypeScript type.
  *
- * The published SDK may not import `@nexus/types` or `zod` (see the header of
+ * The published SDK may not import `@nexusgpt/types` or `zod` (see the header of
  * `../response-contract.project.ts` for the bundle rule), so a contract schema
  * cannot travel to a consumer as `z.infer<typeof S>`. What can travel is the type
  * that inference would have produced, written out. This module writes it.

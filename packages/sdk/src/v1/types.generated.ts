@@ -2,7 +2,7 @@
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
 // The request and response types of every Public API v1 route, rendered from the
-// Zod contract in `@nexus/types` as plain TypeScript with no import.
+// Zod contract in `@nexusgpt/types` as plain TypeScript with no import.
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //

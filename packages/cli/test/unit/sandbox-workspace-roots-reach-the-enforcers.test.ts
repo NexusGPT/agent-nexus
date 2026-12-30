@@ -51,14 +51,14 @@ import {
   CODE_INTERPRETER_SANDBOX_MOUNT_ROOT,
   CUE_ORG_SANDBOX_MOUNT_ROOT,
   CUE_SHARED_WORKSPACE_SIBLING_ROOT
-} from "@nexus/types/domain";
+} from "@nexusgpt/types/domain";
 import { describe, expect, it } from "vitest";
 
 import { getHookFiles, getSettingsJson } from "../../src/skills-content.generated";
 
 /*
  * This file lives under `test/` rather than `src/` because it imports
- * `@nexus/types`, and `src/wire-types-bundle.test.ts` refuses that for every file
+ * `@nexusgpt/types`, and `src/wire-types-bundle.test.ts` refuses that for every file
  * under `src/` that is not a `*.conformance.ts` — the gate that keeps the types
  * package, its Zod runtime and the generated Prisma enums out of the published
  * CLI bundle.

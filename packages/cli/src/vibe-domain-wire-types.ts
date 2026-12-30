@@ -3,7 +3,7 @@
  *
  * Mirrors NexusGPT/nexus `packages/types/src/api/domains/vibe/schemas/app-domains.schemas.ts`,
  * re-declared for the reason `vibe-wire-types.ts` gives: the CLI ships
- * standalone and `@nexus/types` is not a runtime dependency. Its own module
+ * standalone and `@nexusgpt/types` is not a runtime dependency. Its own module
  * because custom domains are their own surface, and
  * `vibe-domain-wire-types.conformance.ts` is the gate that fails `pnpm
  * typecheck` when one of these stops matching the contract.
@@ -33,7 +33,7 @@ export type VibeAppDomainStatus = (typeof VIBE_APP_DOMAIN_STATUSES)[number];
  * `add` prints this figure to the owner, so the number has to be right: a stale
  * one promises a deadline the server does not keep, and the reader plans a DNS
  * change around it. Hand-written because the binary cannot reach
- * `@nexus/types` — `wire-types-bundle.test.ts` forbids that import outside a
+ * `@nexusgpt/types` — `wire-types-bundle.test.ts` forbids that import outside a
  * `*.conformance.ts` — and PINNED by `SameLiteral` in
  * `vibe-domain-claim-ttl.conformance.ts`, so `pnpm typecheck` fails the day the
  * contract's figure moves.

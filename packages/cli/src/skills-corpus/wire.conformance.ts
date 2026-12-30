@@ -2,7 +2,7 @@
  * THE DRIFT GATE for `wire.ts`.
  *
  * The CLI publishes standalone, so the CLI skills wire shapes are hand-declared
- * there. This module compares each against the contract in `@nexus/types` and
+ * there. This module compares each against the contract in `@nexusgpt/types` and
  * exists only to be compiled: every assertion is a `const` typed `true` when the
  * shapes agree and a descriptive tuple when they do not, so `pnpm typecheck`
  * names the field that drifted.
@@ -12,12 +12,12 @@
  * user's disk, so a copy that is looser than the contract is a copy that would
  * accept a response the server can never send.
  *
- * `src/index.ts` cannot reach this module, so the `@nexus/types` import below
+ * `src/index.ts` cannot reach this module, so the `@nexusgpt/types` import below
  * never enters `dist/`; `wire-types-bundle.test.ts` asserts that for every module
  * the binary can reach.
  */
 
-import type { CliSkillsManifest, CliSkillsReadableCorpus } from "@nexus/types";
+import type { CliSkillsManifest, CliSkillsReadableCorpus } from "@nexusgpt/types";
 
 import type { CliSkillsCorpusWire, CliSkillsManifestWire } from "./wire";
 

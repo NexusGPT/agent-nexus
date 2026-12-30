@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-import { describeCensus, takeCensus } from "@nexus/types";
+import { describeCensus, takeCensus } from "@nexusgpt/types";
 import {
   isTestFile,
   rawDegradedReads,
@@ -23,7 +23,7 @@ import { describe, expect, it } from "vitest";
  * The detector is shared through `@nexusgpt/types-testing/vibe-cluster-health-reads`; the
  * tenant console runs the same census over its Vibe module in its own repository. It lives
  * here rather than beside the code because `packages/cli` is mirrored as a standalone
- * package, so a CLI spec may not import `@nexus/types`, where the census rule is.
+ * package, so a CLI spec may not import `@nexusgpt/types`, where the census rule is.
  */
 const PACKAGE = join(__dirname, "..", "..");
 const TREE = join(PACKAGE, "src", "commands", "apps");
@@ -70,7 +70,7 @@ describe("tenant-facing reads of a cluster's status", () => {
 
   it("the scan names a raw DEGRADED comparison as a health read", () => {
     const source =
-      'import { DbEnum } from "@nexus/types/core"\n' +
+      'import { DbEnum } from "@nexusgpt/types/core"\n' +
       "export const warn = (s: string) => s === DbEnum.VibeTenantClusterStatus.DEGRADED\n";
     expect(rawDegradedReads("planted.ts", source)).toEqual([
       "2:s === DbEnum.VibeTenantClusterStatus.DEGRADED"

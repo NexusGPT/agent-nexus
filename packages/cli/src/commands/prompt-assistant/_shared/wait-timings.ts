@@ -29,7 +29,7 @@ export const DEFAULT_WAIT_SECONDS = 30 * 60;
 /**
  * Ceiling on a single server-held wait, mirroring the API's own cap.
  *
- * Not imported from `@nexus/types`: this package talks to the API through
+ * Not imported from `@nexusgpt/types`: this package talks to the API through
  * `@agent-nexus/sdk` and does not depend on the contract package. The value is
  * a property of the proxy in front of the API (a request is cut at 60 s), and
  * the server re-validates it — a client that asked for more would get a 400,

@@ -10,7 +10,7 @@ import { parseCapFlag } from "./parse-cap-flag";
  * `set.command.ts` builds its PATCH body by hand and posts it through
  * `adminRequest`. It never parses that body against
  * `SetVibeOrgConsumptionCapBodySchema`, and it cannot: this package publishes
- * standalone, so `@nexus/types` is not a runtime dependency here. So the
+ * standalone, so `@nexusgpt/types` is not a runtime dependency here. So the
  * contract's `.max()` refuses at the SERVER with a 400, and `parseCapFlag` is
  * the only layer that can refuse an out-of-range cap without a round trip.
  *

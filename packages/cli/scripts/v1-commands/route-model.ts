@@ -18,7 +18,7 @@ import { operationNames } from "./naming";
  *
  * Calling `client.v1.<domain>.<method>(body)` needs the command-line JSON narrowed
  * to the SDK's request type, and the only cast-free way to narrow it is the
- * route's own Zod schema at RUNTIME. That means `@nexus/types` inside the
+ * route's own Zod schema at RUNTIME. That means `@nexusgpt/types` inside the
  * published binary, which `src/wire-types-bundle.test.ts` refuses: measured with
  * tsup's settings, the contract-validated tables took `dist/index.js` from
  * 3,165,388 to 5,412,466 bytes (+71%, Zod and the Prisma enums), against

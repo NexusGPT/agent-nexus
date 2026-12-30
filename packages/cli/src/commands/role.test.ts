@@ -1086,7 +1086,7 @@ describe("--json emits null where the human rendering reads a sentence", () => {
 
   // 🚨 THE RENDERING IS THE HALF THE HELP GATE CANNOT SEE.
   // `role-help-offers-no-absent-fallback.test.ts` reads `--help` and
-  // proves from `@nexus/types` that no organization row holds a working-year
+  // proves from `@nexusgpt/types` that no organization row holds a working-year
   // term. It cannot reach these two strings, which exist only once a response
   // is in hand — and `(org default)` lived in exactly that blind spot for as
   // long as it did. Both commands are asserted, because the read and the write

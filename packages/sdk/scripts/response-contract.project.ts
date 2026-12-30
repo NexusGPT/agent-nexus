@@ -5,7 +5,7 @@ import {
   projectV1ResponseShapes,
   type V1PayloadShape,
   type V1RouteShape
-} from "@nexus/types/public-api-v1";
+} from "@nexusgpt/types/public-api-v1";
 
 import type { PayloadShape, RouteShape, RouteShapeManifest } from "../src/response-contract";
 import type { Equals, Expect } from "../src/v1-contract-equality";
@@ -15,7 +15,7 @@ import type { Equals, Expect } from "../src/v1-contract-equality";
  *
  * ## Why this file lives in `scripts/` and not in `src/`
  *
- * It imports `@nexus/types`, which nothing the published package can reach may
+ * It imports `@nexusgpt/types`, which nothing the published package can reach may
  * import. What keeps this file out of that reach is its DIRECTORY, and three
  * independent things make `scripts/` unreachable: `tsconfig.build.json` sets
  * `rootDir` to `./src` and includes only `src`, so the declaration program never
@@ -29,17 +29,17 @@ import type { Equals, Expect } from "../src/v1-contract-equality";
  * `.test.ts` / `.conformance.ts` suffix, and this file carries neither — it does
  * not need to, because that gate's population is `src/` and this file is outside
  * it. Renaming this file to carry a suffix would buy nothing. Moved into `src/`,
- * it would be refused by that gate for the `@nexus/types` import above.
+ * it would be refused by that gate for the `@nexusgpt/types` import above.
  *
  * That directory is the reason the manifest is GENERATED rather than computed.
- * `@nexus/types` pulls Zod and the generated Prisma enums, Zod does not resolve
+ * `@nexusgpt/types` pulls Zod and the generated Prisma enums, Zod does not resolve
  * from this package at all, and a consumer installing `@agent-nexus/sdk` from
  * npm has neither. The schemas cannot travel; their projected shape can, as
  * plain data with no imports.
  *
  * ## What the generated module is, and is not
  *
- * It is DATA. It contains no logic, no import, and nothing from `@nexus/types`.
+ * It is DATA. It contains no logic, no import, and nothing from `@nexusgpt/types`.
  * The checker that reads it lives in `response-contract.ts` and is ordinary
  * JavaScript.
  */
@@ -62,7 +62,7 @@ import type { Equals, Expect } from "../src/v1-contract-equality";
  *
  * `Equals` rather than `extends`, for the reason stated in that module: mutual
  * assignability passes for types differing only in OPTIONALITY, and passes when
- * either side is `any` — which would make this vacuous the moment `@nexus/types`
+ * either side is `any` — which would make this vacuous the moment `@nexusgpt/types`
  * stopped resolving.
  */
 export type ManifestPayloadTypesAgree = Expect<Equals<V1PayloadShape, PayloadShape>>;
@@ -139,7 +139,7 @@ export function renderResponseContractModule(): string {
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:response-contract
 //
 // The published shape of every Public API v1 response, projected from the Zod
-// schemas in \`@nexus/types\` down to plain data that carries no dependency.
+// schemas in \`@nexusgpt/types\` down to plain data that carries no dependency.
 // \`response-contract.ts\` reads it; \`response-contract.project.ts\`
 // writes it; \`response-contract.codegen.test.ts\` refuses a stale copy.
 //

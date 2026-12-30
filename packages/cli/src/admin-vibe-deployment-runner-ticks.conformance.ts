@@ -13,13 +13,13 @@
  * `Data` is re-declared here rather than shared. That is the same trade that
  * file's own header makes for the operators — "the duplication is cheaper than
  * the coupling" — and here it is also FORCED: `wire-types-bundle.test.ts`
- * requires every `.conformance.ts` to import `@nexus/types`, so a module that
+ * requires every `.conformance.ts` to import `@nexusgpt/types`, so a module that
  * took `Data` from a shared vocabulary would carry that import unused, which
  * `unused-imports/no-unused-imports` reports and this package has no warning
  * budget for.
  */
 
-import type { TApi } from "@nexus/types";
+import type { TApi } from "@nexusgpt/types";
 
 import type { AdminVibeDeploymentRunnerTickResponse } from "./admin-wire-types";
 import type { VibeUnlistedVariant } from "./vibe-unlisted-variant";

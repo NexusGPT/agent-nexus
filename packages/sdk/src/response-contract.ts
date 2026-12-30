@@ -130,7 +130,7 @@ export type JsonTypeName = "string" | "number" | "boolean" | "object" | "array" 
 /**
  * The alphabet the generated manifest is written in — one letter per JSON type.
  *
- * 🚨 **This is a HAND-COPY of `JSON_TYPE_CODES` in `@nexus/types`, and it has to
+ * 🚨 **This is a HAND-COPY of `JSON_TYPE_CODES` in `@nexusgpt/types`, and it has to
  * be**: the bundle rule that keeps this package dependency-free forbids
  * importing that module from any publishable file, and this is one.
  *

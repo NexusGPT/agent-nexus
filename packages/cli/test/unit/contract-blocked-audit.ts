@@ -57,7 +57,7 @@
  * ══════════════════════════════════════════════════════════════════════════════
  *
  * `help-truth/descriptors.ts` builds its own descriptor index from the
- * `@nexus/types/public-api-v1` SPECIFIER, whose `node` export condition points at
+ * `@nexusgpt/types/public-api-v1` SPECIFIER, whose `node` export condition points at
  * `dist/`. `scripts/v1-contract-projection.ts` reads the SOURCE by relative path,
  * deliberately, and its header records what mixing the two cost: a drift gate
  * that regenerated stale output, compared it to committed stale output, and

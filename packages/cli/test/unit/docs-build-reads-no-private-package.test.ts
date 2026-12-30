@@ -8,9 +8,9 @@ import { describe, expect, it } from "vitest";
  * `pnpm build` runs `scripts/emit-docs-artifacts.ts`, and the public mirror
  * (NexusGPT/agent-nexus) runs that build to publish the CLI. The mirror installs no
  * private package, so everything the emitter loads at runtime must be public: no
- * `@nexus/types` (the private `@nexusgpt/types`) and no `*.conformance.ts`, which is
+ * private `@nexusgpt/types` and no `*.conformance.ts`, which is
  * where that package is allowed to be read. cli 3.15.0's first publish failed exactly
- * here, with MODULE_NOT_FOUND on `@nexus/types/public-api-v1`.
+ * here, with MODULE_NOT_FOUND on the types package's `public-api-v1` subpath.
  *
  * The walk follows relative imports from the emitter and skips type-only imports,
  * which esbuild erases, so it sees what runs and nothing else.
@@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
 const CLI_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ENTRY = join(CLI_ROOT, "scripts/emit-docs-artifacts.ts");
 /** Assembled, so this file does not name the package it forbids. */
-const PRIVATE_TYPES = `@nexus${"/"}types`;
+const PRIVATE_TYPES = `@nexusgpt${"/"}types`;
 
 const IMPORT =
   /^\s*(import|export)\s+(?!type\b)[^"';]*?\bfrom\s+["']([^"']+)["']|^\s*import\s+["']([^"']+)["']|\bimport\(\s*["']([^"']+)["']\s*\)/gm;

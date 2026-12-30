@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
  *
  * DERIVED, NOT LISTED. `sourceAliasesFor` (`@nexusgpt/config/lib/source-aliases.cjs`) reads
  * the table off every `workspace:` dependency's `exports` — `@agent-nexus/sdk` and
- * `@nexusgpt/vibe-app-vendoring`; `@nexus/types` installs from the registry and is not one —
+ * `@nexusgpt/vibe-app-vendoring`; `@nexusgpt/types` installs from the registry and is not one —
  * so a new subpath is aliased the moment it is exported.
  * `src/workspace-imports-stay-aliased.test.ts` holds every workspace specifier this package
  * imports to that same derivation.

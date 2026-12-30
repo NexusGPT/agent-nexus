@@ -10,14 +10,14 @@
  *
  * 🚨 NO COUNT OF THESE FIELDS GOES IN THIS DOCBLOCK, AND CORRECTING ONE TO THE
  * RIGHT NUMBER IS THE WRONG FIX — it is the same cache with a fresher value in
- * it. The set is `PROVIDER_TUNING_FIELDS` in `@nexus/types`, derived BY
+ * it. The set is `PROVIDER_TUNING_FIELDS` in `@nexusgpt/types`, derived BY
  * EXCLUSION from `ModelConfigBaseShape`, so it grows with no edit here and any
  * figure written beside it has no invalidation. Two figures in this docblock
  * went stale exactly that way when `reasoningLevel` arrived with its own reason
  * below: a count of the enums, and a count of the hypothetical flags.
  *
  * The set cannot be DERIVED at this site. This file is reachable from
- * `src/index.ts`, and `wire-types-bundle.test.ts` forbids `@nexus/types` in
+ * `src/index.ts`, and `wire-types-bundle.test.ts` forbids `@nexusgpt/types` in
  * every file that is not a `*.conformance.ts`, because the package pulls Zod and
  * the generated Prisma enums. So the keys below stay hand-written and
  * `provider-tuning-fields-match-the-contract.test.ts` set-compares the

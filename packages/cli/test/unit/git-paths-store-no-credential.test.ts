@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-import { describeCensus, takeCensus } from "@nexus/types";
 import { stripComments } from "@nexusgpt/config/lib/strip-comments.mjs";
+import { describeCensus, takeCensus } from "@nexusgpt/types";
 import { describe, expect, it } from "vitest";
 
 import { buildCloneArgs } from "../../src/commands/apps/git-local/build-clone-args";
@@ -33,7 +33,7 @@ import { buildPullArgs } from "../../src/commands/apps/git-local/build-pull-args
  */
 /**
  * It lives here rather than beside the code because `packages/cli` is mirrored as a
- * standalone package, so a CLI spec may not import `@nexus/types`, where the census
+ * standalone package, so a CLI spec may not import `@nexusgpt/types`, where the census
  * rule is.
  */
 const SRC = join(__dirname, "..", "..", "src");

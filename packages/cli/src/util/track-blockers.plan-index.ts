@@ -40,9 +40,9 @@ import type { BlockerEdgeRow, BlockerHold, BlockerTaskRow } from "./track-blocke
  * 🔴 A `Record` OVER THE WIRE UNION RATHER THAN A `=== "STEP"` TEST, so a fourth
  * kind landing in the SDK type is a compile error at this line instead of a row
  * silently classified as content. The product's own source of truth for this is
- * `TASK_KIND_COUNTS_AS_WORK` in `@nexus/types`; it is restated here rather than
+ * `TASK_KIND_COUNTS_AS_WORK` in `@nexusgpt/types`; it is restated here rather than
  * imported because this package deliberately talks to the API through the wire
- * types alone and does not pull `@nexus/types` into the published bundle — the
+ * types alone and does not pull `@nexusgpt/types` into the published bundle — the
  * same reason `vibe-regions.ts` re-declares its own enum.
  */
 const KIND_IS_WORK: Readonly<Record<TrackTaskKind, boolean>> = {

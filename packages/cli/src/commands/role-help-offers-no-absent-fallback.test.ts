@@ -50,7 +50,7 @@ import { flatHelp, roleHelpIsRendered, roleHelpText, roleSubcommands } from "./r
  * THE FACT. The claim is not "these eight field names"; it is "these two rows
  * share nothing", and the day they DO share something is the day an organization
  * default becomes a real thing to offer and a human should decide what the copy
- * says. Deriving both sides from `@nexus/types` is what makes this measure the
+ * says. Deriving both sides from `@nexusgpt/types` is what makes this measure the
  * system rather than measure a comment.
  *
  * ── THE SWEEP FOUND A SECOND ROW ON ITS FIRST LIVE RUN ───────────────────────
@@ -80,7 +80,7 @@ import { flatHelp, roleHelpIsRendered, roleHelpText, roleSubcommands } from "./r
  * Both field sets, read off the real contracts.
  *
  * They come through `role-working-year-fields.conformance.ts` rather than from a
- * direct import: `wire-types-bundle.test.ts` allows `@nexus/types` in a
+ * direct import: `wire-types-bundle.test.ts` allows `@nexusgpt/types` in a
  * conformance module and nowhere else, because the package pulls Zod and the
  * generated Prisma enums and the CLI publishes standalone. That module's header
  * carries the argument; this line is only where it lands.
@@ -150,7 +150,7 @@ describe("nexus role — no help offers a fallback the system does not hold", ()
       "These commands tell the reader a value falls back to the organization. " +
         "No organization row holds a calendar year, paid leave, public holidays " +
         "or sickness — see the first test in this file, which derives that from " +
-        "`@nexus/types` rather than asserting it."
+        "`@nexusgpt/types` rather than asserting it."
     ).toEqual([]);
   });
 });

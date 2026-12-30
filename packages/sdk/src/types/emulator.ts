@@ -114,7 +114,7 @@ export interface EmulatorSendMessageResult {
  * The stream always opens with `start` and always ends with `done`; a failed
  * turn sends `error` and then `done`, so `done` is the single termination rule.
  *
- * Mirrors `EmulatorStreamEventSchema` in `@nexus/types` — the server validates
+ * Mirrors `EmulatorStreamEventSchema` in `@nexusgpt/types` — the server validates
  * every frame against it before writing, so a frame that reaches a caller has
  * this shape.
  */

@@ -11,7 +11,7 @@ import { readUploadBlob, resolveUploadPath } from "./upload-file";
  * contract in `packages/sdk`, which drives each of its upload methods and
  * compares the field name it produced to the descriptor
  * (`multipart-routes-have-an-sdk-method.test.ts`). This package cannot join
- * that reconciliation — it has no `@nexus/types` dependency and is not getting
+ * that reconciliation — it has no `@nexusgpt/types` dependency and is not getting
  * one — so it names the constant here instead of spelling the string inline,
  * and a route that ever chose a different name is a flag on this command
  * rather than a hunt through call sites.

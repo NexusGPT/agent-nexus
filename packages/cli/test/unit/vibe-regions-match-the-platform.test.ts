@@ -1,20 +1,20 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { VIBE_ALLOWED_REGIONS as PLATFORM_REGIONS } from "@nexus/types";
+import { VIBE_ALLOWED_REGIONS as PLATFORM_REGIONS } from "@nexusgpt/types";
 import { describe, expect, it } from "vitest";
 
 /**
  * THE CLI OFFERS EXACTLY THE REGIONS THE PLATFORM ACCEPTS.
  *
  * `src/vibe-regions.ts` re-declares the platform's list by hand, on purpose: importing
- * `@nexus/types` at runtime would drag zod and the generated Prisma enums into a CLI whose
+ * `@nexusgpt/types` at runtime would drag zod and the generated Prisma enums into a CLI whose
  * only runtime dependency is `commander`. Nothing else holds the two equal, so the copy
  * could drift silently and offer a region the API rejects, or hide one it accepts.
  *
  * It reads the declaration from source rather than importing the module, which also catches
  * a re-export or a computed list that would hide a hand edit. It lives in `test/` because
- * that is where `@nexus/types` may be imported.
+ * that is where `@nexusgpt/types` may be imported.
  */
 const SOURCE_PATH = join(__dirname, "..", "..", "src", "vibe-regions.ts");
 

@@ -1,6 +1,6 @@
 /**
  * Renders a contract shape into `--help` text. Runtime-safe: no Zod, no
- * `@nexus/types`, no filesystem, no dependency beyond the language.
+ * `@nexusgpt/types`, no filesystem, no dependency beyond the language.
  *
  * ── Why this renders at RUNTIME and not into the generated file ─────────────
  *

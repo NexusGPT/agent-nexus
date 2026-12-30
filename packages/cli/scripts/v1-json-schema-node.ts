@@ -1,6 +1,6 @@
 import "@nexusgpt/config/lib/public-api-v1-reads-source.cjs";
 
-import { BOOLEAN_QUERY_SPELLINGS } from "@nexus/types/public-api-v1";
+import { BOOLEAN_QUERY_SPELLINGS } from "@nexusgpt/types/public-api-v1";
 import { z } from "zod";
 
 /**

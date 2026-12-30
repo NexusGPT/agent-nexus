@@ -808,7 +808,7 @@ describe("the shipped response contract", () => {
  * The alphabet the manifest is WRITTEN in must be the one the checker READS it
  * with.
  *
- * `response-contract.ts` cannot import `@nexus/types`, so it hand-copies the
+ * `response-contract.ts` cannot import `@nexusgpt/types`, so it hand-copies the
  * letter map. Nothing compared the two copies, and a divergence would be the
  * worst failure this module can have: every field scored against the wrong
  * letter, silently, with each side internally consistent and the codegen check

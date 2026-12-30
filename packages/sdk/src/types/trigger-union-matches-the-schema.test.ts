@@ -1,20 +1,20 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { ApiTriggerTypeSchema } from "@nexus/types/public-api-v1";
+import { ApiTriggerTypeSchema } from "@nexusgpt/types/public-api-v1";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 /**
  * `ApiTriggerType` NAMES EXACTLY THE TRIGGER TYPES THE PUBLIC SCHEMA ACCEPTS.
  *
- * `ApiTriggerTypeSchema` (exported by `@nexus/types/public-api-v1`, the published contract this
+ * `ApiTriggerTypeSchema` (exported by `@nexusgpt/types/public-api-v1`, the published contract this
  * package pins in its `package.json`) is what the server ACCEPTS on `PUT /workflows/:id/trigger`
  * and on the `triggerType` field of `PATCH /workflows/:id/batch`. `ApiTriggerType` in
  * `./workflows.ts` is what this SDK lets a caller ASK FOR. They are one list written twice, and
  * only the second ships from this repository.
  *
- * A server gaining a trigger type arrives here as a bump of the `@nexus/types` pin. Without this
+ * A server gaining a trigger type arrives here as a bump of the `@nexusgpt/types` pin. Without this
  * gate the SDK then REFUSES a value the server accepts —
  * `client.workflows.replaceTrigger({ type: "…" })` fails to compile against a live endpoint — and
  * the failure surfaces in a customer's editor rather than in this repository's CI.

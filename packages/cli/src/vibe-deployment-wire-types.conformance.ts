@@ -11,9 +11,9 @@
 /**
  * The whole module as a TYPE namespace, so the contract's status unions can be
  * read in type position without importing a value — the bundle gate admits
- * `@nexus/types` here and nowhere a published module can reach.
+ * `@nexusgpt/types` here and nowhere a published module can reach.
  */
-import type * as NexusTypes from "@nexus/types";
+import type * as NexusTypes from "@nexusgpt/types";
 
 import type { WatchDeploymentStatus } from "./commands/apps/watch/watch-deployment-status";
 import type {

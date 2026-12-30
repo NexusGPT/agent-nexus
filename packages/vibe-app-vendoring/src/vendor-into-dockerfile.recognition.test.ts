@@ -9,7 +9,7 @@ describe("install commands this recognises", () => {
   // broken selector empties the population and vitest reports zero tests as a
   // pass — its own docblock says "a population written out by hand cannot
   // empty". Over these eight literals it protects nothing, and reaching for it
-  // would put `@nexus/types` in this package's dependency list, which is the one
+  // would put `@nexusgpt/types` in this package's dependency list, which is the one
   // thing it must not have: the CLI bundles what this package imports.
   const spellings = [
     "RUN npm ci",

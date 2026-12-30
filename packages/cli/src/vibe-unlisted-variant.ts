@@ -17,7 +17,7 @@ export function isListedKey<K extends string>(
  * A variant of a server outcome union whose DISCRIMINANT this binary does not
  * list — a backend newer than the binary learned it first. The contract reads it
  * rather than failing the response (`unlistedDiscriminantSchema` in
- * `@nexus/types`), as a loose object carrying the server's own word and every
+ * `@nexusgpt/types`), as a loose object carrying the server's own word and every
  * field it sent; this is the binary's twin of that arm, the same shape the audit
  * feed's `AuditPayloadUnlisted` has.
  *

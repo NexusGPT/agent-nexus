@@ -26,7 +26,7 @@ export const ENUM_NAME = "VibeAuditEventType";
 export function renderGeneratedModule(members: readonly string[]): string {
   const entries = members.map((member) => `  "${member}"`).join(",\n");
   return `// GENERATED FILE — DO NOT EDIT BY HAND.
-// Source: @nexus/types (the published @nexusgpt/types), DbEnum.VIBE_AUDIT_EVENT_TYPE_VALUES.
+// Source: the published @nexusgpt/types, DbEnum.VIBE_AUDIT_EVENT_TYPE_VALUES.
 // Regenerate: pnpm --filter @agent-nexus/cli run gen:audit-types
 //
 // \`vibe-audit-event-types.test.ts\` fails when this file drifts from the

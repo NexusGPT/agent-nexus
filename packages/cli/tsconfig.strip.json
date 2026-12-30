@@ -25,7 +25,7 @@
 //
 // 🔴 IT IS NARROW ON PURPOSE AND MUST STAY NARROW. Inheriting `tsconfig.json`'s
 // own `include` pulls every file under `src` and, through their type imports,
-// `@nexus/types`' own enums into a program that answers for these scripts alone.
+// `@nexusgpt/types`' own enums into a program that answers for these scripts alone.
 // Naming an `include` here OVERRIDES that inherited one rather than adding to it,
 // which is what makes the narrow form safe where the broad one is not. That is
 // measured rather than assumed, and the measurement is a command — no figure for

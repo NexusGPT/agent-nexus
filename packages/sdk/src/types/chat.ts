@@ -23,7 +23,7 @@
  *
  * This package publishes with `"dependencies": {}` and its declaration files
  * must resolve in a consumer's tree, so nothing here may reference
- * `@nexus/types` — which is a private workspace package. Every SDK type is a
+ * `@nexusgpt/types` — which is a private workspace package. Every SDK type is a
  * hand-written mirror of the contract's, and
  * `types/types-match-the-v1-contract.test.ts` is where a pair gets tied.
  */

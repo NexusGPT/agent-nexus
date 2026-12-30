@@ -2,7 +2,7 @@
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:response-contract
 //
 // The published shape of every Public API v1 response, projected from the Zod
-// schemas in `@nexus/types` down to plain data that carries no dependency.
+// schemas in `@nexusgpt/types` down to plain data that carries no dependency.
 // `response-contract.ts` reads it; `response-contract.project.ts`
 // writes it; `response-contract.codegen.test.ts` refuses a stale copy.
 //

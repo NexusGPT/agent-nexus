@@ -1,7 +1,7 @@
 /**
  * The alias in `vitest.config.ts` maps only the specifiers `vitest.aliases.ts`
  * NAMES. A workspace specifier this package imports that is absent from that list
- * is resolved by the runner on its own terms — and for `@nexus/types`, whose
+ * is resolved by the runner on its own terms — and for `@nexusgpt/types`, whose
  * `exports` map points its `node` condition at `dist/`, that means the suite reads
  * whatever was last built.
  *
@@ -105,7 +105,7 @@ type UnaliasedResolution = ReturnType<typeof RESOLUTION.unaliasedResolution>;
 /** Every tree `vitest.config.ts`'s `include` reaches, and so every tree an alias must cover. */
 const SCANNED_TREES = ["src", "scripts"].map((tree) => path.join(PKG, tree));
 
-const WORKSPACE_SCOPE = /^@(nexus|agent-nexus)\//;
+const WORKSPACE_SCOPE = /^@(nexus|nexusgpt|agent-nexus)\//;
 
 const walk = (dir: string): string[] =>
   fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -176,7 +176,7 @@ const NEEDS_NO_ALIAS: ReadonlySet<UnaliasedResolution["kind"]> = new Set(["sourc
 /**
  * The workspace specifiers this package imports. The runtime arm below loads only these:
  * the table is derived from every dependency's `exports`, so it also carries entries this
- * package never imports — `@nexus/types/server` and the node-only `testing/*` harness
+ * package never imports — `@nexusgpt/types/server` and the node-only `testing/*` harness
  * among them — and loading one of those here would test an import that is never made.
  */
 const IMPORTED = new Set(scan().specifiers.keys());
@@ -184,7 +184,7 @@ const IMPORTED = new Set(scan().specifiers.keys());
 /**
  * This package's `workspace:` dependencies, read off its own manifest. The runtime arm
  * below has rows only when one exists: with none, every workspace-scoped import is a
- * REGISTRY dependency (`@nexus/types` installs as the published `@nexusgpt/types`),
+ * REGISTRY dependency (`@nexusgpt/types` installs from GitHub Packages, already built),
  * whose build belongs to its publisher and can never be stale here, so there is no
  * alias to apply and nothing for that arm to load.
  */
@@ -237,14 +237,14 @@ describe("workspace imports stay aliased to source", () => {
     // non-zero control: the specifier this package imports most is genuinely served
     // from `dist/` when no alias applies, which is the whole reason the table exists.
     // Without it, the arm above and a broken classifier are the same green.
-    // Which of the two depends on how this package installs `@nexus/types`: a
-    // `workspace:` copy is this repository's own build, an `npm:` alias is its
+    // Which of the two depends on how this package installs `@nexusgpt/types`: a
+    // `workspace:` copy is this repository's own build, a registry range is its
     // publisher's. Either way it is NOT `source`, which is what this control proves.
-    const expected = DECLARED["@nexus/types"]?.startsWith("workspace:") ? "build" : "published";
-    const at = unaliasedResolution("@nexus/types");
+    const expected = DECLARED["@nexusgpt/types"]?.startsWith("workspace:") ? "build" : "published";
+    const at = unaliasedResolution("@nexusgpt/types");
     expect(
       at,
-      "`@nexus/types` resolves its `node` condition to `dist/`, so with no alias applied it " +
+      "`@nexusgpt/types` resolves its `node` condition to `dist/`, so with no alias applied it " +
         `must be reported as \`${expected}\`. Anything else means \`unaliasedResolution\` can no ` +
         "longer tell a build from source, and the arm above is passing vacuously."
     ).toMatchObject({ kind: expected });
@@ -271,8 +271,8 @@ describe("workspace imports stay aliased to source", () => {
   it("CONTROL: the scan finds the specifier this package is known to import", () => {
     const { specifiers } = scan();
     expect(
-      specifiers.get("@nexus/types/public-api-v1")?.length ?? 0,
-      "The scan found too few `@nexus/types/public-api-v1` imports. The contract gates " +
+      specifiers.get("@nexusgpt/types/public-api-v1")?.length ?? 0,
+      "The scan found too few `@nexusgpt/types/public-api-v1` imports. The contract gates " +
         "import it from several files, so the walk or the import reader is broken — and a " +
         "broken scan satisfies the assertion above vacuously."
     ).toBeGreaterThanOrEqual(4);
@@ -450,7 +450,7 @@ describe("workspace imports stay aliased to source", () => {
           "vitest.config.ts is not applying that row, so the suite reads the build output."
       ).toEqual([]);
     },
-    // `@nexus/types` and `@nexus/types/contracts` are barrels over hundreds of source
+    // `@nexusgpt/types` and `@nexusgpt/types/contracts` are barrels over hundreds of source
     // files, and loading one from SOURCE transforms every file it reaches — past
     // vitest's 5s default on a loaded machine, where a timeout would read as a
     // resolution failure. Bounded rather than infinite: a load that never finishes

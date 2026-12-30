@@ -14,7 +14,7 @@ const GENERATED_PATH = join(SRC_DIR, "vibe-audit-event-types.generated.ts");
 /**
  * The drift gate for `nexus vibe audit list --type`.
  *
- * The CLI cannot depend on `@nexus/types` at runtime, so its copy of the
+ * The CLI cannot depend on `@nexusgpt/types` at runtime, so its copy of the
  * `VibeAuditEventType` enum is generated and committed. That is safe only
  * while something fails when the copy stops matching the published contract —
  * otherwise a new event type ships, the feed emits it, and the CLI refuses to

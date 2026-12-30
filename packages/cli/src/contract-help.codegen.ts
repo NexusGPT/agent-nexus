@@ -11,7 +11,7 @@ export { constNameFor, shapeConstNameFor } from "./contract-help.codegen.names";
 /**
  * The PURE core of the contract-help codegen: plain data in, module text out.
  *
- * No Zod, no `@nexus/types`, no filesystem. Two callers share it, which is the
+ * No Zod, no `@nexusgpt/types`, no filesystem. Two callers share it, which is the
  * whole reason it is its own file:
  *
  *   · `scripts/generate-contract-help.ts` renders and writes.
@@ -102,7 +102,7 @@ export function renderGeneratedModule(
     enums.length > 0 ? `import type { ContractEnum } from "../contract-binding";\n` : "";
 
   return `// GENERATED FILE — DO NOT EDIT BY HAND.
-// Source: the v1 contract in @nexus/types (@nexusgpt/types), via z.toJSONSchema.
+// Source: the v1 contract in @nexusgpt/types, via z.toJSONSchema.
 // Regenerate: pnpm --filter @agent-nexus/cli run gen:contract-help
 //
 // NOTHING UNDER \`src/\` RE-DERIVES THIS. That needs Zod, which the published

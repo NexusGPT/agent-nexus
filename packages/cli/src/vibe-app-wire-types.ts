@@ -3,7 +3,7 @@
  *
  * Split out of `vibe-wire-types.ts`, which re-exports every name below, so no
  * import site moved. Re-declared rather than imported for the reason that file
- * gives: the CLI ships standalone and `@nexus/types` is not a runtime
+ * gives: the CLI ships standalone and `@nexusgpt/types` is not a runtime
  * dependency. `vibe-app-wire-types.conformance.ts` is the gate that holds each
  * declaration here to the contract it copies.
  */
@@ -14,7 +14,7 @@ import type { VibeUnlistedValue } from "./vibe-deploy-state-vocabulary";
  * Mirrors `VIBE_APP_DEFAULT_CONTAINER_PORT` in
  * NexusGPT/nexus `packages/types/src/schemas/VibeApp/container-port.ts`, re-declared for the
  * same reason as the wire types above — this package cannot depend on
- * `@nexus/types` at runtime.
+ * `@nexusgpt/types` at runtime.
  *
  * Used only to NAME the fallback in a message ("not detected — using 8080"),
  * never to decide anything: the port that is actually published is resolved
@@ -53,7 +53,7 @@ export type VibeAppEdgeReachability =
 /**
  * A Vibe app, mirroring `VibeAppSchema` in
  * NexusGPT/nexus `packages/types/src/api/domains/vibe/schemas/core.ts`. Keep in lockstep
- * (the CLI ships standalone — `@nexus/types` is not a runtime dep).
+ * (the CLI ships standalone — `@nexusgpt/types` is not a runtime dep).
  */
 export interface VibeAppDto {
   id: string;

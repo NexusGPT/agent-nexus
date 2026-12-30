@@ -1,6 +1,6 @@
 import "@nexusgpt/config/lib/public-api-v1-reads-source.cjs";
 
-import { V1_ERROR_CODES, type V1ErrorCodeSpec } from "@nexus/types/public-api-v1";
+import { V1_ERROR_CODES, type V1ErrorCodeSpec } from "@nexusgpt/types/public-api-v1";
 
 /**
  * Render `src/v1/error-codes.generated.ts`: the contract's error-code registry as plain
@@ -27,7 +27,7 @@ export function renderErrorCodesModule(): string {
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
 // The error codes a Public API v1 route can answer with, rendered from
-// \`V1_ERROR_CODES\` in \`@nexus/types/public-api-v1\`.
+// \`V1_ERROR_CODES\` in \`@nexusgpt/types/public-api-v1\`.
 // \`scripts/v1-sdk.codegen.test.ts\` refuses a stale copy.
 
 /**

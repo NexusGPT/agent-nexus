@@ -230,9 +230,9 @@ function getEnv(key: string): string | undefined {
  * `""` is not nullish, so it WINS a `??` chain and the default beside it is
  * unreachable.
  *
- * Declared here rather than imported from `@nexus/types`, which owns
+ * Declared here rather than imported from `@nexusgpt/types`, which owns
  * `firstNonBlankOr`. This package publishes standalone with tsup's
- * `skipNodeModulesBundle: true` and holds `@nexus/types` as a devDependency, so
+ * `skipNodeModulesBundle: true` and holds `@nexusgpt/types` as a devDependency, so
  * an import would emit a CommonJS require for that package into a bundle whose
  * `dependencies` do not contain it: installs fine, throws on first call. Do not
  * replace this with the shared helper.

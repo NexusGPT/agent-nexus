@@ -3,7 +3,7 @@
  *
  * These mirror the Zod schemas under
  * NexusGPT/nexus `packages/types/src/api/domains/vibe/schemas/`. The CLI is published as a
- * standalone npm package and `@nexus/types` is not a runtime dependency, so the
+ * standalone npm package and `@nexusgpt/types` is not a runtime dependency, so the
  * shapes are re-declared here rather than imported.
  *
  * A COMMENT ASKING FOR LOCKSTEP IS NOT A MECHANISM, and this file used to have
@@ -30,7 +30,7 @@
  *
  * It never reaches the published binary as a dependency edge: every conformance
  * module is unreachable from `src/index.ts`, so tsup leaves each one — and the
- * `@nexus/types` import it carries — out of the bundle.
+ * `@nexusgpt/types` import it carries — out of the bundle.
  */
 
 /**

@@ -4,7 +4,7 @@
  *
  * Its own module, beside `admin-vibe-tenant-cluster-wire-types.ts`, for the
  * reason that file gives for splitting by surface. Hand-declared because the CLI
- * publishes standalone and `@nexus/types` cannot be a runtime dependency;
+ * publishes standalone and `@nexusgpt/types` cannot be a runtime dependency;
  * `admin-vibe-tenant-cluster-server-roll-wire-types.conformance.ts` is what fails
  * `pnpm typecheck` the moment this stops matching
  * `AdminVibeTenantClusterRequestServerRollOutcomeSchema`.

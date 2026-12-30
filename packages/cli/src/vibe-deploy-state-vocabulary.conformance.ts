@@ -2,7 +2,7 @@
  * THE DRIFT GATE for `vibe-deploy-state-vocabulary.ts`.
  *
  * Same mechanism, same vocabulary as `vibe-wire-types.conformance.ts`: compiled,
- * never executed, and unreachable from `src/index.ts`, so the `@nexus/types`
+ * never executed, and unreachable from `src/index.ts`, so the `@nexusgpt/types`
  * import below never reaches the bundle.
  *
  * The renderer keys its words on the LISTED outcomes and resolutions, so the
@@ -14,7 +14,10 @@
  * the wire's read type to be assignable to `Listed | VibeUnlistedValue`.
  */
 
-import type { VibeDeployStateOutcomeValue, VibeDeployStateResolvedFromValue } from "@nexus/types";
+import type {
+  VibeDeployStateOutcomeValue,
+  VibeDeployStateResolvedFromValue
+} from "@nexusgpt/types";
 
 import type {
   VibeDeployStateOutcome,

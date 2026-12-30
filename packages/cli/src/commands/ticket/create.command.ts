@@ -19,7 +19,7 @@ import { parseLabels } from "./_shared/parse-labels";
  * epilogue below, and a backend governance spec asserts they still match the
  * server's own constant. This package publishes standalone, so it cannot import
  * that constant to interpolate it: `wire-types-bundle.test.ts` refuses
- * `@nexus/types` from anything the binary reaches, because it drags Zod and the
+ * `@nexusgpt/types` from anything the binary reaches, because it drags Zod and the
  * generated Prisma enums into a bundle whose whole point is being small. A
  * checked copy is what is left, and the check lives on the side that owns the
  * fact.

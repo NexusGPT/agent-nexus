@@ -7,7 +7,7 @@
  * its own or the check degenerates to comparing `{ status }` with `{ status }`.
  */
 
-import type { TApi } from "@nexus/types";
+import type { TApi } from "@nexusgpt/types";
 
 import type { UpdateVibeAppResponse } from "./vibe-app-update-wire-types";
 import type { VibeUnlistedVariant } from "./vibe-unlisted-variant";

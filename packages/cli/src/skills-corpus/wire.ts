@@ -4,7 +4,7 @@ import { isJsonObject } from "../util/is-json-object";
  * The wire shapes of the platform's CLI skills routes (`/api/cli/skills/*`).
  *
  * Hand-declared, because the CLI publishes standalone and cannot take
- * `@nexus/types` as a runtime dependency. The originals are
+ * `@nexusgpt/types` as a runtime dependency. The originals are
  * NexusGPT/nexus `packages/types/src/api/domains/cli-skills/zcli-skills.ts`, and
  * `wire.conformance.ts` beside this file fails the CLI typecheck when a copy here
  * stops matching one there.

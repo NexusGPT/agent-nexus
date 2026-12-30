@@ -5,13 +5,13 @@
 // internal namesakes, which `contract-layering.test.ts` pins. Same schema
 // objects either way, so the gate below is against the exact symbols the
 // handler validates with.
-import { WorkspaceSummarySchema } from "@nexus/types/contracts";
+import { WorkspaceSummarySchema } from "@nexusgpt/types/contracts";
 // The avatar settings group is a DEPLOYMENT-SETTINGS schema, not a v1 route
 // schema: the v1 deployment bodies carry `settings` as a bounded record and
 // validate each group against this object by deployment type. It is reached
 // through `/json-schemas` because that is the entry the settings schemas are
 // published from; the same object backs `EMBED` and `API` deployments.
-import { EmbedAvatarSettingsSchema } from "@nexus/types/json-schemas";
+import { EmbedAvatarSettingsSchema } from "@nexusgpt/types/json-schemas";
 import {
   AgentFolderSchema,
   AgentModelSchema,
@@ -120,7 +120,7 @@ import {
   type VaultV1ErrorCode,
   WritableAgentToolConfigTypeSchema,
   ZPublicApiV1
-} from "@nexus/types/public-api-v1";
+} from "@nexusgpt/types/public-api-v1";
 import { describe, expect, it } from "vitest";
 
 import type { Equals, Expect, Received, Sent } from "../v1-contract-equality";
@@ -274,7 +274,7 @@ import type {
  *
  * `@agent-nexus/sdk` declares `"dependencies": {}` deliberately — it is a
  * zero-dependency published package, and a consumer running `npm i` must not
- * pull the monorepo's type package or zod. So `@nexus/types` is a
+ * pull the monorepo's type package or zod. So `@nexusgpt/types` is a
  * **devDependency**, imported only from this file, which:
  *
  * - is not in `tsup`'s entry graph (`src/index.ts`), so nothing here reaches
@@ -687,7 +687,7 @@ export type V1ContractAssertions = [
   //
   // ⚠️ THE ELEMENT ONLY, AND THE ENVELOPE IS DELIBERATELY NOT GATED.
   // `ListWorkspacesResponseSchema` is `{ workspaces: WorkspaceSummarySchema[] }`
-  // and is not exported from `@nexus/types`' root barrel — only the item and
+  // and is not exported from `@nexusgpt/types`' root barrel — only the item and
   // summary schemas are — so pinning it would mean widening a shared barrel for
   // a test. The element is where the drift happened and where a field can go
   // missing; the envelope is one key. Say so rather than leaving the reader to
@@ -695,7 +695,7 @@ export type V1ContractAssertions = [
   Expect<Equals<WorkspaceSummary, Received<typeof WorkspaceSummarySchema>>>,
 
   // The mount-credential mint, both halves through the DESCRIPTOR: the response
-  // schema is not exported from `@nexus/types`' root barrel, and the pair is
+  // schema is not exported from `@nexusgpt/types`' root barrel, and the pair is
   // the one a CLI consumer turns into an AWS `credential_process` document —
   // a field renamed here would reach rclone as a missing key, not a type error.
   // `Sent<>` for the body: `access` carries a `.default()`, so its INPUT is the

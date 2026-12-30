@@ -57,13 +57,13 @@ function sourceFiles(dir = SRC_DIR): string[] {
 }
 
 /**
- * A LOAD of `@nexus/types`, at ANY subpath depth and in every loader shape.
+ * A LOAD of `@nexusgpt/types`, at ANY subpath depth and in every loader shape.
  *
  * Two halves, and both are load-bearing.
  *
- * The SPECIFIER half is `@nexus/types` followed by `(?:\/[^"']*)?` and then the
+ * The SPECIFIER half is `@nexusgpt/types` followed by `(?:\/[^"']*)?` and then the
  * closing quote. Depth is unbounded on purpose: the package publishes subpaths
- * four segments deep (`@nexus/types/schemas/Deployment/deploymentSettings/
+ * four segments deep (`@nexusgpt/types/schemas/Deployment/deploymentSettings/
  * WhatsApp/__json.schema`), and a deep import drags in exactly the Zod and
  * generated Prisma enums a shallow one does. A matcher allowing ONE segment
  * reads every deeper import as compliant, which is a gate whose stated rule is
@@ -84,7 +84,8 @@ function sourceFiles(dir = SRC_DIR): string[] {
  * Mirrors the matcher in `packages/cli/src/wire-types-bundle.test.ts`, so the
  * two guards cannot disagree about what counts as a load.
  */
-const IMPORTS_NEXUS_TYPES = /\b(?:from|import|require)\s*\(?\s*["']@nexus\/types(?:\/[^"']*)?["']/;
+const IMPORTS_NEXUS_TYPES =
+  /\b(?:from|import|require)\s*\(?\s*["']@nexusgpt\/types(?:\/[^"']*)?["']/;
 
 /**
  * The SECOND spelling of the same load: a RELATIVE path into `packages/types/`.
@@ -134,15 +135,15 @@ function relativeLoadsOfNexusTypes(file: string, code: string): string[] {
 }
 
 /**
- * `@nexus/types` must not reach the published SDK.
+ * `@nexusgpt/types` must not reach the published SDK.
  *
  * The package is a devDependency, added so the v1 contract gates under
  * `types/*.test.ts` can compare this SDK's hand-written wire shapes against the
  * schemas the server validates its own responses against. That is safe only
- * while nothing the LIBRARY can reach imports it: `@nexus/types` pulls Zod and
+ * while nothing the LIBRARY can reach imports it: `@nexusgpt/types` pulls Zod and
  * the generated Prisma enums, which is the weight this package's standalone
  * publishing model exists to avoid — and a consumer installing
- * `@agent-nexus/sdk` from npm has no `@nexus/types` to resolve at all, so a
+ * `@agent-nexus/sdk` from npm has no `@nexusgpt/types` to resolve at all, so a
  * leaked import would be a broken `.d.ts` rather than merely a fat one.
  *
  * "It is only imported from a gate" is a property of today's tree, not a
@@ -158,12 +159,12 @@ function relativeLoadsOfNexusTypes(file: string, code: string): string[] {
  * This is a claim about SOURCE. `UNPUBLISHABLE` also happens to match the
  * `exclude` list in `tsconfig.build.json`, and nothing keeps those two in step —
  * a third suffix added here leaves this spec green while the declaration build
- * emits a `.d.ts` naming `@nexus/types`. `@nexusgpt/config`'s `scripts/assert-published-imports.mjs`,
+ * emits a `.d.ts` naming `@nexusgpt/types`. `@nexusgpt/config`'s `scripts/assert-published-imports.mjs`,
  * wired into the `build` script, covers the emitted output directly, so adding a
  * suffix here needs no matching edit anywhere: the build says whether the
  * published declarations still resolve.
  */
-describe("@nexus/types stays out of the published bundle", () => {
+describe("@nexusgpt/types stays out of the published bundle", () => {
   const files = sourceFiles();
 
   /**
@@ -172,9 +173,9 @@ describe("@nexus/types stays out of the published bundle", () => {
    *
    * One projection for all three readers below, through the same shared state
    * machine the entry parser uses. Both questions this file asks are textual —
-   * does a module LOAD `@nexus/types`, and does a publishable module REFERENCE
+   * does a module LOAD `@nexusgpt/types`, and does a publishable module REFERENCE
    * an unpublishable one — and a textual scan over raw source answers both
-   * about prose. These docblocks discuss `@nexus/types` and cite sibling spec
+   * about prose. These docblocks discuss `@nexusgpt/types` and cite sibling spec
    * paths constantly, so the file most careful about the hazard is the one most
    * likely to be read as practising it.
    *
@@ -221,10 +222,10 @@ describe("@nexus/types stays out of the published bundle", () => {
    * file's own fixtures, over a tree in which every real importer had been
    * deleted. That is the exact vacuity the arm exists to refuse.
    */
-  const PKG = `@nexus${"/"}types`;
+  const PKG = `@nexusgpt${"/"}types`;
   /**
    * A DIFFERENT package that this one's name is a prefix of — the dev-only
-   * test harness, which depends on `zod` alone and never on `@nexus/types`, so
+   * test harness, which depends on `zod` alone and never on `@nexusgpt/types`, so
    * importing it ships nothing. This package declares it as a devDependency,
    * so a direct import of it is one edit away rather than hypothetical. The
    * closing quote in the matcher is the only thing separating the two, which
@@ -330,7 +331,7 @@ describe("@nexus/types stays out of the published bundle", () => {
     ).toEqual([]);
   });
 
-  it("no publishable module reaches @nexus/types by a relative path", () => {
+  it("no publishable module reaches @nexusgpt/types by a relative path", () => {
     // The spelling the package-name matcher above structurally cannot see.
     // `scripts/response-contract.project.ts` uses exactly it and is unreachable
     // by DIRECTORY — outside `rootDir`, outside this population, outside the
@@ -358,7 +359,7 @@ describe("@nexus/types stays out of the published bundle", () => {
     // The assertion above says WHICH files may carry the import. This one says
     // no entry can pull one in anyway: a stray
     // `export * from "./types/…-match-the-v1-contract.test"` would ship the whole
-    // of `@nexus/types` to a consumer while every other check here stayed green.
+    // of `@nexusgpt/types` to a consumer while every other check here stayed green.
     //
     // Quantified over every publishable module rather than over the entries,
     // and that is what makes it hold at ANY DEPTH without walking a graph. Take
@@ -422,7 +423,7 @@ describe("@nexus/types stays out of the published bundle", () => {
       dependencies?: Record<string, string>;
       devDependencies?: Record<string, string>;
     };
-    expect(Object.keys(pkg.dependencies ?? {})).not.toContain("@nexus/types");
-    expect(Object.keys(pkg.devDependencies ?? {})).toContain("@nexus/types");
+    expect(Object.keys(pkg.dependencies ?? {})).not.toContain("@nexusgpt/types");
+    expect(Object.keys(pkg.devDependencies ?? {})).toContain("@nexusgpt/types");
   });
 });

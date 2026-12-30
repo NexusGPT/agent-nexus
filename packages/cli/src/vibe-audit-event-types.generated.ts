@@ -1,5 +1,5 @@
 // GENERATED FILE — DO NOT EDIT BY HAND.
-// Source: @nexus/types (the published @nexusgpt/types), DbEnum.VIBE_AUDIT_EVENT_TYPE_VALUES.
+// Source: the published @nexusgpt/types, DbEnum.VIBE_AUDIT_EVENT_TYPE_VALUES.
 // Regenerate: pnpm --filter @agent-nexus/cli run gen:audit-types
 //
 // `vibe-audit-event-types.test.ts` fails when this file drifts from the

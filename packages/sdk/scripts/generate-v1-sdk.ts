@@ -15,7 +15,7 @@ import { renderV1Files } from "./v1-codegen/render-all";
  * ## Why the output is checked in rather than generated at build
  *
  * This package is mirrored to `NexusGPT/agent-nexus` and published from there,
- * and the mirror strips the devDependency `@nexus/types` this generator reads. A
+ * and the mirror strips the devDependency `@nexusgpt/types` this generator reads. A
  * build-time generator would have no contract in the one place the package is
  * actually built for npm, so the generated source has to travel with it.
  */

@@ -2,7 +2,7 @@
  * The server's rules for a workspace path, answered here BEFORE a request so
  * one bad name refuses the run with its reason instead of 400-ing a whole
  * pack of good files. The rules are `workspaceFilePathSchema` in
- * `@nexus/types` (`api/domains/workspaces/schemas/core.ts`), restated rather
+ * `@nexusgpt/types` (`api/domains/workspaces/schemas/core.ts`), restated rather
  * than imported: the CLI bundle carries no zod, and the schema is one. The
  * restatement is pinned to the schema by `workspace-remote-path.test.ts`,
  * which runs both over the same table.

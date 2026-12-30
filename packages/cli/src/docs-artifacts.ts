@@ -66,7 +66,7 @@ export interface DocsArtifacts {
  *
  * Whether each id is one the known-issues read end accepts is judged by
  * `known-issues-route-label.conformance.test.ts`, never here: this runs inside `pnpm build`,
- * including the public mirror's, which cannot install the private `@nexus/types`.
+ * including the public mirror's, which cannot install the private `@nexusgpt/types`.
  *
  * @throws when the walk is implausibly small.
  */

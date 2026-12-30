@@ -11,7 +11,7 @@
  * contract side of the comparison only exists on this surface.
  */
 
-import type { TApi } from "@nexus/types";
+import type { TApi } from "@nexusgpt/types";
 
 import type {
   CreateVibeAppResponse,

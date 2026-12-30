@@ -307,7 +307,7 @@ function annotate(
  *
  * Mirrors `CHAT_SESSION_TOKEN_HEADER` in the backend's chat-session decorator.
  * Spelled here rather than imported because this package publishes standalone
- * and depends on `@nexus/types` at build time only.
+ * and depends on `@nexusgpt/types` at build time only.
  */
 export const CHAT_SESSION_TOKEN_HEADER = "x-chat-session-token";
 

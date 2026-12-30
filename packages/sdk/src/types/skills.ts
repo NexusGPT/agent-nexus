@@ -579,9 +579,9 @@ export interface DuplicateTaskBody {
    *
    * Naming a model rebuilds the routing: temperature and the rest of the
    * non-routing config carry over from the source, but the provider tuning
-   * (`reasoningLevel`, `thinkingDisplay`) is cleared, exactly as it is on
-   * `updateTask()`. Omit the model fields entirely and the copy keeps the
-   * source's model configuration whole.
+   * (`reasoningLevel`, `thinkingDisplay`) is cleared, as it is on
+   * `updateTask()` when `modelProvider` is sent. Omit the model fields entirely and
+   * the copy keeps the source's model configuration whole.
    */
   modelName?: string;
   modelProvider?: TextModelProvider;

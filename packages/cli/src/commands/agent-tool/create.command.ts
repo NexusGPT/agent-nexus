@@ -18,6 +18,9 @@ Examples:
 Notes:
   THERE IS NO WEBHOOK TYPE; reach a webhook through a WORKFLOW that has one. The
   types themselves are listed once, on the --type flag, from the contract.
+  THE AGENT CALLS THE TOOL BY THE SLUG OF ITS --label: "Send email" is called as
+  send_email. Give it at least one letter a-z or digit, or there is no name to call.
+  A label the agent already uses gets a _1 suffix, and one past 64 characters is cut.
   agentInputSchema is REQUIRED on every create and has no flag of its own, so
   every create carries a --body holding it. Send {} for a tool the agent calls
   with no arguments, or whose inputs come from config.parameters instead.

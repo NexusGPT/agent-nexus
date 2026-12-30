@@ -17,9 +17,11 @@ export function registerAgentCollectionCommands(program: Command): void {
     `
 THERE ARE TWO WAYS TO GIVE AN AGENT A COLLECTION AND THEY LAND IN DIFFERENT
 PLACES. This namespace writes the agent-to-collection LINK — the Knowledge tab.
-The tool the model sees is then auto-named "search_<collection name>", with the
-name lowercased and every non-alphanumeric turned into an underscore, and you
-control neither the name nor the usage instructions.
+On calls, the tool the model sees is then auto-named "search_<collection name>",
+with the name lowercased and every non-alphanumeric turned into an underscore,
+and you control neither the name nor the usage instructions. In a text chat the
+link alone searches nothing: mention the collection in the agent's prompt too, or
+give the agent a COLLECTION tool.
 "nexus agent-tool attach-collection" (or "agent-tool create --type COLLECTION")
 writes a TOOL CONFIG instead: it costs one more field and gives you --label and
 --instructions, which is what tells the agent WHEN to search. A tool config for
@@ -61,7 +63,8 @@ Notes:
 
   registerAttachOrDetach(program, agentCollection, {
     verb: "attach",
-    description: "Attach collections to an agent",
+    description:
+      "Link collections to an agent (searched on calls; a text chat also needs a prompt mention or a COLLECTION tool)",
     done: "Collections attached.",
     call: (client, agentId, body) => client.agentCollections.attach(agentId, body)
   });

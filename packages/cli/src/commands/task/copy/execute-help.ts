@@ -47,9 +47,10 @@ Notes:
       --body '{"input":"...","modelOverride":{"modelName":"gpt-5","modelProvider":"OPEN_AI","reasoningLevel":"low"}}'
     thinkingLevel, reasoningEffort, geminiThinkingLevel and kimiReasoningEffort are
     retired: each is a 400 naming reasoningLevel.
-    Same rule as "task update", because it is the same code — these knobs are
-    specific to a provider AND to a model generation, so carrying one across a
-    model change is not the safe default it looks like.
+    "task update" differs: there, --model-name alone keeps the stored tuning and
+    only --model-provider clears it. These knobs are specific to a provider AND to
+    a model generation, so carrying one across a model change is not the safe
+    default it looks like.
 
   --input accepts literal text, a file path (auto-detected), or '-' for stdin.
   In non-JSON mode, only the output text is printed (not the full response object).

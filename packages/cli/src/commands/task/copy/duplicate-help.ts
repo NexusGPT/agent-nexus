@@ -26,10 +26,12 @@ Notes:
   takes THAT command's default instead: an unsent temperature becomes 0.7 however
   the original was tuned, and nothing reports the change.
 
-  NAMING A MODEL CLEARS THE PROVIDER TUNING, exactly as "task update" does.
-  reasoningLevel and thinkingDisplay are specific to a model's thinking dialect,
-  so they are rebuilt from what you send rather than carried across a model
-  change; send them under --body to set them on the copy. Omit the model flags and the copy keeps the source's model config whole.
+  NAMING A MODEL CLEARS THE PROVIDER TUNING, as "task update" does when it is
+  given --model-provider. reasoningLevel and thinkingDisplay are specific to a
+  model's thinking dialect, so they are not carried across a model change. This
+  command takes neither, and sending one under --body is a 400: set the level on
+  the copy with "task update <id> --body '{"reasoningLevel":"low"}'". Omit the
+  model flags and the copy keeps the source's model config whole.
 
   --model-name AND --model-provider TRAVEL TOGETHER. One without the other is
   refused, because completing the pair from the source task is exactly the silent

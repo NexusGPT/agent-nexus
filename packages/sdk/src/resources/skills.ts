@@ -356,8 +356,9 @@ export class SkillsResource extends BaseResource {
    *
    * This is the path the 409 `DUPLICATE_TASK_PROMPT` from {@link createTask}
    * recommends. Every field the body does not name is taken from the SOURCE
-   * task — prompt, schemas, few-shots, folder, temperature, provider tuning —
-   * which is what separates it from re-creating the variant with `createTask`,
+   * task — prompt, schemas, few-shots, folder, temperature, and the provider tuning
+   * unless the body names a model, which clears it. That is what separates it
+   * from re-creating the variant with `createTask`,
    * where an unsent field silently takes that route's DEFAULT instead. The one
    * field a copy does not carry is `collections`: attaching one is a permission
    * decision this path does not yet make.

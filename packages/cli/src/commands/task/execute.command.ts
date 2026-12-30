@@ -17,18 +17,14 @@ import { EXECUTE_DEFAULT_TIMEOUT_SECONDS } from "./_shared/execute-default-timeo
 import { TASK_EXECUTE_HELP } from "./copy/execute-help";
 
 /**
- * Why the tuning knobs are body-only on this command, and why the reason is NOT
- * the one this file used to give.
+ * Why the tuning knobs are body-only on this command.
  *
- * 🔴 **IT SAID "inherited from the task unless the override changes provider", AND
- * `AiTaskModelOverrideSchema` SAYS THE OPPOSITE IN ITS OWN WORDS**, in its own header in
- * NexusGPT/nexus `packages/types/src/schemas/ModelConfig/model-override.schema.ts`: "The
- * provider-specific knobs below are NOT inherited — not even when the override
- * keeps the same provider. An override that names none runs with none, so name the
- * one you want here." That is `mergeModelConfig`'s rule, shared with
- * `PATCH /skills/tasks/:id` and the duplicate route. The old reason told an
- * operator a level would carry over when it is cleared — a wrong fact reaching
- * someone through published help, which nothing validates against the schema.
+ * An override inherits none of them from the task, not even on the same provider: one
+ * that names none runs with none. `AiTaskModelOverrideSchema` says so in NexusGPT/nexus
+ * `packages/types/src/schemas/ModelConfig/model-override.schema.ts`. The rule is
+ * `mergeModelConfig`'s, shared with the duplicate route. `PATCH /skills/tasks/:id` has
+ * its own merge, which clears the stored knobs only when `modelProvider` is sent.
+ * Nothing validates this prose against the schema.
  *
  * WHY NOT A FLAG, which is the gate's other accepted answer. The valid values
  * depend on the MODEL, and a flag's `--choices()` is a static list: it would offer

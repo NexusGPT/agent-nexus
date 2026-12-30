@@ -12,9 +12,10 @@ Notes:
   others still move. A call that ran is a success even when some tasks were
   refused, so a script reads "failed" in the --json document, never the status.
 
-  NAMING A MODEL CLEARS EACH TASK'S PROVIDER TUNING, exactly as "task update"
-  does. Send reasoningLevel in --body to set one for every task named; a level
-  the new model does not offer is refused per task.
+  THIS CLEARS EACH TASK'S PROVIDER TUNING, as "task update" does when it is given
+  --model-provider, which every call here sends. Send reasoningLevel in --body to
+  set one for every task named; a level the new model does not offer is refused
+  per task.
 
   SWITCHING WITHOUT --custom-model-id DETACHES a custom model a task had, which
   is how tasks are put back on a platform model.

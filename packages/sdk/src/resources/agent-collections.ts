@@ -9,7 +9,7 @@ import { BaseResource } from "./base-resource";
 /**
  * Agent knowledge-collection resource. Accessed via `client.agentCollections`.
  *
- * Controls which collections an agent may query. The collections themselves are
+ * Controls which collections are linked to an agent. The collections themselves are
  * created and filled through `client.skills`.
  */
 export class AgentCollectionsResource extends BaseResource {
@@ -26,7 +26,8 @@ export class AgentCollectionsResource extends BaseResource {
   }
 
   /**
-   * Attach collections to an agent.
+   * Link collections to an agent. On a call the agent can search them; in a text chat it
+   * also needs a mention in its prompt or a COLLECTION tool.
    *
    * @param agentId - Agent UUID.
    * @param body - Collection UUIDs to attach.

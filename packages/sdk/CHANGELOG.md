@@ -1,5 +1,10 @@
 # @agent-nexus/sdk
 
+## 6.20.1
+### Patch Changes
+
+- 5043979: Releasing a phone number waits for the API's answer. The API answers after Twilio has, which can take over a minute, and the client gave up after 30 seconds. `phoneNumbers.release`, `client.v1.phoneNumbers.phoneNumberRelease` and a raw `DELETE /phone-numbers/:phoneNumberId` now wait up to `LONG_RUNNING_TIMEOUT_MS`; a `timeout` you set still wins. The release is also no longer sent again after a 502, 503, 504 or a dropped connection: the number could already be released by then, and the second request was answered `409 ALREADY_RELEASED`. After such a failure, read the number with `phoneNumbers.get`: a 404 means it is released. A rate-limited release is still sent again, and every other request is unchanged.
+
 ## 6.20.0
 ### Minor Changes
 

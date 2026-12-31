@@ -1,5 +1,10 @@
 # @agent-nexus/cli
 
+## 3.23.1
+### Patch Changes
+
+- 5043979: `nexus phone-number release`, `nexus v1 phone-numbers release` and `nexus api DELETE` on a phone number wait for the API's answer instead of stopping after 30 seconds, and send the release once: a 502, 503, 504 or a lost connection no longer repeats it. `--timeout` still sets the wait. `phone-number release --help` says that the command does not print whether the carrier confirmed, names the one that does, and says what to read when no answer came. `credential delete --help` says that a phone number recorded on the connection refuses the delete too, that the refusal for bound Vibe apps names up to five of them, and that a Pipedream account that is not revoked leaves the credential in place.
+
 ## 3.23.0
 ### Minor Changes
 

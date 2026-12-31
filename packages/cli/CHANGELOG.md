@@ -1,5 +1,10 @@
 # @agent-nexus/cli
 
+## 3.22.1
+### Patch Changes
+
+- cf48475: `apps rollback`, `apps deployments get`, `apps deploy-state` and the `admin vibe-deployment` verbs read a deployment's image from the answer's new `image` field, and fall back to `imageRef` only for a backend that does not send `image` yet. Against such a backend the values shown do not change. Against one that sends `image`, the `Image` row of `apps deployments get`, the `Image` row (was `Image ref`) of the `admin vibe-deployment` verbs and the `image …` line of `apps deploy-state` show the image's identifier (its digest, or its tag when it has no digest) instead of the full reference; an image with no identifier shows the reference while the backend still sends it, then `not identified`. The `admin vibe-deployment` row is labelled `Image` against every backend, since it no longer always shows a reference. A deployment built with `--force-rebuild` now prints `Built with --force-rebuild.`, and `apps deployments get --help` says only that such a deployment says so: both used to explain a `-v` suffix on the image tag, which is not on screen when the identifier is a digest. `apps rollback --to-version` refuses a version with no image exactly as before. `--json` is unchanged: it is the server's answer as received.
+
 ## 3.22.0
 ### Minor Changes
 

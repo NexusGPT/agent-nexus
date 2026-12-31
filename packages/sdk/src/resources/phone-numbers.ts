@@ -64,6 +64,10 @@ export class PhoneNumbersResource extends BaseResource {
    * @returns What the release did — deployments detached, WhatsApp senders
    *   deregistered, and whether Twilio accepted it. Check `twilioReleased`:
    *   `false` means the number is gone in Nexus but may still be billed.
+   *
+   * The API answers only after Twilio has, so this waits up to `LONG_RUNNING_TIMEOUT_MS`. It is
+   * sent once: a 502, 503, 504, dropped connection or timeout does not say whether the number
+   * was released. Read it with {@link get}, which is a 404 once it is, before releasing again.
    */
   async release(phoneNumberId: string): Promise<ReleasePhoneNumberResponse> {
     return this.v1.phoneNumberRelease(phoneNumberId);

@@ -104,10 +104,10 @@ installed without a manifest is told so on every read rather than told nothing.
 Each operation runs under the deadline it needs, so nothing has to be configured
 for the common cases:
 
-|                              | Deadline | Applies to                                                                                                                                                                                |
-| ---------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DEFAULT_REQUEST_TIMEOUT_MS` | 30 s     | Ordinary reads and writes                                                                                                                                                                 |
-| `LONG_RUNNING_TIMEOUT_MS`    | 10 min   | Routes that run a model, or wait on a third party, before they can answer: `skills.executeTask`, `skills.testExternalTool`, `tools.execute`, `workflows.testNode`, `promptAssistant.chat` |
+|                              | Deadline | Applies to                                                                                                                                                                                                        |
+| ---------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DEFAULT_REQUEST_TIMEOUT_MS` | 30 s     | Ordinary reads and writes                                                                                                                                                                                         |
+| `LONG_RUNNING_TIMEOUT_MS`    | 10 min   | Routes that run a model, or wait on a third party, before they can answer: `skills.executeTask`, `skills.testExternalTool`, `tools.execute`, `workflows.testNode`, `promptAssistant.chat`, `phoneNumbers.release` |
 
 Setting `timeout` on the client **overrides both**, long-running routes included.
 That is what a deliberate ceiling needs — and it is why `timeout: 30000` is worth
@@ -131,6 +131,10 @@ whether the first attempt landed, unless you sent your own `Idempotency-Key`.
 A request that a rate limit turned away is sent again after the wait the server
 states. A GET, PUT or DELETE is also sent again after a 502, 503, 504 or a dropped
 connection.
+
+Releasing a phone number is the exception: it is sent again after a rate limit only.
+After any other failure the number may already be released. `phoneNumbers.get` tells
+you: a 404 means it is.
 
 A POST or PATCH is sent again after one of those only when the server can tell it
 is the same write. Almost every POST and PATCH with a JSON body supports it: the

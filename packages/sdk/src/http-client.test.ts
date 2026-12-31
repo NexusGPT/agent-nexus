@@ -549,6 +549,25 @@ describe("retrying a transient failure", () => {
     expect(calls.length).toBe(2);
   });
 
+  // Reds when the release is treated like any other DELETE: its repeat is answered
+  // `409 ALREADY_RELEASED`, so a release that worked would reach the caller as a refusal.
+  it.each([502, 503, 504, new TypeError("fetch failed")])(
+    "never repeats the release of a phone number after %s",
+    async (failure) => {
+      const { http, calls } = retryClient([failure, 200]);
+
+      await expect(http.request("DELETE", "/phone-numbers/n-1")).rejects.toBeInstanceOf(Error);
+      expect(calls).toEqual(["DELETE"]);
+    }
+  );
+
+  it("still repeats that release after a 429, which released nothing", async () => {
+    const { http, calls } = retryClient([429, 200]);
+
+    await expect(http.request("DELETE", "/phone-numbers/n-1")).resolves.toEqual({ ok: true });
+    expect(calls).toEqual(["DELETE", "DELETE"]);
+  });
+
   it("replays a dropped connection but NEVER a timeout the caller asked for", async () => {
     const dropped = retryClient([new TypeError("fetch failed"), 200]);
     await expect(dropped.http.request("GET", "/agents")).resolves.toEqual({ ok: true });

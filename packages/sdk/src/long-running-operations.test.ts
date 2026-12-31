@@ -221,6 +221,40 @@ describe("the deadline a request runs under", () => {
     expect(err?.timeoutMs).toBe(UPLOAD_TIMEOUT_MS);
   });
 
+  // The API makes up to three calls to Twilio before it answers, 30 s each. Reds when the
+  // transport stops telling the release apart, whichever client sent it.
+  it.each([
+    ["phoneNumbers.release", (c: NexusClient) => c.phoneNumbers.release("n-1")],
+    ["v1.phoneNumbers", (c: NexusClient) => c.v1.phoneNumbers.phoneNumberRelease("n-1")]
+  ])(
+    "does NOT abort a release sent by `%s` at 30 s, and aborts it at the long deadline",
+    async (_door, release) => {
+      const stillReleasing = await timeoutAfter(
+        release(clientThatNeverAnswers()),
+        DEFAULT_REQUEST_TIMEOUT_MS
+      );
+      expect(stillReleasing).toBeNull();
+
+      const err = await timeoutAfter(release(clientThatNeverAnswers()), LONG_RUNNING_TIMEOUT_MS);
+      expect(err?.timeoutMs).toBe(LONG_RUNNING_TIMEOUT_MS);
+    }
+  );
+
+  // Reds when the release's deadline reaches a read of the same path, or outranks the caller's.
+  it("gives a read of the same number 30 s, and a release the caller's own timeout", async () => {
+    const read = await timeoutAfter(
+      clientThatNeverAnswers().phoneNumbers.get("n-1"),
+      DEFAULT_REQUEST_TIMEOUT_MS
+    );
+    expect(read?.timeoutMs).toBe(DEFAULT_REQUEST_TIMEOUT_MS);
+
+    const early = await timeoutAfter(
+      clientThatNeverAnswers(5_000).phoneNumbers.release("n-1"),
+      5_000
+    );
+    expect(early?.timeoutMs).toBe(5_000);
+  });
+
   // Reds if `withLongDeadline` lays the route's deadline over the bound options.
   it("keeps a deadline the caller bound on the generated client", async () => {
     const bound = clientThatNeverAnswers().v1.withRequestOptions({ timeoutMs: 5_000 });
@@ -312,6 +346,8 @@ function methodsDeclaringLongRunning(): string[] {
  *   - `skills.generateDocumentTemplate` — renders a docx/pptx from stored
  *     variables and uploads it. Slow-ish I/O, but no model runs: the route is
  *     templating, not generation in the sense this deadline is about.
+ *   - `phoneNumbers.release` — it has the long deadline, given by the transport
+ *     and not declared by the method: see `./phone-number-release.ts`.
  */
 const LONG_RUNNING_OPERATIONS = [
   "agents.generateProfilePicture",

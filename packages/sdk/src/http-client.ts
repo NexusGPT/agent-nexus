@@ -16,6 +16,7 @@ import {
   readIdempotentWrites,
   type SentInit
 } from "./idempotent-writes";
+import { releasesPhoneNumber } from "./phone-number-release";
 import {
   checkResponse,
   type CompiledManifest,
@@ -33,7 +34,7 @@ import {
   parseRetryAfterMs,
   TOO_MANY_REQUESTS
 } from "./retry-policy";
-import { DEFAULT_REQUEST_TIMEOUT_MS } from "./timeouts";
+import { DEFAULT_REQUEST_TIMEOUT_MS, LONG_RUNNING_TIMEOUT_MS } from "./timeouts";
 import type { PageResponse, PaginationMeta, PagingState, WirePaginationMeta } from "./types/common";
 
 // ============================================================================
@@ -78,7 +79,7 @@ export interface HttpClientOptions {
    * included — it outranks the per-operation deadline a method declares for
    * itself. Leave it unset to get {@link DEFAULT_REQUEST_TIMEOUT_MS} for
    * ordinary routes and {@link LONG_RUNNING_TIMEOUT_MS} for the ones that run a
-   * model; see `./timeouts.ts`.
+   * model or wait on a third party; see `./timeouts.ts`.
    */
   timeout?: number;
   /**
@@ -87,7 +88,8 @@ export interface HttpClientOptions {
    *
    * Replayed: any request a rate limit turned away, a GET, PUT or DELETE that an edge failure
    * left unanswered, and a POST or PATCH only where this server remembers its idempotency key —
-   * see `./idempotent-writes.ts`.
+   * see `./idempotent-writes.ts`. The release of a phone number is a DELETE that is not — see
+   * `./phone-number-release.ts`.
    */
   maxRetries?: number;
   /** Base backoff in milliseconds (default {@link DEFAULT_RETRY_BASE_DELAY_MS}). */
@@ -776,14 +778,19 @@ export class HttpClient {
   /**
    * The deadline this request runs under, in milliseconds.
    *
-   * Three sources, in the order they outrank each other:
+   * Four sources, in the order they outrank each other:
    *   1. the caller's `HttpClientOptions.timeout` — stated deliberately, wins
    *      over everything, and is what the CLI's `--timeout <seconds>` flag sets;
    *   2. the operation's own `timeoutMs` — what a synchronous generation needs;
-   *   3. {@link DEFAULT_REQUEST_TIMEOUT_MS} — an ordinary read or write.
+   *   3. {@link LONG_RUNNING_TIMEOUT_MS} for the release of a phone number;
+   *   4. {@link DEFAULT_REQUEST_TIMEOUT_MS} — an ordinary read or write.
    */
-  private deadlineFor(opts: RequestOptions): number {
-    return this.timeout ?? opts.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
+  private deadlineFor(method: string, url: string, opts: RequestOptions): number {
+    const stated = this.timeout ?? opts.timeoutMs;
+    if (stated !== undefined) return stated;
+    return releasesPhoneNumber(method, this.pathOf(url))
+      ? LONG_RUNNING_TIMEOUT_MS
+      : DEFAULT_REQUEST_TIMEOUT_MS;
   }
 
   /**
@@ -866,6 +873,9 @@ export class HttpClient {
    * two more times over is not what they asked for, and unlike a 502 the server
    * may still be processing the request.
    *
+   * The release of a phone number is replayed after a 429 and after nothing else, though it is
+   * a DELETE: a repeat of it is answered differently — see {@link releasesPhoneNumber}.
+   *
    * A fourth answer is waited on rather than retried: `in-flight`, meaning the
    * first attempt is still running on the server. Asking again cannot start a
    * second one, so those waits spend the total-wait budget and no attempt.
@@ -887,7 +897,9 @@ export class HttpClient {
     // decides is whether a given FAILURE is replayable — `isRetryableStatus`
     // for a status, `IDEMPOTENT_METHODS` for a dropped connection.
     const maxAttempts = this.maxRetries + 1;
-    const idempotent = IDEMPOTENT_METHODS.has(method.toUpperCase());
+    const idempotent =
+      IDEMPOTENT_METHODS.has(method.toUpperCase()) &&
+      !releasesPhoneNumber(method, this.pathOf(url));
     // Minted ONCE, ahead of the loop, so every attempt of this call carries the same key.
     const write = maxAttempts > 1 ? this.keyedWrite(method, url, init) : undefined;
     if (write !== undefined) init = write.init;
@@ -914,7 +926,8 @@ export class HttpClient {
           stillRunning ||
           (!isLast &&
             (write === undefined
-              ? isRetryableStatus(res.status, method)
+              ? isRetryableStatus(res.status, method) &&
+                (res.status === TOO_MANY_REQUESTS || idempotent)
               : isUnrecordedFailure(res) &&
                 (res.status === TOO_MANY_REQUESTS || (await replayable()))));
         if (!again) {
@@ -1113,7 +1126,7 @@ export class HttpClient {
       method,
       url.toString(),
       fetchInit,
-      this.deadlineFor(opts)
+      this.deadlineFor(method, url.toString(), opts)
     );
 
     const text = await readBody(res);
@@ -1194,7 +1207,7 @@ export class HttpClient {
       method,
       url.toString(),
       fetchInit,
-      this.deadlineFor(opts)
+      this.deadlineFor(method, url.toString(), opts)
     );
 
     if (!res.ok) {
@@ -1361,7 +1374,7 @@ export class HttpClient {
       method,
       url.toString(),
       fetchInit,
-      this.deadlineFor(opts)
+      this.deadlineFor(method, url.toString(), opts)
     );
 
     // Handle 204 No Content (e.g. DELETE responses)

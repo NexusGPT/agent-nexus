@@ -28,6 +28,9 @@
  * own. A caller who passes `timeout` to the client still overrides everything —
  * that is the contract the CLI's global `--timeout <seconds>` flag rests on.
  *
+ * One route gets it from the transport instead, because it must also never be
+ * repeated and several callers build that request: `./phone-number-release.ts`.
+ *
  * `long-running-operations.test.ts` holds the membership of that set, so a new
  * synchronous model-running route cannot quietly inherit 30 s again.
  */

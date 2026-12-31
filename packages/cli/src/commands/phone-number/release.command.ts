@@ -34,12 +34,22 @@ Notes:
   look healthy while receiving nothing. List them first:
   "nexus deployment list --type WHATSAPP --json" and check phoneNumberId.
 
-  Billing stops when the release reaches the carrier. If that call fails the
-  number is still released in Nexus and an operator issue is filed — the
-  response's twilioReleased: false is the only sign, and until an operator
-  clears it the carrier may keep charging.
-  The response counts what it took with it: detachedDeployments and
-  removedWhatsappSenders.
+  BILLING STOPS WHEN THE CARRIER CONFIRMS, AND THIS COMMAND DOES NOT SAY IF IT
+  DID. "released successfully" prints either way, with or without --json. To see
+  it, release with "nexus v1 phone-numbers release <id>" INSTEAD. That command
+  prints the API's answer:
+    twilioReleased          false: released in Nexus, not confirmed by the
+                            carrier. An operator issue is filed, and the carrier
+                            may keep charging until an operator clears it
+    detachedDeployments     how many deployments were detached
+    removedWhatsappSenders  how many WhatsApp senders were removed
+
+  NO ANSWER DOES NOT MEAN NOT RELEASED. The API answers after the carrier has,
+  which can take over a minute, and this command asks once. After a timeout, a
+  502, 503 or 504, or a lost connection, read "nexus phone-number get <id>": a
+  404 means the number is released. If it still prints the number, wait a few
+  minutes and release it again.
+
   Releasing an already-released number is a 409, not a silent success. A key
   that identifies no user is a 401 — the release is recorded against a person.
   Needs phone_numbers:delete, which phone_numbers:write does not imply.

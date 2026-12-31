@@ -97,10 +97,14 @@ describe("nexus credential --help", () => {
       // delete-credential.use-case.ts refuses while a live deployment is bound to
       // the connection the credential wraps…
       "CONNECTION_IN_USE",
-      // …and on a live VibeAppCredentialBinding…
-      "CREDENTIAL_STILL_BOUND",
-      // …and revokes at Pipedream BEFORE the local delete, keeping the row on 502.
-      "REVOKED UPSTREAM BEFORE ANYTHING LOCAL HAPPENS",
+      // …or a phone number's record names that connection (refusal-of-held-phone-numbers.ts)…
+      "WHILE A PHONE NUMBER IS RECORDED ON THE CONNECTION",
+      // …and on a live VibeAppCredentialBinding, whose message stops at five names
+      // (STILL_BOUND_NAMES_SHOWN).
+      "409 CREDENTIAL_STILL_BOUND, with the number of apps and the names of up to five",
+      // Pipedream is asked inside the delete's own transaction, before it commits: a
+      // revocation that is not confirmed is a 502 and the rows come back.
+      "A PIPEDREAM ACCOUNT IS REVOKED UPSTREAM, OR NOTHING IS DELETED",
       // The answer's providerAccess can be "kept", and this command prints only its
       // own confirmation, so the help names the command that prints the answer.
       "CAN BE DELETED WHILE NEXUS KEEPS ITS ACCESS AT THE PROVIDER",

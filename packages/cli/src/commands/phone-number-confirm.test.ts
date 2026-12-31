@@ -117,3 +117,33 @@ describe("phone-number buy/release confirmation", () => {
     expect(release).toHaveBeenCalledWith(NUMBER_ID);
   });
 });
+
+describe("phone-number release --help", () => {
+  function releaseHelp(): string {
+    const program = new Command();
+    program.name("nexus").exitOverride();
+    registerPhoneNumberCommands(program);
+    const leaf = program.commands
+      .find((c) => c.name() === "phone-number")
+      ?.commands.find((c) => c.name() === "release");
+    if (!leaf) throw new Error("'phone-number release' is not registered");
+    let out = "";
+    leaf.configureOutput({ writeOut: (str) => (out += str) });
+    leaf.outputHelp();
+    return out.replace(/\s+/g, " ");
+  }
+
+  // The command drops the API's answer, so a reader who is told to check `twilioReleased` has to
+  // be told which command prints it.
+  it("names the command that prints whether the carrier confirmed", () => {
+    const help = releaseHelp();
+    expect(help).toContain("THIS COMMAND DOES NOT SAY IF IT DID");
+    expect(help).toContain('"nexus v1 phone-numbers release <id>" INSTEAD');
+  });
+
+  it("says that no answer is not a refusal, and what to read before releasing again", () => {
+    const help = releaseHelp();
+    expect(help).toContain("NO ANSWER DOES NOT MEAN NOT RELEASED");
+    expect(help).toContain('"nexus phone-number get <id>": a 404 means the number is released');
+  });
+});

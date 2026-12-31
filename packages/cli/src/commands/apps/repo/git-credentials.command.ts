@@ -39,9 +39,17 @@ the git host can explain it. Clone the project, or fetch and rebase first.
 
 The pushToken is a LIVE SECRET. Treat the whole payload as sensitive.
 
-Returns 403 if you hold no grant on an app this project backs, 404 if no such
-project exists in your org, 409 if its credential is not provisioned yet
-(retry shortly).
+Returns 403 if you may not have this credential, and for a project that does
+not exist in your organization. The right to EDIT every app the project serves
+is always enough. A backend may refuse you with less, because a push can deploy
+each of those apps, and may then ask vibe:write of an API key as well. A project
+that serves no app gives its credential to an organization's own key, not to a
+personal token. Returns 409 if the credential is not provisioned yet (retry
+shortly).
+
+To read the code without the right to push, use the next command. A backend
+that gives no read-only copies yet answers it with the same 403:
+  $ nexus apps git-project clone <projectId>
 
 Examples:
   $ nexus apps git-credentials 11111111-2222-4333-8444-555555555555

@@ -103,3 +103,24 @@ export interface VibeGitProjectCredentialsDto {
 export interface GetGitProjectCredentialsResponse {
   credentials: VibeGitProjectCredentialsDto;
 }
+
+/**
+ * The pass to copy one project's code (`VibeGetGitProjectCopyAccess`, public v1).
+ *
+ * debt: no gate holds this one to the contract, because the pinned
+ *       `@nexusgpt/types` does not carry the route yet.
+ *       Upgrade trigger: the pin moves to a version that has it. Add the
+ *       assertion to `vibe-git-project-wire-types.conformance.ts` then.
+ */
+export interface VibeGitProjectCopyAccessDto {
+  gitProjectId: string;
+  gitProjectName: string;
+  /** The backend's read-only address: clone and fetch, never a push. */
+  copyUrl: string;
+  username: string;
+  /** The pass. A live secret until `expiresAt`. */
+  token: string;
+  /** The repository's own address, to keep as `origin`. */
+  cloneUrl: string;
+  expiresAt: string;
+}

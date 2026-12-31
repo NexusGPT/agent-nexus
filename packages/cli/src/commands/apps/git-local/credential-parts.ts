@@ -4,11 +4,18 @@
  *
  * ## Which credential
  *
- * The PER-PROJECT one, from `GET /api/vibe/git-projects/:id/credentials`: a
- * machine user that is a `write` collaborator on that one repository and
- * nothing else. The org-wide token (`GET /api/vibe/git-credentials`, the
- * platform admin's) pushes to every repository in the tenant and is served to
- * nobody — the route answers 410 Gone — so nothing in this CLI asks for it.
+ * One project's own, and one of two:
+ *
+ * - to PUSH, from `GET /api/vibe/git-projects/:id/credentials`: a machine user
+ *   that is a `write` collaborator on that one repository and nothing else. A
+ *   backend may ask for the right to edit every app the project serves.
+ * - to READ, from `GET /api/public/v1/vibe/git-projects/:id/copy-access`: a pass
+ *   for that one project, good for a few minutes. It asks for a view of every
+ *   app the project serves, and opens the backend's read-only address.
+ *
+ * The org-wide token (`GET /api/vibe/git-credentials`, the platform admin's)
+ * pushes to every repository in the tenant and is served to nobody — the route
+ * answers 410 Gone — so nothing in this CLI asks for it.
  *
  * ## Why the token never reaches argv, `.git/config` or a credential store
  *
@@ -25,10 +32,29 @@
  * the macOS keychain included — and from disk when the command returns.
  */
 
-/** Credential fields `clone`/`pull` need — the subset of the per-project payload. */
+/** What git signs in with, and the one address it is for. */
 export interface VibeGitCredentialParts {
   username: string;
-  pushToken: string;
-  /** Token-free remote for the one repository, e.g. `https://git.<tenant>.<domain>/<org>/<name>.git`. */
-  cloneUrl: string;
+  /** The push token, or the pass. Never in argv, in a message or in a config file. */
+  secret: string;
+  /** Token-free https address git presents the two above to. */
+  url: string;
 }
+
+/** The two addresses of a read-only copy: where the code lives, and where it is read. */
+export interface GitCopyAddresses {
+  /** The repository's own address. The clone keeps it as `origin`. */
+  cloneUrl: string;
+  /** The backend's read-only address, which git is sent to for one command. */
+  copyUrl: string;
+}
+
+/** What this caller may do with one git project's code, and with what. */
+export type GitProjectAccess =
+  | { access: "push"; cloneUrl: string; credential: VibeGitCredentialParts; copy?: undefined }
+  | {
+      access: "read";
+      cloneUrl: string;
+      credential: VibeGitCredentialParts;
+      copy: GitCopyAddresses;
+    };

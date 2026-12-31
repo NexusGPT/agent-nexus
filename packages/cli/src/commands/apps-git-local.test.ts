@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { buildCloneArgs } from "./apps/git-local/build-clone-args";
 import { buildPullArgs } from "./apps/git-local/build-pull-args";
 import { composeCredentialLine } from "./apps/git-local/compose-credential-line";
+import { parseCloneDepth } from "./apps/git-local/parse-clone-depth";
 import { resolveCloneDirectory } from "./apps/git-local/resolve-clone-directory";
 
 // The apps commands reach the API through tenantRequest, not the SDK client;
@@ -14,9 +15,15 @@ import { registerAppsCommands } from "./apps";
 
 const CREDENTIALS = {
   username: "vibe-p-0123",
-  pushToken: "tok_live_abc123",
-  cloneUrl: "https://git.acme.gpt.nexus/apps/shared-lib.git"
+  secret: "tok_live_abc123",
+  url: "https://git.acme.gpt.nexus/apps/shared-lib.git"
 };
+
+const COPY = {
+  cloneUrl: "https://git.acme.gpt.nexus/apps/shared-lib.git",
+  copyUrl: "https://api.nexus.example/api/git-copy/11111111-2222-4333-8444-555555555555.git"
+};
+const REWRITE = `url.${COPY.copyUrl}.insteadOf=${COPY.cloneUrl}`;
 
 describe("composeCredentialLine", () => {
   it("scopes the credential to the git host so it is never offered elsewhere", () => {
@@ -28,7 +35,7 @@ describe("composeCredentialLine", () => {
   it("percent-encodes a token containing URL-significant characters", () => {
     const line = composeCredentialLine({
       ...CREDENTIALS,
-      pushToken: "tok/with@weird:chars"
+      secret: "tok/with@weird:chars"
     });
     expect(line).toBe("https://vibe-p-0123:tok%2Fwith%40weird%3Achars@git.acme.gpt.nexus\n");
   });
@@ -36,14 +43,14 @@ describe("composeCredentialLine", () => {
   // The caller must surface this rather than clone unauthenticated, which
   // fails inside git with a far less actionable message.
   it("returns null when the clone URL is not a parseable URL", () => {
-    expect(composeCredentialLine({ ...CREDENTIALS, cloneUrl: "not-a-url" })).toBeNull();
+    expect(composeCredentialLine({ ...CREDENTIALS, url: "not-a-url" })).toBeNull();
   });
 
   // The line is written as https, so an http remote would never be matched by
   // it and git would fall through to prompting — refuse it up front instead.
   it("returns null when the clone URL is not https", () => {
     expect(
-      composeCredentialLine({ ...CREDENTIALS, cloneUrl: "http://git.acme.gpt.nexus/apps/x.git" })
+      composeCredentialLine({ ...CREDENTIALS, url: "http://git.acme.gpt.nexus/apps/x.git" })
     ).toBeNull();
   });
 });
@@ -124,10 +131,58 @@ describe("buildCloneArgs", () => {
     expect(noBranch).not.toContain("--branch");
   });
 
+  // After `clone` the same `-c` is another option, which writes the rewrite into
+  // the new clone: every later push would then go to the read-only address. Reds
+  // when the pair moves behind the subcommand, and when it is dropped.
+  it("sends a copy to the read-only address with a -c BEFORE the subcommand", () => {
+    const copied = buildCloneArgs("/tmp/c", COPY.cloneUrl, "lib", "main", { copy: COPY });
+
+    const at = copied.indexOf(REWRITE);
+    expect(copied[at - 1]).toBe("-c");
+    expect(at).toBeGreaterThan(0);
+    expect(at).toBeLessThan(copied.indexOf("clone"));
+    expect(copied.slice(copied.indexOf("clone"))).not.toContain("-c");
+    // `origin` is what the clone is asked for, so it stays the project's address.
+    expect(copied.slice(-3)).toEqual(["--", COPY.cloneUrl, "lib"]);
+  });
+
+  // Reds when the option is dropped, or put before `clone`, where git refuses it.
+  it("asks for the newest commits alone when told to, and for all of them otherwise", () => {
+    const shallow = buildCloneArgs("/tmp/c", "https://h/o/r.git", "r", "main", { depth: "1" });
+    expect(shallow.slice(shallow.indexOf("clone"))).toEqual([
+      "clone",
+      "--branch",
+      "main",
+      "--depth",
+      "1",
+      "--",
+      "https://h/o/r.git",
+      "r"
+    ]);
+    expect(args).not.toContain("--depth");
+  });
+
+  it("rewrites no address for somebody who may push", () => {
+    expect(args.filter((arg) => arg.startsWith("url."))).toEqual([]);
+  });
+
   // The whole point of the credential-file indirection: argv is readable by
   // any other user on the machine via `ps`.
   it("keeps the token out of argv entirely", () => {
-    expect(args.join(" ")).not.toContain(CREDENTIALS.pushToken);
+    expect(args.join(" ")).not.toContain(CREDENTIALS.secret);
+  });
+});
+
+describe("parseCloneDepth", () => {
+  it("takes a whole number of 1 or more, and no answer at all", () => {
+    expect(parseCloneDepth("1")).toBe("1");
+    expect(parseCloneDepth("250")).toBe("250");
+    expect(parseCloneDepth(undefined)).toBeUndefined();
+  });
+
+  // Reds when the pattern loses an anchor, or when 0 is let through.
+  it.each(["0", "-1", "1.5", "1x", "", " 1", "ten"])("refuses %j", (raw) => {
+    expect(() => parseCloneDepth(raw)).toThrow("Invalid --depth");
   });
 });
 
@@ -149,6 +204,12 @@ describe("buildPullArgs", () => {
       "-c",
       "credential.helper=store --file='/tmp/nexus-vibe-git-y/credentials'"
     ]);
+  });
+
+  it("reads a copy from the read-only address, for that one command", () => {
+    const copied = buildPullArgs("/tmp/c", ".", COPY);
+    expect(copied).toContain(REWRITE);
+    expect(copied.indexOf(REWRITE)).toBeLessThan(copied.indexOf("pull"));
   });
 });
 

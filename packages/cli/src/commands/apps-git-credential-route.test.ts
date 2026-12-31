@@ -2,7 +2,7 @@ import { Command } from "commander";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { setJsonMode } from "../output";
-import type { VibeGitCredentialParts } from "./apps/git-local/credential-parts";
+import type { GitProjectAccess } from "./apps/git-local/credential-parts";
 
 /**
  * Which credential `git-credentials`, `git-project clone` and `git-project pull`
@@ -19,14 +19,15 @@ vi.mock("../util/tenant-http", () => ({
   tenantRequest: (...args: unknown[]) => tenantRequest(...args)
 }));
 
-const gitCalls: { operation: string; credentials: VibeGitCredentialParts; argv: string[] }[] = [];
+const gitCalls: { operation: string; access: GitProjectAccess; argv: string[] }[] = [];
 vi.mock("./apps/git-local/run-git-with-credential", () => ({
   runGitWithCredential: (
-    credentials: VibeGitCredentialParts,
+    access: GitProjectAccess,
     operation: string,
     buildArgs: (path: string) => string[]
   ) => {
-    gitCalls.push({ operation, credentials, argv: buildArgs("/tmp/nx/credentials") });
+    gitCalls.push({ operation, access, argv: buildArgs("/tmp/nx/credentials") });
+    return Promise.resolve();
   }
 }));
 vi.mock("./apps/git-local/assert-git-available", () => ({ assertGitAvailable: () => undefined }));
@@ -97,7 +98,16 @@ describe.each([
     expect(gitCalls).toHaveLength(1);
     const [call] = gitCalls;
     expect(call?.operation).toBe(operation);
-    expect(call?.credentials.username).toBe(PROJECT_CREDENTIALS.username);
+    // The whole access, so a copy handed to somebody who may push reds here too.
+    expect(call?.access).toEqual({
+      access: "push",
+      cloneUrl: PROJECT_CREDENTIALS.cloneUrl,
+      credential: {
+        username: PROJECT_CREDENTIALS.username,
+        secret: PROJECT_CREDENTIALS.pushToken,
+        url: PROJECT_CREDENTIALS.cloneUrl
+      }
+    });
     const helpers = (call?.argv ?? []).filter((arg) => arg.startsWith("credential.helper="));
     expect(helpers).toEqual([
       "credential.helper=",

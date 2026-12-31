@@ -34,6 +34,9 @@ every caller holding the previous value, including registered tools. Check
 "nexus apps get <appId>" for the current mode before hunting for a rotation
 you did not run.
 
+The right to EDIT the app is always enough, with vibe:write for an API key. A
+backend may answer 403 to somebody who may only view it.
+
 The token is printed in full. Treat the output as a secret: pipe it, don't paste
 it into a shared terminal.
 

@@ -27,8 +27,14 @@ wrong. If your app says "Never deployed" while your pushes succeed, this is
 almost certainly why. Check with "nexus apps get <appId>".
 
 Attaching to the project the app already has is a no-op success, so this is
-safe to re-run. Attaching to a DIFFERENT project returns 409 — an app is not
-re-pointed at another code store by accident.
+safe to re-run for somebody who may attach it. Attaching to a DIFFERENT project
+returns 409 — an app is not re-pointed at another code store by accident.
+
+You need the right to edit the app. A backend may ask about the project too,
+and answer 403 unless you may also edit EVERY app it already serves. A project
+that serves no app then takes its first one from the personal token of the
+person who created it, or from an organization's own key. An agent's key that is
+refused there can use "provision-repo".
 
 Examples:
   $ nexus apps attach-repo 11111111-2222-4333-8444-555555555555 99999999-8888-4777-8666-555555555555

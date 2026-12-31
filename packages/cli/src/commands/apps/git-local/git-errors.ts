@@ -26,6 +26,40 @@ export class GitCommandFailedError extends Error {
   }
 }
 
+/**
+ * Thrown when the read-only address answers 503: too many copies are running, or
+ * the server is about to restart. git shows the server's own sentence for the
+ * first request of a clone and hides it for the next ones, so it is said here.
+ */
+export class GitCopyBusyError extends Error {
+  constructor(operation: string) {
+    super(
+      `The server cannot serve a copy right now, so git ${operation} stopped. ` +
+        "Wait about 30 seconds, then run the same command again."
+    );
+    this.name = "GitCopyBusyError";
+  }
+}
+
+/** Thrown when a read-only `pull` runs in a clone of something else. */
+export class OriginIsNotProjectError extends Error {
+  constructor(directory: string, origin: string | null, cloneUrl: string) {
+    const found =
+      origin === null ? 'has no "origin"' : `has ${withoutUserinfo(origin)} as its "origin"`;
+    super(
+      `"${directory}" ${found}, and this project is ${cloneUrl}. Run this command in a clone of ` +
+        `the project. If this is one, set that address first: ` +
+        `git -C "${directory}" remote ${origin === null ? "add" : "set-url"} origin ${cloneUrl}`
+    );
+    this.name = "OriginIsNotProjectError";
+  }
+}
+
+/** Somebody may have written a password into the address by hand; a message never repeats it. */
+function withoutUserinfo(url: string): string {
+  return url.replace(/\/\/[^/]*@/, "//");
+}
+
 /** Thrown when `pull` is pointed at something that is not a git working tree. */
 export class NotAGitRepositoryError extends Error {
   readonly directory: string;

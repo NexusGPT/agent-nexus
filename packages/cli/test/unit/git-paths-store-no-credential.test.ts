@@ -79,9 +79,16 @@ function resetsThenStoresOnly(argv: readonly string[]): boolean {
   );
 }
 
+/** The builders answer for a read-only copy too, and its pass is a secret like the push token. */
+const COPY = { cloneUrl: "https://h/o/r.git", copyUrl: "https://b/copy/r.git" };
+
 const buildersReset =
   resetsThenStoresOnly(buildCloneArgs("/tmp/c", "https://h/o/r.git", "r", "main")) &&
-  resetsThenStoresOnly(buildPullArgs("/tmp/c", "."));
+  resetsThenStoresOnly(
+    buildCloneArgs("/tmp/c", "https://h/o/r.git", "r", "main", { copy: COPY })
+  ) &&
+  resetsThenStoresOnly(buildPullArgs("/tmp/c", ".")) &&
+  resetsThenStoresOnly(buildPullArgs("/tmp/c", ".", COPY));
 
 const sites: Site[] = sources.flatMap(({ file, lines }) =>
   lines.flatMap((text, index): Site[] => {
@@ -92,7 +99,7 @@ const sites: Site[] = sources.flatMap(({ file, lines }) =>
       const theRunner = file === RUNNER_FILE && /buildArgs\(/.test(text) && buildersReset;
       found.push({ key: `${at} spawn`, covered: credentialFree || theRunner });
     }
-    if (RUNNER.test(text) && !/export function/.test(text)) {
+    if (RUNNER.test(text) && !/export async function/.test(text)) {
       const window = lines.slice(index, index + 3).join(" ");
       found.push({ key: `${at} runner`, covered: /build(Clone|Pull)Args\(/.test(window) });
     }

@@ -2,10 +2,12 @@ import type { Command } from "commander";
 
 import { handleError } from "../../../errors";
 import { color, isJsonMode } from "../../../output";
-import { fetchGitProjectCredentials } from "../_shared/fetch-git-project-credentials";
+import { resolveGitProjectAccess } from "../_shared/resolve-git-project-access";
 import { resolveTenantOpts } from "../_shared/resolve-tenant-opts";
+import { warnReadOnlyCopy } from "../_shared/warn-read-only-copy";
 import { assertGitAvailable } from "../git-local/assert-git-available";
 import { assertGitRepository } from "../git-local/assert-git-repository";
+import { assertOriginIsProject } from "../git-local/assert-origin-is-project";
 import { buildPullArgs } from "../git-local/build-pull-args";
 import { runGitWithCredential } from "../git-local/run-git-with-credential";
 
@@ -20,6 +22,12 @@ export function registerAppsGitProjectPullCommand(project: Command, program: Com
 Notes:
 Runs "git pull --ff-only" in an existing clone, supplying this project's own
 freshly-fetched credential so the pull keeps working after the token rotates.
+Uses this project's push credential if you are given it. If it is refused
+because you may only view the project's apps, asks for a pass that reads this
+one project for a few minutes: "origin" must then be the address "git-project
+clone" wrote, and the copy stays read-only, so "git push" is refused. A backend
+that gives no such pass yet leaves you with the first refusal.
+
 The token is stored nowhere — not in the clone, and not in any credential
 helper you have configured (the macOS keychain included), which is switched
 off for that one call. The directory defaults to the current one.
@@ -41,14 +49,19 @@ Examples:
         assertGitRepository(target);
 
         const opts = resolveTenantOpts(program);
-        const credentials = await fetchGitProjectCredentials(opts, projectId);
+        const project = await resolveGitProjectAccess(opts, projectId);
+        const { access, cloneUrl, copy } = project;
+        if (access === "read") assertOriginIsProject(target, cloneUrl);
 
-        runGitWithCredential(credentials, "pull", (credentialPath) =>
-          buildPullArgs(credentialPath, target)
+        await runGitWithCredential(project, "pull", (credentialPath) =>
+          buildPullArgs(credentialPath, target, copy)
         );
+        if (access === "read") warnReadOnlyCopy(target);
 
         if (isJsonMode()) {
-          console.log(JSON.stringify({ gitProjectId: projectId, directory: target }, null, 2));
+          console.log(
+            JSON.stringify({ gitProjectId: projectId, directory: target, access }, null, 2)
+          );
           return;
         }
         console.log(`${color.green("✓")} Pulled ${target} (fast-forward only)`);

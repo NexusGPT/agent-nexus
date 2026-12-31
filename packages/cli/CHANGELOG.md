@@ -1,5 +1,10 @@
 # @agent-nexus/cli
 
+## 3.22.0
+### Minor Changes
+
+- e85c556: `nexus apps git-project clone` and `pull` can read a project's code with a read-only pass. The CLI asks for the push credential first, as before. When that is refused because the caller may only view the project's apps, it asks the backend for a pass that reads this one project for a few minutes. The copy is read-only: `git push` is refused, and files kept in Git LFS arrive as pointers. `origin` stays the project's own address, and the pass is stored nowhere. A backend that gives no such pass yet changes nothing: the first refusal is shown, as today. `--json` says which one was used in `access`: `push` or `read`. `clone` takes `--depth <n>` for the newest commits alone. The help of `apps git-credentials`, `apps attach-repo` and `apps edge-token` says which rights are enough.
+
 ## 3.21.3
 ### Patch Changes
 

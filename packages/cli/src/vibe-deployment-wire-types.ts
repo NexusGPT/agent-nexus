@@ -24,6 +24,11 @@ export interface VibeDeploymentDto {
   status: string;
   triggerSha: string;
   imageRef: string;
+  /// The built image; `null` when none was built. Optional as well as nullable:
+  /// a backend a release behind omits the key, and only then is `imageRef`
+  /// consulted. `commands/apps/_shared/deployment-image.ts` is the one reader
+  /// of both keys.
+  image?: VibeDeploymentImageDto | null;
   /// The port the BUILD observed the image listening on. Null means NOT
   /// OBSERVED — the deploy then falls back to the platform default, so a null
   /// here and a `8080` here are different facts and must not render alike.
@@ -42,6 +47,15 @@ export interface VibeDeploymentDto {
   /// row rather than crash on it.
   displacedBy?: VibeDeploymentDisplacerDto | null;
   createdAt: string;
+}
+
+/**
+ * What names a built image: its digest when the reference had one, else its
+ * tag, and `null` when the image was built and nothing identifies it. Never an
+ * empty string.
+ */
+export interface VibeDeploymentImageDto {
+  identifier: string | null;
 }
 
 /** Mirrors `VibeDeploymentDisplacerSchema`: enough to name and fetch the newer deployment. */

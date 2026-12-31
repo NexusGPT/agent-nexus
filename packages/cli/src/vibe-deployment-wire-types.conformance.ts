@@ -34,16 +34,37 @@ type WireDeployment = VibeData<"GetDeployment">["deployment"];
  * `createdByUserId` and `createdByName` are the console's "who shipped this" column;
  * the CLI's caller is the person asking.
  */
-const _deployment: Mirrors<
-  "VibeDeploymentDto",
-  VibeDeploymentDto,
-  WireDeployment,
+type DeploymentOmissions =
   | "organizationId"
   | "triggerSource"
   | "shipGateMode"
   | "createdByUserId"
   | "createdByName"
-  | "updatedAt"
+  | "updatedAt";
+
+/**
+ * `image` is mirrored AHEAD of the contract this package compiles against, so it
+ * is held out of this assertion and into the next. Reds the day the contract
+ * carries it, on a wire field the mirror omits: the `Omit` goes then, and
+ * `_deploymentWithImage` with it.
+ */
+const _deployment: Mirrors<
+  "VibeDeploymentDto",
+  Omit<VibeDeploymentDto, "image">,
+  WireDeployment,
+  DeploymentOmissions
+> = AGREES;
+
+/**
+ * THE ANSWER WITH `image`, as a backend ahead of this binary's contract sends it.
+ * Reds when `VibeDeploymentDto.image` becomes required, loses its `null`, or
+ * narrows `identifier` to a string: such an answer no longer satisfies the mirror.
+ */
+const _deploymentWithImage: Mirrors<
+  "VibeDeploymentDto, answered with image",
+  VibeDeploymentDto,
+  WireDeployment & { image?: { identifier: string | null } | null },
+  DeploymentOmissions
 > = AGREES;
 
 type WireBuildJob = NonNullable<VibeData<"GetDeployment">["buildJob"]>;
@@ -116,6 +137,7 @@ const _buildJobStatuses: SameMembers<
  */
 export const VIBE_DEPLOYMENT_WIRE_TYPES_CONFORM = [
   _deployment,
+  _deploymentWithImage,
   _buildJob,
   _buildJobWithoutLogsRef,
   _deploymentDisplacer,

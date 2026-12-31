@@ -86,12 +86,30 @@ const _buildJobWithoutLogsRef: Mirrors<
 // Deployments
 // ============================================================
 
+/**
+ * `image` is mirrored AHEAD of the contract this package compiles against, so it
+ * is held out of this assertion and into the next. Reds the day the contract
+ * carries it, on a wire field the mirror omits: the `Omit` goes then, and
+ * `_deploymentWithImage` with it.
+ */
 type WireDeployment = Data<"AdminVibeDeployment", "MarkHealthy">;
 const _deployment: Mirrors<
   "AdminVibeDeploymentResponse",
-  AdminVibeDeploymentResponse,
+  Omit<AdminVibeDeploymentResponse, "image">,
   WireDeployment
+> = AGREES;
+
+/**
+ * THE ANSWER WITH `image`, as a backend ahead of this binary's contract sends it.
+ * Reds when `AdminVibeDeploymentResponse.image` becomes required, loses its
+ * `null`, or narrows `identifier` to a string: such an answer no longer
+ * satisfies the mirror.
+ */
+const _deploymentWithImage: Mirrors<
+  "AdminVibeDeploymentResponse, answered with image",
+  AdminVibeDeploymentResponse,
+  WireDeployment & { image?: { identifier: string | null } | null }
 > = AGREES;
 // The module exists to be compiled. Exporting the bindings keeps `noUnusedLocals`
 // from deleting the gate by complaining about it.
-export { _buildJob, _buildJobWithoutLogsRef, _deployment };
+export { _buildJob, _buildJobWithoutLogsRef, _deployment, _deploymentWithImage };

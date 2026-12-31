@@ -32,6 +32,7 @@
  */
 
 import type { VibeUnlistedValue } from "./vibe-deploy-state-vocabulary";
+import type { VibeDeploymentImageDto } from "./vibe-deployment-wire-types";
 
 /**
  * Every enum below is a plain `string`, as on the tenant DTOs in
@@ -76,6 +77,8 @@ export interface AdminVibeDeploymentResponse {
   status: string;
   triggerSha: string;
   imageRef: string;
+  /** The built image; `null` when none was built, absent from a backend a release behind. */
+  image?: VibeDeploymentImageDto | null;
   errorReason: string | null;
   createdByUserId: string | null;
   createdAt: string;

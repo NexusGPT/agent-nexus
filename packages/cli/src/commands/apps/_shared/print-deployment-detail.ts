@@ -1,6 +1,7 @@
 import { color, isJsonMode, printRecord } from "../../../output";
 import { type GetDeploymentResponse, VIBE_DEFAULT_CONTAINER_PORT } from "../../../vibe-wire-types";
 import { colorizeStatus } from "./colorize-status";
+import { readDeploymentImage } from "./deployment-image";
 import { formatReplacedBy } from "./format-replaced-by";
 import { formatTimestamp } from "./format-timestamp";
 
@@ -16,7 +17,7 @@ export function printDeploymentDetail(data: GetDeploymentResponse): void {
     { key: "versionNumber", label: "Version", format: (v) => `v${String(v)}` },
     { key: "status", label: "Status", format: (v) => colorizeStatus(String(v)) },
     { key: "triggerSha", label: "Commit", format: (v) => String(v).slice(0, 7) },
-    { key: "imageRef", label: "Image", format: (v) => (v === "" ? "—" : String(v)) },
+    { key: "image", label: "Image", format: () => readDeploymentImage(d).display },
     // "not detected" rather than "—": a dash reads as "nothing to show", and
     // the reader is usually here BECAUSE the port is wrong. Saying the build
     // observed nothing — and naming the default that therefore applies — is
@@ -46,7 +47,7 @@ export function printDeploymentDetail(data: GetDeploymentResponse): void {
   ]);
 
   if (d.forceRebuild) {
-    console.log(color.dim("\nBuilt with --force-rebuild — hence the -v suffix on the image tag."));
+    console.log(color.dim("\nBuilt with --force-rebuild."));
   }
 
   if (data.buildJob === null) {

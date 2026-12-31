@@ -16,6 +16,7 @@
 import type { AdminVibeDeploymentResponse } from "../../../admin-wire-types";
 import { printRecord } from "../../../output";
 import { colorizeStatus } from "../../apps/_shared/colorize-status";
+import { readDeploymentImage } from "../../apps/_shared/deployment-image";
 
 export function printDeploymentRecord(data: AdminVibeDeploymentResponse): void {
   printRecord(data, [
@@ -29,7 +30,7 @@ export function printDeploymentRecord(data: AdminVibeDeploymentResponse): void {
     { key: "versionNumber", label: "Version", format: (v) => `v${String(v)}` },
     { key: "color", label: "Color" },
     { key: "triggerSha", label: "Trigger sha" },
-    { key: "imageRef", label: "Image ref", format: (v) => (v === "" ? "—" : String(v)) },
+    { key: "image", label: "Image", format: () => readDeploymentImage(data).display },
     { key: "errorReason", label: "Error reason", format: (v) => (v == null ? "—" : String(v)) },
     {
       key: "createdByUserId",

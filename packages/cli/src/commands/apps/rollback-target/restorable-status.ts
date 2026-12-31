@@ -1,4 +1,5 @@
 import type { VibeDeploymentDto } from "../../../vibe-deployment-wire-types";
+import { readDeploymentImage } from "../_shared/deployment-image";
 import type { WatchDeploymentStatus } from "../watch/watch-deployment-status";
 
 /**
@@ -30,11 +31,12 @@ export const SERVING_STATUS: WatchDeploymentStatus = "HEALTHY";
  * A deployment that could be rolled back to right now: superseded, and its
  * retained image still recorded.
  *
- * The `imageRef` half mirrors the server's `target-not-placeable` guard. The
+ * The image half mirrors the server's `target-not-placeable` guard, and
+ * `readDeploymentImage` owns how an answer says an image was built. The
  * auto-pick path never meets an imageless SUPERSEDED row because its finder
  * filters them out; an explicitly named target is looked up by id alone, so the
  * check has to exist wherever the target is named — there, and here.
  */
 export function isRestorable(deployment: VibeDeploymentDto): boolean {
-  return deployment.status === RESTORABLE_STATUS && deployment.imageRef !== "";
+  return deployment.status === RESTORABLE_STATUS && readDeploymentImage(deployment).built;
 }

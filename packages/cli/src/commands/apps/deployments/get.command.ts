@@ -28,8 +28,7 @@ detected — using <default>" rather than a dash, because a dash would say
 "nothing to show" when the real fact is that the build observed no port and a
 default therefore applies.
 
-A deployment built with --force-rebuild says so, which is what explains the -v
-suffix on its image tag.
+A deployment built with --force-rebuild says so.
 
 Examples:
   $ nexus apps deployments get 11111111-2222-4333-8444-555555555555 66666666-7777-4888-8999-aaaaaaaaaaaa

@@ -28,6 +28,7 @@
  */
 
 import type { VibeDeploymentDto } from "../../../vibe-deployment-wire-types";
+import { readDeploymentImage } from "../_shared/deployment-image";
 import { describeRestorable } from "./describe-restorable";
 import { redeployHint } from "./redeploy-hint";
 import { RESTORABLE_STATUS, SERVING_STATUS } from "./restorable-status";
@@ -127,7 +128,7 @@ export function resolveRollbackTargetByVersion(
     };
   }
 
-  if (match.imageRef === "") {
+  if (!readDeploymentImage(match).built) {
     return {
       ok: false,
       kind: "target-has-no-image",

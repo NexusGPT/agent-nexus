@@ -1,5 +1,6 @@
 import { color } from "../../../output";
 import type { VibeLiveDeploymentDto, VibeServedArtifactDto } from "../../../vibe-wire-types";
+import { readDeploymentImage } from "../_shared/deployment-image";
 import { formatAge } from "./format-age";
 import { formatInstant } from "./format-instant";
 import { shortSha } from "./short-sha";
@@ -37,6 +38,8 @@ export function formatServedLines(
   const age = formatAge(nowMs - Date.parse(served.provenAt));
   const observed = `${age} ${color.dim(`(${formatInstant(served.provenAt)})`)}`;
   const proven = live !== null && live.deploymentId === served.deploymentId;
+  const image = readDeploymentImage(served).display;
+  const artifact = `  Deployment ${served.deploymentId}, image ${image}.`;
 
   if (proven) {
     return [
@@ -61,7 +64,7 @@ export function formatServedLines(
       color.dim(
         "  As of that observation the edge was answering with this build. Nothing is in the live slot now, so this is the last build the platform saw served — NOT one that something newer has replaced."
       ),
-      color.dim(`  Deployment ${served.deploymentId}, image ${served.imageRef}.`)
+      color.dim(artifact)
     ];
   }
 
@@ -72,6 +75,6 @@ export function formatServedLines(
     color.dim(
       `  As of that observation the edge was still answering with this build, not with v${String(live.versionNumber)} (${shortSha(live.commitSha)}).`
     ),
-    color.dim(`  Deployment ${served.deploymentId}, image ${served.imageRef}.`)
+    color.dim(artifact)
   ];
 }

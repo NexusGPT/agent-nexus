@@ -18,7 +18,11 @@ import type {
   VibeDeployStateResolvedFrom,
   VibeUnlistedValue
 } from "./vibe-deploy-state-vocabulary";
-import type { VibeBuildJobDto, VibeDeploymentDto } from "./vibe-deployment-wire-types";
+import type {
+  VibeBuildJobDto,
+  VibeDeploymentDto,
+  VibeDeploymentImageDto
+} from "./vibe-deployment-wire-types";
 
 /** A branch or tag head as the platform recorded it — the receipt for a push. */
 export interface VibeRefDto {
@@ -61,6 +65,10 @@ export interface VibeServedArtifactDto {
   deploymentId: string;
   commitSha: string;
   imageRef: string;
+  /// The image that was observed. Never null — what the edge answered with was
+  /// built — and absent from a backend a release behind, which is the only
+  /// case `imageRef` is consulted for.
+  image?: VibeDeploymentImageDto;
   provenAt: string;
   healthyToServedMs: number;
 }

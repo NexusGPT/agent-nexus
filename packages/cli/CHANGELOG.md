@@ -1,5 +1,14 @@
 # @agent-nexus/cli
 
+## 3.23.0
+### Minor Changes
+
+- 038feba: `nexus v1 vibe get-git-project-copy-access <git-project-id>` calls `GET /public/v1/vibe/git-projects/:gitProjectId/copy-access` and prints its answer: a short-lived pass to copy a git project's code, which refuses a push. The answer holds the pass itself, a secret for a few minutes: keep it out of logs.
+
+### Patch Changes
+
+- 062f70e: A built image that nothing identifies now reads `not identified` on the `Image` row of `apps deployments get`, the `Image` row of the `admin vibe-deployment` verbs and the `image …` line of `apps deploy-state`, whatever reference the backend sends beside it. It used to show that reference while the backend still sent one. `imageRef` is no longer read from an answer that carries `image`; it still decides, as before, against a backend that does not send `image` yet. Every other cell is unchanged, and so is `--json`: it is the server's answer as received.
+
 ## 3.22.1
 ### Patch Changes
 

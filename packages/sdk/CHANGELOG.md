@@ -1,5 +1,10 @@
 # @agent-nexus/sdk
 
+## 6.20.0
+### Minor Changes
+
+- 42c4ec8: `client.v1.vibe.vibeGetGitProjectCopyAccess(gitProjectId)` calls `GET /public/v1/vibe/git-projects/:gitProjectId/copy-access`: a short-lived pass to copy a git project's code with `git clone` and `git fetch`, which refuses a push. `WhatsAppSender` (`channels.listWhatsAppSenders`, `channels.getWhatsAppSender`) declares the optional `webhookState`: `set`, `missing` or `elsewhere`, absent when it is not known. `CreatedWhatsAppSender` (`channels.createWhatsAppSender`) declares the optional `webhook: { status, message }`, present when Twilio registered the number and its webhook is not known to be set. The error catalog lists `OUTLOOK_CONNECTION_READS_ANOTHER_MAILBOX` (409) and carries the current wording of `OAUTH_TOKEN_EXCHANGE_FAILED`, `VIBE_APP_ACCESS_DENIED` and `WHATSAPP_SENDER_WEBHOOK_REPOINT_FAILED`.
+
 ## 6.19.2
 ### Patch Changes
 

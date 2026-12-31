@@ -1,7 +1,7 @@
 // GENERATED FILE — DO NOT EDIT.
 // Regenerate with: pnpm --filter @agent-nexus/sdk run gen:v1
 //
-// One method per Public API v1 route, 583 routes across 71 contract files,
+// One method per Public API v1 route, 584 routes across 71 contract files,
 // generated from the Zod contract in `@nexusgpt/types` by `scripts/v1-codegen/`.
 // `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 
@@ -3744,6 +3744,13 @@ export class V1Vibe extends V1Resource {
   }
 
   /**
+   * `GET /public/v1/vibe/git-projects/:gitProjectId/copy-access` — contract route `VibeGetGitProjectCopyAccess`.
+   */
+  async vibeGetGitProjectCopyAccess(gitProjectId: string): Promise<T.VibeGetGitProjectCopyAccessResponse> {
+    return this.http.request<T.VibeGetGitProjectCopyAccessResponse>("GET", `/vibe/git-projects/${encodeURIComponent(gitProjectId)}/copy-access`, this.with());
+  }
+
+  /**
    * `GET /public/v1/vibe/apps/:appId/quote` — contract route `VibeQuoteAppSize`.
    */
   async vibeQuoteAppSize(appId: string, params?: T.VibeQuoteAppSizeParams): Promise<T.VibeQuoteAppSizeResponse> {
@@ -4507,7 +4514,7 @@ export class V1Api {
   readonly userGroups: V1UserGroups;
   /** 4 route(s) from `contract/vault.ts`. */
   readonly vault: V1Vault;
-  /** 8 route(s) from `contract/vibe.ts`. */
+  /** 9 route(s) from `contract/vibe.ts`. */
   readonly vibe: V1Vibe;
   /** 2 route(s) from `contract/voices.ts`. */
   readonly voices: V1Voices;

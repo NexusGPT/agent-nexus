@@ -6,7 +6,7 @@
 // `pnpm --filter @agent-nexus/sdk typecheck` (tsconfig.scripts.json); see
 // `v1-codegen/render-oracle.ts` for why this is not circular.
 //
-// 1303 aliases asserted — 1221 EQUAL to the inference, 82 ASSIGNABLE to it
+// 1305 aliases asserted — 1223 EQUAL to the inference, 82 ASSIGNABLE to it
 // (a request type narrowed on purpose; see `Assignable` below). 23 not asserted, because part of the schema's inferred
 // type is not derivable from its runtime shape:
 //   ToolListResponse: $[].config.parameters{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.properties{value} — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape; $[].config.parameters{value}.items[] — a z.lazy() schema infers whatever type ANNOTATES it (often a wider one), and the runtime does not carry the annotation — rendered from its runtime shape
@@ -1195,6 +1195,8 @@ export type AssertsVibeListAppsParams = Expect<Equals<Shape<V1.VibeListAppsParam
 export type AssertsVibeListAppsResponse = Expect<Equals<Out<V1.VibeListAppsResponse>, Out<C["VibeListApps"]["Response"]["_output"]>>>;
 export type AssertsVibeGetAppPathVars = Expect<Equals<Shape<V1.VibeGetAppPathVars>, Shape<C["VibeGetApp"]["PathVars"]["_input"]>>>;
 export type AssertsVibeGetAppResponse = Expect<Equals<Out<V1.VibeGetAppResponse>, Out<C["VibeGetApp"]["Response"]["_output"]>>>;
+export type AssertsVibeGetGitProjectCopyAccessPathVars = Expect<Equals<Shape<V1.VibeGetGitProjectCopyAccessPathVars>, Shape<C["VibeGetGitProjectCopyAccess"]["PathVars"]["_input"]>>>;
+export type AssertsVibeGetGitProjectCopyAccessResponse = Expect<Equals<Out<V1.VibeGetGitProjectCopyAccessResponse>, Out<C["VibeGetGitProjectCopyAccess"]["Response"]["_output"]>>>;
 export type AssertsVibeQuoteAppSizePathVars = Expect<Equals<Shape<V1.VibeQuoteAppSizePathVars>, Shape<C["VibeQuoteAppSize"]["PathVars"]["_input"]>>>;
 export type AssertsVibeQuoteAppSizeParams = Expect<Assignable<Shape<V1.VibeQuoteAppSizeParams>, Shape<C["VibeQuoteAppSize"]["Params"]["_input"]>>>;
 export type AssertsVibeQuoteAppSizeResponse = Expect<Equals<Out<V1.VibeQuoteAppSizeResponse>, Out<C["VibeQuoteAppSize"]["Response"]["_output"]>>>;

@@ -457,6 +457,7 @@ const MUST_CHECK_THE_PAYLOAD: readonly string[] = [
   "VersionUpdate",
   "VibeClearSpendCeiling",
   "VibeGetApp",
+  "VibeGetGitProjectCopyAccess",
   "VibeGetSpendCeiling",
   "VibeListApps",
   "VibeQuoteAppSize",

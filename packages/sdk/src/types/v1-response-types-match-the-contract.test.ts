@@ -2261,6 +2261,13 @@ export type V1ResponseAssertions = [
   >,
   // VibeGetApp  GET /public/v1/vibe/apps/:appId  ->  client.v1.vibe.vibeGetApp()  (generated)
   Expect<Equals<ResponseOf<"VibeGetApp">, MethodResult<NexusClient["v1"]["vibe"]["vibeGetApp"]>>>,
+  // VibeGetGitProjectCopyAccess  GET /public/v1/vibe/git-projects/:gitProjectId/copy-access  ->  client.v1.vibe.vibeGetGitProjectCopyAccess()  (generated)
+  Expect<
+    Equals<
+      ResponseOf<"VibeGetGitProjectCopyAccess">,
+      MethodResult<NexusClient["v1"]["vibe"]["vibeGetGitProjectCopyAccess"]>
+    >
+  >,
   // VibeQuoteAppSize  GET /public/v1/vibe/apps/:appId/quote  ->  client.v1.vibe.vibeQuoteAppSize()  (generated)
   Expect<
     Equals<
@@ -3067,6 +3074,7 @@ const GATED_ROUTES = [
   "VibeRegisterAppAsTool",
   "VibeListApps",
   "VibeGetApp",
+  "VibeGetGitProjectCopyAccess",
   "VibeQuoteAppSize",
   "VibeResizeApp",
   "VibeGetSpendCeiling",
@@ -4285,7 +4293,7 @@ const NARROWABLE_LEDGER_ROUTES: readonly string[] = [
  * A population that churns — files on disk that grow every month — takes a floor
  * instead; the difference between the two is churn, not taste.
  */
-const GATED_ROUTE_COUNT = 551;
+const GATED_ROUTE_COUNT = 552;
 
 describe("every v1 response schema matches its SDK method's return type", () => {
   const routes = collectRoutes();

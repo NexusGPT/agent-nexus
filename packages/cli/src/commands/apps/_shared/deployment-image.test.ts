@@ -2,9 +2,10 @@
  * `image` IS WHAT SAYS WHETHER A DEPLOYMENT HAS AN IMAGE, AND WHAT TO SHOW FOR IT.
  *
  * `imageRef` is leaving the wire and this binary ships first, so every reader is
- * held to the answer a backend sends once the key is gone — `image` alone — and
- * to the answer of a backend a release behind, which has no `image` and still
- * decides on `imageRef` exactly as before.
+ * held to the answer a backend sends once the key is gone — `image` alone — to
+ * the answer that still carries both, where `imageRef` is not read, and to the
+ * answer of a backend a release behind, which has no `image` and still decides
+ * on `imageRef` exactly as before.
  *
  * Each state is fed to the helper and then to every reader of it, so a reader
  * that goes back to reading `imageRef` itself reds on its own row, by name.
@@ -166,11 +167,11 @@ describe("readDeploymentImage — one rule for whether an image exists and what 
   });
 
   /**
-   * The answers of a backend that sends BOTH keys. Reds when `imageRef` is
-   * consulted while `image` is there to decide: each row's `imageRef` says the
-   * opposite of its `image`.
+   * The answers of a backend that sends BOTH keys, where `built` is at stake.
+   * Reds when `imageRef` decides it while `image` is there to: each row's
+   * `imageRef` says the opposite of its `image`.
    */
-  it("lets image decide whenever the answer carries it, whatever imageRef says", () => {
+  it("lets image say whether one was built, whatever imageRef says", () => {
     expect(readDeploymentImage({ image: null, imageRef: REF })).toEqual({
       built: false,
       display: NO_IMAGE
@@ -179,6 +180,10 @@ describe("readDeploymentImage — one rule for whether an image exists and what 
       built: true,
       display: DIGEST
     });
+  });
+
+  /** Reds when the cell prefers the reference over the identifier sent beside it. */
+  it("shows the identifier of an identified image beside a different imageRef", () => {
     expect(readDeploymentImage({ image: { identifier: DIGEST }, imageRef: REF })).toEqual({
       built: true,
       display: DIGEST
@@ -186,13 +191,14 @@ describe("readDeploymentImage — one rule for whether an image exists and what 
   });
 
   /**
-   * Reds when a built image with no identifier stops showing the reference the
-   * backend still sends beside it — the cell that row prints today.
+   * Reds when the cell of a built image nothing identifies falls back to the
+   * reference sent beside it: `imageRef` is leaving the answer, and the cell
+   * would change the day it does.
    */
-  it("shows the reference for an unidentified image while the backend still sends one", () => {
+  it("shows not identified for a null identifier beside an imageRef, never the reference", () => {
     expect(readDeploymentImage({ image: { identifier: null }, imageRef: REF })).toEqual({
       built: true,
-      display: REF
+      display: UNIDENTIFIED_IMAGE
     });
     expect(readDeploymentImage({ image: { identifier: null }, imageRef: "" })).toEqual({
       built: true,
@@ -229,11 +235,17 @@ describe("readDeploymentImage — one rule for whether an image exists and what 
     });
   });
 
-  /** Reds when an unusable identifier stops falling back to the reference still sent. */
-  it("shows the reference beside an identifier it cannot use", () => {
-    expect(readDeploymentImage(offWire(`{ "image": {}, "imageRef": "${REF}" }`))).toEqual({
+  /**
+   * Reds, per row, when an identifier the cell cannot use falls back to the
+   * reference sent beside it.
+   */
+  it.each([
+    ["an image with no identifier key", `{ "image": {}, "imageRef": "${REF}" }`],
+    ["an empty identifier", `{ "image": { "identifier": "" }, "imageRef": "${REF}" }`]
+  ])("never shows the reference beside %s", (_name, body) => {
+    expect(readDeploymentImage(offWire(body))).toEqual({
       built: true,
-      display: REF
+      display: UNIDENTIFIED_IMAGE
     });
   });
 });
@@ -299,6 +311,15 @@ describe("apps deployments get — the Image row", () => {
     expect(printed(() => printDeploymentDetail(detail(both)))).toContain(row(13, "Image", DIGEST));
   });
 
+  /** Reds when the row reads `imageRef` itself for an image nothing identifies. */
+  it("shows not identified, never the reference, for a null identifier", () => {
+    const unidentified = { image: { identifier: null }, imageRef: REF };
+
+    expect(printed(() => printDeploymentDetail(detail(unidentified)))).toContain(
+      row(13, "Image", UNIDENTIFIED_IMAGE)
+    );
+  });
+
   /**
    * Reds when `--json` stops being the untouched answer: an `image` invented for
    * the older backend, a key dropped from an answer that carries it, or the
@@ -331,6 +352,15 @@ describe("admin vibe-deployment — the Image row", () => {
     const both = carrying(ADMIN_DEPLOYMENT, { image: { identifier: DIGEST }, imageRef: REF });
 
     expect(printed(() => printDeploymentRecord(both))).toContain(row(12, "Image", DIGEST));
+  });
+
+  /** Reds when the row reads `imageRef` itself for an image nothing identifies. */
+  it("shows not identified, never the reference, for a null identifier", () => {
+    const unidentified = carrying(ADMIN_DEPLOYMENT, { image: { identifier: null }, imageRef: REF });
+
+    expect(printed(() => printDeploymentRecord(unidentified))).toContain(
+      row(12, "Image", UNIDENTIFIED_IMAGE)
+    );
   });
 });
 
@@ -368,5 +398,14 @@ describe("apps deploy-state — the served artifact's image", () => {
     const both = { image: { identifier: DIGEST }, imageRef: REF };
 
     expect(served(null, both)).toContain(`  Deployment dep-0000, image ${DIGEST}.`);
+  });
+
+  /** Reds when the line reads `imageRef` itself for an image nothing identifies. */
+  it("shows not identified, never the reference, for a null identifier", () => {
+    const unidentified = { image: { identifier: null }, imageRef: REF };
+
+    expect(served(null, unidentified)).toContain(
+      `  Deployment dep-0000, image ${UNIDENTIFIED_IMAGE}.`
+    );
   });
 });

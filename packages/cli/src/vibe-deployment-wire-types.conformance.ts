@@ -43,27 +43,16 @@ type DeploymentOmissions =
   | "updatedAt";
 
 /**
- * `image` is mirrored AHEAD of the contract this package compiles against, so it
- * is held out of this assertion and into the next. Reds the day the contract
- * carries it, on a wire field the mirror omits: the `Omit` goes then, and
- * `_deploymentWithImage` with it.
+ * `image` is held with the rest. The contract declares the key optional, because
+ * a backend a release behind omits it, and the mirror declares it the same way.
+ * Reds when `VibeDeploymentDto.image` is dropped, becomes required, loses its
+ * `null`, or narrows `identifier` to a string: the contract's answer then no
+ * longer satisfies the mirror.
  */
 const _deployment: Mirrors<
   "VibeDeploymentDto",
-  Omit<VibeDeploymentDto, "image">,
-  WireDeployment,
-  DeploymentOmissions
-> = AGREES;
-
-/**
- * THE ANSWER WITH `image`, as a backend ahead of this binary's contract sends it.
- * Reds when `VibeDeploymentDto.image` becomes required, loses its `null`, or
- * narrows `identifier` to a string: such an answer no longer satisfies the mirror.
- */
-const _deploymentWithImage: Mirrors<
-  "VibeDeploymentDto, answered with image",
   VibeDeploymentDto,
-  WireDeployment & { image?: { identifier: string | null } | null },
+  WireDeployment,
   DeploymentOmissions
 > = AGREES;
 
@@ -137,7 +126,6 @@ const _buildJobStatuses: SameMembers<
  */
 export const VIBE_DEPLOYMENT_WIRE_TYPES_CONFORM = [
   _deployment,
-  _deploymentWithImage,
   _buildJob,
   _buildJobWithoutLogsRef,
   _deploymentDisplacer,

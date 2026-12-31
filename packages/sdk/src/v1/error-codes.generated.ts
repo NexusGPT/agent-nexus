@@ -328,8 +328,8 @@ export const NEXUS_ERROR_CODES = {
   OAUTH_FLOW_NOT_FOUND: { status: 404, meaning: "The connection attempt does not exist. Start the connection again." },
   /** 400 — The provider did not grant the access. Start the connection again to retry. */
   OAUTH_PROVIDER_DENIED: { status: 400, meaning: "The provider did not grant the access. Start the connection again to retry." },
-  /** 400 — The provider refused to issue a token. Start the connection again. */
-  OAUTH_TOKEN_EXCHANGE_FAILED: { status: 400, meaning: "The provider refused to issue a token. Start the connection again." },
+  /** 400 — The provider refused to issue a token. Start the connection again, or check the tool's client id and secret when it connects without a sign-in. */
+  OAUTH_TOKEN_EXCHANGE_FAILED: { status: 400, meaning: "The provider refused to issue a token. Start the connection again, or check the tool's client id and secret when it connects without a sign-in." },
   /** 400 — The tool cannot be connected with OAuth. The message says why. */
   OAUTH_TOOL_NOT_CONFIGURED: { status: 400, meaning: "The tool cannot be connected with OAuth. The message says why." },
   /** 400 — The route is not served at the requested API version. `details.servedAt` lists the versions that serve it. */
@@ -342,6 +342,8 @@ export const NEXUS_ERROR_CODES = {
   ORG_SCOPED_KEY_ORG_MISMATCH: { status: 403, meaning: "The API key belongs to one organization and the request named another. Use a personal token, or drop the `organization-id` header." },
   /** 400 — The capability belongs to the organization, so a permission set cannot grant it. */
   ORG_SCOPED_ONLY_ROLE_CAPABILITY: { status: 400, meaning: "The capability belongs to the organization, so a permission set cannot grant it." },
+  /** 409 — Another deployment that is switched on reads a different mailbox through this Outlook connection. Use the same mailbox, or the connection of another Microsoft account. To move both to a new mailbox, switch the other deployment off first, change both, then switch it on again. The Public API (`isActive`), the CLI (`--active`) and a workflow can switch an Outlook deployment; the console cannot. For the account's own mailbox, leave `sharedMailboxEmail` empty: its address typed there counts as a different mailbox. */
+  OUTLOOK_CONNECTION_READS_ANOTHER_MAILBOX: { status: 409, meaning: "Another deployment that is switched on reads a different mailbox through this Outlook connection. Use the same mailbox, or the connection of another Microsoft account. To move both to a new mailbox, switch the other deployment off first, change both, then switch it on again. The Public API (`isActive`), the CLI (`--active`) and a workflow can switch an Outlook deployment; the console cannot. For the account's own mailbox, leave `sharedMailboxEmail` empty: its address typed there counts as a different mailbox." },
   /** 400 — The node's parameter setup is invalid. The message names what is wrong. */
   PARAMETERS_SETUP_INVALID: { status: 400, meaning: "The node's parameter setup is invalid. The message names what is wrong." },
   /** 403 — The connected account may not read this item. */
@@ -622,8 +624,8 @@ export const NEXUS_ERROR_CODES = {
   VIBE_APPROVAL_REQUEST_NOT_FOUND: { status: 404, meaning: "The deployment has no approval request." },
   /** 403 — A user cannot decide on the approval of their own deployment. */
   VIBE_APPROVAL_SELF_APPROVAL_DENIED: { status: 403, meaning: "A user cannot decide on the approval of their own deployment." },
-  /** 403 — The caller has no access to this Vibe app. */
-  VIBE_APP_ACCESS_DENIED: { status: 403, meaning: "The caller has no access to this Vibe app." },
+  /** 403 — The caller may not do this on this Vibe app, or no such app exists in the organization. */
+  VIBE_APP_ACCESS_DENIED: { status: 403, meaning: "The caller may not do this on this Vibe app, or no such app exists in the organization." },
   /** 409 — The Vibe app is archived. Unarchive it before deploying or rolling it back. */
   VIBE_APP_ARCHIVED: { status: 409, meaning: "The Vibe app is archived. Unarchive it before deploying or rolling it back." },
   /** 409 — A deployment of the app is still running. Cancel it or wait, then archive. */
@@ -868,8 +870,8 @@ export const NEXUS_ERROR_CODES = {
   WHATSAPP_SENDER_NOT_FOUND: { status: 400, meaning: "The phone number has no WhatsApp sender yet. Create one first." },
   /** 404 — No such WhatsApp sender in this organization. */
   WHATSAPP_SENDER_UNKNOWN: { status: 404, meaning: "No such WhatsApp sender in this organization." },
-  /** 502 — Twilio refused the sender's webhook change. Nothing was changed. */
-  WHATSAPP_SENDER_WEBHOOK_REPOINT_FAILED: { status: 502, meaning: "Twilio refused the sender's webhook change. Nothing was changed." },
+  /** 502 — The sender's webhook could not be changed, or Twilio did not confirm the change. The sender stays with its current deployment. */
+  WHATSAPP_SENDER_WEBHOOK_REPOINT_FAILED: { status: 502, meaning: "The sender's webhook could not be changed, or Twilio did not confirm the change. The sender stays with its current deployment." },
   /** 400 — The WhatsApp template could not be submitted for approval. */
   WHATSAPP_TEMPLATE_APPROVAL_ERROR: { status: 400, meaning: "The WhatsApp template could not be submitted for approval." },
   /** 400 — The WhatsApp template could not be created. */

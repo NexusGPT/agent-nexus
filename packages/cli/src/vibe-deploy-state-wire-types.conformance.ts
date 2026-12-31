@@ -58,28 +58,15 @@ const _liveDeployment: Mirrors<
  * exists to close, one layer up — so a future edit that drops either field has
  * to come through here first.
  *
- * `image` is mirrored AHEAD of the contract this package compiles against, so it
- * is held out of this assertion and into the next. Reds the day the contract
- * carries it, on a wire field the mirror omits: the `Omit` goes then, and
- * `_servedArtifactWithImage` with it.
+ * `image` is held with the rest. The contract declares the key optional, because
+ * a backend a release behind omits it, and never `null`: what the edge answered
+ * with was built. Reds when `VibeServedArtifactDto.image` is dropped, becomes
+ * required, or narrows `identifier` to a string: the contract's answer then no
+ * longer satisfies the mirror.
  */
 type WireServedArtifact = NonNullable<VibeData<"GetDeployState">["served"]>;
-const _servedArtifact: Mirrors<
-  "VibeServedArtifactDto",
-  Omit<VibeServedArtifactDto, "image">,
-  WireServedArtifact
-> = AGREES;
-
-/**
- * THE ANSWER WITH `image`, as a backend ahead of this binary's contract sends it.
- * Reds when `VibeServedArtifactDto.image` becomes required or narrows
- * `identifier` to a string: such an answer no longer satisfies the mirror.
- */
-const _servedArtifactWithImage: Mirrors<
-  "VibeServedArtifactDto, answered with image",
-  VibeServedArtifactDto,
-  WireServedArtifact & { image?: { identifier: string | null } }
-> = AGREES;
+const _servedArtifact: Mirrors<"VibeServedArtifactDto", VibeServedArtifactDto, WireServedArtifact> =
+  AGREES;
 
 /**
  * Nothing imports this module — it is compiled, never executed. The export
@@ -90,6 +77,5 @@ export const VIBE_DEPLOY_STATE_WIRE_TYPES_CONFORM = [
   _deployState,
   _deployStateRef,
   _liveDeployment,
-  _servedArtifact,
-  _servedArtifactWithImage
+  _servedArtifact
 ] as const;

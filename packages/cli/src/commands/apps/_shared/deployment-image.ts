@@ -35,13 +35,13 @@ export const UNIDENTIFIED_IMAGE = "not identified";
  *                              reference had no digest.
  *   · `{ identifier: null }` — built, and nothing identifies it.
  *
- * A backend a release behind omits the key. Only then does `imageRef` decide,
- * the way it always did: the empty string says no image was built, and anything
- * else is the image.
+ * `imageRef` is leaving the answer, so it is NEVER read beside an `image`: a
+ * built image with no usable `identifier` reads {@link UNIDENTIFIED_IMAGE},
+ * whatever reference the backend sends with it.
  *
- * `imageRef` is otherwise read for one thing: the cell of a built image with no
- * usable `identifier`, while the backend still sends the reference. Once it no
- * longer does, that cell reads {@link UNIDENTIFIED_IMAGE}.
+ * A backend a release behind omits the `image` key, and an absent key is not "no
+ * image". Only then does `imageRef` decide, the way it always did: the empty
+ * string says no image was built, and anything else is the image, shown as it is.
  *
  * `built` is false ONLY where the rule above says so. An answer it cannot read
  * — neither key, or a key of a shape the wire does not have — is built: the
@@ -51,18 +51,18 @@ export const UNIDENTIFIED_IMAGE = "not identified";
 export function readDeploymentImage(answer: ImageCarrier): DeploymentImage {
   const { image, imageRef } = answer;
 
-  if (image === null || (image === undefined && imageRef === "")) {
-    return { built: false, display: NO_IMAGE };
+  // `typeof`, not a null test, in both cells below: this reads a raw body
+  // nothing validated, so a value of another shape must not reach the cell.
+  if (image === undefined) {
+    if (imageRef === "") return { built: false, display: NO_IMAGE };
+    return { built: true, display: usable(imageRef) ?? UNIDENTIFIED_IMAGE };
   }
+  if (image === null) return { built: false, display: NO_IMAGE };
 
-  // `typeof`, not a null test: this reads a raw body nothing validated, so an
-  // identifier or a reference of another shape must not reach the cell.
-  if (image !== undefined && typeof image.identifier === "string" && image.identifier !== "") {
-    return { built: true, display: image.identifier };
-  }
+  return { built: true, display: usable(image.identifier) ?? UNIDENTIFIED_IMAGE };
+}
 
-  return {
-    built: true,
-    display: typeof imageRef === "string" && imageRef !== "" ? imageRef : UNIDENTIFIED_IMAGE
-  };
+/** `value` when it is text a cell can show, else `undefined`. */
+function usable(value: unknown): string | undefined {
+  return typeof value === "string" && value !== "" ? value : undefined;
 }

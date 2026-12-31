@@ -12,13 +12,13 @@ import type { SurfaceLeaf } from "./cli-surface.model";
  *
  * ── THE TREE TODAY ──────────────────────────────────────────────────────────
  *
- * 1403 command nodes; 1226 invocable leaves; 61 top-level commands — 61 visible, 0 hidden.
+ * 1404 command nodes; 1227 invocable leaves; 61 top-level commands — 61 visible, 0 hidden.
  * Leaves with no root-program binding: none.
  *
- *   tier         1155 STABLE, 71 UNSTABLE
- *   disposition  28 never-execute, 1124 registration-only, 69 safe, 5 safe-with-fixture
+ *   tier         1156 STABLE, 71 UNSTABLE
+ *   disposition  28 never-execute, 1125 registration-only, 69 safe, 5 safe-with-fixture
  *   --yes        136 destructive — 136 confirmable
- *   --json       520 answered, 706 abstain
+ *   --json       520 answered, 707 abstain
  *
  * ── THE TIER IS ABOUT THE PATH AND THE REQUIRED POSITIONALS ─────────────────
  *
@@ -1140,6 +1140,7 @@ export const CLI_SURFACE: readonly SurfaceLeaf[] = [
   { path: "v1 vault secret-put", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<provider>"], flags: ["!--body <json>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "7f4970402ef6" },
   { path: "v1 vibe clear-spend-ceiling", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["--yes"], aliases: [], hidden: false, confirm: "confirmable", json: "(abstains)", shape: "fb112e7990db" },
   { path: "v1 vibe get-app", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<app-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "7aadfe33a171" },
+  { path: "v1 vibe get-git-project-copy-access", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<git-project-id>"], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "eb625379c619" },
   { path: "v1 vibe get-spend-ceiling", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: [], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "0202e61dad7e" },
   { path: "v1 vibe list-apps", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: [], flags: ["--archived <value> {include|exclude|only}"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "c625f5e34e84" },
   { path: "v1 vibe quote-app-size", tier: "STABLE", module: "v1.ts", disposition: "registration-only", args: ["<app-id>"], flags: ["--cpu-mhz <number>", "--memory-mi-b <number>", "--max-instances <number>", "--min-instances <number>"], aliases: [], hidden: false, confirm: null, json: "(abstains)", shape: "54d8d0fb5600" },

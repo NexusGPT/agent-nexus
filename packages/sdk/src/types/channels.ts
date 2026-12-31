@@ -63,6 +63,11 @@ export interface WhatsAppSenderPhoneNumber {
  * A stored WhatsApp sender. `status` and `offline_reasons` are read live from
  * Twilio by `listWhatsAppSenders` and `getWhatsAppSender` alike, and are absent
  * when that read fails or answers a status this API does not name.
+ *
+ * `webhookState` says where Twilio sends the sender's messages: `set` to Nexus,
+ * `missing` when Twilio holds no webhook for it, `elsewhere` when the webhook is
+ * an address that is not this sender's own in Nexus. It is absent when that is
+ * not known, and absent never means `missing`.
  */
 export interface WhatsAppSender {
   id: string;
@@ -74,9 +79,18 @@ export interface WhatsAppSender {
   phoneNumber?: WhatsAppSenderPhoneNumber;
   status?: "OFFLINE" | "ONLINE";
   offline_reasons?: Array<{ code: string; message: string; more_info: string }>;
+  webhookState?: "set" | "missing" | "elsewhere";
 }
 
-/** The sender `createWhatsAppSender` registered, with a summary of its number. */
+/**
+ * The sender `createWhatsAppSender` registered, with a summary of its number.
+ *
+ * `webhook` is there when Twilio registered the number and its webhook is not
+ * known to be set: `refused` (Twilio refused it) and `not_sent` (it could not be
+ * sent to Twilio) mean no message reaches the sender, `unconfirmed` that messages
+ * may or may not arrive. Sending the same request again sets the webhook of the
+ * same sender if it is missing.
+ */
 export interface CreatedWhatsAppSender {
   id: string;
   senderId: string;
@@ -89,6 +103,7 @@ export interface CreatedWhatsAppSender {
     friendlyName: string | null;
     countryCode: string;
   };
+  webhook?: { status: "refused" | "not_sent" | "unconfirmed"; message: string };
 }
 
 export interface CreateWhatsAppSenderBody {

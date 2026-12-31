@@ -215,7 +215,8 @@ const LEDGER: Readonly<Record<string, number>> = {
   // route leaves.
   // RAISED +6: `access-card list-requests`, `approve-request` and `decline-request`, and their
   // three `nexus v1 access-cards` route leaves.
-  "cli-surface.generated.ts": 1306,
+  // RAISED +1: the `nexus v1 vibe get-git-project-copy-access` route leaf.
+  "cli-surface.generated.ts": 1307,
   // GENERATED from the v1 contract, so a split would be undone by the next generation and
   // the size follows the contract row for row. Crossed the line when it began binding the
   // three hold-request routes (`list-requests`, `approve-request`, `decline-request`).

@@ -116,6 +116,10 @@ const V1_METHODS_WITHOUT_A_HAND_WRITTEN_COMMAND: Record<string, string> = {
   // route with its full `/api/public/v1` prefix, which arm 2 does not match.
   "vibe.vibeRegisterAppAsTool":
     "reached by `nexus apps register-as-tool` with the full /api/public/v1 prefix",
+  // REACHED the same way. `nexus apps git-project clone` and `pull` ask for the
+  // pass when the caller may not push, through a path held in a constant.
+  "vibe.vibeGetGitProjectCopyAccess":
+    "reached by `nexus apps git-project clone` and `pull` with the full /api/public/v1 prefix",
   // REACHED THROUGH A TWIN ROUTE. Every `nexus apps` command speaks to the tenant
   // Vibe API (`/api/vibe/...`, `util/tenant-http`) with the same org API key, and
   // each of these v1 routes runs the same use case as its tenant twin. The v1
@@ -154,7 +158,7 @@ const V1_METHODS_WITHOUT_A_HAND_WRITTEN_COMMAND: Record<string, string> = {
  * The ledger's size, held so a new row has to move it. Lower it with every row
  * that comes out; never raise it to admit a method that simply has no command.
  */
-const LEDGER_CEILING = 33;
+const LEDGER_CEILING = 34;
 
 /** Everything one accounting needs, so the planted control can feed its own. */
 interface ReachInput {

@@ -6,7 +6,7 @@
 // `scripts/v1-sdk-types-equal-the-contract.generated.ts` proves each alias equals
 // the schema's own inference; `scripts/v1-sdk.codegen.test.ts` refuses a stale copy.
 //
-// 1326 aliases; 23 hold a part whose inferred type is not derivable from
+// 1328 aliases; 23 hold a part whose inferred type is not derivable from
 // the schema's runtime shape, each named in its own doc comment.
 
 /** A recursive contract schema, named so it can refer to itself. */
@@ -2179,6 +2179,7 @@ export type ChannelWhatsappSenderListResponse = {
     message: string;
     more_info: string;
   }[] | undefined;
+  webhookState?: "set" | "missing" | "elsewhere" | undefined;
 }[];
 
 /** `ChannelWhatsappSenderCreate` — request body. */
@@ -2201,6 +2202,10 @@ export type ChannelWhatsappSenderCreateResponse = {
     number: string;
     friendlyName: string | null;
     countryCode: string;
+  } | undefined;
+  webhook?: {
+    status: "refused" | "not_sent" | "unconfirmed";
+    message: string;
   } | undefined;
 };
 
@@ -2240,6 +2245,7 @@ export type ChannelWhatsappSenderGetResponse = {
     message: string;
     more_info: string;
   }[] | undefined;
+  webhookState?: "set" | "missing" | "elsewhere" | undefined;
 };
 
 /** `ChannelWhatsappTemplateList` — query parameters.
@@ -11960,6 +11966,23 @@ export type VibeGetAppResponse = {
       capturedAt: string;
     } | null;
   } | null | undefined;
+};
+
+/** `VibeGetGitProjectCopyAccess` — path parameters. */
+export type VibeGetGitProjectCopyAccessPathVars = {
+  gitProjectId: string;
+};
+
+/** `VibeGetGitProjectCopyAccess` — response `data`. */
+export type VibeGetGitProjectCopyAccessResponse = {
+  gitProjectId: string;
+  gitProjectName: string;
+  copyUrl: string;
+  username: string;
+  token: string;
+  cloneUrl: string;
+  defaultBranch?: string | undefined;
+  expiresAt: string;
 };
 
 /** `VibeQuoteAppSize` — path parameters. */
